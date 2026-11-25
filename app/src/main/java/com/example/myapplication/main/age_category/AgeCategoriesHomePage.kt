@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.graphics.Shadow
@@ -883,10 +885,11 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
         ) {
             Text(text = "⭐", style = MindMingleTitleStyle.scaled())
         }
-        Column {
+        // Baloo carries tall built-in line spacing; trim it so the two rows sit snug.
+        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
             Text(
                 text = "Word of the Day ✨",
-                style = MindMingleTaglineStyle.scaled(),
+                style = MindMingleTaglineStyle.scaled().trimmed(),
                 color = Color.White.copy(alpha = 0.92f)
             )
             Row(
@@ -895,13 +898,13 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             ) {
                 Text(
                     text = wotd.word,
-                    style = MindMingleTitleStyle.copy(fontSize = 14.sp, lineHeight = 16.sp).scaled(),
+                    style = MindMingleTitleStyle.copy(fontSize = 14.sp, lineHeight = 15.sp).scaled().trimmed(),
                     color = Color.White
                 )
-                Text(text = "🔊", style = MindMingleTaglineStyle.scaled())
+                Text(text = "🔊", style = MindMingleTaglineStyle.copy(fontSize = 9.sp).scaled().trimmed())
                 Text(
                     text = "· ${wotd.rule}",
-                    style = MindMingleTaglineStyle.scaled(),
+                    style = MindMingleTaglineStyle.scaled().trimmed(),
                     color = Color.White.copy(alpha = 0.85f),
                     maxLines = 1
                 )
@@ -911,6 +914,12 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
 }
 
 // ── MindMingle Banner ─────────────────────────────────────────────────────────
+
+/** Drops Baloo's extra font padding and trims the line box to the glyphs. */
+private fun TextStyle.trimmed() = copy(
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+)
 
 // MindMingle's own game font (Baloo 2, OFL) — only for its cross-promo card.
 private val MindMingleTitleStyle = TextStyle(
