@@ -81,112 +81,25 @@ data class ButtonColors(
     val gradient: Brush
 )
 
+// Candy buttons: lighter top → main colour, with a darker `base` lip underneath.
+// Every type sits on the shared PlayPalette so screens never clash.
+private fun candy(top: Long, main: Long, lip: Long) = ButtonColors(
+    base = Color(lip),
+    gradient = Brush.verticalGradient(listOf(Color(top), Color(main)))
+)
+
 fun getButtonColors(type: ButtonType): ButtonColors {
     return when (type) {
-
-        ButtonType.BLUE -> ButtonColors(
-            base = Color(0xFF005EA9),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFF42A5F5),
-                    PrimaryBlue
-                )
-            )
-        )
-
-        ButtonType.PINK -> ButtonColors(
-            base = Color(0xFFD5084E),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFFF5538A),
-                    Color(0xFFE91E63)
-                )
-            )
-        )
-
-        ButtonType.ORANGE -> ButtonColors(
-            base = Color(0xFFC77601),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFFEEAA47),
-                    Color(0xFFFB8C00)
-                )
-            )
-        )
-        ButtonType.PURPLE -> ButtonColors(
-            base = Color(0xFF5532D2),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFF9374EF),
-                    Color(0xFF6446CC)
-                )
-            )
-        )
-
-        ButtonType.GREEN -> ButtonColors(
-            base = Color(0xFF108156),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFF4CD09C),
-                    Color(0xFF129864)
-                )
-            )
-        )
-
-        ButtonType.TEAL -> ButtonColors(
-            base = Color(0xFF0B5960),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFF46BBC5),
-                    Color(0xFF107D86)
-                )
-            )
-        )
-        ButtonType.RED -> ButtonColors(
-            base = Color(0xFF880606),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFFD55E5E),
-                    Color(0xFFAF0909)
-                )
-            )
-        )
-        ButtonType.NEGATIVE -> ButtonColors(
-            base = Color(0xFF3D3C3C),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFF8F8E8E),
-                    Color(0xFF5D5D5D)
-                )
-            )
-        )
-        ButtonType.DISABLE -> ButtonColors(
-            base = Color(0xFF607D8B),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFFBDCBD2),
-                    Color(0xFFB0BEC5)
-                )
-            )
-        )
-        ButtonType.POSITIVE -> ButtonColors(
-            base = Color(0xFF1E5E22),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFF4EA953),
-                    Color(0xFF2E7D32)
-                )
-            )
-        )
-        ButtonType.OPTIONS -> ButtonColors(
-            base = Color(0xFF757575),
-            gradient = Brush.horizontalGradient(
-                listOf(
-                    Color(0xFFF5F5F5),
-                    Color(0xFFE0E0E0)
-                )
-            )
-        )
+        ButtonType.BLUE -> candy(0xFF6FCBF7, 0xFF2FA3E6, 0xFF1B7DBF)
+        ButtonType.PINK -> candy(0xFFFF9DC0, 0xFFF2649A, 0xFFC9447A)
+        ButtonType.ORANGE -> candy(0xFFFFB259, 0xFFFF8A1F, 0xFFD16A00)
+        ButtonType.PURPLE -> candy(0xFF8E74F7, 0xFF6C4CF1, 0xFF4527B8)
+        ButtonType.GREEN, ButtonType.POSITIVE -> candy(0xFF66DE8F, 0xFF3CCF6E, 0xFF23984C)
+        ButtonType.TEAL -> candy(0xFF5ED9CF, 0xFF22B8AD, 0xFF168A82)
+        ButtonType.RED -> candy(0xFFFF8D80, 0xFFFF6B5E, 0xFFD94A3D)
+        ButtonType.NEGATIVE -> candy(0xFFA7A3B8, 0xFF8A85A0, 0xFF5F5A78)
+        ButtonType.DISABLE -> candy(0xFFDCE0E7, 0xFFC9CED8, 0xFF8A94A3)
+        ButtonType.OPTIONS -> candy(0xFFFFFFFF, 0xFFF6F3FF, 0xFFD2C7FF)
     }
 }
 

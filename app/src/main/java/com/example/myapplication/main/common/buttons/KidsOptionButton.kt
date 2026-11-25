@@ -1,7 +1,5 @@
 package com.example.myapplication.main.common.buttons
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,16 +23,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
-import com.example.myapplication.ui.theme.AppDimens.Dimens2
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
-import com.example.myapplication.ui.theme.AppDimens.ShadowOffset
 import com.example.myapplication.ui.theme.AppDimens.ShadowOffsetText
 import com.example.myapplication.ui.theme.ButtonType
+import com.example.myapplication.ui.theme.PlayButtonLip
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.ui.theme.getButtonColors
 
 @Composable
@@ -52,27 +50,23 @@ fun KidsOptionButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
 
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.9f else 1f,
-        animationSpec = spring(
-            dampingRatio = 0.5f,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = ""
+    // Candy press: sink into the darker lip instead of shrinking.
+    val sink by animateDpAsState(
+        targetValue = if (pressed && enabled) PlayButtonLip else 0.dp,
+        label = "sink"
     )
+    val textStyle = MaterialTheme.typography.bodySmall.copy(fontSize = fontSize).baloo()
+    val isOption = type == ButtonType.OPTIONS
 
     Box(
         modifier = modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .graphicsLayer { translationY = sink.toPx() }
             .drawBehind {
                 drawRoundRect(
                     color = colors.base,
                     size = size,
-                    cornerRadius = CornerRadius(100f, 100f),
-                    topLeft = Offset(0f, Dimens2.toPx())
+                    cornerRadius = CornerRadius(size.height / 2, size.height / 2),
+                    topLeft = Offset(0f, (PlayButtonLip - sink).toPx())
                 )
             }
             .clip(RoundedCornerShape(50))
@@ -92,23 +86,23 @@ fun KidsOptionButton(
             modifier = Modifier.fillMaxWidth() // 👈 needed for textAlign
         ) {
 
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = fontSize),
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = textAlign, // 👈 dynamic
-                color = Color.Black.copy(alpha = if (type == ButtonType.OPTIONS) 0.15f else 0.25f),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(ShadowOffsetText, ShadowOffsetText)
-            )
+            if (!isOption) {
+                Text(
+                    text = text,
+                    style = textStyle,
+                    textAlign = textAlign, // 👈 dynamic
+                    color = Color.Black.copy(alpha = 0.18f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset(0.dp, ShadowOffsetText)
+                )
+            }
 
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = fontSize),
-                fontWeight = FontWeight.ExtraBold,
+                style = textStyle,
                 textAlign = textAlign, // 👈 dynamic
-                color = if (type == ButtonType.OPTIONS) Color.Black else Color.White,
+                color = if (isOption) PlayPalette.Ink else Color.White,
                 modifier = Modifier.fillMaxWidth()
             )
         }

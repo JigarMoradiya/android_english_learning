@@ -1,17 +1,9 @@
 package com.example.myapplication.main.common
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -169,148 +161,60 @@ private val mixShapesSet = listOf(
     ShapeData(0.78f, 0.45f, 0.048f, 1.075f, 1.6f),
 )
 
+// The 21 legacy gradients now fold into four light scenes from PlayPalette, so every
+// screen shares one look and existing dark text keeps its contrast.
+private enum class PlayScene(val top: Color, val bottom: Color, val blobA: Color, val blobB: Color) {
+    Cream(Color(0xFFFFF8EC), Color(0xFFFFE9CC), Color(0xFFFFC93C), Color(0xFFFF6B5E)),
+    Lavender(Color(0xFFF5F1FF), Color(0xFFE4DBFF), Color(0xFF6C4CF1), Color(0xFFFF9DC0)),
+    Sky(Color(0xFFEDF8FF), Color(0xFFD2ECFF), Color(0xFF2FA3E6), Color(0xFFFFC93C)),
+    Mint(Color(0xFFEFFBF3), Color(0xFFD5F4E0), Color(0xFF3CCF6E), Color(0xFF2FA3E6)),
+}
+
+private fun sceneFor(gradient: KidsGradient): PlayScene = when (gradient) {
+    KidsGradient.peachYellow, KidsGradient.peachCoral, KidsGradient.sunsetCoral,
+    KidsGradient.pinkVanilla, KidsGradient.creamMint, KidsGradient.rosePink,
+    KidsGradient.pinkPeach -> PlayScene.Cream
+    KidsGradient.tealCyan, KidsGradient.seaBlue, KidsGradient.oceanBlue -> PlayScene.Sky
+    KidsGradient.mintLime, KidsGradient.aquaGreen, KidsGradient.meadowGreen -> PlayScene.Mint
+    KidsGradient.purpleBlue, KidsGradient.skyLavender, KidsGradient.blueIndigo,
+    KidsGradient.indigoPurple, KidsGradient.periwinkleBlue, KidsGradient.lilacPink,
+    KidsGradient.softBlue, KidsGradient.grayBlue -> PlayScene.Lavender
+}
+
+// Scattered confetti dots (x, y as fractions of the screen, radius as fraction of min side).
+private val confettiDots = listOf(
+    Triple(0.08f, 0.22f, 0.012f), Triple(0.18f, 0.84f, 0.009f), Triple(0.31f, 0.12f, 0.007f),
+    Triple(0.46f, 0.93f, 0.010f), Triple(0.57f, 0.07f, 0.008f), Triple(0.69f, 0.88f, 0.012f),
+    Triple(0.83f, 0.30f, 0.009f), Triple(0.94f, 0.62f, 0.011f), Triple(0.04f, 0.55f, 0.008f),
+    Triple(0.88f, 0.08f, 0.007f),
+)
+private val confettiColors = listOf(
+    Color(0xFFFF6B5E), Color(0xFFFFC93C), Color(0xFF6C4CF1), Color(0xFF3CCF6E), Color(0xFF2FA3E6),
+)
+
 @Composable
 fun KidsGradientBackground(gradient: KidsGradient, shape: KidsFloatingShape) {
+    val scene = remember(gradient) { sceneFor(gradient) }
 
-    val gradientColors = remember(gradient) {
-        when (gradient) {
-            KidsGradient.rosePink       -> listOf(Color(0xFFFFE4F0), Color(0xFFFFCCE0))
-            KidsGradient.creamMint      -> listOf(Color(0xFFFFF8F0), Color(0xFFF0FFF8))
-            KidsGradient.purpleBlue     -> listOf(Color(0xFFEDD9FF), Color(0xFFD0ECFF))
-            KidsGradient.peachYellow    -> listOf(Color(0xFFFFEDD5), Color(0xFFFFF8D0))
-            KidsGradient.grayBlue       -> listOf(Color(0xFFF0EEF8), Color(0xFFE0E8F5))
-            KidsGradient.pinkPeach      -> listOf(Color(0xFFFFE0EE), Color(0xFFFFD5E8))
-            KidsGradient.mintLime       -> listOf(Color(0xFFD5F5E0), Color(0xFFE8FAD0))
-            KidsGradient.skyLavender    -> listOf(Color(0xFFE0EEFF), Color(0xFFEDE0FF))
-            KidsGradient.tealCyan       -> listOf(Color(0xFFD0F0F5), Color(0xFFD0EEFF))
-            KidsGradient.aquaGreen      -> listOf(Color(0xFFC8F5EC), Color(0xFFD5F5D0))
-            KidsGradient.peachCoral     -> listOf(Color(0xFFFFE8D5), Color(0xFFFFD5CC))
-            KidsGradient.blueIndigo     -> listOf(Color(0xFFD5E5FF), Color(0xFFE0D5FF))
-            KidsGradient.indigoPurple   -> listOf(Color(0xFFE0D5FF), Color(0xFFD5E5FF))
-            KidsGradient.periwinkleBlue -> listOf(Color(0xFFDDE4FF), Color(0xFFE8D5FF))
-            KidsGradient.lilacPink      -> listOf(Color(0xFFF0DEFF), Color(0xFFFFD5EC))
-            KidsGradient.pinkVanilla    -> listOf(Color(0xFFFFF0F8), Color(0xFFFFFDE8))
-            KidsGradient.softBlue       -> listOf(Color(0xFFE8F0FF), Color(0xFFF3E8FF))
-            KidsGradient.seaBlue        -> listOf(Color(0xFFD0EEFF), Color(0xFFC8F5EE))
-            KidsGradient.oceanBlue      -> listOf(Color(0xFFBBDEFB), Color(0xFFB3E5FC))
-            KidsGradient.meadowGreen    -> listOf(Color(0xFFE8F5E9), Color(0xFFC8E6C9))
-            KidsGradient.sunsetCoral    -> listOf(Color(0xFFFFEBD5), Color(0xFFFFCCBB))
+    Canvas(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(scene.top, scene.bottom)))
+    ) {
+        val minDim = min(size.width, size.height)
+        // Two big soft blobs in opposite corners give depth without touching content.
+        drawCircle(scene.blobA.copy(alpha = 0.10f), radius = minDim * 0.62f, center = Offset(size.width * 1.02f, -minDim * 0.08f))
+        drawCircle(scene.blobB.copy(alpha = 0.08f), radius = minDim * 0.50f, center = Offset(-minDim * 0.06f, size.height * 1.04f))
+        drawCircle(Color.White.copy(alpha = 0.35f), radius = minDim * 0.34f, center = Offset(size.width * 0.5f, -minDim * 0.18f))
+        confettiDots.forEachIndexed { i, (x, y, r) ->
+            drawCircle(
+                confettiColors[i % confettiColors.size].copy(alpha = 0.28f),
+                radius = r * minDim,
+                center = Offset(x * size.width, y * size.height)
+            )
         }
-    }
-
-    val shapeColor = remember(gradient) {
-        when (gradient) {
-            KidsGradient.rosePink       -> Color(0xFFC2185B)
-            KidsGradient.creamMint      -> Color(0xFFFF6B6B)
-            KidsGradient.purpleBlue     -> Color(0xFF9B59B6)
-            KidsGradient.peachYellow    -> Color(0xFFFF8C42)
-            KidsGradient.grayBlue       -> Color(0xFF7F8C8D)
-            KidsGradient.pinkPeach      -> Color(0xFFE91E8C)
-            KidsGradient.mintLime       -> Color(0xFF27AE60)
-            KidsGradient.skyLavender    -> Color(0xFF3F51B5)
-            KidsGradient.tealCyan       -> Color(0xFF00ACC1)
-            KidsGradient.aquaGreen      -> Color(0xFF16A085)
-            KidsGradient.peachCoral     -> Color(0xFFE67E22)
-            KidsGradient.blueIndigo     -> Color(0xFF2C3E8C)
-            KidsGradient.indigoPurple   -> Color(0xFF6C3E8C)
-            KidsGradient.periwinkleBlue -> Color(0xFF5C6BC0)
-            KidsGradient.lilacPink      -> Color(0xFF9B27AF)
-            KidsGradient.pinkVanilla    -> Color(0xFFFF4081)
-            KidsGradient.softBlue       -> Color(0xFF1565C0)
-            KidsGradient.seaBlue        -> Color(0xFF0277BD)
-            KidsGradient.oceanBlue      -> Color(0xFF1565C0)
-            KidsGradient.meadowGreen    -> Color(0xFF2E7D32)
-            KidsGradient.sunsetCoral    -> Color(0xFFE64A19)
-        }
-    }
-
-//    val shapes = remember(shape) {
-//        when (shape) {
-//            KidsFloatingShape.none          -> emptyList()
-//            KidsFloatingShape.hearts        -> heartShapes
-//            KidsFloatingShape.mixShapes     -> mixShapesSet
-//            KidsFloatingShape.stars         -> starShapes
-//            KidsFloatingShape.bubbles       -> bubbleShapes
-//            KidsFloatingShape.dots          -> posSetA
-//            KidsFloatingShape.sparkles      -> posSetA
-//            KidsFloatingShape.musicNotes    -> posSetB
-//            KidsFloatingShape.diamonds      -> posSetB
-//            KidsFloatingShape.leaves        -> posSetC
-//            KidsFloatingShape.speechBubbles -> posSetC
-//            KidsFloatingShape.curveLines    -> posSetD
-//        }
-//    }
-
-    val shapes: List<ShapeData> = emptyList()
-
-    val mixColors = remember {
-        listOf(
-            Color(0xFFFF6B6B), Color(0xFF4ECDC4),
-            Color(0xFFFFCA38), Color(0xFF6BCB77), Color(0xFFBC6CE8)
-        )
-    }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "kidsBackground")
-    val animPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 8000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "bgPhase"
-    )
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = gradientColors,
-                        start = Offset(0f, 0f),
-                        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
-                    )
-                )
-        )
-
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val minDim = min(size.width, size.height)
-            val amplitude = size.height * 0.03f
-
-            shapes.forEachIndexed { idx, shapeData ->
-                val cx = shapeData.x * size.width
-                val baseY = shapeData.y * size.height
-                val dy = sin((animPhase * shapeData.speed + shapeData.phase).toDouble()).toFloat() * amplitude
-                val cy = baseY + dy
-                val r = shapeData.size * minDim
-
-                when (shape) {
-                    KidsFloatingShape.none          -> Unit
-                    KidsFloatingShape.hearts        -> drawHeart(cx, cy, r, shapeColor)
-                    KidsFloatingShape.mixShapes     -> {
-                        val c = mixColors[idx % mixColors.size]
-                        when (idx % 5) {
-                            0    -> drawStar(cx, cy, r, c)
-                            1    -> drawTriangle(cx, cy, r, c)
-                            2    -> drawSquare(cx, cy, r, c)
-                            3    -> drawBubble(cx, cy, r, c)
-                            else -> drawDiamond(cx, cy, r, c)
-                        }
-                    }
-                    KidsFloatingShape.stars         -> drawStar(cx, cy, r, shapeColor)
-                    KidsFloatingShape.bubbles       -> drawBubble(cx, cy, r, shapeColor)
-                    KidsFloatingShape.dots          -> drawDot(cx, cy, r, shapeColor)
-                    KidsFloatingShape.sparkles      -> drawSparkle(cx, cy, r, shapeColor)
-                    KidsFloatingShape.musicNotes    -> drawMusicNote(cx, cy, r, shapeColor)
-                    KidsFloatingShape.diamonds      -> drawDiamond(cx, cy, r, shapeColor)
-                    KidsFloatingShape.leaves        -> drawLeaf(cx, cy, r, shapeColor)
-                    KidsFloatingShape.speechBubbles -> drawSpeechBubble(cx, cy, r, shapeColor)
-                    KidsFloatingShape.curveLines    -> drawWavyLine(cx, cy, r, shapeColor)
-                    KidsFloatingShape.waves         -> drawWave(cx, cy, r, shapeColor)
-                }
-            }
-        }
+        drawSparkle(size.width * 0.14f, size.height * 0.36f, minDim * 0.035f, scene.blobA)
+        drawSparkle(size.width * 0.78f, size.height * 0.78f, minDim * 0.03f, scene.blobB)
     }
 }
 

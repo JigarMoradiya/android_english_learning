@@ -19,13 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -34,39 +32,57 @@ import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.data.model.LearningActivityModel
 import com.example.myapplication.ui.theme.AppDimens.Dimens4
 import com.example.myapplication.utils.extensions.scaled
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import com.example.myapplication.main.common.playPopIn
+import com.example.myapplication.ui.theme.baloo
 
 private val TILE_CORNER = 18.dp
+private val TileLip = 5.dp
 
 @Composable
 fun ActivityTileCard(
     activity: LearningActivityModel,
     tileHeight: Dp,
     showCard: Boolean = false,
+    index: Int = 0,
     onClick: () -> Unit
 ) {
     val imageSize = tileHeight * (if (showCard) 0.72f else 0.9f)
 
     val cardModifier = if (showCard) {
+        // Candy tile: white face on a tinted lip; pops in staggered by index, then
+        // sinks into the lip when pressed (same feel as the shared candy buttons).
         val cardShape = RoundedCornerShape(tileHeight * 0.18f)
         val tint = activity.txtColor
+        val lipColor = lerp(tint, Color.White, 0.35f)
+        val interactionSource = remember { MutableInteractionSource() }
+        val pressed by interactionSource.collectIsPressedAsState()
+        val sink by animateDpAsState(if (pressed) TileLip else 0.dp, label = "tileSink")
         Modifier
-            .shadow(
-                elevation = Dimens4,
-                shape = cardShape,
-                clip = false,
-                ambientColor = tint.copy(alpha = 0.3f),
-                spotColor = tint.copy(alpha = 0.3f)
-            )
+            .playPopIn(index)
+            .graphicsLayer { translationY = sink.toPx() }
+            .drawBehind {
+                translate(top = (TileLip - sink).toPx()) {
+                    drawOutline(cardShape.createOutline(size, layoutDirection, this), lipColor)
+                }
+            }
             .background(
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color.White, tint.copy(alpha = 0.14f))
+                    colors = listOf(Color.White, lerp(Color.White, tint, 0.10f))
                 ),
                 shape = cardShape
             )
-            .border(width = 1.5.dp, color = tint.copy(alpha = 0.45f), shape = cardShape)
+            .border(width = 2.dp, color = tint.copy(alpha = 0.35f), shape = cardShape)
             .clickable(
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interactionSource,
                 onClick = onClick
             )
     } else {
@@ -95,9 +111,8 @@ fun ActivityTileCard(
 
         Text(
             text = stringResource(activity.titleRes),
-            style = if (DeviceInfo.isTablet) MaterialTheme.typography.titleSmall.scaled()
-                    else MaterialTheme.typography.labelMedium.scaled(),
-            fontWeight = FontWeight.ExtraBold,
+            style = (if (DeviceInfo.isTablet) MaterialTheme.typography.titleSmall.scaled()
+                    else MaterialTheme.typography.labelMedium.scaled()).baloo(),
             color = activity.txtColor,
             textAlign = TextAlign.Center,
             maxLines = 1,

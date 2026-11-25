@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -116,8 +116,9 @@ fun AgeGroup5to7Page(navController: NavController) {
                                 .fillMaxSize()
                                 .nestedScroll(mascotScrollConnection)
                         ) {
-                            items(activities_age_5_7) { activity ->
+                            itemsIndexed(activities_age_5_7) { index, activity ->
                                 ActivityTileCard(
+                                    index = index,
                                     activity = activity,
                                     tileHeight = tileSizeDp,
                                     showCard = true,
@@ -143,8 +144,9 @@ fun AgeGroup5to7Page(navController: NavController) {
                                 .fillMaxSize()
                                 .nestedScroll(mascotScrollConnection)
                         ) {
-                            items(activities_age_5_7) { activity ->
+                            itemsIndexed(activities_age_5_7) { index, activity ->
                                 ActivityTileCard(
+                                    index = index,
                                     activity = activity,
                                     tileHeight = tileHeight,
                                     showCard = true,

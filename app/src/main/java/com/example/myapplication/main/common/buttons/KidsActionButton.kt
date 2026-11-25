@@ -49,6 +49,8 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.AppDimens.ShadowOffset
 import com.example.myapplication.ui.theme.AppDimens.ShadowOffsetText
 import com.example.myapplication.ui.theme.ButtonType
+import com.example.myapplication.ui.theme.PlayButtonLip
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.ui.theme.getButtonColors
 import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.extensions.scaled
@@ -68,9 +70,10 @@ fun KidsActionButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
 
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.9f else 1f,
-        label = ""
+    // Candy press: the button sinks into its darker lip instead of shrinking.
+    val sink by animateDpAsState(
+        targetValue = if (pressed && !disable) PlayButtonLip else 0.dp,
+        label = "sink"
     )
     val iconSize by animateDpAsState(
         targetValue = if (isSmall) Dimens20 else Dimens24,
@@ -79,16 +82,13 @@ fun KidsActionButton(
 
     Box(
         modifier = modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .graphicsLayer { translationY = sink.toPx() }
             .drawBehind {
                 drawRoundRect(
-                    color = colors.base, // bottom color
+                    color = colors.base, // lip under the button
                     size = size,
-                    cornerRadius = CornerRadius(100f, 100f),
-                    topLeft = Offset(0f, Dimens2.toPx()) // bottom line width
+                    cornerRadius = CornerRadius(size.height / 2, size.height / 2),
+                    topLeft = Offset(0f, (PlayButtonLip - sink).toPx())
                 )
             }
             .clip(RoundedCornerShape(100f))
@@ -116,9 +116,9 @@ fun KidsActionButton(
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = Color.Black.copy(alpha = 0.35f),
+                            tint = Color.Black.copy(alpha = 0.18f),
                             modifier = Modifier.size(iconSize)
-                                .offset(ShadowOffset, ShadowOffset), // shadow layer
+                                .offset(0.dp, ShadowOffset), // shadow layer
                         )
                     }
 
@@ -134,13 +134,13 @@ fun KidsActionButton(
 
             Box(Modifier.padding(start = if (!isIconStart && icon != null) Dimens4 else 0.dp, end = if (isIconStart && icon != null) Dimens4 else 0.dp)) {
                 // Shadow layer
+                val labelStyle = (if (isSmall) MaterialTheme.typography.labelMedium.scaled() else MaterialTheme.typography.bodyLarge.scaled()).baloo()
                 if (type != ButtonType.DISABLE){
                     Text(
                         text = text,
-                        color = Color.Black.copy(alpha = 0.35f),
-                        style = if (isSmall) MaterialTheme.typography.labelMedium.scaled() else MaterialTheme.typography.bodyLarge.scaled(),
-                        fontWeight = if (isSmall) FontWeight.SemiBold else FontWeight.Bold,
-                        modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
+                        color = Color.Black.copy(alpha = 0.18f),
+                        style = labelStyle,
+                        modifier = Modifier.offset(0.dp, ShadowOffsetText)
                     )
                 }
 
@@ -149,8 +149,7 @@ fun KidsActionButton(
                 Text(
                     text = text,
                     color = if (type == ButtonType.DISABLE) colors.base else Color.White,
-                    style = if (isSmall) MaterialTheme.typography.labelMedium.scaled() else MaterialTheme.typography.bodyLarge.scaled(),
-                    fontWeight = if (isSmall) FontWeight.SemiBold else FontWeight.Bold
+                    style = labelStyle
                 )
             }
 
@@ -162,10 +161,10 @@ fun KidsActionButton(
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = Color.Black.copy(alpha = 0.35f),
+                            tint = Color.Black.copy(alpha = 0.18f),
                             modifier = Modifier
                                 .size(iconSize)
-                                .offset(ShadowOffset, ShadowOffset), // shadow layer
+                                .offset(0.dp, ShadowOffset), // shadow layer
                         )
                     }
 

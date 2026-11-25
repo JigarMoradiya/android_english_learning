@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -156,8 +156,9 @@ fun AgeGroup3to5Page(
                                 .fillMaxSize()
                                 .nestedScroll(mascotScrollConnection)
                         ) {
-                            items(activities_age_3_5) { activity ->
+                            itemsIndexed(activities_age_3_5) { index, activity ->
                                 ActivityTileCard(
+                                    index = index,
                                     activity = activity,
                                     tileHeight = tileSizeDp,
                                     showCard = true,
@@ -194,8 +195,9 @@ fun AgeGroup3to5Page(
                                 .fillMaxSize()
                                 .nestedScroll(mascotScrollConnection)
                         ) {
-                            items(activities_age_3_5) { activity ->
+                            itemsIndexed(activities_age_3_5) { index, activity ->
                                 ActivityTileCard(
+                                    index = index,
                                     activity = activity,
                                     tileHeight = tileHeight,
                                     showCard = true,

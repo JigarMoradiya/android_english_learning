@@ -88,10 +88,33 @@ import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.extensions.scaled
 import kotlin.math.min
 import com.example.myapplication.main.common.PhonicsIntroAudioViewModel
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.TransformOrigin
+import com.example.myapplication.main.common.MascotStage
+import com.example.myapplication.main.common.PlayAwning
+import com.example.myapplication.main.common.playPopIn
+import com.example.myapplication.ui.theme.ButtonType
+import com.example.myapplication.ui.theme.PlayButtonLip
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.getButtonColors
 
 // ── Pill shape ────────────────────────────────────────────────────────────────
 
 private val PillShape = RoundedCornerShape(percent = 50)
+
+// What the home mascot says; each tap moves to the next line.
+private val MascotLines = listOf(
+    "🌟 What do you want\nto learn today?",
+    "🎉 Let's play\nand learn!",
+    "⭐ You're a\nsuperstar!",
+    "📚 Pick a level\nto start!",
+    "🐻 Tap me again,\nhehe!",
+)
 
 // ── Speech bubble shape ────────────────────────────────────────────────────────
 
@@ -180,6 +203,9 @@ fun MainLearningAgesCategoriesScreen(
     )
 
     val bubbleShape = rememberSpeechBubbleShape(cornerRadius = 16.dp)
+    val mascotHop = remember { Animatable(0f) }
+    var mascotLineIndex by remember { mutableIntStateOf(0) }
+    val mascotLine = MascotLines[mascotLineIndex]
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val totalH = maxHeight
@@ -193,6 +219,7 @@ fun MainLearningAgesCategoriesScreen(
         val rightPanelW = totalW * 0.78f
 
         HomePageBackground()
+        PlayAwning(modifier = Modifier.align(Alignment.TopCenter))
 
         Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
 
@@ -240,7 +267,7 @@ fun MainLearningAgesCategoriesScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "🌟 What do you want\nto learn today?",
+                                text = mascotLine,
                                 color = Color(0xFF3D2B9E),
                                 style = MaterialTheme.typography.labelSmall.scaled(),
                                 fontWeight = FontWeight.Bold,
@@ -253,15 +280,40 @@ fun MainLearningAgesCategoriesScreen(
 
                         Spacer(Modifier.padding(top = Dimens12))
 
-                        Image(
-                            painter = painterResource(R.drawable._mascot_),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .height(mascotMaxH)
-                                .fillMaxWidth()
-                                .graphicsLayer { translationY = mascotOffsetY }
-                        )
+                        // Mascot on its sun stage; a tap makes it hop and say something new
+                        Box(contentAlignment = Alignment.BottomCenter) {
+                            MascotStage(
+                                Modifier
+                                    .fillMaxWidth(0.9f)
+                                    .height(26.dp)
+                            )
+                            Image(
+                                painter = painterResource(R.drawable._mascot_),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .padding(bottom = 12.dp)
+                                    .height(mascotMaxH)
+                                    .fillMaxWidth()
+                                    .graphicsLayer {
+                                        translationY = mascotOffsetY + mascotHop.value * -36.dp.toPx()
+                                        scaleX = 1f + mascotHop.value * 0.06f
+                                        scaleY = 1f - mascotHop.value * 0.04f
+                                        transformOrigin = TransformOrigin(0.5f, 1f)
+                                    }
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) {
+                                        AudioPlayerManager.playSoundMenuClick()
+                                        mascotLineIndex = (mascotLineIndex + 1) % MascotLines.size
+                                        scope.launch {
+                                            mascotHop.animateTo(1f, tween(160))
+                                            mascotHop.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                                        }
+                                    }
+                            )
+                        }
                     }
                 }
 
@@ -341,7 +393,7 @@ fun MainLearningAgesCategoriesScreen(
                         horizontalArrangement = Arrangement.spacedBy(cardGap),
                         verticalAlignment = if (isTablet) Alignment.Top else Alignment.CenterVertically
                     ) {
-                        categories.forEach { category ->
+                        categories.forEachIndexed { index, category ->
                             val interactionSource = remember { MutableInteractionSource() }
                             val isPressed by interactionSource.collectIsPressedAsState()
                             val scale by animateFloatAsState(
@@ -358,6 +410,7 @@ fun MainLearningAgesCategoriesScreen(
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .weight(1f)
+                                    .playPopIn(index)
                                     .graphicsLayer { scaleX = scale; scaleY = scale }
                                     .clickable(
                                         interactionSource = interactionSource,
@@ -443,73 +496,72 @@ private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens16)
-            .padding(top = Dimens10, bottom = Dimens8),
+            .padding(top = 24.dp, bottom = Dimens4), // clears the carnival awning
         contentAlignment = Alignment.Center
     ) {
-        // Center: app title (mixed case, large — matching iOS font36)
+        // Center: chunky Baloo title with a stacked 3D shadow (prototype title look)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "Vedaavi English",
-                fontSize = AppDimens.FontExtraLarge36,
-                fontWeight = FontWeight.Black,
-                color = Color(0xFF3D2B9E),
-                letterSpacing = 0.sp
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = AppDimens.FontExtraLarge36,
+                    color = PlayPalette.Purple,
+                    shadow = Shadow(PlayPalette.PurpleDark, Offset(0f, 5f), 0f)
+                ).baloo()
             )
             Text(
                 text = "Learn • Play • Grow 🎓",
-                style = MaterialTheme.typography.labelSmall.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF6C5CE7).copy(alpha = 0.75f)
+                style = MaterialTheme.typography.labelSmall.scaled().baloo(FontWeight.Medium),
+                color = PlayPalette.Ink.copy(alpha = 0.7f),
+                modifier = Modifier.offset(y = (-10).dp) // Baloo's deep descender leaves a gap
             )
         }
 
         // Left: Parent pill
-        GradientPill(
+        CandyPill(
             text = "Parent",
             icon = R.drawable.ic_parent_report,
-            gradient = Brush.linearGradient(
-                listOf(Color(0xFF9374EF), Color(0xFF5532D2))
-            ),
-            shadowColor = Color(0xFF5532D2).copy(alpha = 0.45f),
+            type = ButtonType.PURPLE,
             modifier = Modifier.align(Alignment.CenterStart),
             onClick = onParentClick
         )
 
         // Right: Settings pill
-        GradientPill(
+        CandyPill(
             text = "Settings",
             icon = R.drawable.ic_settings_gear,
-            gradient = Brush.linearGradient(
-                listOf(Color(0xFF43A047), Color(0xFF2E7D32))
-            ),
-            shadowColor = Color(0xFF2E7D32).copy(alpha = 0.45f),
+            type = ButtonType.GREEN,
             modifier = Modifier.align(Alignment.CenterEnd),
             onClick = onSettingsClick
         )
     }
 }
 
+/** Small candy pill: palette colours, darker lip, sinks into the lip when pressed. */
 @Composable
-private fun GradientPill(
+private fun CandyPill(
     text: String,
     icon: Int,
-    gradient: Brush,
-    shadowColor: Color,
+    type: ButtonType,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val colors = getButtonColors(type)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.88f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "pillScale"
-    )
+    val sink by animateDpAsState(if (isPressed) PlayButtonLip else 0.dp, label = "pillSink")
     Row(
         modifier = modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .shadow(elevation = Dimens6, shape = PillShape, spotColor = shadowColor, ambientColor = shadowColor)
-            .background(gradient, PillShape)
+            .graphicsLayer { translationY = sink.toPx() }
+            .drawBehind {
+                drawRoundRect(
+                    color = colors.base,
+                    cornerRadius = CornerRadius(size.height / 2, size.height / 2),
+                    topLeft = Offset(0f, (PlayButtonLip - sink).toPx()),
+                    size = size
+                )
+            }
+            .background(colors.gradient, PillShape)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Dimens12, vertical = Dimens4),
         verticalAlignment = Alignment.CenterVertically,
@@ -524,8 +576,7 @@ private fun GradientPill(
         Text(
             text = text,
             color = Color.White,
-            style = MaterialTheme.typography.labelMedium.scaled(),
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.labelMedium.scaled().baloo()
         )
     }
 }
@@ -820,24 +871,23 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             .clickable(interactionSource = interactionSource, indication = null) {
                 audioVm.play(wotd.word)
             }
-            .padding(horizontal = Dimens14, vertical = Dimens8),
+            .padding(horizontal = Dimens12, vertical = Dimens4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens8)
+        horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
         Box(
             modifier = Modifier
-                .size(AppDimens.Dimens32)
+                .size(24.dp)
                 .background(Color.White.copy(alpha = 0.25f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "⭐", style = MaterialTheme.typography.titleMedium.scaled())
+            Text(text = "⭐", style = MindMingleTitleStyle.scaled())
         }
         Column {
             Text(
                 text = "Word of the Day ✨",
-                style = MaterialTheme.typography.labelSmall.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.9f)
+                style = MindMingleTaglineStyle.scaled(),
+                color = Color.White.copy(alpha = 0.92f)
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -845,14 +895,13 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             ) {
                 Text(
                     text = wotd.word,
-                    style = MaterialTheme.typography.titleSmall.scaled(),
-                    fontWeight = FontWeight.Bold,
+                    style = MindMingleTitleStyle.copy(fontSize = 14.sp, lineHeight = 16.sp).scaled(),
                     color = Color.White
                 )
-                Text(text = "🔊", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "🔊", style = MindMingleTaglineStyle.scaled())
                 Text(
                     text = "· ${wotd.rule}",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MindMingleTaglineStyle.scaled(),
                     color = Color.White.copy(alpha = 0.85f),
                     maxLines = 1
                 )

@@ -65,6 +65,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.example.myapplication.ui.theme.AppDimens.Dimens20
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.AudioPlayerManager
 
 @Composable
 fun MascotPanel(
@@ -86,6 +95,12 @@ fun MascotPanel(
     )
 
     val density = LocalDensity.current.density
+
+    // Tap the mascot: it hops and the bubble moves to the next line.
+    val lines = remember(message) { listOf(message) + MascotTapLines }
+    var lineIndex by remember(message) { mutableIntStateOf(0) }
+    val hopAnim = remember { Animatable(0f) }
+    val tapScope = rememberCoroutineScope()
 
     // Animatables are read only inside graphicsLayer blocks, so scroll motion
     // updates the render layer directly — no recomposition, no relayout
@@ -178,10 +193,9 @@ fun MascotPanel(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = message,
+                text = lines[lineIndex],
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelLarge.scaled(),
-                fontWeight = FontWeight.Black,
+                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                 color = textColor
             )
         }
@@ -198,25 +212,54 @@ fun MascotPanel(
             modifier = (if (!isTablet) Modifier.weight(1f) else Modifier)
                 .fillMaxWidth()
                 .padding(horizontal = Dimens4)
-                .graphicsLayer { translationY = (bob - 16f).dp.toPx() },
+                .graphicsLayer { translationY = (-16f).dp.toPx() },
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = mascotPainter,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .aspectRatio(mascotRatio)
-                    .graphicsLayer {
-                        rotationZ = tiltAnim.value
-                        scaleX = 1f + squashAnim.value * 0.7f
-                        scaleY = 1f - squashAnim.value
-                        transformOrigin = TransformOrigin(0.5f, 1f)
-                    }
-            )
+            // Mascot stands on the sun stage; only the mascot bobs, the stage stays put.
+            Box(modifier = Modifier.aspectRatio(mascotRatio)) {
+                MascotStage(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth(0.95f)
+                        .height(Dimens20)
+                        .graphicsLayer { translationY = Dimens10.toPx() }
+                )
+                Image(
+                    painter = mascotPainter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            translationY = bob.dp.toPx() + hopAnim.value * -32.dp.toPx()
+                            rotationZ = tiltAnim.value
+                            scaleX = 1f + squashAnim.value * 0.7f + hopAnim.value * 0.05f
+                            scaleY = 1f - squashAnim.value - hopAnim.value * 0.03f
+                            transformOrigin = TransformOrigin(0.5f, 1f)
+                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            AudioPlayerManager.playSoundMenuClick()
+                            lineIndex = (lineIndex + 1) % lines.size
+                            tapScope.launch {
+                                hopAnim.animateTo(1f, tween(150))
+                                hopAnim.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 400f))
+                            }
+                        }
+                )
+            }
         }
     }
 }
+
+// Extra lines the mascot cycles through when tapped (after the screen's own message).
+private val MascotTapLines = listOf(
+    "You're doing\ngreat! ⭐",
+    "Pick one\nand play! 🎈",
+    "Hehe, that\ntickles! 🐻",
+)
 
 class DownBubbleShape(
     private val cornerRadius: Dp = Dimens12,
