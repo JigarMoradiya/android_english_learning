@@ -1,6 +1,18 @@
 package com.example.myapplication.main.common
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.theme.AppDimens.Dimens12
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import com.example.myapplication.ui.theme.AppDimens
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.ui.theme.PrimaryGreen
 import com.example.myapplication.utils.extensions.scaled
 
 @Composable
@@ -32,12 +43,24 @@ fun FeedbackText(
     ) {
 
         title?.let {
+            // Soft green/coral badge that pops in each time a new answer is checked.
+            val pop = remember { Animatable(1f) }
+            LaunchedEffect(title, isVisible) {
+                if (isVisible) {
+                    pop.snapTo(0.6f)
+                    pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 500f))
+                }
+            }
+            val tint = if (isSuccess) PlayPalette.Green else PlayPalette.Coral
             Text(
                 text = title,
-                color = if (isSuccess) PrimaryGreen else Color.Red,
-                style = MaterialTheme.typography.titleSmall.scaled(),
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.alpha(if (isVisible) 1f else 0f)
+                color = if (isSuccess) Color(0xFF23984C) else Color(0xFFD94A3D),
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                modifier = Modifier
+                    .alpha(if (isVisible) 1f else 0f)
+                    .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                    .background(tint.copy(alpha = 0.14f), RoundedCornerShape(50))
+                    .padding(horizontal = Dimens12, vertical = 2.dp)
             )
         }
 

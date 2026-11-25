@@ -873,7 +873,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             .clickable(interactionSource = interactionSource, indication = null) {
                 audioVm.play(wotd.word)
             }
-            .padding(horizontal = Dimens12, vertical = Dimens4),
+            .padding(horizontal = Dimens12, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
@@ -886,7 +886,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             Text(text = "⭐", style = MindMingleTitleStyle.scaled())
         }
         // Baloo carries tall built-in line spacing; trim it so the two rows sit snug.
-        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
             Text(
                 text = "Word of the Day ✨",
                 style = MindMingleTaglineStyle.scaled().trimmed(),
