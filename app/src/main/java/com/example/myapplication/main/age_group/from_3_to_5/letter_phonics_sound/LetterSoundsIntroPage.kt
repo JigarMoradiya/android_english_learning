@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.min
 import androidx.navigation.NavController
+import com.example.myapplication.utils.FeatureFlags
 import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
@@ -137,7 +138,7 @@ fun LetterSoundsIntroPage(navController: NavController) {
                         }
 
                         // Printable worksheets for this level.
-                        Row(
+                        if (FeatureFlags.WORKSHEETS) Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(Dimens8),
                             modifier = Modifier
