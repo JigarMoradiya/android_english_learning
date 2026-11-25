@@ -259,6 +259,9 @@ fun AppNavGraph(
         composable(RouteNavigation.Settings.route) {
             com.example.myapplication.main.settings.SettingsScreen(navController)
         }
+        composable(RouteNavigation.StickerBook.route) {
+            com.example.myapplication.main.rewards.StickerBookPage(navController)
+        }
         composable(RouteNavigation.AccessPlan.route) {
             com.example.myapplication.main.settings.AccessPlanScreen(navController)
         }

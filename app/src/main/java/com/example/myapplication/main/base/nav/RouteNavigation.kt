@@ -5,6 +5,7 @@ sealed class RouteNavigation(val route: String) {
     object Onboarding : RouteNavigation("Onboarding")   // first-launch tutorial
     object AgeCategories : RouteNavigation("AgeCategories")
     object Settings : RouteNavigation("Settings")
+    object StickerBook : RouteNavigation("StickerBook")   // stickers earned by finishing activities
     object ParentProgress : RouteNavigation("ParentProgress")
     object SentenceProgress : RouteNavigation("SentenceProgress")   // Age 6-8 progress (item 5.3)
     object GrammarDrillAgreement : RouteNavigation("GrammarDrillAgreement")   // 2.2a

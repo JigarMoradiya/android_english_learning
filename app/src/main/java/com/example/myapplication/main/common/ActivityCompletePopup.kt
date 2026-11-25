@@ -1,5 +1,8 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.CircleShape
+import com.example.myapplication.data.rewards.StickerBook
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -185,6 +188,13 @@ fun ActivityCompletePopup(
         }
     }
 
+    // Finishing an activity earns a sticker for the sticker book (shown in the header).
+    val context = LocalContext.current
+    var newSticker by remember { mutableStateOf<StickerBook.Sticker?>(null) }
+    LaunchedEffect(Unit) {
+        if (!isPreview && stars >= 1) newSticker = StickerBook.awardNext(context)
+    }
+
     // Mascot pops in after the card: jumps for joy on a good result, sways otherwise.
     val mascotIn = remember { Animatable(if (isPreview) 1f else 0f) }
     LaunchedEffect(Unit) {
@@ -266,11 +276,16 @@ fun ActivityCompletePopup(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Dimens6)
                 ) {
-                    Text(
-                        "🏆",
-                        style = MaterialTheme.typography.displayLarge.scaled(),
-                        modifier = Modifier.graphicsLayer { translationY = -mascotBeat * 4.dp.toPx() }
-                    )
+                    val sticker = newSticker
+                    if (sticker != null) {
+                        NewStickerBadge(sticker, bobDp = { -mascotBeat * 4f })
+                    } else {
+                        Text(
+                            "🏆",
+                            style = MaterialTheme.typography.displayLarge.scaled(),
+                            modifier = Modifier.graphicsLayer { translationY = -mascotBeat * 4.dp.toPx() }
+                        )
+                    }
                     Text(
                         text = feedbackText,
                         style = MaterialTheme.typography.titleLarge.scaled().copy(
@@ -393,6 +408,46 @@ fun ActivityCompletePopup(
         }
 
         if (!isPreview && isGoodResult) ConfettiRainEffect()
+    }
+}
+
+/** The sticker just won: white disc with a gold ring and a "New sticker!" tag. */
+@Composable
+private fun NewStickerBadge(sticker: StickerBook.Sticker, bobDp: () -> Float) {
+    val pop = remember { Animatable(0f) }
+    LaunchedEffect(sticker) {
+        delay(250)
+        pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
+    }
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier = Modifier.graphicsLayer {
+            translationY = bobDp().dp.toPx()
+            scaleX = pop.value
+            scaleY = pop.value
+            rotationZ = (1f - pop.value) * 30f
+        }
+    ) {
+        Image(
+            painter = painterResource(sticker.image),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .padding(bottom = 8.dp)
+                .size(64.dp.scaled())
+                .shadow(6.dp, CircleShape)
+                .background(Color.White, CircleShape)
+                .border(4.dp, PlayPalette.Sun, CircleShape)
+                .padding(8.dp)
+        )
+        Text(
+            text = "New sticker!",
+            style = MaterialTheme.typography.labelSmall.scaled().baloo(),
+            color = Color.White,
+            modifier = Modifier
+                .background(PlayPalette.Coral, RoundedCornerShape(50))
+                .padding(horizontal = 8.dp, vertical = 1.dp)
+        )
     }
 }
 

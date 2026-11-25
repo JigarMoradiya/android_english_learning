@@ -234,6 +234,10 @@ fun MainLearningAgesCategoriesScreen(
                 onSettingsClick = {
                     AudioPlayerManager.playSoundMenuClick()
                     navController.navigate(RouteNavigation.Settings.route)
+                },
+                onStickersClick = {
+                    AudioPlayerManager.playSoundMenuClick()
+                    navController.navigate(RouteNavigation.StickerBook.route)
                 }
             )
 
@@ -493,7 +497,7 @@ fun MainLearningAgesCategoriesScreen(
 // ── Top Bar ───────────────────────────────────────────────────────────────────
 
 @Composable
-private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit) {
+private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit, onStickersClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -528,14 +532,24 @@ private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit) {
             onClick = onParentClick
         )
 
-        // Right: Settings pill
-        CandyPill(
-            text = "Settings",
-            icon = R.drawable.ic_settings_gear,
-            type = ButtonType.GREEN,
-            modifier = Modifier.align(Alignment.CenterEnd),
-            onClick = onSettingsClick
-        )
+        // Right: sticker book + Settings pills
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens8),
+            modifier = Modifier.align(Alignment.CenterEnd)
+        ) {
+            CandyPill(
+                text = "Stickers",
+                icon = R.drawable.ic_sparkles,
+                type = ButtonType.ORANGE,
+                onClick = onStickersClick
+            )
+            CandyPill(
+                text = "Settings",
+                icon = R.drawable.ic_settings_gear,
+                type = ButtonType.GREEN,
+                onClick = onSettingsClick
+            )
+        }
     }
 }
 
