@@ -116,7 +116,8 @@ fun LetterSpeedGamePage(
         }
     }
     // An answer: right = the red car pops up with the letter; wrong = the train wiggles.
-    // Either way the train then speeds off to the right.
+    // Either way the train then speeds off to the right. It leaves early enough that its whole
+    // sound (about 2.2 s) finishes before the next question starts, 3 s after the tap.
     LaunchedEffect(uiState.selectedAnswer) {
         if (uiState.selectedAnswer == null) return@LaunchedEffect
         if (uiState.isAnswerCorrect) {
@@ -124,7 +125,6 @@ fun LetterSpeedGamePage(
             delay(450)
         } else {
             shake.animateTo(1f, tween(500))
-            delay(250)
         }
         AudioPlayerManager.playSoundTrainOut()
         coroutineScope {
