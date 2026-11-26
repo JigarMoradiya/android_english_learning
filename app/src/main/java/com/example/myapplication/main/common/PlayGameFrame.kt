@@ -75,12 +75,18 @@ fun PlayGameFrame(
             PlayTheme.TRAIN -> R.string.next_train_in
             PlayTheme.ROCKET -> R.string.next_rocket_in
             PlayTheme.SUBMARINE -> R.string.next_sub_in
+            PlayTheme.BUS -> R.string.next_bus_in
+            PlayTheme.PARACHUTE -> R.string.next_parachute_in
+            PlayTheme.BOAT -> R.string.next_boat_in
         }
     ),
     lives: Int,
     onExit: () -> Unit,
     optionCount: Int,
     vehicleScale: Float = 1f,
+    // For games that let the child try again: changes on every wrong tap, so the vehicle wiggles
+    // without leaving
+    wrongTick: Int = 0,
     question: (@Composable BoxScope.() -> Unit)? = null,
     options: @Composable RowScope.(width: Dp, height: Dp) -> Unit
 ) {
@@ -111,6 +117,12 @@ fun PlayGameFrame(
             launch { vehicleX.animateTo(1.4f, tween(1200, easing = FastOutLinearInEasing)) }
         }
     }
+    LaunchedEffect(wrongTick) {
+        if (wrongTick > 0 && !answered) {
+            shake.snapTo(0f)
+            shake.animateTo(1f, tween(500))
+        }
+    }
     DisposableEffect(Unit) {
         onDispose { AudioPlayerManager.stopSoundTrain() }
     }
@@ -129,18 +141,20 @@ fun PlayGameFrame(
             val w = maxWidth
             val h = maxHeight
 
+            val split = theme.isSplit()
             if (question != null) {
-                val slotW = w * 0.52f
-                // A fixed slot centred on the vehicle; the card inside only takes the width it needs
+                val slotW = if (split) w * 0.46f else w * 0.52f
+                val centre = if (split) 0.26f else theme.restCenter()
+                // A fixed slot; the card inside only takes the width it needs
                 Box(
                     modifier = Modifier
-                        .offset(x = w * theme.restCenter() - slotW / 2, y = h * 0.15f)
+                        .offset(x = w * centre - slotW / 2, y = h * (if (split) 0.2f else 0.15f))
                         .width(slotW),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Box(
                         modifier = Modifier
-                            .heightIn(max = h * (if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
+                            .heightIn(max = h * (if (split) 0.36f else if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
                             .shadow(8.dp, RoundedCornerShape(20.dp))
                             .background(Color(0xFFFFF8E8), RoundedCornerShape(20.dp))
                             .border(3.dp, Color(0xFFE9B949), RoundedCornerShape(20.dp))
@@ -152,13 +166,15 @@ fun PlayGameFrame(
             }
 
             val n = optionCount.coerceAtLeast(1)
-            val tileW = minOf(w * (0.82f / (n + 0.2f * (n - 1))), w * 0.22f)
+            // Split screen: the answers sit in the left half under the question
+            val rowW = if (split) w * 0.5f else w * 0.82f
+            val tileW = minOf(rowW * 0.96f / (n + 0.2f * (n - 1)), w * 0.22f)
             val tileH = h * 0.15f
             Row(
                 horizontalArrangement = Arrangement.spacedBy(tileW * 0.2f, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
+                    .then(if (split) Modifier.align(Alignment.BottomStart).width(w * 0.52f) else Modifier.align(Alignment.BottomCenter))
                     .padding(bottom = h * 0.07f)
             ) {
                 options(tileW, tileH)

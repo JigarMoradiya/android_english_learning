@@ -58,6 +58,12 @@
     <string name="next_catch_in">Next catch in</string>
     <string name="catch_the_word">Catch the right word!</string>
     <string name="next_rocket_in">Next rocket in</string>
+    <string name="find_the_opposite">Find the opposite!</string>
+    <string name="what_is_this_called">What is this called?</string>
+    <string name="what_are_these_called">What are these called?</string>
+    <string name="next_bus_in">Next bus in</string>
+    <string name="next_parachute_in">Next parachute in</string>
+    <string name="next_boat_in">Next boat in</string>
     <string name="next_sub_in">Next sub in</string>
     <string name="drag_word_to_connect_letters"><![CDATA[Drag each word to its <font color="#5C6BC0"><b>matching image</b></font> below]]></string>
     <string name="drag_word_to_connect_plural"><![CDATA[Drag each word to its <font color="#5C6BC0"><b>plural word</b></font> below]]></string>

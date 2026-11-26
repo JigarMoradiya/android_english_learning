@@ -190,7 +190,7 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
     }
 }
 
-private fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
+internal fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
     // One crisp white cumulus: bumpy top, flat rounded base, a single gentle blue-grey shade
     // fading in along the bottom (clipped to the cloud, so it can never look like a 2nd cloud).
     val shape = Path().apply {
@@ -211,7 +211,7 @@ private fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
     }
 }
 
-private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, color: Color) {
+internal fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, color: Color) {
     val freq = (2 * PI * waves / size.width).toFloat()
     val path = Path().apply {
         moveTo(0f, horizon + 4f)

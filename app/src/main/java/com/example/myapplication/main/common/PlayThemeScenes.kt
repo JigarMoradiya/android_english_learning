@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -45,10 +46,17 @@ import kotlin.math.sin
 // match it) and works the same way: a vehicle runs in for each question, the right answer rides
 // on it, and it runs out again. Same as iOS PlayThemeScenes.swift.
 
-enum class PlayTheme { TRAIN, ROCKET, SUBMARINE }
+enum class PlayTheme { TRAIN, ROCKET, SUBMARINE, BUS, PARACHUTE, BOAT }
 
 /** Where the vehicle rests, as a fraction of the screen width. */
-fun PlayTheme.restCenter(): Float = if (this == PlayTheme.TRAIN) PLAY_TRAIN_REST_CENTER else 0.5f
+fun PlayTheme.restCenter(): Float = when (this) {
+    PlayTheme.TRAIN -> PLAY_TRAIN_REST_CENTER
+    PlayTheme.PARACHUTE -> 0.74f // lives in the right half; the question and answers take the left
+    else -> 0.5f
+}
+
+/** Themes whose vehicle moves up and down, so the screen is split: question left, vehicle right. */
+fun PlayTheme.isSplit(): Boolean = this == PlayTheme.PARACHUTE
 
 /** Dispatches to the scene for [theme]. [scale] shrinks the vehicle when a game needs room above it. */
 @Composable
@@ -63,8 +71,7 @@ fun PlayThemeScene(
 ) {
     when (theme) {
         PlayTheme.TRAIN -> PlayTrainScene(xFraction, cargo, cargoPop, shake, modifier, scale)
-        PlayTheme.ROCKET -> VehicleScene(PlayTheme.ROCKET, xFraction, cargo, cargoPop, shake, modifier, scale)
-        PlayTheme.SUBMARINE -> VehicleScene(PlayTheme.SUBMARINE, xFraction, cargo, cargoPop, shake, modifier, scale)
+        else -> VehicleScene(theme, xFraction, cargo, cargoPop, shake, modifier, scale)
     }
 }
 
@@ -77,7 +84,15 @@ internal fun rememberSceneTime(): State<Float> {
 
 internal fun hash(i: Int): Float = (((i * 7919 + 13) * 104729) and 0xFFFF) / 65535f
 
-// Plaque (where the answer shows) as fractions of the vehicle box
+// Plaque (where the answer shows) as fractions of the vehicle box: x, y, width, height
+private fun plaque(theme: PlayTheme): FloatArray = when (theme) {
+    PlayTheme.SUBMARINE -> floatArrayOf(0.3f, 0.33f, 0.4f, 0.44f)
+    PlayTheme.BUS -> floatArrayOf(0.28f, 0.5f, 0.44f, 0.3f)
+    PlayTheme.PARACHUTE -> floatArrayOf(0.22f, 0.17f, 0.56f, 0.26f)
+    PlayTheme.BOAT -> floatArrayOf(0.31f, 0.3f, 0.38f, 0.27f)
+    else -> floatArrayOf(0.3f, 0.28f, 0.4f, 0.44f) // rocket
+}
+
 private const val PLAQUE_X = 0.3f
 private const val PLAQUE_Y = 0.28f
 private const val PLAQUE_W = 0.4f
@@ -98,32 +113,85 @@ private fun VehicleScene(
         val w = maxWidth
         val h = maxHeight
         Canvas(Modifier.fillMaxSize()) {
-            if (theme == PlayTheme.ROCKET) drawSpaceBackdrop(time) else drawSeaBackdrop(time)
+            when (theme) {
+                PlayTheme.ROCKET -> drawSpaceBackdrop(time)
+                PlayTheme.BUS -> drawRoadBackdrop(time)
+                PlayTheme.PARACHUTE -> drawSkyBackdrop(time)
+                PlayTheme.BOAT -> drawHarborBackdrop(time)
+                else -> drawSeaBackdrop(time)
+            }
         }
 
-        val vw = w * 0.5f * scale
-        val vh = h * 0.34f * scale
+        // Size of the vehicle box, and where it sits: ground vehicles stand on their surface
+        val (vw, vh) = when (theme) {
+            PlayTheme.BUS -> (w * 0.5f * scale) to (h * 0.42f * scale)
+            PlayTheme.PARACHUTE -> (h * 0.62f * scale) to (h * 0.62f * scale)
+            PlayTheme.BOAT -> (w * 0.4f * scale) to (h * 0.46f * scale)
+            else -> (w * 0.5f * scale) to (h * 0.34f * scale)
+        }
         val shakeDp = (sin(shake * PI * 7).toFloat() * (1f - shake) * 8f).dp
-        // Rockets buzz while flying, submarines drift up and down
         val moving = minOf(1f, abs(xFraction) * 4f)
-        val bob = if (theme == PlayTheme.ROCKET) (sin(time * 60f) * 1.2f * moving).dp else (sin(time * 1.6f) * 5f).dp
-        // A smaller vehicle sits lower, leaving room above it for a question card
-        val centerY = (if (theme == PlayTheme.ROCKET) 0.52f else 0.5f) + (1f - scale) * 0.25f
+        val bob = when (theme) {
+            PlayTheme.ROCKET -> (sin(time * 60f) * 1.2f * moving).dp
+            PlayTheme.BUS -> (sin(xFraction * 90f) * 1.4f * moving).dp
+            PlayTheme.PARACHUTE -> (sin(time * 1.4f) * 6f).dp
+            PlayTheme.BOAT -> (sin(time * 2f) * 4f).dp
+            else -> (sin(time * 1.6f) * 5f).dp
+        }
+        val top = when (theme) {
+            PlayTheme.BUS -> h * 0.77f - vh
+            PlayTheme.BOAT -> h * 0.80f - vh
+            PlayTheme.PARACHUTE -> h * 0.58f - vh / 2
+            PlayTheme.ROCKET -> h * (0.52f + (1f - scale) * 0.25f) - vh / 2
+            else -> h * (0.5f + (1f - scale) * 0.25f) - vh / 2
+        }
+        val pl = plaque(theme)
+        // Each vehicle arrives and leaves the way it really would: the parachute rises in and floats
+        // up and away, the rocket blasts off nose-up, the submarine dives; the rest go along a line
+        val exit = maxOf(xFraction, 0f)
+        val dx = when (theme) {
+            PlayTheme.PARACHUTE -> exit * 0.1f
+            PlayTheme.ROCKET -> if (xFraction > 0f) xFraction * 0.7f else xFraction
+            PlayTheme.SUBMARINE -> if (xFraction > 0f) xFraction * 0.9f else xFraction
+            else -> xFraction
+        }
+        val dy = when (theme) {
+            PlayTheme.PARACHUTE -> -xFraction * (if (xFraction > 0f) 0.7f else 0.9f)
+            PlayTheme.ROCKET -> -exit * 0.9f
+            PlayTheme.SUBMARINE -> exit * 0.5f
+            else -> 0f
+        }
+        val tilt = when (theme) {
+            PlayTheme.ROCKET -> -35f * minOf(1f, exit * 3f)
+            PlayTheme.SUBMARINE -> 15f * minOf(1f, exit * 3f)
+            PlayTheme.PARACHUTE -> sin(time * 1.7f) * 4f // sways under the canopy
+            else -> 0f
+        }
         Box(
             Modifier
-                .offset(x = w * 0.5f - vw / 2 + w * xFraction + shakeDp, y = h * centerY - vh / 2 + bob)
+                .offset(x = w * theme.restCenter() - vw / 2 + w * dx + shakeDp, y = top + h * dy + bob)
+                .graphicsLayer {
+                    rotationZ = tilt
+                    // A parachute swings from its canopy, everything else turns about its centre
+                    transformOrigin = if (theme == PlayTheme.PARACHUTE) TransformOrigin(0.5f, 0.1f) else TransformOrigin.Center
+                }
                 .size(vw, vh)
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                if (theme == PlayTheme.ROCKET) drawRocket(time, moving, cargo != null)
-                else drawSubmarine(time, cargo != null)
+                when (theme) {
+                    PlayTheme.ROCKET -> drawRocket(time, moving, cargo != null)
+                    PlayTheme.BUS -> drawBus(xFraction * 900f, cargo != null)
+                    PlayTheme.PARACHUTE -> drawParachute(time, cargo != null)
+                    PlayTheme.BOAT -> drawBoat(time, cargo != null)
+                    else -> drawSubmarine(time, cargo != null)
+                }
             }
             if (cargo != null) {
                 Box(
                     Modifier
                         .align(Alignment.TopStart)
-                        .offset(x = vw * PLAQUE_X, y = vh * (PLAQUE_Y + if (theme == PlayTheme.SUBMARINE) 0.05f else 0f))
-                        .size(vw * PLAQUE_W, vh * PLAQUE_H)
+                        .offset(x = vw * pl[0], y = vh * pl[1])
+                        .size(vw * pl[2], vh * pl[3])
                         .graphicsLayer {
                             scaleX = cargoPop
                             scaleY = cargoPop
@@ -132,10 +200,10 @@ private fun VehicleScene(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    val lenF = if (cargo.length <= 2) 1f else (2.4f / cargo.length).coerceAtLeast(0.3f)
+                    val lenF = if (cargo.length <= 3) 1f else (3.2f / cargo.length).coerceAtLeast(0.4f)
                     Text(
                         text = cargo,
-                        style = TextStyle(fontSize = (vh.value * PLAQUE_H * 0.8f * lenF).sp, color = PlayPalette.Ink).baloo(),
+                        style = TextStyle(fontSize = (vh.value * pl[3] * 0.8f * lenF).sp, color = PlayPalette.Ink).baloo(),
                         softWrap = false,
                         overflow = TextOverflow.Visible,
                         modifier = Modifier.wrapContentSize(unbounded = true)
@@ -374,7 +442,7 @@ private fun DrawScope.drawSubmarine(time: Float, hasCargo: Boolean) {
     drawCircle(Color(0xFFFFF4B0), h * 0.025f, Offset(w * 0.965f, cy))
     // Answer window on the hull
     val px = w * PLAQUE_X
-    val py = h * PLAQUE_Y + h * 0.05f
+    val py = h * 0.33f
     val pw = w * PLAQUE_W
     val ph = h * PLAQUE_H
     drawRoundRect(Color(0xFF7B8499), Offset(px - h * 0.03f, py - h * 0.03f), Size(pw + h * 0.06f, ph + h * 0.06f), CornerRadius(h * 0.13f))
@@ -392,4 +460,281 @@ private fun DrawScope.drawSubmarine(time: Float, hasCargo: Boolean) {
 fun PlaySeaBackdrop(modifier: Modifier = Modifier) {
     val time by rememberSceneTime()
     Canvas(modifier.fillMaxSize()) { drawSeaBackdrop(time) }
+}
+
+
+// ---------------------------------------------------------------- road (school bus)
+
+private fun DrawScope.drawRoadBackdrop(time: Float) {
+    val w = size.width
+    val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF8ED0FF), Color(0xFFFFEBC9)), 0f, h * 0.55f), size = Size(w, h * 0.56f))
+    val sun = Offset(w * 0.82f, h * 0.2f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x66FFF3B0), Color.Transparent), sun, h * 0.3f), h * 0.3f, sun)
+    drawCircle(Color(0xFFFFE27A), h * 0.075f, sun)
+    val span = w + h * 0.8f
+    fun cx(base: Float) = ((base * span + (time / 100f) * span) % span) - h * 0.4f
+    cloud(cx(0.1f), h * 0.18f, h * 0.07f)
+    cloud(cx(0.55f), h * 0.1f, h * 0.055f)
+    // Skyline of simple buildings
+    var x = 0f
+    var i = 0
+    while (x < w) {
+        val bw = h * (0.1f + hash(i) * 0.08f)
+        val bh = h * (0.14f + hash(i + 40) * 0.22f)
+        val tone = if (i % 2 == 0) Color(0xFFB9B4E3) else Color(0xFFA6C4EA)
+        drawRoundRect(tone, Offset(x, h * 0.58f - bh), Size(bw, bh), CornerRadius(h * 0.01f))
+        var wy = h * 0.58f - bh + h * 0.025f
+        while (wy < h * 0.56f) {
+            var wx = x + bw * 0.15f
+            while (wx < x + bw * 0.8f) {
+                drawRect(Color(0x66FFFFFF), Offset(wx, wy), Size(bw * 0.14f, h * 0.018f))
+                wx += bw * 0.26f
+            }
+            wy += h * 0.05f
+        }
+        x += bw + h * 0.008f
+        i++
+    }
+    // Grass verge, kerb, road with dashed centre line
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF8ED45A), Color(0xFF63B040)), h * 0.58f, h * 0.66f), Offset(0f, h * 0.58f), Size(w, h * 0.09f))
+    drawRect(Color(0xFFD9D6CF), Offset(0f, h * 0.665f), Size(w, h * 0.02f))
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF6B7280), Color(0xFF4B5563)), h * 0.685f, h), Offset(0f, h * 0.685f), Size(w, h * 0.315f))
+    var dx = 0f
+    while (dx < w) {
+        drawRoundRect(Color(0xFFFFE27A), Offset(dx, h * 0.84f), Size(h * 0.11f, h * 0.016f), CornerRadius(h * 0.008f))
+        dx += h * 0.22f
+    }
+    // Lamp posts
+    for (k in 0 until 3) {
+        val lx = w * (0.18f + 0.34f * k)
+        drawRect(Color(0xFF4B5563), Offset(lx, h * 0.42f), Size(h * 0.012f, h * 0.25f))
+        drawRoundRect(Color(0xFFFFD84D), Offset(lx - h * 0.02f, h * 0.41f), Size(h * 0.05f, h * 0.02f), CornerRadius(h * 0.01f))
+    }
+}
+
+private fun DrawScope.drawBus(wheelDeg: Float, hasCargo: Boolean) {
+    val w = size.width
+    val h = size.height
+    val yellow = Color(0xFFFFC72C)
+    val yellowDark = Color(0xFFE59E0F)
+    val dark = Color(0xFF2B3440)
+    // Shadow on the road
+    drawOval(Color(0x33000000), Offset(w * 0.05f, h * 0.88f), Size(w * 0.9f, h * 0.1f))
+    // Body
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFDA5C), yellow, yellowDark), h * 0.08f, h * 0.84f), Offset(w * 0.03f, h * 0.08f), Size(w * 0.94f, h * 0.74f), CornerRadius(h * 0.1f))
+    // Black rub-rail stripes
+    drawRect(dark, Offset(w * 0.03f, h * 0.46f), Size(w * 0.94f, h * 0.025f))
+    drawRect(dark, Offset(w * 0.03f, h * 0.78f), Size(w * 0.94f, h * 0.025f))
+    // Window row and windscreen
+    var wx = w * 0.07f
+    for (k in 0 until 5) {
+        drawRoundRect(dark, Offset(wx, h * 0.14f), Size(w * 0.125f, h * 0.27f), CornerRadius(h * 0.03f))
+        drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFC9ECFF), Color(0xFF6FBDF0)), h * 0.15f, h * 0.4f), Offset(wx + w * 0.008f, h * 0.15f), Size(w * 0.109f, h * 0.25f), CornerRadius(h * 0.025f))
+        wx += w * 0.14f
+    }
+    drawRoundRect(dark, Offset(w * 0.78f, h * 0.14f), Size(w * 0.16f, h * 0.31f), CornerRadius(h * 0.04f))
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFC9ECFF), Color(0xFF6FBDF0)), h * 0.15f, h * 0.44f), Offset(w * 0.788f, h * 0.15f), Size(w * 0.144f, h * 0.29f), CornerRadius(h * 0.035f))
+    // Answer panel on the side
+    val px = w * 0.28f
+    val py = h * 0.5f
+    val pw = w * 0.44f
+    val ph = h * 0.3f
+    drawRoundRect(dark, Offset(px - h * 0.02f, py - h * 0.02f), Size(pw + h * 0.04f, ph + h * 0.04f), CornerRadius(h * 0.06f))
+    drawRoundRect(if (hasCargo) Color(0xFFFFFBEF) else Color(0xFFFFF1B8), Offset(px, py), Size(pw, ph), CornerRadius(h * 0.05f))
+    // Lights and bumpers
+    drawCircle(Color(0xFFFFF4B0), h * 0.04f, Offset(w * 0.955f, h * 0.6f))
+    drawRoundRect(Color(0xFFE5484D), Offset(w * 0.05f, h * 0.05f), Size(w * 0.05f, h * 0.035f), CornerRadius(h * 0.015f))
+    drawRoundRect(Color(0xFFE5484D), Offset(w * 0.9f, h * 0.05f), Size(w * 0.05f, h * 0.035f), CornerRadius(h * 0.015f))
+    drawRoundRect(dark, Offset(w * 0.0f, h * 0.72f), Size(w * 0.07f, h * 0.06f), CornerRadius(h * 0.02f))
+    drawRoundRect(dark, Offset(w * 0.93f, h * 0.72f), Size(w * 0.07f, h * 0.06f), CornerRadius(h * 0.02f))
+    // Wheels
+    for (cx in listOf(w * 0.22f, w * 0.76f)) {
+        val c = Offset(cx, h * 0.82f)
+        val r = h * 0.14f
+        drawCircle(Color(0xFF1B2028), r, c)
+        drawCircle(Color(0xFFB7BCC6), r * 0.55f, c)
+        rotate(wheelDeg, c) {
+            for (k in 0 until 4) rotate(k * 90f, c) { drawLine(Color(0xFF7B8499), c, Offset(c.x, c.y - r * 0.5f), r * 0.12f) }
+        }
+        drawCircle(Color(0xFF59607A), r * 0.16f, c)
+    }
+}
+
+// ---------------------------------------------------------------- sky (parachute)
+
+private fun DrawScope.drawSkyBackdrop(time: Float) {
+    val w = size.width
+    val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF66BDF5), Color(0xFFCDEBFF), Color(0xFFFFEFD2)), 0f, h))
+    val sun = Offset(w * 0.14f, h * 0.2f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.34f), h * 0.34f, sun)
+    drawCircle(Color(0xFFFFE27A), h * 0.075f, sun)
+    val span = w + h * 0.9f
+    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
+    cloud(cx(0.05f, 1f), h * 0.22f, h * 0.075f)
+    cloud(cx(0.4f, 0.7f), h * 0.12f, h * 0.06f)
+    cloud(cx(0.72f, 0.9f), h * 0.36f, h * 0.07f)
+    // Birds
+    for (b in 0 until 3) {
+        val bx = ((hash(b * 9) + time * 0.012f * (1 + b * 0.2f)) % 1.2f - 0.1f) * w
+        val by = h * (0.16f + 0.08f * b) + sin(time * 2f + b) * h * 0.01f
+        val flap = sin(time * 8f + b) * h * 0.012f
+        drawPath(Path().apply {
+            moveTo(bx - h * 0.025f, by + flap); quadraticBezierTo(bx - h * 0.01f, by - h * 0.012f, bx, by)
+            quadraticBezierTo(bx + h * 0.01f, by - h * 0.012f, bx + h * 0.025f, by + flap)
+        }, Color(0xFF3B4A6B), style = Stroke(h * 0.006f, cap = StrokeCap.Round))
+    }
+    // Rolling hills and a village at the bottom
+    hills(h * 0.8f, h * 0.8f, h * 0.2f, 1.2f, 0.6f, Color(0xFF9ED98B))
+    hills(h * 0.85f, h * 0.88f, h * 0.16f, 1.9f, 2.0f, Color(0xFF6CC067))
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF6CC067), Color(0xFF4FA24F)), h * 0.9f, h), Offset(0f, h * 0.9f), Size(w, h * 0.1f))
+    for ((fx, col) in listOf(0.12f to Color(0xFFE5484D), 0.34f to Color(0xFFFFB23F), 0.62f to Color(0xFF7C6CF0), 0.86f to Color(0xFF2FA3E6))) {
+        val hx = w * fx
+        val hy = h * 0.92f
+        drawRect(col, Offset(hx - h * 0.03f, hy - h * 0.035f), Size(h * 0.06f, h * 0.035f))
+        drawPath(Path().apply { moveTo(hx - h * 0.04f, hy - h * 0.035f); lineTo(hx, hy - h * 0.075f); lineTo(hx + h * 0.04f, hy - h * 0.035f); close() }, Color(0xFF9B5A3A))
+    }
+}
+
+private fun DrawScope.drawParachute(time: Float, hasCargo: Boolean) {
+    val w = size.width
+    val h = size.height
+    // Canopy: the top half of an ellipse with a scalloped lower edge (six scallops, one per panel)
+    val baseY = h * 0.5f
+    val edgeX = List(7) { w * (0.96f - 0.92f * it / 6f) } // right to left
+    val canopy = Path().apply {
+        moveTo(w * 0.04f, baseY)
+        arcTo(androidx.compose.ui.geometry.Rect(Offset(w * 0.04f, h * 0.02f), Size(w * 0.92f, h * 0.96f)), 180f, 180f, false)
+        for (i in 0 until 6) {
+            quadraticBezierTo((edgeX[i] + edgeX[i + 1]) / 2f, baseY - h * 0.055f, edgeX[i + 1], baseY)
+        }
+        close()
+    }
+    // Suspension lines from every seam down to the harness (drawn first, so the canopy overlaps them)
+    val risersTop = Offset(w * 0.5f, h * 0.66f)
+    val line = Color(0xFF6B7280)
+    for (x in edgeX) drawLine(line, Offset(x, baseY), risersTop, h * 0.006f)
+    drawLine(line, risersTop, Offset(w * 0.5f - h * 0.035f, h * 0.78f), h * 0.008f)
+    drawLine(line, risersTop, Offset(w * 0.5f + h * 0.035f, h * 0.78f), h * 0.008f)
+    // The kid hanging in the harness
+    val kx = w * 0.5f
+    val skin = Color(0xFFFFD2A6)
+    drawRoundRect(Color(0xFF3B4A6B), Offset(kx - h * 0.034f, h * 0.9f), Size(h * 0.027f, h * 0.075f), CornerRadius(h * 0.012f))
+    drawRoundRect(Color(0xFF3B4A6B), Offset(kx + h * 0.007f, h * 0.9f), Size(h * 0.027f, h * 0.075f), CornerRadius(h * 0.012f))
+    drawRoundRect(Color(0xFFE5484D), Offset(kx - h * 0.04f, h * 0.96f), Size(h * 0.036f, h * 0.025f), CornerRadius(h * 0.01f))
+    drawRoundRect(Color(0xFFE5484D), Offset(kx + h * 0.004f, h * 0.96f), Size(h * 0.036f, h * 0.025f), CornerRadius(h * 0.01f))
+    drawRoundRect(Color(0xFF2FA3E6), Offset(kx - h * 0.045f, h * 0.8f), Size(h * 0.09f, h * 0.11f), CornerRadius(h * 0.03f))
+    drawLine(skin, Offset(kx - h * 0.04f, h * 0.82f), Offset(kx - h * 0.07f, h * 0.68f), h * 0.022f, StrokeCap.Round)
+    drawLine(skin, Offset(kx + h * 0.04f, h * 0.82f), Offset(kx + h * 0.07f, h * 0.68f), h * 0.022f, StrokeCap.Round)
+    drawCircle(skin, h * 0.052f, Offset(kx, h * 0.755f))
+    drawArc(Color(0xFFFFC72C), 180f, 180f, true, Offset(kx - h * 0.058f, h * 0.693f), Size(h * 0.116f, h * 0.1f)) // helmet
+    drawCircle(Color(0xFF1B2B4B), h * 0.006f, Offset(kx - h * 0.02f, h * 0.762f))
+    drawCircle(Color(0xFF1B2B4B), h * 0.006f, Offset(kx + h * 0.02f, h * 0.762f))
+    drawArc(Color(0xFFB8454A), 20f, 140f, false, Offset(kx - h * 0.018f, h * 0.762f), Size(h * 0.036f, h * 0.022f), style = Stroke(h * 0.005f, cap = StrokeCap.Round))
+    // Panels: alternating red and white wedges meeting at the top, shaded round the dome
+    drawPath(canopy, Color.White)
+    clipPath(canopy) {
+        for (i in 0 until 6 step 2) {
+            val l = edgeX[i + 1]
+            val r = edgeX[i]
+            drawPath(Path().apply {
+                moveTo(w * 0.5f, -h * 0.08f); lineTo(l - (w * 0.5f - l) * 0.15f, baseY + h * 0.05f); lineTo(r + (r - w * 0.5f) * 0.15f, baseY + h * 0.05f); close()
+            }, Color(0xFFE5484D))
+        }
+        for (i in 1 until 6) {
+            drawLine(Color(0x33000000), Offset(w * 0.5f, h * 0.0f), Offset(edgeX[i] + (edgeX[i] - w * 0.5f) * 0.12f, baseY + h * 0.05f), h * 0.004f)
+        }
+        drawRect(Brush.horizontalGradient(listOf(Color(0x40000000), Color.Transparent, Color(0x33FFFFFF)), w * 0.04f, w * 0.96f), Offset.Zero, size)
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x33000000)), baseY - h * 0.15f, baseY), Offset(0f, baseY - h * 0.15f), Size(w, h * 0.2f))
+    }
+    drawPath(canopy, Color(0x55000000), style = Stroke(h * 0.006f))
+    // Answer banner across the canopy
+    val px = w * 0.22f
+    val py = h * 0.17f
+    val pw = w * 0.56f
+    val ph = h * 0.26f
+    drawRoundRect(Color(0xFFE9B949), Offset(px - h * 0.014f, py - h * 0.014f), Size(pw + h * 0.028f, ph + h * 0.028f), CornerRadius(h * 0.05f))
+    drawRoundRect(if (hasCargo) Color(0xFFFFFBEF) else Color(0xE6FFFFFF), Offset(px, py), Size(pw, ph), CornerRadius(h * 0.04f))
+}
+
+// ---------------------------------------------------------------- harbour (sailboat)
+
+private fun DrawScope.drawHarborBackdrop(time: Float) {
+    val w = size.width
+    val h = size.height
+    val horizon = h * 0.52f
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF5BB8F0), Color(0xFFD8F0FF)), 0f, horizon), size = Size(w, horizon + 2f))
+    val sun = Offset(w * 0.84f, h * 0.24f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.32f), h * 0.32f, sun)
+    drawCircle(Color(0xFFFFE27A), h * 0.08f, sun)
+    val span = w + h * 0.8f
+    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.4f
+    cloud(cx(0.08f, 1f), h * 0.2f, h * 0.07f)
+    cloud(cx(0.5f, 0.8f), h * 0.1f, h * 0.055f)
+    // Far shore with a lighthouse
+    hills(horizon, horizon, h * 0.1f, 1.6f, 0.9f, Color(0xFF8FC9A6))
+    val lx = w * 0.1f
+    drawRect(Color(0xFFFFFFFF), Offset(lx, horizon - h * 0.2f), Size(h * 0.05f, h * 0.2f))
+    for (k in 0 until 3) drawRect(Color(0xFFE5484D), Offset(lx, horizon - h * 0.19f + h * 0.065f * k), Size(h * 0.05f, h * 0.025f))
+    drawRect(Color(0xFF3B4A6B), Offset(lx - h * 0.008f, horizon - h * 0.23f), Size(h * 0.066f, h * 0.03f))
+    drawCircle(Color(0xFFFFE27A), h * 0.012f, Offset(lx + h * 0.025f, horizon - h * 0.215f))
+    // Sea with sparkling waves
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF3FB5E9), Color(0xFF1F7DC4), Color(0xFF0E4F96)), horizon, h), Offset(0f, horizon), Size(w, h - horizon))
+    for (band in 0 until 5) {
+        val y = horizon + h * (0.06f + 0.095f * band)
+        val amp = h * (0.008f + 0.004f * band)
+        val path = Path().apply {
+            moveTo(0f, y)
+            var x = 0f
+            while (x <= w + 8f) {
+                lineTo(x, y + sin(x / w * 2f * PI.toFloat() * (3f + band) + time * (1.2f + band * 0.2f)) * amp)
+                x += 8f
+            }
+        }
+        drawPath(path, Color.White.copy(alpha = 0.3f - band * 0.04f), style = Stroke(h * 0.006f, cap = StrokeCap.Round))
+    }
+    // Seagulls
+    for (b in 0 until 2) {
+        val bx = ((hash(b * 5 + 3) + time * 0.015f * (1 + b * 0.3f)) % 1.2f - 0.1f) * w
+        val by = h * (0.14f + 0.1f * b) + sin(time * 2f + b) * h * 0.01f
+        val flap = sin(time * 7f + b) * h * 0.012f
+        drawPath(Path().apply {
+            moveTo(bx - h * 0.03f, by + flap); quadraticBezierTo(bx - h * 0.012f, by - h * 0.014f, bx, by)
+            quadraticBezierTo(bx + h * 0.012f, by - h * 0.014f, bx + h * 0.03f, by + flap)
+        }, Color.White, style = Stroke(h * 0.007f, cap = StrokeCap.Round))
+    }
+}
+
+private fun DrawScope.drawBoat(time: Float, hasCargo: Boolean) {
+    val w = size.width
+    val h = size.height
+    val sway = sin(time * 2f) * 1.2f
+    rotate(sway, Offset(w * 0.5f, h * 0.9f)) {
+        val hullTop = h * 0.78f
+        // Mast and flag
+        drawLine(Color(0xFF6E4524), Offset(w * 0.5f, h * 0.02f), Offset(w * 0.5f, hullTop), h * 0.018f, StrokeCap.Round)
+        drawPath(Path().apply { moveTo(w * 0.5f, h * 0.02f); lineTo(w * 0.62f + sin(time * 5f) * h * 0.01f, h * 0.06f); lineTo(w * 0.5f, h * 0.1f); close() }, Color(0xFFE5484D))
+        // Main sail with the answer plaque, jib sail in front
+        drawPath(Path().apply { moveTo(w * 0.53f, h * 0.1f); quadraticBezierTo(w * 0.86f, h * 0.4f, w * 0.88f, hullTop - h * 0.03f); lineTo(w * 0.53f, hullTop - h * 0.03f); close() },
+            Brush.horizontalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFEAF3FB)), w * 0.53f, w * 0.88f))
+        drawPath(Path().apply { moveTo(w * 0.47f, h * 0.16f); quadraticBezierTo(w * 0.2f, h * 0.45f, w * 0.12f, hullTop - h * 0.03f); lineTo(w * 0.47f, hullTop - h * 0.03f); close() },
+            Brush.horizontalGradient(listOf(Color(0xFFFFE6A8), Color(0xFFFFFFFF)), w * 0.12f, w * 0.47f))
+        val px = w * 0.31f
+        val py = h * 0.3f
+        val pw = w * 0.38f
+        val ph = h * 0.27f
+        drawRoundRect(Color(0xFFE9B949), Offset(px - h * 0.015f, py - h * 0.015f), Size(pw + h * 0.03f, ph + h * 0.03f), CornerRadius(h * 0.05f))
+        drawRoundRect(if (hasCargo) Color(0xFFFFFBEF) else Color(0xCCFFFFFF), Offset(px, py), Size(pw, ph), CornerRadius(h * 0.04f))
+        // Hull
+        drawPath(Path().apply {
+            moveTo(w * 0.04f, hullTop); lineTo(w * 0.96f, hullTop)
+            quadraticBezierTo(w * 0.88f, h * 0.97f, w * 0.7f, h * 0.97f); lineTo(w * 0.28f, h * 0.97f)
+            quadraticBezierTo(w * 0.12f, h * 0.97f, w * 0.04f, hullTop); close()
+        }, Brush.verticalGradient(listOf(Color(0xFFFF6B5E), Color(0xFFC93A33)), hullTop, h * 0.97f))
+        drawRect(Color(0xFFFFFFFF), Offset(w * 0.05f, hullTop + h * 0.045f), Size(w * 0.9f, h * 0.025f))
+        for (k in 0 until 3) drawCircle(Color(0xFFFFFBEF), h * 0.022f, Offset(w * (0.3f + 0.2f * k), hullTop + h * 0.12f))
+    }
+    // Foam where the hull meets the water
+    drawOval(Color(0x66FFFFFF), Offset(w * 0.0f, h * 0.93f), Size(w * 1.0f, h * 0.07f))
 }

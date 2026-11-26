@@ -1,176 +1,103 @@
 package com.example.myapplication.main.age_group.from_5_to_7.listen_and_select_answer
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
-import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.age_group.from_5_to_7.listen_and_select_answer.view_model.ListenAndSelectWordViewModel
 import com.example.myapplication.main.common.ActivityCompletePopup
-import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.CountdownBadge
-import com.example.myapplication.main.common.FeedbackText
-import com.example.myapplication.main.common.InstructionBadge
-import com.example.myapplication.main.common.buttons.KidsActionButton
-import com.example.myapplication.main.common.buttons.KidsLabel
-import com.example.myapplication.main.common.buttons.KidsOptionButton
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.ui.theme.AppDimens.listenAndAnswerOptionsHeight
-import com.example.myapplication.ui.theme.AppDimens.listenAndAnswerOptionsWidth
-import com.example.myapplication.ui.theme.ButtonType
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayChoiceButton
+import com.example.myapplication.main.common.PlayChoiceState
+import com.example.myapplication.main.common.PlayGameFrame
+import com.example.myapplication.main.common.PlayTheme
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 
-
+// Listen and pick the word: a 5-round batch on the shared playable frame ([PlayGameFrame]), themed
+// as a sailboat on the sea. It is audio-first, so the prompt in the header replays the sound. A
+// wrong tap makes the boat rock and costs a heart, and the child tries again; the right word
+// appears on the sail and the boat sails off while the countdown shows.
 @Composable
 fun ListenAndSelectWordPage(
     navController: NavController,
     viewModel: ListenAndSelectWordViewModel = hiltViewModel()
 ) {
-
     val uiState = viewModel.uiState
 
+    // Count wrong taps (the child may retry), and keep hearts for the round
+    var wrongTick by remember { mutableIntStateOf(0) }
+    var lives by remember { mutableIntStateOf(3) }
+    LaunchedEffect(uiState.showError, uiState.selectedAnswer) {
+        if (uiState.showError && uiState.selectedAnswer != null) {
+            wrongTick++
+            lives = (lives - 1).coerceAtLeast(0)
+        }
+    }
+    LaunchedEffect(uiState.showBatchPopup) {
+        if (!uiState.showBatchPopup) lives = 3
+    }
+
+    fun shown(word: String) = word.replaceFirstChar { it.uppercase() }
+
     Box(modifier = Modifier.fillMaxSize()) {
-
-        KidsGradientBackground(gradient = KidsGradient.aquaGreen, shape = KidsFloatingShape.leaves)
-
-        Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BackButtonWithText(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.listen_and_select_answer),
-                    onBackClick = { navController.popBackStack() }
-                )
-                if (uiState.showSuccess) {
-                    KidsLabel("${uiState.questionIndex + 1}/${uiState.totalQuestions}")
-                    CountdownBadge(
-                        count = uiState.countdown,
-                        modifier = Modifier.padding(end = Dimens16)
+        PlayGameFrame(
+            theme = PlayTheme.BOAT,
+            vehicleScale = 0.8f,
+            questionKey = uiState.questionIndex,
+            answered = uiState.showSuccess,
+            isCorrect = uiState.showSuccess,
+            answerText = shown(uiState.currentWord),
+            promptText = stringResource(R.string.listen_tap_the_word_),
+            onPromptClick = { viewModel.speakWord() },
+            done = uiState.questionIndex + if (uiState.showSuccess) 1 else 0,
+            total = uiState.totalQuestions,
+            countdown = uiState.countdown,
+            lives = lives,
+            onExit = { navController.popBackStack() },
+            optionCount = uiState.optionsWord.size,
+            wrongTick = wrongTick,
+            question = if (uiState.isHomophone) {
+                {
+                    Text(
+                        text = stringResource(R.string.homophone_hint),
+                        style = MaterialTheme.typography.titleLarge.baloo(),
+                        fontSize = 22.sp,
+                        color = PlayPalette.Ink,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 520.dp)
                     )
-                } else {
-                    InstructionBadge(
-                        text = stringResource(R.string.listen_tap_the_word_),
-                        isSmall = true,
-                        modifier = Modifier.padding(end = Dimens16)
-                    )
-                    KidsLabel("${uiState.questionIndex + 1}/${uiState.totalQuestions}")
                 }
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                KidsActionButton(
-                    text = stringResource(if (uiState.isHomophone) R.string.play_sentence else R.string.listen_word),
-                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                    type = ButtonType.PINK,
-                    onClick = { viewModel.speakWord() }
-                )
-                Spacer(Modifier.width(Dimens16))
-                Image(
-                    painter = painterResource(R.drawable.ic_kid_listen),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxHeight(0.35f)
+            } else null
+        ) { tileW, tileH ->
+            uiState.optionsWord.forEach { word ->
+                PlayChoiceButton(
+                    text = shown(word),
+                    width = tileW,
+                    height = tileH,
+                    state = when {
+                        uiState.selectedAnswer == word && uiState.showSuccess -> PlayChoiceState.Correct
+                        uiState.selectedAnswer == word && uiState.showError -> PlayChoiceState.Wrong
+                        else -> PlayChoiceState.Normal
+                    },
+                    enabled = !uiState.showSuccess,
+                    onClick = { viewModel.checkCorrectOrWrong(word) }
                 )
             }
-
-            val gridWidth = (listenAndAnswerOptionsWidth * 2) + Dimens16
-
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier.width(gridWidth),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Dimens16)
-                ) {
-                    uiState.optionsWord.chunked(2).forEach { rowItems ->
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Dimens16),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            rowItems.forEach { word ->
-                                KidsOptionButton(
-                                    text = word.replaceFirstChar { it.uppercase() },
-                                    type = viewModel.optionType(word),
-                                    fontSize = listenAndAnswerOptionsHeight.value.sp * 0.5,
-                                    onClick = { viewModel.checkCorrectOrWrong(word) },
-                                    enabled = !uiState.showSuccess,
-                                    modifier = Modifier
-                                        .width(listenAndAnswerOptionsWidth)
-                                        .height(listenAndAnswerOptionsHeight)
-                                )
-                            }
-                            if (rowItems.size == 1) {
-                                Spacer(modifier = Modifier.width(listenAndAnswerOptionsWidth))
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (uiState.isHomophone) {
-                Text(
-                    text = stringResource(R.string.homophone_hint),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.Gray,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Dimens16, vertical = Dimens8)
-                )
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            FeedbackText(
-                title = stringResource(uiState.feedbackTextRes),
-                subtitle = if (uiState.showError) uiState.feedbackSubTextError
-                           else stringResource(uiState.feedbackSubTextRes),
-                isSuccess = uiState.showSuccess,
-                isVisible = uiState.showError || uiState.showSuccess
-            )
         }
 
         if (uiState.showBatchPopup) {
