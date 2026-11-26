@@ -96,9 +96,8 @@ fun LetterSpeedGamePage(
     }
 
     // Train state: position in screen widths (-1.3 = off left, 0 = resting, 1.4 = off right),
-    // how far the world has rolled past, the car's pop-up and the wrong-answer wiggle.
+    // the car's pop-up and the wrong-answer wiggle.
     val trainX = remember { Animatable(-1.3f) }
-    val scroll = remember { Animatable(0f) }
     val carPop = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
 
@@ -109,7 +108,6 @@ fun LetterSpeedGamePage(
         trainX.snapTo(-1.3f)
         coroutineScope {
             launch { trainX.animateTo(0f, tween(1100, easing = FastOutSlowInEasing)) }
-            launch { scroll.animateTo(scroll.value + 1.1f, tween(1100, easing = FastOutSlowInEasing)) }
         }
     }
     // An answer: right = the red car pops up with the letter; wrong = the train wiggles.
@@ -125,14 +123,12 @@ fun LetterSpeedGamePage(
         }
         coroutineScope {
             launch { trainX.animateTo(1.4f, tween(1200, easing = FastOutLinearInEasing)) }
-            launch { scroll.animateTo(scroll.value + 1.8f, tween(1200, easing = FastOutLinearInEasing)) }
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayTrainScene(
             xFraction = trainX.value,
-            scroll = scroll.value,
             cargo = if (uiState.isAnswerCorrect) uiState.targetLetter else null,
             cargoPop = carPop.value,
             shake = shake.value

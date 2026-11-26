@@ -56,7 +56,6 @@ const val PLAY_TRAIN_REST_CENTER = 0.34f
 
 /**
  * @param xFraction train position in screen widths: 0 = resting, -1.3 = off left, 1.4 = off right
- * @param scroll how far the world has rolled past, in screen widths (always increasing)
  * @param shake 0..1 wiggle of the train after a wrong answer
  * @param cargo letter on the red car riding on the wagon (null = empty wagon)
  * @param cargoPop 0..1 pop-up of the car
@@ -64,7 +63,6 @@ const val PLAY_TRAIN_REST_CENTER = 0.34f
 @Composable
 fun PlayTrainScene(
     xFraction: Float,
-    scroll: Float,
     cargo: Char?,
     cargoPop: Float,
     shake: Float,
@@ -77,10 +75,9 @@ fun PlayTrainScene(
         val h = maxHeight
         val w = maxWidth
         val density = LocalDensity.current
-        val scrollPx = with(density) { scroll * w.toPx() }
 
-        PlayBackdrop(scrollPx, Modifier.fillMaxSize())
-        TrackCanvas(scrollPx, Modifier.fillMaxSize())
+        PlayBackdrop(Modifier.fillMaxSize())
+        TrackCanvas(Modifier.fillMaxSize())
 
         val wagonW = (w * 0.36f).coerceAtMost(h * 1.5f)
         val wagonH = h * WAGON_H
@@ -90,7 +87,7 @@ fun PlayTrainScene(
         val wagonLeft = w * (PLAY_TRAIN_REST_CENTER - 0.18f) + w * xFraction + shakeDp
         val bottom = h * WAGON_BOTTOM
         val wheelR = wagonH * 0.24f
-        val wheelDeg = with(density) { (xFraction * w.toPx() - scrollPx) / wheelR.toPx() * (180f / PI.toFloat()) }
+        val wheelDeg = with(density) { (xFraction * w.toPx()) / wheelR.toPx() * (180f / PI.toFloat()) }
 
         // Wagon
         Box(Modifier.offset(x = wagonLeft, y = bottom - wagonH).size(wagonW, wagonH)) {
@@ -132,9 +129,9 @@ fun PlayTrainScene(
     }
 }
 
-/** Sky, sun, clouds, parallax hills and grass. [scrollPx] slides the hills and trees past. */
+/** Sky, sun, clouds (the only thing that drifts), hills, trees and grass. */
 @Composable
-fun PlayBackdrop(scrollPx: Float, modifier: Modifier = Modifier) {
+fun PlayBackdrop(modifier: Modifier = Modifier) {
     val drift = rememberInfiniteTransition(label = "clouds")
     val t by drift.animateFloat(0f, 1f, infiniteRepeatable(tween(100_000, easing = LinearEasing), RepeatMode.Restart), label = "cloudDrift")
     Canvas(modifier) {
@@ -157,13 +154,11 @@ fun PlayBackdrop(scrollPx: Float, modifier: Modifier = Modifier) {
         cloud(((0.55f * span + t * span * 0.7f) % span) - h * 0.4f, h * 0.09f, h * 0.055f)
         cloud(((0.85f * span + t * span * 0.9f) % span) - h * 0.4f, h * 0.31f, h * 0.045f)
 
-        hills(horizon, horizon - h * 0.02f, h * 0.2f, 1.3f, 0.4f, scrollPx * 0.05f, Color(0xFFB5DDC4))
-        hills(horizon, horizon, h * 0.16f, 2.1f, 1.7f, scrollPx * 0.12f, Color(0xFF8ECF8F))
-        hills(horizon, horizon + h * 0.02f, h * 0.1f, 3.2f, 3.1f, scrollPx * 0.25f, Color(0xFF6DB85A))
-        // Trees slide past faster than the hills
-        val tw = w + h * 0.5f
-        tree(((w * 0.1f - scrollPx * 0.45f) % tw + tw) % tw - h * 0.25f, horizon + h * 0.01f, h * 0.13f)
-        tree(((w * 0.62f - scrollPx * 0.45f) % tw + tw) % tw - h * 0.25f, horizon + h * 0.012f, h * 0.1f)
+        hills(horizon, horizon - h * 0.02f, h * 0.2f, 1.3f, 0.4f, Color(0xFFB5DDC4))
+        hills(horizon, horizon, h * 0.16f, 2.1f, 1.7f, Color(0xFF8ECF8F))
+        hills(horizon, horizon + h * 0.02f, h * 0.1f, 3.2f, 3.1f, Color(0xFF6DB85A))
+        tree(w * 0.06f, horizon + h * 0.01f, h * 0.13f)
+        tree(w * 0.94f, horizon + h * 0.012f, h * 0.1f)
 
         drawRect(
             Brush.verticalGradient(listOf(Color(0xFF86C74F), Color(0xFF5BA343)), horizon, h),
@@ -186,13 +181,13 @@ private fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
     drawRoundRect(front, Offset(cx - s * 1.45f, cy + s * 0.18f), Size(s * 2.9f, s * 0.58f), CornerRadius(s * 0.29f))
 }
 
-private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, shiftPx: Float, color: Color) {
+private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, color: Color) {
     val freq = (2 * PI * waves / size.width).toFloat()
     val path = Path().apply {
         moveTo(0f, horizon + 4f)
         var x = 0f
         while (x <= size.width + 8f) {
-            val u = (x + shiftPx) * freq
+            val u = x * freq
             val y = baseY - amp * (0.5f + 0.35f * sin(u + phase) + 0.15f * sin(u * 2.3f + phase * 1.7f))
             lineTo(x, y)
             x += 8f
@@ -210,9 +205,9 @@ private fun DrawScope.tree(x: Float, baseY: Float, s: Float) {
     drawCircle(Color(0xFF5FB043), s * 0.22f, Offset(x + s * 0.2f, baseY - s * 0.62f))
 }
 
-/** Ballast, sleepers and two rails; ballast and sleepers slide with [scrollPx]. */
+/** Ballast, sleepers and two rails. */
 @Composable
-private fun TrackCanvas(scrollPx: Float, modifier: Modifier) {
+private fun TrackCanvas(modifier: Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -222,11 +217,10 @@ private fun TrackCanvas(scrollPx: Float, modifier: Modifier) {
         drawRect(Color(0x33000000), Offset(0f, y0), Size(w, th * 0.14f))
         // Pebbles
         val pStep = h * 0.025f
-        val pShift = scrollPx % (pStep * 100f)
         var i = 0
-        while (i * pStep < w + pShift + pStep) {
-            val px = i * pStep - pShift
-            if (px > -pStep && px < w) {
+        while (i * pStep < w) {
+            val px = i * pStep
+            run {
                 val py = y0 + th * (0.18f + 0.7f * (((i * 53) % 100) / 100f))
                 drawCircle(if (i % 2 == 0) Color(0xFF7E7872) else Color(0xFFB8B2AA), h * 0.004f, Offset(px, py))
             }
@@ -234,7 +228,7 @@ private fun TrackCanvas(scrollPx: Float, modifier: Modifier) {
         }
         // Sleepers
         val step = h * 0.078f
-        var sx = -(scrollPx % step)
+        var sx = step * 0.2f
         while (sx < w) {
             drawRoundRect(Color(0xFF8A5527), Offset(sx, y0 + th * 0.06f), Size(h * 0.034f, th * 0.94f), CornerRadius(h * 0.004f))
             drawRoundRect(Color(0xFFB67738), Offset(sx + h * 0.004f, y0 + th * 0.06f), Size(h * 0.028f, th * 0.9f), CornerRadius(h * 0.004f))
