@@ -196,7 +196,7 @@ fun PlayFishFrame(
                 sentencePrefix.trim().split(" ").filter { it.isNotEmpty() }.forEach { word(it) }
                 GapSlot(
                     filled = if (answered) display(correct) else null,
-                    modifier = Modifier.onGloballyPositioned {
+                    modifier = Modifier.padding(end = 10.dp).onGloballyPositioned {
                         slotCenter = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f)
                     }
                 )
