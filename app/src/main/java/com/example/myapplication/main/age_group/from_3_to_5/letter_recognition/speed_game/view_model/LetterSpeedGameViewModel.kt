@@ -84,11 +84,11 @@ class LetterSpeedGameViewModel @Inject constructor(
         playTargetAudio()
     }
 
-    // Target + 3 random decoys from the same difficulty pool, shuffled —
-    // only 4 letters ever show on screen at once.
+    // Target + 2 random decoys from the same difficulty pool, shuffled —
+    // only 3 letters ever show on screen at once.
     private fun generateDisplayOptions() {
         val target = uiState.targetLetter ?: return
-        val decoys = uiState.pool.filter { it != target }.shuffled().take(3)
+        val decoys = uiState.pool.filter { it != target }.shuffled().take(2)
         uiState = uiState.copy(displayOptions = (listOf(target) + decoys).shuffled())
     }
 
