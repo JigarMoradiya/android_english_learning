@@ -69,6 +69,7 @@ import com.example.myapplication.ui.theme.ButtonType
 import com.example.myapplication.ui.theme.PlayButtonLip
 import com.example.myapplication.ui.theme.PlayPalette
 import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.extensions.scaled
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -106,6 +107,7 @@ fun LetterSpeedGamePage(
         carPop.snapTo(0f)
         shake.snapTo(0f)
         trainX.snapTo(-1.3f)
+        AudioPlayerManager.playSoundTrainIn()
         coroutineScope {
             launch { trainX.animateTo(0f, tween(1100, easing = FastOutSlowInEasing)) }
         }
@@ -121,6 +123,7 @@ fun LetterSpeedGamePage(
             shake.animateTo(1f, tween(500))
             delay(250)
         }
+        AudioPlayerManager.playSoundTrainOut()
         coroutineScope {
             launch { trainX.animateTo(1.4f, tween(1200, easing = FastOutLinearInEasing)) }
         }
@@ -267,7 +270,7 @@ private fun CountdownPill(count: Int, modifier: Modifier = Modifier) {
             .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
     ) {
         Text(
-            text = stringResource(R.string.next_word_in),
+            text = stringResource(R.string.next_train_in),
             style = MaterialTheme.typography.titleSmall.scaled().baloo(),
             color = PlayPalette.Ink
         )
@@ -285,9 +288,9 @@ private fun CountdownPill(count: Int, modifier: Modifier = Modifier) {
 @Composable
 private fun RoundProgress(done: Int, total: Int, modifier: Modifier = Modifier) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.candyPill().padding(horizontal = 12.dp, vertical = 14.dp)
+        modifier = modifier.candyPill().padding(horizontal = 10.dp, vertical = 8.5.dp)
     ) {
         for (i in 0 until total) {
             val filled = i < done
@@ -295,7 +298,7 @@ private fun RoundProgress(done: Int, total: Int, modifier: Modifier = Modifier) 
             val pop by animateFloatAsState(if (filled) 1f else 0.85f, tween(250), label = "dotPop")
             Box(
                 Modifier
-                    .size(14.dp)
+                    .size(11.dp)
                     .scale(pop)
                     .clip(CircleShape)
                     .background(
@@ -305,7 +308,7 @@ private fun RoundProgress(done: Int, total: Int, modifier: Modifier = Modifier) 
                             else -> PlayPalette.Ink.copy(alpha = 0.12f)
                         }
                     )
-                    .then(if (current) Modifier.border(3.dp, PlayPalette.Purple, CircleShape) else Modifier)
+                    .then(if (current) Modifier.border(2.5.dp, PlayPalette.Purple, CircleShape) else Modifier)
             )
         }
     }

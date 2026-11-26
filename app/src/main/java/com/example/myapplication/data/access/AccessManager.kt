@@ -11,11 +11,11 @@ import javax.inject.Singleton
 private const val TAG = "AccessManager"
 
 /**
- * ⚠️ DEVELOPER MODE — set to true to bypass all access gates during development.
+ * DEVELOPER MODE — bypasses all access gates so every module is reachable while testing.
  * Every module behaves as if the user has an active premium subscription.
- * MUST be false before releasing to production.
+ * Tied to debug builds, so it is always off in release builds.
  */
-private const val DEV_MODE = false
+private val DEV_MODE = com.example.myapplication.BuildConfig.DEBUG
 
 /**
  * The single source of truth for access control.

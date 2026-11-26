@@ -51,12 +51,12 @@ import com.example.myapplication.utils.extensions.scaled
 @Composable
 fun PlayHearts(lives: Int, modifier: Modifier = Modifier, max: Int = 3) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .shadow(4.dp, RoundedCornerShape(50), ambientColor = PlayPalette.Ink.copy(alpha = 0.2f))
             .background(Color.White, RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 5.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         for (i in 0 until max) PlayHeart(alive = i < lives)
     }
@@ -73,7 +73,7 @@ private fun PlayHeart(alive: Boolean) {
     }
     Canvas(
         Modifier
-            .size(24.dp)
+            .size(20.dp)
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
     ) {
         val path = heartPath(size)

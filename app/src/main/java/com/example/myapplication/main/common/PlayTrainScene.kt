@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -30,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +40,7 @@ import com.example.myapplication.ui.theme.BalooFamily
 import com.example.myapplication.ui.theme.PlayPalette
 import com.example.myapplication.ui.theme.baloo
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 
 // A full-screen playable scene, drawn in code (no art files, so iOS can match it exactly):
@@ -87,10 +91,12 @@ fun PlayTrainScene(
         val wagonLeft = w * (PLAY_TRAIN_REST_CENTER - 0.18f) + w * xFraction + shakeDp
         val bottom = h * WAGON_BOTTOM
         val wheelR = wagonH * 0.24f
+        // Slight bounce while the train is moving, none when it rests
+        val bob = (sin(xFraction * 90f) * 1.6f * minOf(1f, abs(xFraction) * 5f)).dp
         val wheelDeg = with(density) { (xFraction * w.toPx()) / wheelR.toPx() * (180f / PI.toFloat()) }
 
         // Wagon
-        Box(Modifier.offset(x = wagonLeft, y = bottom - wagonH).size(wagonW, wagonH)) {
+        Box(Modifier.offset(x = wagonLeft, y = bottom - wagonH + bob).size(wagonW, wagonH)) {
             Canvas(Modifier.fillMaxSize()) { drawWagon(wheelDeg) }
             if (cargo != null) {
                 val carW = wagonW * 0.9f
@@ -116,14 +122,18 @@ fun PlayTrainScene(
                     ) {
                         Text(
                             text = cargo.toString(),
-                            style = TextStyle(fontSize = (carH.value * 0.5f).sp, color = PlayPalette.Ink).baloo()
+                            style = TextStyle(fontSize = (carH.value * 0.5f).sp, color = PlayPalette.Ink).baloo(),
+                            // Never clip the glyph to the plaque-sized box (it cut the bottom off)
+                            softWrap = false,
+                            overflow = TextOverflow.Visible,
+                            modifier = Modifier.wrapContentSize(unbounded = true)
                         )
                     }
                 }
             }
         }
         // Locomotive, coupled to the front (right) of the wagon
-        Box(Modifier.offset(x = wagonLeft + wagonW * 0.97f, y = bottom - locoH).size(locoW, locoH)) {
+        Box(Modifier.offset(x = wagonLeft + wagonW * 0.97f, y = bottom - locoH + bob).size(locoW, locoH)) {
             Canvas(Modifier.fillMaxSize()) { drawLoco(wheelDeg, puff) }
         }
     }
@@ -148,17 +158,19 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
         drawCircle(Brush.radialGradient(listOf(Color(0x66FFF3B0), Color.Transparent), sun, sunR * 2.8f), sunR * 2.8f, sun)
         drawCircle(Color(0xFFFFE27A), sunR, sun)
 
-        // Clouds drift right slowly and wrap round
+        // Clouds drift right slowly and wrap round. One shared speed and spaced starting points,
+        // so they keep their distance and never pass through each other.
         val span = w + h * 0.8f
-        cloud(((0.1f * span + t * span) % span) - h * 0.4f, h * 0.2f, h * 0.07f)
-        cloud(((0.55f * span + t * span * 0.7f) % span) - h * 0.4f, h * 0.09f, h * 0.055f)
-        cloud(((0.85f * span + t * span * 0.9f) % span) - h * 0.4f, h * 0.31f, h * 0.045f)
+        fun cx(base: Float) = ((base * span + t * span) % span) - h * 0.4f
+        cloud(cx(0.04f), h * 0.22f, h * 0.08f)
+        cloud(cx(0.38f), h * 0.1f, h * 0.062f)
+        cloud(cx(0.7f), h * 0.3f, h * 0.056f)
 
         hills(horizon, horizon - h * 0.02f, h * 0.2f, 1.3f, 0.4f, Color(0xFFB5DDC4))
         hills(horizon, horizon, h * 0.16f, 2.1f, 1.7f, Color(0xFF8ECF8F))
         hills(horizon, horizon + h * 0.02f, h * 0.1f, 3.2f, 3.1f, Color(0xFF6DB85A))
-        tree(w * 0.06f, horizon + h * 0.01f, h * 0.13f)
-        tree(w * 0.94f, horizon + h * 0.012f, h * 0.1f)
+        tree(w * 0.07f, horizon + h * 0.016f, h * 0.21f)
+        pine(w * 0.94f, horizon + h * 0.012f, h * 0.22f)
 
         drawRect(
             Brush.verticalGradient(listOf(Color(0xFF86C74F), Color(0xFF5BA343)), horizon, h),
@@ -169,16 +181,27 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
 }
 
 private fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
-    // Soft, fluffy and light: a pale underside, back puffs a touch bluer than the front ones
-    val back = Color(0xFFEAF3FB)
-    val front = Color.White
-    drawRoundRect(Color(0xFFE3EEF8), Offset(cx - s * 1.5f, cy + s * 0.3f), Size(s * 3.0f, s * 0.62f), CornerRadius(s * 0.31f))
-    drawCircle(back, s * 0.5f, Offset(cx - s * 1.0f, cy + s * 0.3f))
-    drawCircle(back, s * 0.45f, Offset(cx + s * 1.3f, cy + s * 0.34f))
-    drawCircle(front, s * 0.68f, Offset(cx - s * 0.5f, cy + s * 0.05f))
-    drawCircle(front, s * 0.82f, Offset(cx + s * 0.15f, cy - s * 0.1f))
-    drawCircle(front, s * 0.62f, Offset(cx + s * 0.85f, cy + s * 0.1f))
-    drawRoundRect(front, Offset(cx - s * 1.45f, cy + s * 0.18f), Size(s * 2.9f, s * 0.58f), CornerRadius(s * 0.29f))
+    // Soft cumulus: many puffs, each fading out at its edge so they blend into one fluffy shape,
+    // with a faint blue-grey shade under the flat base.
+    fun puff(dx: Float, dy: Float, r: Float, color: Color) {
+        val c = Offset(cx + dx * s, cy + dy * s)
+        drawCircle(
+            Brush.radialGradient(0f to color, 0.6f to color.copy(alpha = color.alpha * 0.85f), 1f to color.copy(alpha = 0f), center = c, radius = r * s),
+            r * s, c
+        )
+    }
+    val shade = Color(0xFFAFC9E4).copy(alpha = 0.45f)
+    puff(-0.7f, 0.5f, 0.6f, shade)
+    puff(0.1f, 0.56f, 0.7f, shade)
+    puff(0.85f, 0.5f, 0.6f, shade)
+    val white = Color.White
+    puff(-1.15f, 0.26f, 0.55f, white)
+    puff(-0.65f, 0.02f, 0.72f, white)
+    puff(0.0f, -0.16f, 0.9f, white)
+    puff(0.7f, 0.0f, 0.74f, white)
+    puff(1.2f, 0.26f, 0.55f, white)
+    puff(-0.35f, 0.3f, 0.65f, white)
+    puff(0.45f, 0.32f, 0.65f, white)
 }
 
 private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, color: Color) {
@@ -198,11 +221,47 @@ private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Flo
     drawPath(path, color)
 }
 
+/** Broadleaf tree: soft ground shadow, tapered trunk with two branches, layered shaded foliage. */
 private fun DrawScope.tree(x: Float, baseY: Float, s: Float) {
-    drawRoundRect(Color(0xFF8A5A33), Offset(x - s * 0.06f, baseY - s * 0.5f), Size(s * 0.12f, s * 0.5f), CornerRadius(s * 0.03f))
-    drawCircle(Color(0xFF4E9F3D), s * 0.34f, Offset(x, baseY - s * 0.75f))
-    drawCircle(Color(0xFF7BC450), s * 0.26f, Offset(x - s * 0.08f, baseY - s * 0.82f))
-    drawCircle(Color(0xFF5FB043), s * 0.22f, Offset(x + s * 0.2f, baseY - s * 0.62f))
+    drawOval(Color(0x33264D1A), Offset(x - s * 0.4f, baseY - s * 0.035f), Size(s * 0.8f, s * 0.11f))
+    val bark = Color(0xFF6E4524)
+    val trunk = Path().apply {
+        moveTo(x - s * 0.075f, baseY)
+        lineTo(x - s * 0.035f, baseY - s * 0.55f)
+        lineTo(x + s * 0.035f, baseY - s * 0.55f)
+        lineTo(x + s * 0.075f, baseY)
+        close()
+    }
+    drawPath(trunk, Brush.horizontalGradient(listOf(Color(0xFF5C381C), Color(0xFF8F5E34), Color(0xFF5C381C)), x - s * 0.075f, x + s * 0.075f))
+    drawLine(bark, Offset(x, baseY - s * 0.4f), Offset(x - s * 0.17f, baseY - s * 0.58f), s * 0.04f, StrokeCap.Round)
+    drawLine(bark, Offset(x, baseY - s * 0.32f), Offset(x + s * 0.18f, baseY - s * 0.52f), s * 0.04f, StrokeCap.Round)
+    // Foliage: dark back layer, mid layer, then lighter highlights toward the sun (up-left)
+    val blobs = listOf(
+        Triple(-0.26f, 0.64f, 0.27f), Triple(0.26f, 0.63f, 0.27f), Triple(0f, 0.66f, 0.3f),
+        Triple(-0.2f, 0.84f, 0.24f), Triple(0.2f, 0.83f, 0.24f), Triple(0f, 0.96f, 0.26f)
+    )
+    for ((dx, dy, r) in blobs) drawCircle(Color(0xFF357F31), s * (r + 0.02f), Offset(x + dx * s + s * 0.02f, baseY - dy * s + s * 0.03f))
+    for ((dx, dy, r) in blobs) drawCircle(Color(0xFF55A83D), s * r, Offset(x + dx * s, baseY - dy * s))
+    for ((dx, dy, r) in blobs) drawCircle(Color(0xFF86D15A), s * r * 0.55f, Offset(x + dx * s - s * 0.06f, baseY - dy * s - s * 0.07f))
+}
+
+/** Pine tree: ground shadow, short trunk and three stacked, shaded tiers. */
+private fun DrawScope.pine(x: Float, baseY: Float, s: Float) {
+    drawOval(Color(0x33264D1A), Offset(x - s * 0.3f, baseY - s * 0.03f), Size(s * 0.6f, s * 0.1f))
+    drawRoundRect(Color(0xFF6E4524), Offset(x - s * 0.04f, baseY - s * 0.22f), Size(s * 0.08f, s * 0.22f), CornerRadius(s * 0.015f))
+    val tiers = listOf(Triple(0.2f, 0.62f, 0.34f), Triple(0.42f, 0.5f, 0.3f), Triple(0.62f, 0.36f, 0.28f))
+    val cols = listOf(Color(0xFF2B7338), Color(0xFF39893F), Color(0xFF4A9C4B))
+    tiers.forEachIndexed { i, (yOff, halfW, tierH) ->
+        val bottom = baseY - s * yOff
+        val top = bottom - s * (tierH + 0.1f)
+        val tri = Path().apply {
+            moveTo(x, top); lineTo(x + s * halfW * 0.5f, bottom); lineTo(x - s * halfW * 0.5f, bottom); close()
+        }
+        drawPath(tri, cols[i])
+        // Lit left side
+        val lit = Path().apply { moveTo(x, top); lineTo(x - s * halfW * 0.5f, bottom); lineTo(x - s * halfW * 0.08f, bottom); close() }
+        drawPath(lit, Color(0x2AFFFFFF))
+    }
 }
 
 /** Ballast, sleepers and two rails. */
@@ -284,11 +343,6 @@ private fun DrawScope.drawPassengerCar() {
     val w = size.width
     val h = size.height
     val corner = h * 0.16f
-    // Soft golden glow behind the car
-    drawCircle(
-        Brush.radialGradient(listOf(Color(0x88FFE27A), Color.Transparent), Offset(w / 2, h * 0.6f), w * 0.62f),
-        w * 0.62f, Offset(w / 2, h * 0.6f)
-    )
     clipRect(0f, 0f, w, h) {
         drawRoundRect(
             Brush.verticalGradient(listOf(Color(0xFFD94545), Color(0xFFA82A2A)), 0f, h),

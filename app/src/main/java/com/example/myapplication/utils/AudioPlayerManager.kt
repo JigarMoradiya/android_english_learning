@@ -24,6 +24,8 @@ object AudioPlayerManager {
         soundMap["back_click"] = load(context, "back_click.mp3")
         soundMap["game_complete"] = load(context, "number_puzzle_complete.wav")
         soundMap["clap"] = load(context, "clap.wav")
+        soundMap["train_in"] = load(context, "train_in.wav")
+        soundMap["train_out"] = load(context, "train_out.wav")
     }
 
     private fun load(context: Context, fileName: String): Int {
@@ -59,9 +61,19 @@ object AudioPlayerManager {
         play("clap")
     }
 
-    private fun play(key: String) {
+    /** Train rolling in: kept quiet so it never drowns out the letter sound that plays with it. */
+    fun playSoundTrainIn() {
+        play("train_in", 0.35f)
+    }
+
+    /** Whistle and chuffs as the train pulls away. */
+    fun playSoundTrainOut() {
+        play("train_out")
+    }
+
+    private fun play(key: String, volume: Float = 1f) {
         val soundId = soundMap[key] ?: return
-        soundPool?.play(soundId, 1f, 1f, 1, 0, 1f)
+        soundPool?.play(soundId, volume, volume, 1, 0, 1f)
     }
 
     fun stop() {
