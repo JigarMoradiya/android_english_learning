@@ -11,5 +11,7 @@ data class LetterSpeedGameUiState(
     val totalQuestions: Int = 5,
     val correctCount: Int = 0,
     val showBatchPopup: Boolean = false,
-    val lastScore: Int = 0
+    val lastScore: Int = 0,
+    // Hearts only add stakes; for ages 3-5 they never end the round.
+    val lives: Int = 3
 )

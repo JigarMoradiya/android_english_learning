@@ -122,6 +122,7 @@ class LetterSpeedGameViewModel @Inject constructor(
             correctStreak = 0
             wrongAttempts.add(letter)
             AudioPlayerManager.playSoundWrongAnswer()
+            uiState = uiState.copy(lives = (uiState.lives - 1).coerceAtLeast(0))
         }
 
         batchIndex += 1

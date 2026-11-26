@@ -28,6 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
+import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.speed_game.view_model.LetterSpeedGameUiState
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.speed_game.view_model.LetterSpeedGameViewModel
 import com.example.myapplication.main.common.ActivityCompletePopup
@@ -52,6 +56,8 @@ import com.example.myapplication.main.common.InstructionBadge
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayHearts
+import com.example.myapplication.main.common.PlayIntroCard
 import com.example.myapplication.main.common.buttons.KidsLabel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens24
@@ -70,7 +76,9 @@ fun LetterSpeedGamePage(
 ) {
     val uiState = viewModel.uiState
 
-    LaunchedEffect(Unit) { viewModel.loadNewBatch() }
+    // The how-to-play card comes first; the first question (and its sound) starts on its button.
+    var introDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(introDone) { if (introDone) viewModel.loadNewBatch() }
     DisposableEffect(Unit) {
         onDispose { viewModel.stopTimer() }
     }
@@ -97,6 +105,8 @@ fun LetterSpeedGamePage(
                 )
 
                 Spacer(modifier = Modifier.weight(1f))
+
+                PlayHearts(lives = uiState.lives, modifier = Modifier.padding(end = Dimens16, top = DeviceInfo.screenTopPadding()))
 
                 if (uiState.selectedAnswer != null) {
                     KidsLabel("${uiState.questionIndex + 1}/${uiState.totalQuestions}", type = ButtonType.PURPLE)
@@ -128,6 +138,15 @@ fun LetterSpeedGamePage(
                     OptionsRow(uiState = uiState, onTap = { viewModel.onTapLetter(it) })
                 }
             }
+        }
+
+        if (!introDone) {
+            PlayIntroCard(
+                title = stringResource(R.string.speed_intro_title),
+                howTo = stringResource(R.string.speed_intro_howto),
+                buttonLabel = stringResource(R.string.lets_go),
+                onStart = { introDone = true }
+            )
         }
 
         if (uiState.showBatchPopup) {
