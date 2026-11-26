@@ -1,0 +1,4 @@
+train_out.wav is a ~2 s edit combining two CC0 (public domain dedication) recordings:
+- "Steam whistle" (steamwhistle_0.wav) - https://opengameart.org/node/5258 - CC0
+- "steam-train-leaving-moor-st-station.wav" by keithpeter - https://freesound.org/people/keithpeter/sounds/125211/ - CC0 1.0
+No attribution is required; credited here for provenance.
