@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.BalooFamily
 import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -48,7 +49,7 @@ private const val HORIZON = 0.50f // grass starts here, as a fraction of the hei
 private const val TRACK_TOP = 0.665f
 private const val TRACK_H = 0.075f
 private const val WAGON_BOTTOM = 0.71f // wheels sit on the front rail
-private const val WAGON_H = 0.42f
+private const val WAGON_H = 0.47f
 
 /** Where the wagon (and so the question card above it) rests, as a fraction of the width. */
 const val PLAY_TRAIN_REST_CENTER = 0.34f
@@ -96,7 +97,7 @@ fun PlayTrainScene(
             Canvas(Modifier.fillMaxSize()) { drawWagon(wheelDeg) }
             if (cargo != null) {
                 val carW = wagonW * 0.9f
-                val carH = wagonH * 0.5f
+                val carH = wagonH * 0.47f
                 Box(
                     Modifier
                         .offset(x = (wagonW - carW) / 2, y = wagonH * 0.52f - carH)
@@ -109,11 +110,18 @@ fun PlayTrainScene(
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Canvas(Modifier.fillMaxSize()) { drawPassengerCar() }
-                    Text(
-                        text = cargo.toString(),
-                        style = TextStyle(fontFamily = BalooFamily, fontWeight = FontWeight.ExtraBold, fontSize = (carH.value * 0.42f).sp, color = PlayPalette.Ink),
-                        modifier = Modifier.offset(y = -(carH * 0.1f))
-                    )
+                    Box(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = carW * 0.2f, y = carH * 0.38f)
+                            .size(carW * 0.6f, carH * 0.52f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = cargo.toString(),
+                            style = TextStyle(fontSize = (carH.value * 0.5f).sp, color = PlayPalette.Ink).baloo()
+                        )
+                    }
                 }
             }
         }
@@ -135,12 +143,12 @@ fun PlayBackdrop(scrollPx: Float, modifier: Modifier = Modifier) {
         val horizon = h * HORIZON
 
         drawRect(
-            Brush.verticalGradient(listOf(Color(0xFF4A9BE6), Color(0xFFBFE3FA)), 0f, horizon),
+            Brush.verticalGradient(listOf(Color(0xFF86C8F5), Color(0xFFE6F4FD)), 0f, horizon),
             size = Size(w, horizon + 2f)
         )
         val sun = Offset(w * 0.8f, h * 0.26f)
         val sunR = h * 0.085f
-        drawCircle(Brush.radialGradient(listOf(Color(0x99FFF3B0), Color.Transparent), sun, sunR * 2.8f), sunR * 2.8f, sun)
+        drawCircle(Brush.radialGradient(listOf(Color(0x66FFF3B0), Color.Transparent), sun, sunR * 2.8f), sunR * 2.8f, sun)
         drawCircle(Color(0xFFFFE27A), sunR, sun)
 
         // Clouds drift right slowly and wrap round
@@ -166,13 +174,16 @@ fun PlayBackdrop(scrollPx: Float, modifier: Modifier = Modifier) {
 }
 
 private fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
-    val shade = Color(0xFFDCE8F5)
-    val white = Color(0xF2FFFFFF)
-    drawRoundRect(shade, Offset(cx - s * 1.4f, cy + s * 0.2f), Size(s * 2.9f, s * 0.7f), CornerRadius(s * 0.35f))
-    drawCircle(white, s * 0.75f, Offset(cx, cy))
-    drawCircle(white, s * 0.55f, Offset(cx - s * 0.95f, cy + s * 0.3f))
-    drawCircle(white, s * 0.6f, Offset(cx + s * 0.95f, cy + s * 0.25f))
-    drawRoundRect(white, Offset(cx - s * 1.4f, cy + s * 0.1f), Size(s * 2.8f, s * 0.7f), CornerRadius(s * 0.35f))
+    // Soft, fluffy and light: a pale underside, back puffs a touch bluer than the front ones
+    val back = Color(0xFFEAF3FB)
+    val front = Color.White
+    drawRoundRect(Color(0xFFE3EEF8), Offset(cx - s * 1.5f, cy + s * 0.3f), Size(s * 3.0f, s * 0.62f), CornerRadius(s * 0.31f))
+    drawCircle(back, s * 0.5f, Offset(cx - s * 1.0f, cy + s * 0.3f))
+    drawCircle(back, s * 0.45f, Offset(cx + s * 1.3f, cy + s * 0.34f))
+    drawCircle(front, s * 0.68f, Offset(cx - s * 0.5f, cy + s * 0.05f))
+    drawCircle(front, s * 0.82f, Offset(cx + s * 0.15f, cy - s * 0.1f))
+    drawCircle(front, s * 0.62f, Offset(cx + s * 0.85f, cy + s * 0.1f))
+    drawRoundRect(front, Offset(cx - s * 1.45f, cy + s * 0.18f), Size(s * 2.9f, s * 0.58f), CornerRadius(s * 0.29f))
 }
 
 private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, shiftPx: Float, color: Color) {
@@ -279,6 +290,11 @@ private fun DrawScope.drawPassengerCar() {
     val w = size.width
     val h = size.height
     val corner = h * 0.16f
+    // Soft golden glow behind the car
+    drawCircle(
+        Brush.radialGradient(listOf(Color(0x88FFE27A), Color.Transparent), Offset(w / 2, h * 0.6f), w * 0.62f),
+        w * 0.62f, Offset(w / 2, h * 0.6f)
+    )
     clipRect(0f, 0f, w, h) {
         drawRoundRect(
             Brush.verticalGradient(listOf(Color(0xFFD94545), Color(0xFFA82A2A)), 0f, h),
@@ -300,8 +316,9 @@ private fun DrawScope.drawPassengerCar() {
         drawRoundRect(Color(0xFFF6E3B8), Offset(w * x, h * 0.15f), Size(w * 0.12f, h * 0.76f), CornerRadius(h * 0.04f))
         drawRoundRect(win, Offset(w * x + w * 0.012f, h * 0.2f), Size(w * 0.096f, h * 0.36f), CornerRadius(h * 0.03f))
     }
-    // Answer plaque
-    drawRoundRect(Color(0xFFF8F1E1), Offset(w * 0.24f, h * 0.42f), Size(w * 0.52f, h * 0.46f), CornerRadius(h * 0.1f))
+    // Answer plaque: cream with a gold rim so the letter is the thing the eye lands on
+    drawRoundRect(Color(0xFFE9B949), Offset(w * 0.2f - h * 0.03f, h * 0.38f - h * 0.03f), Size(w * 0.6f + h * 0.06f, h * 0.52f + h * 0.06f), CornerRadius(h * 0.12f))
+    drawRoundRect(Color(0xFFFFFBEF), Offset(w * 0.2f, h * 0.38f), Size(w * 0.6f, h * 0.52f), CornerRadius(h * 0.1f))
 }
 
 /** Steam locomotive facing right: cab, boiler, stack, dome, cowcatcher, drivers and steam puffs. */

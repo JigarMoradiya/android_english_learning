@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -140,17 +142,6 @@ fun LetterSpeedGamePage(
             val w = maxWidth
             val h = maxHeight
 
-            QuestionCard(
-                progress = (uiState.questionIndex + if (uiState.selectedAnswer != null) 1 else 0) /
-                    uiState.totalQuestions.toFloat(),
-                enabled = uiState.selectedAnswer == null,
-                onClick = { viewModel.replayTargetAudio() },
-                modifier = Modifier
-                    .offset(x = w * PLAY_TRAIN_REST_CENTER - w * 0.15f, y = h * 0.165f)
-                    .width(w * 0.3f)
-                    .height(h * 0.1f)
-            )
-
             OptionsRow(
                 uiState = uiState,
                 tileWidth = w * 0.2f,
@@ -162,30 +153,38 @@ fun LetterSpeedGamePage(
             )
         }
 
-        Row(
+        // Header: just a small exit button, the prompt (or the next-word countdown) in the
+        // centre, and hearts + round progress on the right; the screen stays the scene.
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.safeDrawing),
-            verticalAlignment = Alignment.CenterVertically
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            BackButtonWithText(
-                title = stringResource(R.string.menu_speed_round),
-                expandWidth = false,
-                onBackClick = {
+            ExitButton(
+                onClick = {
                     viewModel.stopTimer()
                     navController.popBackStack()
-                }
+                },
+                modifier = Modifier.align(Alignment.CenterStart)
             )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            PlayHearts(lives = uiState.lives, modifier = Modifier.padding(end = Dimens16, top = DeviceInfo.screenTopPadding()))
-
-            KidsLabel("${uiState.questionIndex + 1}/${uiState.totalQuestions}", type = ButtonType.PURPLE)
-            if (uiState.selectedAnswer != null) {
-                CountdownBadge(count = uiState.countdown, modifier = Modifier.padding(end = Dimens16))
-            } else {
-                Spacer(modifier = Modifier.width(Dimens16))
+            Box(Modifier.align(Alignment.Center)) {
+                if (uiState.selectedAnswer != null) {
+                    CountdownPill(count = uiState.countdown)
+                } else {
+                    QuestionCard(onClick = { viewModel.replayTargetAudio() })
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                PlayHearts(lives = uiState.lives)
+                RoundProgress(
+                    done = uiState.questionIndex + if (uiState.selectedAnswer != null) 1 else 0,
+                    total = uiState.totalQuestions
+                )
             }
         }
 
@@ -211,44 +210,106 @@ fun LetterSpeedGamePage(
     }
 }
 
-/**
- * The question sits on a cream plate above the wagon. Tapping it replays the sound
- * (this game is audio-first). The orange line along its top fills as the round goes.
- */
+private fun Modifier.candyPill(): Modifier = this
+    .shadow(4.dp, RoundedCornerShape(50), ambientColor = PlayPalette.Ink.copy(alpha = 0.2f))
+    .background(Color.White, RoundedCornerShape(50))
+
+/** Small round close button; the full back pill and title are hidden while the game runs. */
 @Composable
-private fun QuestionCard(
-    progress: Float,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val fill by animateFloatAsState(progress, tween(400), label = "roundProgress")
+private fun ExitButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .shadow(6.dp, RoundedCornerShape(16.dp), ambientColor = Color.Black.copy(alpha = 0.2f))
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFF8F1E1))
-            .clickable(enabled = enabled, onClick = onClick),
+            .size(44.dp)
+            .candyPill()
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
+        Icon(Icons.Rounded.Close, contentDescription = null, tint = PlayPalette.Purple, modifier = Modifier.size(24.dp))
+    }
+}
+
+/** The prompt, in the header centre. Tapping it replays the sound (this game is audio-first). */
+@Composable
+private fun QuestionCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
+            .candyPill()
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(start = 6.dp, end = 18.dp, top = 6.dp, bottom = 6.dp)
+    ) {
         Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .fillMaxWidth(fill)
-                .height(5.dp)
-                .background(Color(0xFFF26B21))
+            Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFE67639)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+        Text(
+            text = stringResource(R.string.tap_a_letter_you_hear),
+            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+            color = PlayPalette.Ink
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(
-                Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFE67639)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-            }
+    }
+}
+
+/** Shown in the same centre slot after an answer: dark text on white, number in a coloured disc. */
+@Composable
+private fun CountdownPill(count: Int, modifier: Modifier = Modifier) {
+    val disc = when (count) {
+        3 -> PlayPalette.Green
+        2 -> Color(0xFFFF9F1C)
+        else -> PlayPalette.Coral
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
+            .candyPill()
+            .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.next_word_in),
+            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+            color = PlayPalette.Ink
+        )
+        Box(Modifier.size(32.dp).clip(CircleShape).background(disc), contentAlignment = Alignment.Center) {
             Text(
-                text = stringResource(R.string.tap_a_letter_you_hear),
-                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
-                color = PlayPalette.Ink
+                text = count.toString(),
+                style = MaterialTheme.typography.titleSmall.baloo(),
+                color = Color.White
+            )
+        }
+    }
+}
+
+/** Five dots for the round: done ones are sun-yellow, the current one has a purple ring. */
+@Composable
+private fun RoundProgress(done: Int, total: Int, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.candyPill().padding(horizontal = 12.dp, vertical = 14.dp)
+    ) {
+        for (i in 0 until total) {
+            val filled = i < done
+            val current = i == done
+            val pop by animateFloatAsState(if (filled) 1f else 0.85f, tween(250), label = "dotPop")
+            Box(
+                Modifier
+                    .size(14.dp)
+                    .scale(pop)
+                    .clip(CircleShape)
+                    .background(
+                        when {
+                            filled -> PlayPalette.Sun
+                            current -> Color.White
+                            else -> PlayPalette.Ink.copy(alpha = 0.12f)
+                        }
+                    )
+                    .then(if (current) Modifier.border(3.dp, PlayPalette.Purple, CircleShape) else Modifier)
             )
         }
     }
