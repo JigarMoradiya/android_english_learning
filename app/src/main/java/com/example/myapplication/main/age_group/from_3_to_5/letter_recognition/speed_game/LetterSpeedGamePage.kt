@@ -121,8 +121,10 @@ fun LetterSpeedGamePage(
     LaunchedEffect(uiState.selectedAnswer) {
         if (uiState.selectedAnswer == null) return@LaunchedEffect
         if (uiState.isAnswerCorrect) {
-            carPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
-            delay(450)
+            // Pop the car up without waiting for the spring to settle, so the train (and its
+            // ~2.2 s sound) leaves early enough to finish before the next question
+            launch { carPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
+            delay(550)
         } else {
             shake.animateTo(1f, tween(500))
         }
