@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -106,12 +107,15 @@ fun PlayFishFrame(
         if (answered) settle.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessLow))
     }
     var slotCenter by remember { mutableStateOf(Offset.Zero) }
+    var origin by remember { mutableStateOf(Offset.Zero) } // top-left of the safe area, in root coordinates
     val density = LocalDensity.current
 
     Box(modifier = modifier.fillMaxSize()) {
         PlaySeaBackdrop()
 
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Fish and the sentence stay inside the safe area; only the sea behind them fills the whole screen
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).clipToBounds()
+            .onGloballyPositioned { origin = it.positionInRoot() }) {
             val w = maxWidth
             val h = maxHeight
             val fishW = (w * 0.22f).coerceIn(140.dp, 210.dp)
@@ -134,8 +138,8 @@ fun PlayFishFrame(
                 if (answered) {
                     if (isRight) {
                         // The right fish swims up into the gap and disappears into it
-                        val tx = with(density) { slotCenter.x.toDp() } - fishW / 2
-                        val ty = with(density) { slotCenter.y.toDp() } - fishH / 2
+                        val tx = with(density) { (slotCenter.x - origin.x).toDp() } - fishW / 2
+                        val ty = with(density) { (slotCenter.y - origin.y).toDp() } - fishH / 2
                         val s = settle.value
                         x += (tx - x) * s
                         y += (ty - y) * s

@@ -137,7 +137,9 @@ fun PlayGameFrame(
             scale = vehicleScale
         )
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // The question and answers stay inside the safe area (cutout, navigation bar); the scene behind
+        // them still fills the whole screen
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val w = maxWidth
             val h = maxHeight
 
