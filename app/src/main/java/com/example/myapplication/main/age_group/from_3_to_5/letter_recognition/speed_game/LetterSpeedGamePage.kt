@@ -93,7 +93,10 @@ fun LetterSpeedGamePage(
 
     LaunchedEffect(Unit) { viewModel.loadNewBatch() }
     DisposableEffect(Unit) {
-        onDispose { viewModel.stopTimer() }
+        onDispose {
+            viewModel.stopTimer()
+            AudioPlayerManager.stopSoundTrain()
+        }
     }
 
     // Train state: position in screen widths (-1.3 = off left, 0 = resting, 1.4 = off right),
@@ -107,7 +110,7 @@ fun LetterSpeedGamePage(
         carPop.snapTo(0f)
         shake.snapTo(0f)
         trainX.snapTo(-1.3f)
-        AudioPlayerManager.playSoundTrainIn()
+        AudioPlayerManager.stopSoundTrain() // the departure sound must be gone before the next train
         coroutineScope {
             launch { trainX.animateTo(0f, tween(1100, easing = FastOutSlowInEasing)) }
         }

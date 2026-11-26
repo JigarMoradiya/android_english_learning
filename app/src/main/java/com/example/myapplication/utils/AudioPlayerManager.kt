@@ -24,7 +24,6 @@ object AudioPlayerManager {
         soundMap["back_click"] = load(context, "back_click.mp3")
         soundMap["game_complete"] = load(context, "number_puzzle_complete.wav")
         soundMap["clap"] = load(context, "clap.wav")
-        soundMap["train_in"] = load(context, "train_in.wav")
         soundMap["train_out"] = load(context, "train_out.wav")
     }
 
@@ -61,14 +60,18 @@ object AudioPlayerManager {
         play("clap")
     }
 
-    /** Train rolling in: kept quiet so it never drowns out the letter sound that plays with it. */
-    fun playSoundTrainIn() {
-        play("train_in", 0.35f)
+    private var trainStreamId = 0
+
+    /** Whistle and chuffs as the train pulls away (only when it leaves, never when it arrives). */
+    fun playSoundTrainOut() {
+        val soundId = soundMap["train_out"] ?: return
+        trainStreamId = soundPool?.play(soundId, 1f, 1f, 1, 0, 1f) ?: 0
     }
 
-    /** Whistle and chuffs as the train pulls away. */
-    fun playSoundTrainOut() {
-        play("train_out")
+    /** Cuts the train sound off, so it can never run into the next question's letter sound. */
+    fun stopSoundTrain() {
+        if (trainStreamId != 0) soundPool?.stop(trainStreamId)
+        trainStreamId = 0
     }
 
     private fun play(key: String, volume: Float = 1f) {

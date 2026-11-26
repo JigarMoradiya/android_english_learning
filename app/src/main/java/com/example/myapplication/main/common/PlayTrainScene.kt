@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -27,6 +29,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -155,7 +158,9 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
         )
         val sun = Offset(w * 0.8f, h * 0.26f)
         val sunR = h * 0.085f
-        drawCircle(Brush.radialGradient(listOf(Color(0x66FFF3B0), Color.Transparent), sun, sunR * 2.8f), sunR * 2.8f, sun)
+        // Minor glow: a wide faint halo, a tighter warm one, then the disc
+        drawCircle(Brush.radialGradient(listOf(Color(0x4DFFF3B0), Color.Transparent), sun, sunR * 3.4f), sunR * 3.4f, sun)
+        drawCircle(Brush.radialGradient(listOf(Color(0x99FFE98A), Color.Transparent), sun, sunR * 1.9f), sunR * 1.9f, sun)
         drawCircle(Color(0xFFFFE27A), sunR, sun)
 
         // Clouds drift right slowly and wrap round. One shared speed and spaced starting points,
@@ -181,27 +186,24 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
 }
 
 private fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
-    // Soft cumulus: many puffs, each fading out at its edge so they blend into one fluffy shape,
-    // with a faint blue-grey shade under the flat base.
-    fun puff(dx: Float, dy: Float, r: Float, color: Color) {
-        val c = Offset(cx + dx * s, cy + dy * s)
-        drawCircle(
-            Brush.radialGradient(0f to color, 0.6f to color.copy(alpha = color.alpha * 0.85f), 1f to color.copy(alpha = 0f), center = c, radius = r * s),
-            r * s, c
+    // One crisp white cumulus: bumpy top, flat rounded base, a single gentle blue-grey shade
+    // fading in along the bottom (clipped to the cloud, so it can never look like a 2nd cloud).
+    val shape = Path().apply {
+        fun bump(dx: Float, dy: Float, r: Float) = addOval(Rect(Offset(cx + dx * s, cy + dy * s), r * s))
+        bump(-1.0f, 0.3f, 0.5f)
+        bump(-0.5f, 0.02f, 0.68f)
+        bump(0.1f, -0.14f, 0.85f)
+        bump(0.75f, 0.04f, 0.66f)
+        bump(1.2f, 0.3f, 0.48f)
+        addRoundRect(RoundRect(cx - 1.48f * s, cy + 0.14f * s, cx + 1.68f * s, cy + 0.78f * s, 0.32f * s, 0.32f * s))
+    }
+    drawPath(shape, Color.White)
+    clipPath(shape) {
+        drawRect(
+            Brush.verticalGradient(listOf(Color.Transparent, Color(0x40A9C4E2)), startY = cy + 0.1f * s, endY = cy + 0.8f * s),
+            Offset(cx - 2f * s, cy - 1.2f * s), Size(4.2f * s, 2.1f * s)
         )
     }
-    val shade = Color(0xFFAFC9E4).copy(alpha = 0.45f)
-    puff(-0.7f, 0.5f, 0.6f, shade)
-    puff(0.1f, 0.56f, 0.7f, shade)
-    puff(0.85f, 0.5f, 0.6f, shade)
-    val white = Color.White
-    puff(-1.15f, 0.26f, 0.55f, white)
-    puff(-0.65f, 0.02f, 0.72f, white)
-    puff(0.0f, -0.16f, 0.9f, white)
-    puff(0.7f, 0.0f, 0.74f, white)
-    puff(1.2f, 0.26f, 0.55f, white)
-    puff(-0.35f, 0.3f, 0.65f, white)
-    puff(0.45f, 0.32f, 0.65f, white)
 }
 
 private fun DrawScope.hills(horizon: Float, baseY: Float, amp: Float, waves: Float, phase: Float, color: Color) {
