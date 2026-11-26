@@ -70,12 +70,12 @@ fun PlayThemeScene(
 
 /** Seconds since the scene appeared, for twinkling stars, bubbles, flames and propellers. */
 @Composable
-private fun rememberSceneTime(): State<Float> {
+internal fun rememberSceneTime(): State<Float> {
     val t = rememberInfiniteTransition(label = "sceneTime")
     return t.animateFloat(0f, 100_000f, infiniteRepeatable(tween(100_000_000, easing = LinearEasing)), label = "sceneSeconds")
 }
 
-private fun hash(i: Int): Float = (((i * 7919 + 13) * 104729) and 0xFFFF) / 65535f
+internal fun hash(i: Int): Float = (((i * 7919 + 13) * 104729) and 0xFFFF) / 65535f
 
 // Plaque (where the answer shows) as fractions of the vehicle box
 private const val PLAQUE_X = 0.3f
@@ -384,4 +384,12 @@ private fun DrawScope.drawSubmarine(time: Float, hasCargo: Boolean) {
         drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFB7E6FA), Color(0xFF58AEE0)), py, py + ph), Offset(px, py), Size(pw, ph), CornerRadius(h * 0.1f))
         drawLine(Color(0x88FFFFFF), Offset(px + pw * 0.12f, py + ph * 0.8f), Offset(px + pw * 0.28f, py + ph * 0.2f), h * 0.03f, StrokeCap.Round)
     }
+}
+
+
+/** The underwater scene on its own (no vehicle), for games where the answers swim around. */
+@Composable
+fun PlaySeaBackdrop(modifier: Modifier = Modifier) {
+    val time by rememberSceneTime()
+    Canvas(modifier.fillMaxSize()) { drawSeaBackdrop(time) }
 }

@@ -2,34 +2,20 @@ package com.example.myapplication.main.age_group.from_5_to_7.sight_word_choice
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_5_to_7.sight_word_choice.view_model.SightWordChoiceViewModel
 import com.example.myapplication.main.common.ActivityCompletePopup
-import com.example.myapplication.main.common.PlayChoiceButton
-import com.example.myapplication.main.common.PlayChoiceState
-import com.example.myapplication.main.common.PlayGameFrame
-import com.example.myapplication.main.common.PlayTheme
+import com.example.myapplication.main.common.PlayFishFrame
 import com.example.myapplication.main.common.rememberPlayLives
-import com.example.myapplication.ui.theme.PlayPalette
-import com.example.myapplication.ui.theme.baloo
 
-// Sight words: finish the sentence with the right word. A 5-round batch on the shared playable
-// frame ([PlayGameFrame]), themed as a submarine under the sea: the sentence sits on a card above
-// the submarine, the right word shows in its window, and the submarine swims off while the
-// countdown shows.
+// Sight words: finish the sentence with the right word. "Catch the word" - a 5-round batch on the
+// shared fish frame ([PlayFishFrame]): the sentence sits on a banner with one gap, the answer words
+// swim across the sea as fish, and the right fish swims up into the gap.
 @Composable
 fun SightWordChoicePage(
     navController: NavController,
@@ -44,62 +30,24 @@ fun SightWordChoicePage(
         if (uiState.sentencePrefix.isEmpty()) word.replaceFirstChar { it.uppercase() } else word.lowercase()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayGameFrame(
-            theme = PlayTheme.SUBMARINE,
-            vehicleScale = 0.72f,
+        PlayFishFrame(
             questionKey = uiState.questionIndex,
             answered = answered,
-            isCorrect = uiState.isAnswerCorrect,
-            answerText = shown(uiState.currentWord.word),
-            promptText = stringResource(R.string.pick_the_correct_option),
-            onPromptClick = null,
+            selected = uiState.selectedAnswer,
+            options = uiState.options,
+            correct = uiState.currentWord.word,
+            display = ::shown,
+            sentencePrefix = uiState.sentencePrefix,
+            sentenceSuffix = uiState.sentenceSuffix,
+            promptText = stringResource(R.string.catch_the_word),
+            countdown = uiState.countdown,
+            countdownLabel = stringResource(R.string.next_catch_in),
             done = uiState.questionIndex + if (answered) 1 else 0,
             total = uiState.totalQuestions,
-            countdown = uiState.countdown,
             lives = lives,
-            onExit = { navController.popBackStack() },
-            optionCount = uiState.options.size,
-            question = {
-                // The word the child picked fills the blank: green if right, red if not
-                val sentence = buildAnnotatedString {
-                    append(uiState.sentencePrefix)
-                    append(" ")
-                    val picked = uiState.selectedAnswer
-                    if (picked == null) {
-                        withStyle(SpanStyle(color = PlayPalette.Ink.copy(alpha = 0.35f))) { append("______") }
-                    } else {
-                        withStyle(SpanStyle(color = if (uiState.isAnswerCorrect) Color(0xFF22A04D) else Color(0xFFD44A3F))) {
-                            append(shown(picked))
-                        }
-                    }
-                    append(" ")
-                    append(uiState.sentenceSuffix)
-                }
-                Text(
-                    text = sentence,
-                    style = MaterialTheme.typography.titleLarge.baloo(),
-                    fontSize = 26.sp,
-                    color = PlayPalette.Ink,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2
-                )
-            }
-        ) { tileW, tileH ->
-            uiState.options.forEach { option ->
-                PlayChoiceButton(
-                    text = shown(option),
-                    width = tileW,
-                    height = tileH,
-                    state = when {
-                        answered && option == uiState.currentWord.word -> PlayChoiceState.Correct
-                        answered && !uiState.isAnswerCorrect && option == uiState.selectedAnswer -> PlayChoiceState.Wrong
-                        else -> PlayChoiceState.Normal
-                    },
-                    enabled = !answered,
-                    onClick = { viewModel.checkAnswer(option) }
-                )
-            }
-        }
+            onPick = { viewModel.checkAnswer(it) },
+            onExit = { navController.popBackStack() }
+        )
 
         if (uiState.showBatchPopup) {
             ActivityCompletePopup(

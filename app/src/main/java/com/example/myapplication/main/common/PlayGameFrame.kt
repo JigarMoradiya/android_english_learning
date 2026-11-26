@@ -130,19 +130,25 @@ fun PlayGameFrame(
             val h = maxHeight
 
             if (question != null) {
-                val cardW = w * 0.52f
+                val slotW = w * 0.52f
+                // A fixed slot centred on the vehicle; the card inside only takes the width it needs
                 Box(
                     modifier = Modifier
-                        .offset(x = w * theme.restCenter() - cardW / 2, y = h * 0.15f)
-                        .width(cardW)
-                        .heightIn(max = h * (if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
-                        .shadow(8.dp, RoundedCornerShape(20.dp))
-                        .background(Color(0xFFFFF8E8), RoundedCornerShape(20.dp))
-                        .border(3.dp, Color(0xFFE9B949), RoundedCornerShape(20.dp))
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center,
-                    content = question
-                )
+                        .offset(x = w * theme.restCenter() - slotW / 2, y = h * 0.15f)
+                        .width(slotW),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .heightIn(max = h * (if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
+                            .shadow(8.dp, RoundedCornerShape(20.dp))
+                            .background(Color(0xFFFFF8E8), RoundedCornerShape(20.dp))
+                            .border(3.dp, Color(0xFFE9B949), RoundedCornerShape(20.dp))
+                            .padding(horizontal = 18.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                        content = question
+                    )
+                }
             }
 
             val n = optionCount.coerceAtLeast(1)

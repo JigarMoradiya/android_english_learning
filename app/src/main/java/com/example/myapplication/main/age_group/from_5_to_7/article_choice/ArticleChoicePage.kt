@@ -81,7 +81,7 @@ fun ArticleChoicePage(
                         Text(
                             text = state.selectedAnswer?.lowercase() ?: "___",
                             style = MaterialTheme.typography.titleLarge.baloo(),
-                            fontSize = 30.sp,
+                            fontSize = 36.sp,
                             color = when {
                                 state.selectedAnswer == null -> PlayPalette.Ink.copy(alpha = 0.35f)
                                 state.isAnswerCorrect -> Color(0xFF22A04D)
@@ -91,7 +91,7 @@ fun ArticleChoicePage(
                         Text(
                             text = state.currentWord.lowercase(),
                             style = MaterialTheme.typography.titleLarge.baloo(),
-                            fontSize = 30.sp,
+                            fontSize = 36.sp,
                             color = PlayPalette.Ink
                         )
                     }
