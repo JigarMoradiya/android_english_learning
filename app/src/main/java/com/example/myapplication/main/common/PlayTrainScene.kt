@@ -64,16 +64,18 @@ const val PLAY_TRAIN_REST_CENTER = 0.34f
 /**
  * @param xFraction train position in screen widths: 0 = resting, -1.3 = off left, 1.4 = off right
  * @param shake 0..1 wiggle of the train after a wrong answer
- * @param cargo letter on the red car riding on the wagon (null = empty wagon)
+ * @param cargo answer shown on the red car riding on the wagon (null = empty wagon)
  * @param cargoPop 0..1 pop-up of the car
+ * @param scale shrinks the train (the track stays put) when a game needs room above it
  */
 @Composable
 fun PlayTrainScene(
     xFraction: Float,
-    cargo: Char?,
+    cargo: String?,
     cargoPop: Float,
     shake: Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scale: Float = 1f
 ) {
     val puffAnim = rememberInfiniteTransition(label = "steam")
     val puff by puffAnim.animateFloat(0f, 1f, infiniteRepeatable(tween(1700, easing = LinearEasing), RepeatMode.Restart), label = "puff")
@@ -86,12 +88,12 @@ fun PlayTrainScene(
         PlayBackdrop(Modifier.fillMaxSize())
         TrackCanvas(Modifier.fillMaxSize())
 
-        val wagonW = (w * 0.36f).coerceAtMost(h * 1.5f)
-        val wagonH = h * WAGON_H
+        val wagonW = (w * 0.36f).coerceAtMost(h * 1.5f) * scale
+        val wagonH = h * WAGON_H * scale
         val locoW = wagonW * 0.98f
         val locoH = wagonH * 1.14f
         val shakeDp = (sin(shake * PI * 7).toFloat() * (1f - shake) * 8f).dp
-        val wagonLeft = w * (PLAY_TRAIN_REST_CENTER - 0.18f) + w * xFraction + shakeDp
+        val wagonLeft = w * PLAY_TRAIN_REST_CENTER - wagonW / 2 + w * xFraction + shakeDp
         val bottom = h * WAGON_BOTTOM
         val wheelR = wagonH * 0.24f
         // Slight bounce while the train is moving, none when it rests
@@ -124,8 +126,11 @@ fun PlayTrainScene(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = cargo.toString(),
-                            style = TextStyle(fontSize = (carH.value * 0.5f).sp, color = PlayPalette.Ink).baloo(),
+                            text = cargo,
+                            style = TextStyle(
+                                fontSize = (carH.value * 0.5f * (if (cargo.length <= 2) 1f else (2.2f / cargo.length).coerceAtLeast(0.32f))).sp,
+                                color = PlayPalette.Ink
+                            ).baloo(),
                             // Never clip the glyph to the plaque-sized box (it cut the bottom off)
                             softWrap = false,
                             overflow = TextOverflow.Visible,

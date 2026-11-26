@@ -1,0 +1,199 @@
+package com.example.myapplication.main.common
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.myapplication.R
+import com.example.myapplication.utils.AudioPlayerManager
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * The shared "playable" screen for tap-to-answer games. The whole screen is a themed scene
+ * ([PlayTheme]); the game only supplies its question, its answer buttons and its state.
+ *
+ * For every question the vehicle runs in; a right answer rides on it (a wrong one makes it
+ * wiggle); then it runs out and the countdown to the next question shows in the header.
+ *
+ * @param questionKey changes whenever a new question is loaded
+ * @param answerText what rides on the vehicle after a right answer
+ * @param lives hearts left (see [rememberPlayLives] for games that do not track them)
+ * @param question the question itself, shown on a cream card above the vehicle
+ * @param options the answer buttons, laid out in a row at the bottom with the size to use
+ */
+@Composable
+fun PlayGameFrame(
+    theme: PlayTheme,
+    questionKey: Int,
+    answered: Boolean,
+    isCorrect: Boolean,
+    answerText: String?,
+    promptText: String,
+    onPromptClick: (() -> Unit)?,
+    done: Int,
+    total: Int,
+    countdown: Int,
+    modifier: Modifier = Modifier,
+    countdownLabel: String = stringResource(
+        when (theme) {
+            PlayTheme.TRAIN -> R.string.next_train_in
+            PlayTheme.ROCKET -> R.string.next_rocket_in
+            PlayTheme.SUBMARINE -> R.string.next_sub_in
+        }
+    ),
+    lives: Int,
+    onExit: () -> Unit,
+    optionCount: Int,
+    vehicleScale: Float = 1f,
+    question: (@Composable BoxScope.() -> Unit)? = null,
+    options: @Composable RowScope.(width: Dp, height: Dp) -> Unit
+) {
+    val vehicleX = remember { Animatable(-1.3f) }
+    val carPop = remember { Animatable(0f) }
+    val shake = remember { Animatable(0f) }
+
+    // A new question: the vehicle runs in from the left and settles in the middle.
+    LaunchedEffect(questionKey) {
+        carPop.snapTo(0f)
+        shake.snapTo(0f)
+        vehicleX.snapTo(-1.3f)
+        AudioPlayerManager.stopSoundTrain() // the departure sound must be gone before the next one
+        vehicleX.animateTo(0f, tween(1100, easing = FastOutSlowInEasing))
+    }
+    // An answer: right = it rides on the vehicle; wrong = the vehicle wiggles. Then it leaves early
+    // enough that its sound (the train's is ~2.2 s) finishes before the next question starts.
+    LaunchedEffect(questionKey, answered) {
+        if (!answered) return@LaunchedEffect
+        if (isCorrect) {
+            launch { carPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
+            delay(550)
+        } else {
+            shake.animateTo(1f, tween(500))
+        }
+        if (theme == PlayTheme.TRAIN) AudioPlayerManager.playSoundTrainOut()
+        coroutineScope {
+            launch { vehicleX.animateTo(1.4f, tween(1200, easing = FastOutLinearInEasing)) }
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { AudioPlayerManager.stopSoundTrain() }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        PlayThemeScene(
+            theme = theme,
+            xFraction = vehicleX.value,
+            cargo = if (answered && isCorrect) answerText else null,
+            cargoPop = carPop.value,
+            shake = shake.value,
+            scale = vehicleScale
+        )
+
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val w = maxWidth
+            val h = maxHeight
+
+            if (question != null) {
+                val cardW = w * 0.52f
+                Box(
+                    modifier = Modifier
+                        .offset(x = w * theme.restCenter() - cardW / 2, y = h * 0.15f)
+                        .width(cardW)
+                        .heightIn(max = h * (if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
+                        .shadow(8.dp, RoundedCornerShape(20.dp))
+                        .background(Color(0xFFFFF8E8), RoundedCornerShape(20.dp))
+                        .border(3.dp, Color(0xFFE9B949), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                    content = question
+                )
+            }
+
+            val n = optionCount.coerceAtLeast(1)
+            val tileW = minOf(w * (0.82f / (n + 0.2f * (n - 1))), w * 0.22f)
+            val tileH = h * 0.15f
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(tileW * 0.2f, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = h * 0.07f)
+            ) {
+                options(tileW, tileH)
+            }
+        }
+
+        // Header: a small close button, the prompt (or the next-question countdown) in the centre,
+        // and hearts + round progress on the right.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            PlayExitButton(onClick = onExit, modifier = Modifier.align(Alignment.CenterStart))
+            Box(Modifier.align(Alignment.Center)) {
+                if (answered) PlayCountdownPill(count = countdown, label = countdownLabel)
+                else PlayPromptPill(text = promptText, onClick = onPromptClick)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(done = done, total = total)
+            }
+        }
+    }
+}
+
+/**
+ * For games that do not track lives: 3 hearts, one lost per wrong answer, refilled when a new
+ * round starts (question 0, not yet answered). Hearts never end a round.
+ */
+@Composable
+fun rememberPlayLives(questionIndex: Int, answered: Boolean, isCorrect: Boolean, max: Int = 3): Int {
+    var lives by remember { mutableIntStateOf(max) }
+    LaunchedEffect(questionIndex, answered) {
+        if (questionIndex == 0 && !answered) lives = max
+        else if (answered && !isCorrect) lives = (lives - 1).coerceAtLeast(0)
+    }
+    return lives
+}
