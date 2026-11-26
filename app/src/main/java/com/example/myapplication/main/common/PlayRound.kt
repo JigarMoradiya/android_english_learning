@@ -42,7 +42,7 @@ import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.extensions.scaled
 
 // Game-round pieces from the Phonics Carnival prototype: hearts that carry across a
-// round, and a how-to-play card before it starts. Same as iOS PlayRound.swift.
+// round. Same as iOS PlayRound.swift.
 
 /**
  * Hearts in a white pill. A lost heart pops bigger, then settles greyed out. Hearts are
@@ -94,63 +94,4 @@ private fun heartPath(s: Size): Path = Path().apply {
     cubicTo(x(0.5f), y(0.1f), x(0.65f), y(0.0f), x(0.8f), y(0.13f))
     cubicTo(x(1.0f), y(0.3f), x(0.9f), y(0.62f), x(0.5f), y(0.92f))
     close()
-}
-
-/**
- * "How to play" card shown before a round. The Start tap also makes sure audio is
- * allowed to play when the first question begins.
- */
-@Composable
-fun PlayIntroCard(
-    title: String,
-    howTo: String,
-    buttonLabel: String,
-    onStart: () -> Unit
-) {
-    val pop = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PlayPalette.Ink.copy(alpha = 0.55f))
-            // Swallow taps so the game underneath can't be hit through the dim
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) }
-                .widthIn(max = 560.dp)
-                .shadow(14.dp, RoundedCornerShape(28.dp))
-                .background(PlayPalette.Cream, RoundedCornerShape(28.dp))
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-        ) {
-            Image(
-                painter = painterResource(R.drawable._mascot_),
-                contentDescription = null,
-                modifier = Modifier.height(130.dp).widthIn(max = 110.dp)
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge.scaled().baloo(),
-                    color = PlayPalette.Purple,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = howTo,
-                    style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
-                    color = PlayPalette.Ink,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(12.dp))
-                KidsActionButton(text = buttonLabel, type = ButtonType.GREEN, onClick = onStart)
-            }
-        }
-    }
 }

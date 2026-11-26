@@ -37,8 +37,6 @@
     <string name="fill_blank_where_blank">Where\'s the blank letter?</string>
     <string name="fill_blank_letter_style">Letter Style</string>
     <string name="lets_go">Let\'s Go!</string>
-    <string name="speed_intro_title">Find the Letter Fast!</string>
-    <string name="speed_intro_howto">Listen to the sound, then tap the letter you hear. A wrong tap breaks a heart, but you can keep playing!</string>
     <string name="fill_blank_position_before">Before Letter</string>
     <string name="fill_blank_position_between">Between Letter</string>
     <string name="fill_blank_position_after">After Letter</string>

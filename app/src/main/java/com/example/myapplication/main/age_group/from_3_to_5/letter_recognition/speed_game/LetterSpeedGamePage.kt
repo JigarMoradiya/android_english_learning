@@ -28,12 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -57,11 +57,12 @@ import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
 import com.example.myapplication.main.common.PlayHearts
-import com.example.myapplication.main.common.PlayIntroCard
 import com.example.myapplication.main.common.buttons.KidsLabel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens24
 import com.example.myapplication.ui.theme.ButtonType
+import com.example.myapplication.ui.theme.PlayButtonLip
+import com.example.myapplication.ui.theme.PlayPalette
 import com.example.myapplication.utils.extensions.scaled
 
 // "Find the Letter Fast" — a 5-round batch, same shape as Article Choice /
@@ -76,9 +77,7 @@ fun LetterSpeedGamePage(
 ) {
     val uiState = viewModel.uiState
 
-    // The how-to-play card comes first; the first question (and its sound) starts on its button.
-    var introDone by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(introDone) { if (introDone) viewModel.loadNewBatch() }
+    LaunchedEffect(Unit) { viewModel.loadNewBatch() }
     DisposableEffect(Unit) {
         onDispose { viewModel.stopTimer() }
     }
@@ -138,15 +137,6 @@ fun LetterSpeedGamePage(
                     OptionsRow(uiState = uiState, onTap = { viewModel.onTapLetter(it) })
                 }
             }
-        }
-
-        if (!introDone) {
-            PlayIntroCard(
-                title = stringResource(R.string.speed_intro_title),
-                howTo = stringResource(R.string.speed_intro_howto),
-                buttonLabel = stringResource(R.string.lets_go),
-                onStart = { introDone = true }
-            )
         }
 
         if (uiState.showBatchPopup) {
@@ -233,12 +223,18 @@ private fun LetterTile(
     enabled: Boolean,
     onTap: () -> Unit
 ) {
-    val backgroundColor = when {
-        isRevealCorrect -> Color(0xFF43A047)
-        isWrongTap -> Color.Red.copy(alpha = 0.6f)
-        else -> Color(0xFF3674B5).copy(alpha = 0.2f)
+    // Candy tile: white face on a lavender lip; turns green / coral on reveal
+    val faceColor = when {
+        isRevealCorrect -> PlayPalette.Green
+        isWrongTap -> PlayPalette.Coral
+        else -> Color.White
     }
-    val textColor = if (isRevealCorrect || isWrongTap) Color.White else Color.Black
+    val lipColor = when {
+        isRevealCorrect -> Color(0xFF22A04D)
+        isWrongTap -> Color(0xFFD44A3F)
+        else -> PlayPalette.PurpleLip
+    }
+    val textColor = if (isRevealCorrect || isWrongTap) Color.White else PlayPalette.Ink
     val scale by animateFloatAsState(
         targetValue = if (isRevealCorrect) 1.15f else 1f,
         animationSpec = tween(200),
@@ -249,8 +245,11 @@ private fun LetterTile(
         modifier = Modifier
             .size(boxSize)
             .scale(scale)
-            .clip(RoundedCornerShape(12.dp))
-            .background(backgroundColor)
+            .drawBehind {
+                drawRoundRect(lipColor, Offset(0f, PlayButtonLip.toPx()), size, CornerRadius(20.dp.toPx()))
+            }
+            .clip(RoundedCornerShape(20.dp))
+            .background(faceColor)
             .clickable(enabled = enabled, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
