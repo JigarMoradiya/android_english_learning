@@ -358,8 +358,8 @@ private fun PiratesBackdrop(time: Float) {
         val ix = w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
         val iy = h * 0.97f - h * 0.06f
         drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.17f, iy), Size(h * 0.34f, h * 0.06f))
-        // Two palms on the island: a tall one leaning right and a shorter one leaning left
-        for ((dx, trunkH, lean) in listOf(Triple(-h * 0.085f, 0.10f, 0.015f), Triple(h * 0.08f, 0.13f, -0.02f))) {
+        // Two palms leaning towards each other so their trunks cross
+        for ((dx, trunkH, lean) in listOf(Triple(-h * 0.05f, 0.12f, 0.10f), Triple(h * 0.05f, 0.14f, -0.10f))) {
             val bx = ix + dx
             val tx = bx + h * lean
             val ty = iy - h * trunkH
