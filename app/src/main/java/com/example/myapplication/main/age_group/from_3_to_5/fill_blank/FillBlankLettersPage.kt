@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import com.example.myapplication.main.common.GardenCelebration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,9 +80,14 @@ fun FillBlankLettersPage(
         crawl.snapTo(-1.3f)
         crawl.animateTo(0f, tween(1300, easing = FastOutSlowInEasing))
     }
+    // When the word is right: the segments hop in a wave, a rainbow grows and stars burst out
+    var celebrateAt by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(ui.showNext, ui.round) {
+        if (ui.showNext && ui.isAnswerCorrect) celebrateAt = time
+    }
     LaunchedEffect(ui.showNext, ui.round) {
         if (ui.showNext) {
-            delay(900) // a moment to celebrate first
+            delay(1700) // a good moment to celebrate first
             crawl.animateTo(1.4f, tween(1300, easing = FastOutLinearInEasing))
         }
     }
@@ -110,8 +118,10 @@ fun FillBlankLettersPage(
             // Caterpillar: segments in order, head on the right, since it is crawling that way
             val moving = minOf(1f, abs(crawl.value) * 3f)
             val celebrate = ui.showNext && ui.isAnswerCorrect
+            val cel = if (celebrate) time - celebrateAt else -1f
+            GardenCelebration(cel, stars = false)
             Row(
-                horizontalArrangement = Arrangement.spacedBy(seg * 0.04f),
+                horizontalArrangement = Arrangement.spacedBy(-seg * 0.16f), // overlapping, so the caterpillar is one connected body
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -127,11 +137,17 @@ fun FillBlankLettersPage(
                         ui.showNext -> SegmentState.Wrong
                         else -> SegmentState.Filled
                     }
-                    // A wave runs down the body: gentle at rest, bigger while crawling or celebrating
-                    val amp = (if (celebrate) 9f else 2.5f + 4f * moving)
+                    // A wave runs down the body: gentle at rest, bigger while crawling; when the word is right every
+                    // segment hops in turn, popping a little as it lands
+                    val amp = 2.5f + 4f * moving
+                    val hop = if (cel >= 0f) abs(sin(cel * 7f - index * 0.7f)) * maxOf(0f, 1f - cel / 1.5f) else 0f
                     Box(
                         Modifier
-                            .offset { IntOffset(0, (sin(time * 4f - index * 0.9f) * amp * density).toInt()) }
+                            .graphicsLayer { scaleX = 1f + 0.18f * hop; scaleY = 1f + 0.18f * hop }
+                            .offset {
+                                val y = if (cel >= 0f) -hop * seg.toPx() * 0.5f else sin(time * 4f - index * 0.9f) * amp * density
+                                IntOffset(0, y.toInt())
+                            }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -163,6 +179,8 @@ fun FillBlankLettersPage(
                 }
             }
 
+            GardenCelebration(cel, stars = true)
+
             // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
@@ -183,8 +201,6 @@ fun FillBlankLettersPage(
                 }
             }
         }
-
-        PartyConfetti(play = ui.showNext && ui.isAnswerCorrect)
 
         AnimatedVisibility(
             visible = ui.showResult,

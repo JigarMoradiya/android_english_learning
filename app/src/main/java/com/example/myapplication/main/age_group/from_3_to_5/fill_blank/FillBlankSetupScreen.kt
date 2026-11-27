@@ -32,6 +32,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.example.myapplication.main.common.PlayGardenBackdrop
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,10 +100,9 @@ fun FillBlankSetupScreen(navController: NavController) {
 
             Spacer(Modifier.height(Dimens8))
 
+            // Compact and centred, so the sky, hills and flowers stay in view around the cards
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens20),
+                modifier = Modifier.fillMaxWidth(0.62f),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 GardenSectionLabel(stringResource(R.string.fill_blank_where_blank))
@@ -133,23 +140,29 @@ fun FillBlankSetupScreen(navController: NavController) {
                 }
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(Dimens24))
 
-            KidsActionButton(
-                text = stringResource(R.string.lets_go),
-                icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                type = ButtonType.GREEN,
-                isSmall = true,
-                isIconStart = false,
-                onClick = {
-                    navController.navigate(
-                        RouteNavigation.FillTheBlankLettersPlay.createRoute(
-                            position = selectedPosition.name,
-                            mode = selectedMode.name
-                        )
-                    )
-                }
+            // A big orange button, so it stands out on the green grass, with a gentle pulse
+            val pulse by rememberInfiniteTransition(label = "go").animateFloat(
+                initialValue = 1f, targetValue = 1.07f,
+                animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "goPulse"
             )
+            Box(Modifier.graphicsLayer { scaleX = pulse; scaleY = pulse }) {
+                KidsActionButton(
+                    text = stringResource(R.string.lets_go),
+                    icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                    type = ButtonType.ORANGE,
+                    isIconStart = false,
+                    onClick = {
+                        navController.navigate(
+                            RouteNavigation.FillTheBlankLettersPlay.createRoute(
+                                position = selectedPosition.name,
+                                mode = selectedMode.name
+                            )
+                        )
+                    }
+                )
+            }
 
             Spacer(Modifier.weight(1f))
         }
@@ -189,10 +202,13 @@ private fun PositionCard(
         animationSpec = spring(), label = "posBg"
     )
 
+    val bounce by animateFloatAsState(if (isSelected) 1.04f else 1f, spring(dampingRatio = 0.45f), label = "cardBounce")
     Box(
         modifier = modifier
+            .graphicsLayer { scaleX = bounce; scaleY = bounce }
             .padding(bottom = 6.dp)
-            .gardenCard(bgColor, Dimens12, 6.dp)
+            .gardenCard(bgColor, 18.dp, 6.dp)
+            .pickedBadge(accent, isSelected)
             .clickable(onClick = onClick)
     ) {
         Column(
@@ -200,14 +216,20 @@ private fun PositionCard(
             verticalArrangement = Arrangement.spacedBy(Dimens8),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = Dimens12)
+                .padding(vertical = Dimens8)
         ) {
-            Icon(
-                imageVector = position.icon(),
-                contentDescription = position.name,
-                tint = if (isSelected) Color.White else accent,
-                modifier = Modifier.size(Dimens24)
-            )
+            // The icon in a soft circle of the card's colour
+            Box(
+                Modifier.size(34.dp).background(if (isSelected) Color.White.copy(alpha = 0.22f) else accent.copy(alpha = 0.14f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = position.icon(),
+                    contentDescription = position.name,
+                    tint = if (isSelected) Color.White else accent,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
                 position.preview.forEach { slot ->
@@ -292,10 +314,13 @@ fun CaseCard(
     val sublabel  = if (mode == LetterMode.UPPERCASE) stringResource(R.string.fill_blank_uppercase)
                    else stringResource(R.string.fill_blank_lowercase)
 
+    val bounce by animateFloatAsState(if (isSelected) 1.04f else 1f, spring(dampingRatio = 0.45f), label = "cardBounce")
     Box(
         modifier = modifier
+            .graphicsLayer { scaleX = bounce; scaleY = bounce }
             .padding(bottom = 6.dp)
-            .gardenCard(bgColor, Dimens12, 6.dp)
+            .gardenCard(bgColor, 18.dp, 6.dp)
+            .pickedBadge(color, isSelected)
             .clickable(onClick = onClick)
     ) {
         Row(

@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.baloo
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -90,29 +92,32 @@ enum class SegmentState { Empty, Filled, Fixed, Wrong, Right }
 /** One body segment of the caterpillar: round and green, with a dashed pale circle when empty. */
 @Composable
 fun CaterpillarSegment(letter: String?, size: Dp, state: SegmentState, index: Int, modifier: Modifier = Modifier) {
-    val base = if (index % 2 == 0) Color(0xFF7ED957) else Color(0xFF5BC236)
+    // Pink and purple: they stand out against both the green hills and the sky (a green body would melt into the grass)
+    val base = if (index % 2 == 0) Color(0xFFFF5C8A) else Color(0xFF9C5BD6)
     val face = when (state) {
         SegmentState.Empty -> Color.White.copy(alpha = 0.5f)
         SegmentState.Wrong -> Color(0xFFFF8A80)
-        SegmentState.Right -> Color(0xFF3CCF6E)
+        SegmentState.Right -> Color(0xFF22B85A)
         else -> base
     }
     val ink = when (state) {
-        SegmentState.Empty -> Color(0xFF2E7D32).copy(alpha = 0.6f)
+        SegmentState.Empty -> Color(0xFF6B7A8F)
         else -> Color.White
     }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val w = this.size.width
             // Little legs
-            for (dx in listOf(0.3f, 0.7f)) drawLine(Color(0xFF2E7D32), Offset(w * dx, w * 0.9f), Offset(w * dx, w * 1.0f), w * 0.05f, StrokeCap.Round)
-            drawCircle(face, w * 0.48f, Offset(w / 2, w / 2))
+            for (dx in listOf(0.3f, 0.7f)) drawLine(Color(0xFF5B3A1E), Offset(w * dx, w * 0.9f), Offset(w * dx, w * 1.0f), w * 0.05f, StrokeCap.Round)
+            // A white rim keeps every segment apart from the background, and from its neighbour where they overlap
+            drawCircle(Color.White, w * 0.5f, Offset(w / 2, w / 2))
+            drawCircle(face, w * 0.46f, Offset(w / 2, w / 2))
             if (state == SegmentState.Empty) {
-                drawCircle(Color(0xFF2E7D32).copy(alpha = 0.6f), w * 0.46f, Offset(w / 2, w / 2),
+                drawCircle(Color(0xFF6B7A8F).copy(alpha = 0.8f), w * 0.4f, Offset(w / 2, w / 2),
                     style = Stroke(w * 0.035f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 0.09f, w * 0.06f))))
             } else {
-                drawCircle(Brush.radialGradient(listOf(Color(0x55FFFFFF), Color.Transparent), Offset(w * 0.36f, w * 0.34f), w * 0.4f), w * 0.48f, Offset(w / 2, w / 2))
-                drawCircle(Brush.verticalGradient(listOf(Color.Transparent, Color(0x33000000)), w * 0.5f, w), w * 0.48f, Offset(w / 2, w / 2))
+                drawCircle(Brush.radialGradient(listOf(Color(0x55FFFFFF), Color.Transparent), Offset(w * 0.36f, w * 0.34f), w * 0.4f), w * 0.46f, Offset(w / 2, w / 2))
+                drawCircle(Brush.verticalGradient(listOf(Color.Transparent, Color(0x33000000)), w * 0.5f, w), w * 0.46f, Offset(w / 2, w / 2))
             }
         }
         if (letter != null) {
@@ -137,11 +142,12 @@ fun CaterpillarHead(size: Dp, mood: SegmentState, modifier: Modifier = Modifier)
         // Antennae
         for (sgn in listOf(-1f, 1f)) {
             val tip = Offset(c.x + sgn * r * 0.55f, h * 0.06f)
-            drawLine(Color(0xFF2E7D32), Offset(c.x + sgn * r * 0.3f, c.y - r * 0.8f), tip, w * 0.03f, StrokeCap.Round)
+            drawLine(Color(0xFF5B3A1E), Offset(c.x + sgn * r * 0.3f, c.y - r * 0.8f), tip, w * 0.03f, StrokeCap.Round)
             drawCircle(Color(0xFFFF6F91), w * 0.055f, tip)
         }
-        drawLine(Color(0xFF2E7D32), Offset(w * 0.2f, h * 0.9f), Offset(w * 0.2f, h), w * 0.04f, StrokeCap.Round)
-        drawLine(Color(0xFF2E7D32), Offset(w * 0.8f, h * 0.9f), Offset(w * 0.8f, h), w * 0.04f, StrokeCap.Round)
+        drawLine(Color(0xFF5B3A1E), Offset(w * 0.2f, h * 0.9f), Offset(w * 0.2f, h), w * 0.04f, StrokeCap.Round)
+        drawLine(Color(0xFF5B3A1E), Offset(w * 0.8f, h * 0.9f), Offset(w * 0.8f, h), w * 0.04f, StrokeCap.Round)
+        drawCircle(Color.White, r * 1.04f, c)
         drawCircle(Color(0xFFFFB23F), r, c)
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFFFFF), Color.Transparent), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 0.8f), r, c)
         // Eyes and cheeks
@@ -163,7 +169,8 @@ fun CaterpillarHead(size: Dp, mood: SegmentState, modifier: Modifier = Modifier)
 /** A leaf with a letter on it: tap it to feed the caterpillar. */
 @Composable
 fun LeafLetter(letter: String, size: Dp, colorIndex: Int, modifier: Modifier = Modifier) {
-    val tones = listOf(Color(0xFF4CAF50), Color(0xFF66BB6A), Color(0xFF2E9E5B), Color(0xFF8BC34A), Color(0xFF43A047))
+    // Warm candy colours: green leaves would disappear into the green hills
+    val tones = listOf(Color(0xFFFF5C8A), Color(0xFFFF8A3D), Color(0xFFE5484D), Color(0xFF9C5BD6), Color(0xFFD63FAC))
     val base = tones[colorIndex.mod(tones.size)]
     Box(modifier.size(size, size * 1.05f), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
@@ -178,7 +185,7 @@ fun LeafLetter(letter: String, size: Dp, colorIndex: Int, modifier: Modifier = M
             drawPath(leaf, base)
             drawPath(leaf, Brush.horizontalGradient(listOf(Color(0x33000000), Color.Transparent, Color(0x33FFFFFF)), 0f, w))
             drawLine(Color(0x55FFFFFF), Offset(w * 0.5f, h * 0.96f), Offset(w * 0.5f, h * 0.08f), w * 0.02f, StrokeCap.Round)
-            drawPath(leaf, Color(0x44000000), style = Stroke(w * 0.015f))
+            drawPath(leaf, Color.White, style = Stroke(w * 0.045f))
         }
         Text(
             text = letter,
@@ -187,5 +194,65 @@ fun LeafLetter(letter: String, size: Dp, colorIndex: Int, modifier: Modifier = M
             color = Color.White,
             modifier = Modifier.padding(top = size * 0.04f)
         )
+    }
+}
+
+
+private val CelebrationColors = listOf(
+    Color(0xFFFFC233), Color(0xFFFF5C8A), Color(0xFFFF8A3D), Color(0xFF9C5BD6), Color(0xFFFFFFFF)
+)
+
+/**
+ * The garden celebrating a finished word: a rainbow grows across the sky ([rainbow], drawn behind the caterpillar)
+ * and a burst of stars flies out from it ([stars], drawn in front). [t] is the seconds since the word was right.
+ */
+@Composable
+fun GardenCelebration(t: Float, stars: Boolean, modifier: Modifier = Modifier) {
+    if (t < 0f) return
+    Canvas(modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        if (!stars) {
+            // Rainbow: seven bands growing from the left to the right, fading out at the end
+            val grow = (t / 0.55f).coerceIn(0f, 1f)
+            val alpha = if (t < 1.3f) 1f else (1f - (t - 1.3f) / 0.4f).coerceIn(0f, 1f)
+            if (alpha > 0f) {
+                val cx = w / 2
+                val cy = h * 0.78f
+                val band = h * 0.028f
+                val colors = listOf(0xFFFF5C5C, 0xFFFF9F43, 0xFFFFD84D, 0xFF5BD97B, 0xFF58B8FF, 0xFFB57BFF, 0xFFFF8AD0)
+                for ((k, c) in colors.withIndex()) {
+                    val r = h * 0.56f - k * band
+                    drawArc(Color(c).copy(alpha = 0.85f * alpha), 180f, 180f * grow, false, Offset(cx - r, cy - r), Size(r * 2, r * 2), style = Stroke(band * 1.05f))
+                }
+            }
+        } else {
+            val c = Offset(w / 2, h * 0.37f)
+            val p = (t / 1.4f).coerceIn(0f, 1f)
+            if (p < 1f) {
+                for (k in 0 until 18) {
+                    val a = (k * 20f + hash(k) * 12f) * PI.toFloat() / 180f
+                    val d = h * (0.1f + 0.5f * p) * (0.7f + 0.6f * hash(k + 7))
+                    val pos = Offset(c.x + cos(a) * d * 1.5f, c.y + sin(a) * d - h * 0.05f * p)
+                    drawSparkle(pos, h * 0.035f * (1f - 0.4f * p), CelebrationColors[k % CelebrationColors.size].copy(alpha = 1f - p), p * 120f)
+                }
+                drawCircle(Color.White.copy(alpha = 0.7f * (1f - p)), h * (0.1f + 0.5f * p), c, style = Stroke(4.dp.toPx() * (1f - p) + 1f))
+            }
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSparkle(c: Offset, r: Float, color: Color, rotation: Float) {
+    rotate(rotation, c) {
+        val path = Path()
+        for (k in 0 until 8) {
+            val rad = if (k % 2 == 0) r else r * 0.32f
+            val a = (-90f + k * 45f) * PI.toFloat() / 180f
+            val x = c.x + cos(a) * rad
+            val y = c.y + sin(a) * rad
+            if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        drawPath(path, color)
     }
 }
