@@ -354,8 +354,9 @@ private fun PiratesBackdrop(time: Float) {
         // Sun glow
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6C8), Color.Transparent), Offset(w * 0.12f, h * 0.05f), h * 0.5f), h * 0.5f, Offset(w * 0.12f, h * 0.05f))
         // Palm island, bottom right, beside the dock
-        val ix = w * 0.93f
-        val iy = h * 0.8f
+        // Mirrors the picture card on the left: same distance from the edge, same bottom line
+        val ix = w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
+        val iy = h * 0.97f - h * 0.06f
         drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.14f, iy), Size(h * 0.28f, h * 0.06f))
         drawLine(Color(0xFF7A4A1E), Offset(ix, iy + h * 0.02f), Offset(ix + h * 0.015f, iy - h * 0.1f), h * 0.011f, StrokeCap.Round)
         for (k in 0 until 5) {
@@ -363,17 +364,28 @@ private fun PiratesBackdrop(time: Float) {
             drawLine(Color(0xFF2FA85A), Offset(ix + h * 0.015f, iy - h * 0.1f),
                 Offset(ix + h * 0.015f + cos(a) * h * 0.08f, iy - h * 0.1f + sin(a) * h * 0.045f + h * 0.025f), h * 0.013f, StrokeCap.Round)
         }
-        // Waves
+        // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
         for (r in 0 until 7) {
-            val y = h * (0.14f + 0.125f * r)
-            val path = Path()
-            var x = -20f
-            path.moveTo(x, y)
-            while (x < w + 20f) {
-                path.lineTo(x, y + sin((x / w) * 14f + time * (0.8f + 0.1f * r) + r) * h * 0.012f)
-                x += 12f
+            val y0 = h * (0.15f + 0.125f * r)
+            val spacing = h * (0.5f + 0.06f * (r % 3))
+            val drift = (time * h * (0.018f + 0.004f * r) + r * spacing * 0.41f) % spacing
+            var k = 0
+            var x = -spacing
+            while (x < w + spacing) {
+                val cx = x + drift + hash(r * 13 + k) * spacing * 0.25f
+                val size = 0.75f + hash(r * 7 + k * 3) * 0.5f
+                val hw = h * 0.075f * size
+                val ah = h * 0.022f * size
+                val y = y0 + sin(time * 1.1f + r * 1.3f + k) * h * 0.006f
+                val crest = Path().apply {
+                    moveTo(cx - hw, y)
+                    cubicTo(cx - hw * 0.55f, y - ah * 1.6f, cx - hw * 0.1f, y - ah * 1.6f, cx, y)
+                    cubicTo(cx + hw * 0.1f, y + ah * 1.6f, cx + hw * 0.55f, y + ah * 1.6f, cx + hw, y)
+                }
+                drawPath(crest, Color.White.copy(alpha = 0.38f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+                x += spacing
+                k++
             }
-            drawPath(path, Color.White.copy(alpha = 0.22f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
         }
         // Light dots
         for (k in 0 until 18) {
