@@ -89,7 +89,11 @@ fun LetterRecognitionPage(
     val blockColors = listOf(Color(0xFFFFB020), Color(0xFFFF6F91), Color(0xFF2FBF62), Color(0xFF3D94F0), Color(0xFF9C5BD6), Color(0xFFE67639))
 
     // Matches iOS's `.purple` and `.easeInOut(duration: 0.2)` so both platforms feel identical.
-    val highlightPurple = Color(0xFFFFE27A) // lit up while that part is spoken
+    // Lit up while that part is spoken: yellow, except on the warm yellow/orange cards where yellow would
+    // vanish into the card, so those get a deep ink instead
+    val litIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
+    val onWarmCard = litIndex >= 0 && (litIndex % blockColors.size == 0 || litIndex % blockColors.size == blockColors.size - 1)
+    val highlightPurple = if (onWarmCard) Color(0xFF2E1F5E) else Color(0xFFFFE27A)
     val dimBlack = Color.White.copy(alpha = 0.75f)
     val colorSpec = tween<Color>(durationMillis = 200, easing = FastOutSlowInEasing)
     val scaleSpec = tween<Float>(durationMillis = 200, easing = FastOutSlowInEasing)
