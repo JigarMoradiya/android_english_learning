@@ -79,7 +79,8 @@ fun MatchContent(
         val usableH = maxHeight - 56.dp // the header sits above the letters
         val gapRatio = 0.3f
         val byWidth = maxWidth * 0.94f / (n + gapRatio * (n - 1))
-        val tile = minOf(usableH * 0.34f, byWidth)
+        // Phones: smaller letter tiles, so the space between letters and pictures (where the line is drawn) is taller
+        val tile = minOf(usableH * (if (isTablet) 0.34f else 0.27f), byWidth)
         val card = minOf(usableH * 0.36f, byWidth)
         val tileGap = tile * gapRatio
         val cardGap = card * gapRatio
