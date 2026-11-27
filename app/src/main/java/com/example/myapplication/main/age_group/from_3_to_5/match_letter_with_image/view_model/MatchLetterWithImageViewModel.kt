@@ -113,6 +113,7 @@ class MatchLetterWithImageViewModel @Inject constructor(
             markLetterAsMatched(letter)
         } else {
             if (target != null) {
+                uiState = uiState.copy(wrongCount = uiState.wrongCount + 1)
                 val newCount = (wrongAttemptsInBatch[letter] ?: 0) + 1
                 wrongAttemptsInBatch[letter] = newCount
                 if (newCount >= wrongTriesBeforeHint) {

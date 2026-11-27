@@ -21,6 +21,9 @@ data class MatchLetterWithImageUiState(
     val imageRects: Map<String, Rect> = emptyMap(),
     val framesReady: Boolean = false,
 
+    // Bumped on every wrong drop onto a picture (drives the hearts on screen)
+    val wrongCount: Int = 0,
+
     val round: Int = 1,
     val showPopup: Boolean = false,
     val feedbackTextRes: Int = R.string.feedbackPhrases_1,

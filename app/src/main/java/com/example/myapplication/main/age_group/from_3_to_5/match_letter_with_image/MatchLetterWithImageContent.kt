@@ -5,10 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -32,117 +35,102 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.components.MatchWithImagesGrid
-import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.components.drawDragConnection
-import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.components.drawMatchedConnections
+import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.components.PlayPictureRow
+import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.components.drawThickDrag
+import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.components.drawThickMatched
 import com.example.myapplication.main.age_group.from_3_to_5.match_letter_with_image.view_model.MatchLetterWithImageViewModel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens3
 import com.example.myapplication.ui.theme.AppDimens.Dimens6
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
-import androidx.compose.ui.draw.shadow
 import com.example.myapplication.ui.theme.AppDimens.MatchLetterBoxSize
 import com.example.myapplication.ui.theme.AppDimens.isLargeTablet
 import com.example.myapplication.ui.theme.AppDimens.isTablet
 import com.example.myapplication.ui.theme.kidsColors
 
+// Content first: big letter tiles on top, big picture cards below, a thick coloured line between them.
+// The page behind is a quiet notebook sheet, so nothing competes with the letters and pictures.
 @Composable
 fun MatchContent(
     viewModel: MatchLetterWithImageViewModel,
     modifier: Modifier = Modifier
 ) {
-
     val uiState = viewModel.uiState
 
-    // ✅ ROOT COORDINATE HOLDER
+    // Root coordinate holder: all line endpoints are measured in this box
     var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val shuffledColors = remember(uiState.batchLetters) { kidsColors.shuffled() }
+    fun colorOf(letter: String): Color {
+        val i = uiState.batchLetters.indexOfFirst { it.first == letter }.coerceAtLeast(0)
+        return shuffledColors[i % shuffledColors.size]
+    }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .padding(bottom = Dimens8)
-            .onGloballyPositioned { rootCoords = it }, // 🔥 IMPORTANT
-        contentAlignment = Alignment.Center
+            .onGloballyPositioned { rootCoords = it }
     ) {
+        val n = uiState.batchLetters.size.coerceAtLeast(1)
+        val usableH = maxHeight - 56.dp // the header sits above the letters
+        val gapRatio = 0.3f
+        val byWidth = maxWidth * 0.94f / (n + gapRatio * (n - 1))
+        val tile = minOf(usableH * 0.34f, byWidth)
+        val card = minOf(usableH * 0.36f, byWidth)
+        val tileGap = tile * gapRatio
+        val cardGap = card * gapRatio
 
-        // -------------------------
-        // CANVAS (LINES)
-        // -------------------------
+        // Lines
         Canvas(modifier = Modifier.matchParentSize()) {
-
-            // ✅ Matched lines
-            drawMatchedConnections(
+            drawThickMatched(
                 matchedOrder = uiState.matchedOrder,
                 letterPositions = uiState.letterPositions,
                 imagePositions = uiState.imagePositions,
-                getColor = viewModel::getLineColor
+                colorOf = { colorOf(it) }
             )
-
-            // ✅ Drag line
-            drawDragConnection(
+            val dragging = uiState.draggingLetter
+            drawThickDrag(
                 start = viewModel.dragStart,
                 end = viewModel.dragEnd,
-                color = Color.Black
+                color = if (dragging != null) colorOf(dragging) else Color.Black
             )
         }
 
-        // -------------------------
-        // CONTENT
-        // -------------------------
-
-        val padding = if(isLargeTablet) 100.dp else if (isTablet) 60.dp else 0.dp
         Column(
-            modifier = Modifier.fillMaxSize().padding(vertical = padding),
+            modifier = Modifier.fillMaxSize().padding(top = 56.dp, bottom = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-
-            // -------------------------
-            // LETTERS
-            // -------------------------
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
-
-                uiState.batchLetters.forEachIndexed { index, (letter, _) ->
-
-                    val tileColor = shuffledColors[index % shuffledColors.size]
+            // Letters
+            Row(horizontalArrangement = Arrangement.spacedBy(tileGap)) {
+                uiState.batchLetters.forEach { (letter, _) ->
+                    val tileColor = colorOf(letter)
                     val isMatched = uiState.matchedLetters.contains(letter)
+                    val isDragging = uiState.draggingLetter == letter
 
-                    Box(
-                        modifier = Modifier.size(MatchLetterBoxSize),
-                        contentAlignment = Alignment.Center
-                    ) {
-
-                        // MAIN CARD
+                    Box(modifier = Modifier.size(tile), contentAlignment = Alignment.Center) {
                         Box(
                             modifier = Modifier
                                 .matchParentSize()
-                                .shadow(elevation = Dimens6, shape = RoundedCornerShape(Dimens16))
-                                .clip(RoundedCornerShape(Dimens16))
+                                .shadow(elevation = if (isDragging) 12.dp else 6.dp, shape = RoundedCornerShape(tile * 0.2f))
+                                .clip(RoundedCornerShape(tile * 0.2f))
                                 .background(tileColor)
-                                .graphicsLayer {
-                                    alpha = if (isMatched) 0.4f else 1f
-                                }
+                                .graphicsLayer { alpha = if (isMatched) 0.55f else 1f }
                                 .onGloballyPositioned { coords ->
-
                                     val root = rootCoords ?: return@onGloballyPositioned
-
-                                    // 🔥 FIX: SAME COORDINATE SYSTEM
                                     val pos = root.localPositionOf(coords, Offset.Zero)
-                                    val size = coords.size
-
-                                    val bottomCenter = Offset(
-                                        pos.x + size.width / 2f,
-                                        pos.y + size.height.toFloat()
+                                    val sz = coords.size
+                                    viewModel.updateLetterPosition(
+                                        letter,
+                                        Offset(pos.x + sz.width / 2f, pos.y + sz.height.toFloat())
                                     )
-
-                                    viewModel.updateLetterPosition(letter, bottomCenter)
                                 }
-                                .pointerInput(letter,isMatched) {
-                                    if (isMatched) return@pointerInput // ❌ disable drag
+                                .pointerInput(letter, isMatched) {
+                                    if (isMatched) return@pointerInput // matched letters can't be dragged again
                                     detectDragGestures(
                                         onDragStart = {
                                             val start = uiState.letterPositions[letter]
@@ -153,9 +141,8 @@ fun MatchContent(
                                             change.consume()
                                             viewModel.updateDrag(dragAmount)
                                         },
-                                        onDragEnd = {
-                                            viewModel.endDrag()
-                                        }
+                                        onDragEnd = { viewModel.endDrag() },
+                                        onDragCancel = { viewModel.endDrag() }
                                     )
                                 },
                             contentAlignment = Alignment.Center
@@ -164,38 +151,31 @@ fun MatchContent(
                                 text = letter,
                                 color = Color.White,
                                 style = MaterialTheme.typography.headlineLarge.copy(
-                                    fontSize = (MatchLetterBoxSize.value * 0.7).sp,
-                                    shadow = Shadow(
-                                        color = if (isMatched) Color.Transparent else Color.Black.copy(alpha = 0.25f),
-                                        offset = Offset(1f, 1f),
-                                        blurRadius = 2f
-                                    )
+                                    fontSize = (tile.value * 0.74f).sp,
+                                    shadow = Shadow(Color.Black.copy(alpha = 0.25f), Offset(2f, 3f), 4f)
                                 ),
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                             )
                         }
-
-                        // DOT
+                        // Start dot of the line
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .offset(y = Dimens3)
-                                .size(Dimens6)
-                                .background(Color.DarkGray, CircleShape)
+                                .offset(y = 4.dp)
+                                .size(10.dp)
+                                .background(Color(0xFF5B4B3A), CircleShape)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
-
-            // -------------------------
-            // IMAGES
-            // -------------------------
-            MatchWithImagesGrid(
+            // Pictures
+            PlayPictureRow(
                 images = uiState.shuffledImages,
                 matchedLetters = uiState.matchedLetters,
                 hintedLetters = uiState.hintedLetters,
+                size = card,
+                gap = cardGap,
                 rootCoords = rootCoords,
                 onUpdateImagePosition = viewModel::updateImagePosition,
                 onUpdateImageRect = viewModel::updateImageRect

@@ -1,0 +1,18 @@
+# SFX sources (all Freesound, licence confirmed on each page as https://creativecommons.org/publicdomain/zero/1.0/ = CC0 1.0)
+Processing: cut, 15 ms fade-in, fade-out as noted, loudnorm, then peak-normalised to -3 dBFS; mono 22050 Hz 16-bit PCM wav.
+
+file | page URL | author | licence URL confirmed | original length | cut used
+farm_cluck.wav | https://freesound.org/people/Breviceps/sounds/456803/ | Breviceps | https://creativecommons.org/publicdomain/zero/1.0/ | 14.95 s | 7.15 s, 0.80 s, 120 ms fade-out
+farm_peep.wav | https://freesound.org/people/TheKingOfGeeks360/sounds/826677/ | TheKingOfGeeks360 | https://creativecommons.org/publicdomain/zero/1.0/ | 11.36 s | 3.66 s, 0.42 s, 80 ms fade-out
+farm_match.wav | https://freesound.org/people/TheKingOfGeeks360/sounds/826677/ | TheKingOfGeeks360 | https://creativecommons.org/publicdomain/zero/1.0/ | 11.36 s | 5.95 s, 1.00 s, 120 ms fade-out (3 cheeps)
+rocket_launch.wav | https://freesound.org/people/reg7783/sounds/730041/ | reg7783 (hobby model rocket F engine, Tascam mic) | https://creativecommons.org/publicdomain/zero/1.0/ | 12.73 s | 4.30 s, 2.00 s, 400 ms fade-out
+sub_ping.wav | https://freesound.org/people/Peter_Gross/sounds/12677/ | Peter_Gross (actual 625 Hz active sonar ping) | https://creativecommons.org/publicdomain/zero/1.0/ | 3.67 s | 0.00 s, 1.20 s, 150 ms fade-out
+bus_horn.wav | https://freesound.org/people/Legnalegna55/sounds/545015/ | Legnalegna55 | https://creativecommons.org/publicdomain/zero/1.0/ | 6.30 s | 0.28 s, 1.00 s, 100 ms fade-out (two beeps)
+parachute_whoosh.wav | https://freesound.org/people/giddster/sounds/719561/ | giddster (wind through a vent, Zoom H1) | https://creativecommons.org/publicdomain/zero/1.0/ | 99.19 s | 14.75 s, 1.50 s, 300 ms fade-in, 500 ms fade-out
+boat_horn.wav | https://freesound.org/people/monotraum/sounds/208714/ | monotraum | https://creativecommons.org/publicdomain/zero/1.0/ | 34.37 s | 14.40 s, 1.50 s, 150 ms fade-out
+fish_catch.wav | https://freesound.org/people/qubodup/sounds/867458/ | qubodup (ball splash in pool water) | https://creativecommons.org/publicdomain/zero/1.0/ | 1.13 s | 0.00 s, 0.80 s, 120 ms fade-out
+party_pop.wav | https://freesound.org/people/little_dog4000/sounds/478764/ | little_dog4000 | https://creativecommons.org/publicdomain/zero/1.0/ | 1.82 s | 0.55 s, 0.70 s, 120 ms fade-out
+garden_chirp.wav | https://freesound.org/people/swiftoid/sounds/182507/ | swiftoid | https://creativecommons.org/publicdomain/zero/1.0/ | 4.73 s | 2.18 s, 0.70 s, 100 ms fade-out
+room_clack.wav | https://freesound.org/people/200221-WeanBekker/sounds/543705/ | 200221-WeanBekker | https://creativecommons.org/publicdomain/zero/1.0/ | 24.00 s | 14.10 s, 0.50 s, 100 ms fade-out
+pond_ribbit.wav | https://freesound.org/people/egomassive/sounds/536759/ | egomassive (derived from CC0 original by Craig Smith) | https://creativecommons.org/publicdomain/zero/1.0/ | 0.57 s | whole clip, 80 ms fade-out
+pond_splash.wav | https://freesound.org/people/vero.marengere/sounds/524524/ | vero.marengere | https://creativecommons.org/publicdomain/zero/1.0/ | 15.38 s | 10.20 s, 0.90 s, 150 ms fade-out
