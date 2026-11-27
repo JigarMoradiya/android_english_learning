@@ -937,12 +937,12 @@ private fun TextStyle.trimmed() = copy(
 
 // MindMingle's own game font (Baloo 2, OFL) — only for its cross-promo card.
 private val MindMingleTitleStyle = TextStyle(
-    fontFamily = FontFamily(Font(R.font.baloo2_extrabold)),
+    fontFamily = FontFamily(Font(R.font.font_extra_bold)),
     fontSize = 11.sp,
     lineHeight = 14.sp
 )
 private val MindMingleTaglineStyle = TextStyle(
-    fontFamily = FontFamily(Font(R.font.baloo2_medium)),
+    fontFamily = FontFamily(Font(R.font.font_medium)),
     fontSize = 11.sp,
     lineHeight = 14.sp,
     shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 2f), blurRadius = 0f)

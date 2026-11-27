@@ -28,9 +28,12 @@ object PlayPalette {
 // Depth of the darker "lip" under every candy button; pressing sinks the button into it.
 val PlayButtonLip = 4.dp
 
+// The playful game screens used Baloo 2 (rounded); an English-learning app needs clear, standard
+// letterforms, so this family is now Lexend Deca like the rest of the app. (Name kept so call sites stay.)
 val BalooFamily = FontFamily(
-    Font(R.font.baloo2_extrabold, FontWeight.ExtraBold),
-    Font(R.font.baloo2_medium, FontWeight.Medium),
+    Font(R.font.font_extra_bold, FontWeight.ExtraBold),
+    Font(R.font.font_medium, FontWeight.Medium),
+    Font(R.font.font_bold, FontWeight.Bold),
 )
 
 // Baloo has tall built-in line spacing; trim it so labels sit centred in pills.
