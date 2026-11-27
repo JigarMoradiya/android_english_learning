@@ -374,8 +374,8 @@ private fun PiratesBackdrop(time: Float) {
             while (x < w + spacing) {
                 val cx = x + drift + hash(r * 13 + k) * spacing * 0.25f
                 val size = 0.75f + hash(r * 7 + k * 3) * 0.5f
-                val hw = h * 0.075f * size
-                val ah = h * 0.022f * size
+                val hw = h * 0.09f * size
+                val ah = h * 0.012f * size
                 val y = y0 + sin(time * 1.1f + r * 1.3f + k) * h * 0.006f
                 val crest = Path().apply {
                     moveTo(cx - hw, y)
