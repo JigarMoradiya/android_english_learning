@@ -30,7 +30,6 @@ import com.example.myapplication.main.common.buttons.KidsLabel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
 
 @Composable
 fun DragDropWordPage57(
@@ -43,7 +42,8 @@ fun DragDropWordPage57(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        // A puzzle mat
+        JigsawBackdrop()
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

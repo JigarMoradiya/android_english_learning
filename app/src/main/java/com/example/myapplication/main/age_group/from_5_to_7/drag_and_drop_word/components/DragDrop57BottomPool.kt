@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.jigsawColorFor
+import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.jigsawTile
 import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.view_model.DragDropWordViewModel57
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.DragLetterBoxSize
@@ -74,7 +76,7 @@ fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57) {
 
                     .zIndex(if (isDragging) 1f else 0f)
 
-                    .background(PrimaryOrangeLight, RoundedCornerShape(Dimens12))
+                    .jigsawTile(jigsawColorFor(item.letter))
 
                     .pointerInput(item) {
                         detectDragGestures(
@@ -125,7 +127,7 @@ fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57) {
 
                 Text(
                     text = item.letter,
-                    color = Color.Black,
+                    color = Color.White,
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontSize = (DragLetterBoxSize.value * 0.75).sp,
                     ),

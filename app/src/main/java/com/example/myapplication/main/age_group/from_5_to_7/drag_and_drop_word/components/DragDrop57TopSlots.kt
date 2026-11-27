@@ -33,6 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.jigsawColorFor
+import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.jigsawTile
 import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.view_model.DragDropWordViewModel57
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens2
@@ -64,11 +66,11 @@ fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57) {
                 Box( modifier = Modifier
                     .size(DragLetterBoxSize)
 
-                    // ✅ background on container (not text)
-                    .background(Color.Transparent)
+                    // An empty slot: a pale hollow in the board
+                    .background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(Dimens12))
                     .border(
                         width = Dimens2,
-                        color = PrimaryOrange,
+                        color = Color.White.copy(alpha = 0.85f),
                         shape = RoundedCornerShape(Dimens12)
                     )
                 ){
@@ -172,9 +174,7 @@ fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57) {
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.size(DragLetterBoxSize)
-                                .background(if (item?.letter.isNullOrEmpty()) Color.Transparent else PrimaryOrange,
-                                    shape = RoundedCornerShape(Dimens12)
-                                )
+                                .then(if (item?.letter.isNullOrEmpty()) Modifier else Modifier.jigsawTile(jigsawColorFor(item!!.letter)))
                                 .wrapContentHeight(Alignment.CenterVertically)
                         )
 

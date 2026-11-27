@@ -30,7 +30,8 @@ import androidx.compose.ui.zIndex
 import com.example.myapplication.main.age_group.from_5_to_7.missing_letter.view_model.MissingLetterViewModel57
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.DragLetterBoxSize
-import com.example.myapplication.ui.theme.PrimaryOrangeLight
+import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.jigsawColorFor
+import com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.jigsawTile
 
 @Composable
 fun LetterBottomPool(viewModel: MissingLetterViewModel57) {
@@ -69,7 +70,7 @@ fun LetterBottomPool(viewModel: MissingLetterViewModel57) {
 
                     .zIndex(if (isDragging) 1f else 0f)
 
-                    .background(PrimaryOrangeLight, RoundedCornerShape(Dimens12))
+                    .jigsawTile(jigsawColorFor(item.letter, cool = true))
 
                     .pointerInput(item) {
                         detectDragGestures(
@@ -120,7 +121,7 @@ fun LetterBottomPool(viewModel: MissingLetterViewModel57) {
 
                 Text(
                     text = item.letter,
-                    color = Color.Black,
+                    color = Color.White,
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontSize = (DragLetterBoxSize.value * 0.75).sp,
                     ),

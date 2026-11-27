@@ -159,7 +159,7 @@ fun WordTopSlots(viewModel: MissingLetterViewModel57) {
                                 )
                             }
                         }
-                        .background(if (isFixed) PrimaryGreenLight else Color.Transparent, RoundedCornerShape(Dimens12))
+                        .background(if (isFixed) Color.White.copy(alpha = 0.95f) else Color.White.copy(alpha = 0.45f), RoundedCornerShape(Dimens12))
                         .size(DragLetterBoxSizeTop)
                 ) {
 
@@ -187,7 +187,7 @@ fun WordTopSlots(viewModel: MissingLetterViewModel57) {
                         modifier = Modifier
                             .width(DragLetterBoxSizeTop)
                             .height(Dimens2)
-                            .background(Color.Black)
+                            .background(Color(0xFF8A5A3C))
                     )
                 }
             }
