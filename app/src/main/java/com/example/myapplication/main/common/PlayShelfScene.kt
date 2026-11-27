@@ -81,7 +81,10 @@ fun PlayTableBackdrop(
     top: Color = Color(0xFFFFF4E0),
     bottom: Color = Color(0xFFFFE2BC),
     tableTop: Float = 0.70f,
-    garland: Boolean = true
+    garland: Boolean = true,
+    planks: Boolean = false, // vertical wooden planks on the wall instead of dots (barn)
+    floorTop: Color = Color(0xFFEDC48F),
+    floorBottom: Color = Color(0xFFD39B5C)
 ) {
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
@@ -92,6 +95,17 @@ fun PlayTableBackdrop(
         val step = h / 7f
         var row = 0
         var y = step * 0.5f
+        if (planks) {
+            // Barn wall: vertical plank seams with a few knots
+            var px = 0f
+            var k = 0
+            while (px < w) {
+                drawLine(Color(0x1F8A5A2B), Offset(px, 0f), Offset(px, ty), 2.dp.toPx())
+                drawCircle(Color(0x168A5A2B), 3.dp.toPx(), Offset(px + w * 0.02f, ty * (0.25f + 0.5f * ((k * 37) % 5) / 5f)))
+                px += h * 0.34f; k++
+            }
+            y = ty + step // no dots on a barn wall
+        }
         while (y < ty) {
             var x = if (row % 2 == 0) step * 0.5f else step
             while (x < w + step) {
@@ -130,7 +144,7 @@ fun PlayTableBackdrop(
         // Where the wall meets the table
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x26000000)), ty - 14.dp.toPx(), ty), Offset(0f, ty - 14.dp.toPx()), Size(w, 14.dp.toPx()))
         // The table top: warm wood with plank seams and a lit front edge
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFEDC48F), Color(0xFFD39B5C)), ty, h), Offset(0f, ty), Size(w, h - ty))
+        drawRect(Brush.verticalGradient(listOf(floorTop, floorBottom), ty, h), Offset(0f, ty), Size(w, h - ty))
         drawRect(Color(0xFFF8DDB4), Offset(0f, ty), Size(w, 5.dp.toPx()))
         val seams = listOf(0.28f, 0.62f)
         for ((k, f) in seams.withIndex()) {
