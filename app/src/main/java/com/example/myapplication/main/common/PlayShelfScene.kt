@@ -18,11 +18,15 @@ import androidx.compose.ui.unit.dp
 
 /** Warm cream wall with soft polka dots. */
 @Composable
-fun PlayWallBackdrop(modifier: Modifier = Modifier) {
+fun PlayWallBackdrop(
+    modifier: Modifier = Modifier,
+    top: Color = Color(0xFFFFF4E0),
+    bottom: Color = Color(0xFFFFE2BC)
+) {
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFFFF4E0), Color(0xFFFFE2BC))), size = Size(w, h))
+        drawRect(Brush.verticalGradient(listOf(top, bottom)), size = Size(w, h))
         val step = h / 7f
         var row = 0
         var y = step * 0.5f

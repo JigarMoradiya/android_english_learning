@@ -3,25 +3,31 @@ package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,11 +35,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,22 +55,18 @@ import com.example.myapplication.R
 import com.example.myapplication.data.generation.letter.LetterRepository
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.main.common.buttons.KidsActionButton
+import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.main.common.PlayShelf
+import com.example.myapplication.main.common.PlayWallBackdrop
 import com.example.myapplication.main.common.getImageResFromWord
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.ui.theme.AppDimens.Dimens24
-import com.example.myapplication.ui.theme.ButtonType
-import com.example.myapplication.utils.extensions.scaled
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.AudioPlayerManager
 
-// One calm animation, nothing else moving on screen: the first letter of the
-// pair slowly flips into the second, on whichever axis actually matches how
-// they're related (see MirrorLetterPair.isUpsideDownFlip) — then a button
-// leads into tracing both letters. Each side of the flip also shows the
-// letter's word + picture (b -> Bat, d -> Drum) so kids anchor the letter to
-// something concrete, not just an abstract shape.
+// One calm animation, nothing else moving on screen: the first letter of the pair slowly flips into the
+// second, on whichever axis actually matches how they're related (see MirrorLetterPair.isUpsideDownFlip),
+// then a button leads into tracing both letters. Each side of the flip also shows the letter's word and
+// picture (b -> Bat, d -> Drum) so kids anchor the letter to something concrete, not just an abstract
+// shape. Same as iOS MirrorLettersIntroView.swift.
 @Composable
 fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair) {
 
@@ -74,8 +82,8 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
     )
 
     val isPastHalfway = angle >= 90f
-    // Standard "card flip" trick: past the 90° edge-on point we show the new
-    // letter but counter-rotate it so it always reads correctly, never mirrored.
+    // Standard "card flip" trick: past the 90° edge-on point we show the new letter but counter-rotate it
+    // so it always reads correctly, never mirrored.
     val displayLetter = if (isPastHalfway) pair.second else pair.first
     val displayAngle = if (isPastHalfway) angle - 180f else angle
 
@@ -83,105 +91,120 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
         LetterRepository.all.firstOrNull { it.letter.equals(displayLetter.toString(), ignoreCase = true) }?.mainWord
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.purpleBlue, shape = KidsFloatingShape.stars)
+    val color = pair.accentColor
+    val lip = lerp(color, Color.Black, 0.28f)
+    val top = lerp(color, Color.White, 0.3f)
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-        ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        // A lilac wall, so this page is the same family as the picker but not identical
+        PlayWallBackdrop(Modifier.fillMaxSize(), top = Color(0xFFF6EEFC), bottom = Color(0xFFE6D7F7))
+
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val cardW = (maxWidth * 0.56f).coerceAtMost(460.dp)
+            val cardH = (maxHeight * 0.5f).coerceAtMost(210.dp)
+
             BackButtonWithText(
                 title = "${stringResource(R.string.menu_tricky_twins)} - ${pair.title}",
                 expandWidth = false,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                modifier = Modifier.align(Alignment.TopStart)
             )
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                modifier = Modifier.align(Alignment.Center).padding(top = 36.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = stringResource(R.string.tricky_twins_intro_title),
-                    style = MaterialTheme.typography.headlineLarge.scaled(),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black.copy(alpha = 0.8f),
-                    textAlign = TextAlign.Center
-                )
+                PlayPromptPill(text = stringResource(R.string.tricky_twins_intro_title), onClick = null)
 
-                Spacer(modifier = Modifier.height(Dimens16))
-
-                // Flip letter and its word+picture side by side, not stacked —
-                // keeps the total height low enough that the button below
-                // always stays on screen.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens24)
-                ) {
-                    Text(
-                        text = displayLetter.toString(),
-                        fontSize = 88.sp,
-                        fontWeight = FontWeight.Black,
-                        color = pair.accentColor,
-                        textAlign = TextAlign.Center,
+                // The card, standing on a short shelf
+                Box(Modifier.padding(top = 18.dp, bottom = 26.dp), contentAlignment = Alignment.BottomCenter) {
+                    PlayShelf(Modifier.width(cardW + 32.dp).offset(y = 26.dp))
+                    Row(
                         modifier = Modifier
-                            .width(120.dp)
-                            .graphicsLayer {
-                                if (pair.isUpsideDownFlip) {
-                                    rotationX = displayAngle
-                                } else {
-                                    rotationY = displayAngle
-                                }
-                                cameraDistance = 12 * density
-                            }
-                    )
-
-                    // Word + picture for whichever letter is currently showing.
-                    // Fixed width regardless of which word is showing — "Bat"
-                    // vs "Drum" have different text widths, and without a
-                    // fixed width here the Row reflows and the flip letter's
-                    // position shifts every time the word changes.
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.width(110.dp)
+                            .width(cardW)
+                            .height(cardH)
+                            .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(Brush.verticalGradient(listOf(top, color)))
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        displayWord?.let { word ->
-                            getImageResFromWord(word)?.let { imageRes ->
-                                Image(
-                                    painter = painterResource(id = imageRes),
-                                    contentDescription = word,
-                                    modifier = Modifier.size(64.dp)
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                            }
+                        // The flipping letter on its own cream block
+                        Box(
+                            modifier = Modifier
+                                .size(cardH * 0.62f)
+                                .graphicsLayer {
+                                    if (pair.isUpsideDownFlip) rotationX = displayAngle else rotationY = displayAngle
+                                    cameraDistance = 12 * density
+                                }
+                                .drawBehind { drawRoundRect(Color(0x33000000), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Color(0xFFFFF6E6)),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                text = word,
-                                style = MaterialTheme.typography.headlineSmall.scaled(),
-                                fontWeight = FontWeight.Medium,
-                                color = Color.Black.copy(alpha = 0.7f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                text = displayLetter.toString(),
+                                style = MaterialTheme.typography.titleLarge.baloo(),
+                                fontSize = (cardH.value * 0.46f).sp,
+                                color = color
                             )
+                        }
+
+                        // Word + picture for whichever letter is currently showing. Fixed width: "Bat" and
+                        // "Drum" differ in width, and without it the row reflows as the word changes.
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(130.dp)) {
+                            displayWord?.let { word ->
+                                getImageResFromWord(word)?.let { imageRes ->
+                                    Box(
+                                        Modifier.size(cardH * 0.46f).clip(RoundedCornerShape(18.dp)).background(Color.White),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Image(painterResource(imageRes), contentDescription = word, modifier = Modifier.size(cardH * 0.38f))
+                                    }
+                                }
+                                Text(
+                                    text = word.replaceFirstChar { it.uppercase() },
+                                    style = MaterialTheme.typography.titleLarge.baloo(),
+                                    fontSize = 26.sp,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(Dimens16))
-
-                KidsActionButton(
-                    text = stringResource(R.string.tricky_twins_start_tracing),
-                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    type = ButtonType.BLUE,
-                    isIconStart = false,
-                    onClick = {
-                        // KidsActionButton already plays the click sound itself
-                        navController.navigate(RouteNavigation.MirrorLettersPractice.createRoute(pair.name))
-                    }
-                )
+            // Start tracing: a candy button in the bottom-right corner
+            CandyStartButton(
+                text = stringResource(R.string.tricky_twins_start_tracing),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 18.dp)
+            ) {
+                AudioPlayerManager.playThemeSound("room_clack")
+                navController.navigate(RouteNavigation.MirrorLettersPractice.createRoute(pair.name))
             }
         }
+    }
+}
+
+@Composable
+private fun CandyStartButton(text: String, modifier: Modifier, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "startPress")
+    Box(
+        modifier = modifier
+            .scale(press)
+            .drawBehind { drawRoundRect(Color(0xFF22A04D), Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF3CCF6E))
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(horizontal = 22.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("$text  ›", style = MaterialTheme.typography.titleLarge.baloo(), fontSize = 22.sp, color = Color.White, maxLines = 1)
     }
 }
