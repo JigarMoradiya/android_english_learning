@@ -23,9 +23,8 @@ import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.pre
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.AlphabetTracingViewModel
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.LetterMode
 import com.example.myapplication.main.base.nav.RouteNavigation
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import androidx.compose.ui.graphics.Color
+import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.getImageResForLetterArrow
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
@@ -63,7 +62,8 @@ fun AlphabetTracingPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        // Butter wall and a wooden desk the paper lies on
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFFFF8E1), bottom = Color(0xFFFFE9B0), tableTop = 0.2f, garland = false)
 
         Column(
             modifier = Modifier.fillMaxSize()

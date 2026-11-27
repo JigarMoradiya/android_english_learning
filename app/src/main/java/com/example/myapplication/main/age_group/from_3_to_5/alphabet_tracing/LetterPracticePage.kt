@@ -35,14 +35,13 @@ import com.example.myapplication.R
 import com.example.myapplication.common.AppToolbarDropDownOnRight
 import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.BottomTracingControls
+import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.TracingPaper
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.canvas.AutoTracePreviewCanvas
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.canvas.FreeDrawCanvas
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.canvas.GuidelineCanvas
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.AlphabetTracingViewModel
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.LetterMode
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens4
@@ -86,7 +85,8 @@ fun LetterPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        // Butter wall and a wooden desk the paper lies on
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFFFF8E1), bottom = Color(0xFFFFE9B0), tableTop = 0.2f, garland = false)
 
         Column(
             modifier = Modifier.fillMaxSize()
@@ -132,12 +132,7 @@ fun LetterPracticePage(
                             modifier = Modifier.size(previewSize),
                             contentAlignment = Alignment.Center
                         ) {
-                            Card(
-                                modifier = Modifier.fillMaxSize(),
-                                shape = RoundedCornerShape(Dimens16),
-                                elevation = CardDefaults.cardElevation(Dimens4),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
-                            ) {
+                            TracingPaper(Modifier.fillMaxSize()) {
                                 GuidelineCanvas(uiState.mode, lineAlphaFactor = 0.2f)
                             }
                             AutoTracePreviewCanvas(
@@ -155,12 +150,7 @@ fun LetterPracticePage(
                             modifier = Modifier.size(size),
                             contentAlignment = Alignment.Center
                         ) {
-                            Card(
-                                modifier = Modifier.fillMaxSize(),
-                                shape = RoundedCornerShape(Dimens16),
-                                elevation = CardDefaults.cardElevation(Dimens4),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
-                            ) {
+                            TracingPaper(Modifier.fillMaxSize()) {
                                 GuidelineCanvas(uiState.mode)
                             }
                             FreeDrawCanvas(

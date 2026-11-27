@@ -82,7 +82,8 @@ fun CenterLearningLayout(
                 RightImageWordView(
                     modifier = Modifier.weight(1f),
                     imageRes = imageRes,
-                    word = word
+                    word = word,
+                    wordColor = viewModel.getLetterColor()
                 )
             }
         }
@@ -112,31 +113,32 @@ fun LeftLetterView(
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (arrowImageRes != null) {
-                Image(
-                    painter = painterResource(id = arrowImageRes),
-                    contentDescription = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(AlphabetTracingArrowImageHeight)
-                )
-            } else {
-                Text(
-                    text = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
-                    color = Color.Black,
-                    fontSize = AlphabetTracingLetterSize,
-                    fontWeight = FontWeight.Bold
-                )
+            TracingCard {
+                if (arrowImageRes != null) {
+                    Image(
+                        painter = painterResource(id = arrowImageRes),
+                        contentDescription = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(AlphabetTracingArrowImageHeight)
+                    )
+                } else {
+                    Text(
+                        text = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
+                        color = Color.Black,
+                        fontSize = AlphabetTracingLetterSize,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
+            Spacer(Modifier.height(Dimens16))
             Box(
-                modifier = Modifier.height(Dimens50),
+                modifier = Modifier.height(Dimens50).graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                // Lit in the letter's colour while its sound plays, quiet grey otherwise
+                TracingPill(
                     text = viewModel.phonicsSound,
-                    color = phonicsColor,
-                    style = MaterialTheme.typography.bodyLarge.scaled(),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
+                    color = if (highlighted) phonicsColor else Color(0xFFB9B2A3)
                 )
             }
         }
@@ -153,12 +155,7 @@ fun CenterTracingView(
         contentAlignment = Alignment.Center
     ) {
 
-        Card(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(Dimens16),
-            elevation = CardDefaults.cardElevation(Dimens4),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
+        TracingPaper(Modifier.fillMaxSize()) {
             GuidelineCanvas(viewModel.uiState.mode)
         }
 
@@ -170,7 +167,8 @@ fun CenterTracingView(
 fun RightImageWordView(
     modifier: Modifier = Modifier,
     imageRes: Int?,
-    word: String?
+    word: String?,
+    wordColor: Color = Color(0xFF3B82F6)
 ) {
     Box(
         modifier = modifier.fillMaxHeight(),
@@ -182,22 +180,18 @@ fun RightImageWordView(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-                Image(
-                    painter = painterResource(id = imageRes),
-                    contentDescription = word,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxHeight(0.4f)
-                )
+                TracingCard(Modifier.fillMaxHeight(0.5f)) {
+                    Image(
+                        painter = painterResource(id = imageRes),
+                        contentDescription = word,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxHeight()
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(Dimens16))
 
-                Text(
-                    text = word,
-                    color = Color.Black,
-                    style = MaterialTheme.typography.headlineLarge.scaled(),
-                    fontWeight = FontWeight.Bold
-                )
+                TracingPill(text = word, color = wordColor)
             }
         }
     }
