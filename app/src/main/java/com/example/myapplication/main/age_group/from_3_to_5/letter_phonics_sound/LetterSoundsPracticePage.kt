@@ -97,8 +97,8 @@ fun LetterSoundsPracticePage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Periwinkle wall and a wooden table, with a garland
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEFF1FF), bottom = Color(0xFFD7DCFF), tableTop = 0.24f, garland = false)
+        // The sound stage: an indigo-to-sky scene with sound rings and music notes
+        PhonicsSoundBackdrop()
 
         if (question != null) {
             BoxWithConstraints(
@@ -200,7 +200,7 @@ private fun ProgressBar(currentIndex: Int, total: Int) {
         Text(
             text = "Question ${currentIndex + 1} of $total",
             style = MaterialTheme.typography.labelMedium.scaled(),
-            color = Color(0xFF546E7A)
+            color = Color.White
         )
         Box(
             modifier = Modifier
@@ -332,7 +332,7 @@ private fun RightAnswerPanel(
                 Text(
                     text = "Tap to listen",
                     style = MaterialTheme.typography.labelMedium.scaled(),
-                    color = Color(0xFF546E7A)
+                    color = Color.White
                 )
             }
         }

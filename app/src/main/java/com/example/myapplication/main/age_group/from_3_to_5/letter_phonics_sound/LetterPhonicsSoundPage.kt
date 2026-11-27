@@ -102,8 +102,8 @@ fun LetterPhonicsSoundPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // Periwinkle wall and a wooden table, with a garland
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEFF1FF), bottom = Color(0xFFD7DCFF), tableTop = 0.24f, garland = true)
+        // The sound stage: an indigo-to-sky scene with sound rings and music notes
+        PhonicsSoundBackdrop()
 
         Row(
             modifier = Modifier
