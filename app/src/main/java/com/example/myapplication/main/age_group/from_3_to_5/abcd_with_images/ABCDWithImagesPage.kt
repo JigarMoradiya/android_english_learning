@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,6 +48,8 @@ import com.example.myapplication.R
 import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.age_group.from_3_to_5.abcd_with_images.view_model.ABCDWithImagesViewModel
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.age_group.from_3_to_5.letter_phonics_sound.phonicsCandyFor
+import com.example.myapplication.main.age_group.from_3_to_5.letter_phonics_sound.phonicsTile
 import com.example.myapplication.main.common.buttons.KidsIconButton
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.ui.theme.AppDimens.ABCDWithImagesBigTextSize
@@ -77,7 +80,8 @@ fun ABCDWithImagesPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.diamonds)
+        // Lemon wallpaper, the pictures pinned up as flash cards
+        ABCDBackdrop()
 
         Row(
             modifier = Modifier
@@ -102,11 +106,13 @@ fun ABCDWithImagesPage(
 
                     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         getImageResFromWord(uiState.currentWord)?.let {
-                            Image(
-                                painter = painterResource(it),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxHeight(0.5f)
-                            )
+                            PinnedCard(Modifier.fillMaxHeight(0.5f), tilt = -1.5f, corner = 28.dp) {
+                                Image(
+                                    painter = painterResource(it),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxHeight().padding(Dimens16)
+                                )
+                            }
                         }
 
                         Spacer(Modifier.height(Dimens40))
@@ -114,20 +120,22 @@ fun ABCDWithImagesPage(
                         LazyRow(
                             state = listState,
                             horizontalArrangement = Arrangement.spacedBy(Dimens12),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                             modifier = Modifier.padding(horizontal = Dimens12)
                         ) {
-                            items(uiState.currentMatches) { match ->
+                            itemsIndexed(uiState.currentMatches) { index, match ->
                                 getImageResFromWord(match)?.let {
-                                    Image(
-                                        painter = painterResource(it),
-                                        contentDescription = match,
-                                        modifier = Modifier
-                                            .size(ABCDWithImagesSmallImageSize)
-                                            .clip(RoundedCornerShape(Dimens12))
-                                            .clickable {
-                                                viewModel.swapWithMain(match)
-                                            }
-                                    )
+                                    PinnedCard(
+                                        Modifier.padding(bottom = 8.dp),
+                                        tilt = if (index % 2 == 0) -2f else 2f, corner = 16.dp, pin = false,
+                                        onClick = { viewModel.swapWithMain(match) }
+                                    ) {
+                                        Image(
+                                            painter = painterResource(it),
+                                            contentDescription = match,
+                                            modifier = Modifier.size(ABCDWithImagesSmallImageSize).padding(6.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -143,36 +151,42 @@ fun ABCDWithImagesPage(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.padding(bottom = Dimens16, top = Dimens8),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(Dimens12)
                         ) {
-                            items(uiState.currentMatches) { match ->
+                            itemsIndexed(uiState.currentMatches) { index, match ->
 
                                 val res = getImageResFromWord(match)
 
                                 res?.let {
-                                    Image(
-                                        painter = painterResource(it),
-                                        contentDescription = match,
-                                        modifier = Modifier
-                                            .height(ABCDWithImagesSmallImageSize)
-                                            .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(Dimens12))
-                                            .clickable {
-                                                viewModel.swapWithMain(match)
-                                            }
-                                    )
+                                    PinnedCard(
+                                        Modifier.padding(bottom = 6.dp, start = 4.dp, end = 4.dp),
+                                        tilt = if (index % 2 == 0) -2f else 2f, corner = 14.dp, pin = false,
+                                        onClick = { viewModel.swapWithMain(match) }
+                                    ) {
+                                        Image(
+                                            painter = painterResource(it),
+                                            contentDescription = match,
+                                            modifier = Modifier
+                                                .height(ABCDWithImagesSmallImageSize)
+                                                .aspectRatio(1f)
+                                                .padding(6.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
 
                         getImageResFromWord(uiState.currentWord)?.let {
-                            Image(
-                                painter = painterResource(it),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(0.8f)
-                            )
+                            Box(Modifier.weight(1f).fillMaxHeight(0.82f), contentAlignment = Alignment.Center) {
+                                PinnedCard(Modifier.fillMaxHeight(), tilt = -1.5f, corner = 28.dp) {
+                                    Image(
+                                        painter = painterResource(it),
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxHeight().padding(Dimens16)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -190,15 +204,24 @@ fun ABCDWithImagesPage(
 
                 // BIG LETTER
 
-                Text(
-                    text = item.letter,
-                    fontSize = ABCDWithImagesBigTextSize,
-                    fontWeight = FontWeight.Black,
-                    color = Gray
-                )
+                Box(
+                    Modifier
+                        .padding(bottom = 6.dp)
+                        .phonicsTile(phonicsCandyFor(item.letter), 28.dp, 8.dp)
+                        .padding(horizontal = 32.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = item.letter,
+                        fontSize = ABCDWithImagesBigTextSize * 0.85f,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White
+                    )
+                }
 
-                // WORD TEXT
+                // WORD TEXT, on a white pill
                 Text(
+                    modifier = Modifier.padding(bottom = 4.dp).abcdPill().padding(horizontal = 24.dp, vertical = 2.dp),
                     text = buildAnnotatedString {
 
                         withStyle(

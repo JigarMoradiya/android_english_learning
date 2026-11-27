@@ -29,9 +29,9 @@ import com.example.myapplication.main.common.contactShadow
 // Letter Phonics Sound on a periwinkle wall and a wooden table: white candy cards with a lavender lip,
 // colourful candy letter tiles, a round candy speaker button. Same family as the other Letter games.
 
-/** Candy colours for the letter tiles (shared by the learn grid and the practice answers). */
+/** Candy colours for the letter tiles (shared by the learn grid and the practice answers). No blue or purple: the backdrops are blue and violet. */
 val PhonicsCandy = listOf(
-    Color(0xFFFF6F91), Color(0xFF4DA3FF), Color(0xFFFFB02E), Color(0xFF3CCF6E), Color(0xFF9C5BD6), Color(0xFFFF8A3D)
+    Color(0xFFFF6F91), Color(0xFFFFB02E), Color(0xFF3CCF6E), Color(0xFFFF8A3D), Color(0xFFE5484D), Color(0xFF8BC34A)
 )
 
 fun phonicsCandyFor(letter: String): Color = PhonicsCandy[((letter.firstOrNull()?.code ?: 0)).mod(PhonicsCandy.size)]
@@ -95,5 +95,41 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMusicNote(p: Of
             quadraticBezierTo(p.x + r * 2.2f, p.y - r * 2.7f, p.x + r * 1.4f, p.y - r * 1.5f)
         }
         drawPath(flag, color, style = Stroke(r * 0.3f, cap = StrokeCap.Round))
+    }
+}
+
+/**
+ * The listening game: a violet-to-pink scene with radar rings pulsing out around the speaker, bubbles rising
+ * and twinkling stars. Its own look, so the practice page is not a copy of the learn page's sound stage.
+ */
+@Composable
+fun PhonicsListenBackdrop() {
+    val time by rememberSceneTime()
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF8A4FE0), Color(0xFFC553C8), Color(0xFFF2699E)), 0f, h))
+        // Radar rings around the speaker button
+        val c = Offset(w * 0.745f, h * 0.36f)
+        for (k in 0 until 4) {
+            val t = ((time * 0.45f + k * 0.25f) % 1f)
+            drawCircle(Color.White.copy(alpha = 0.22f * (1f - t)), h * (0.1f + 0.75f * t), c, style = Stroke(3.dp.toPx()))
+        }
+        // Bubbles rising
+        for (k in 0 until 12) {
+            val t = (hash(k * 5 + 1) + time * (0.02f + hash(k + 4) * 0.025f)) % 1f
+            val x = w * (0.03f + 0.94f * hash(k * 7 + 2)) + sin(time * 0.8f + k) * h * 0.015f
+            val y = h * (1.08f - 1.2f * t)
+            drawCircle(Color.White.copy(alpha = 0.2f), h * (0.012f + 0.02f * hash(k + 9)), Offset(x, y), style = Stroke(2.dp.toPx()))
+        }
+        // Twinkling stars
+        for (k in 0 until 10) {
+            val sx = w * hash(k * 3 + 5)
+            val sy = h * hash(k * 11 + 7)
+            val a = 0.15f + 0.25f * (0.5f + 0.5f * sin(time * 1.6f + k * 1.7f))
+            val r = h * 0.012f
+            drawLine(Color.White.copy(alpha = a), Offset(sx - r, sy), Offset(sx + r, sy), 2.dp.toPx(), StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = a), Offset(sx, sy - r), Offset(sx, sy + r), 2.dp.toPx(), StrokeCap.Round)
+        }
     }
 }

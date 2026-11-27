@@ -97,8 +97,8 @@ fun LetterSoundsPracticePage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // The sound stage: an indigo-to-sky scene with sound rings and music notes
-        PhonicsSoundBackdrop()
+        // The listening game: violet-to-pink, radar rings around the speaker, rising bubbles
+        PhonicsListenBackdrop()
 
         if (question != null) {
             BoxWithConstraints(
@@ -215,7 +215,7 @@ private fun ProgressBar(currentIndex: Int, total: Int) {
                     .fillMaxWidth(progress)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(Dimens4))
-                    .background(Brush.linearGradient(listOf(Color(0xFF42A5F5), Color(0xFF1565C0))))
+                    .background(Brush.linearGradient(listOf(Color(0xFFFFD54F), Color(0xFFFFA000))))
             )
         }
     }
@@ -317,9 +317,9 @@ private fun RightAnswerPanel(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(Dimens100)
-                        .drawBehind { drawCircle(Color(0xFF123F8F), size.minDimension / 2, Offset(size.width / 2, size.height / 2 + 6.dp.toPx())) }
+                        .drawBehind { drawCircle(Color(0xFFB96A00), size.minDimension / 2, Offset(size.width / 2, size.height / 2 + 6.dp.toPx())) }
                         .clip(CircleShape)
-                        .background(Brush.verticalGradient(listOf(Color(0xFF5AA9FF), Color(0xFF1565C0))))
+                        .background(Brush.verticalGradient(listOf(Color(0xFFFFC857), Color(0xFFFF9F1C))))
                         .clickable { onReplay() }
                 ) {
                     Icon(
