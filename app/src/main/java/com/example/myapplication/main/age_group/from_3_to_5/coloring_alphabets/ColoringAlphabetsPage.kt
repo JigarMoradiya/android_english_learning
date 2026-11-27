@@ -89,7 +89,8 @@ fun ColoringAlphabetsPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.lilacPink, shape = KidsFloatingShape.sparkles)
+        // An art studio: warm paper with paint splats in the margins
+        ColoringBackdrop()
 
         Column(modifier = Modifier
             .fillMaxSize()
@@ -219,32 +220,44 @@ fun ColoringAlphabetsPage(
                             ) { viewModel.playPhonicsSound() }
                         ) {
                             val arrowRes = getImageResForLetterArrow("${item.letter.lowercase()}_arrow")
-                            if (arrowRes != null) {
-                                Image(
-                                    painter = painterResource(id = arrowRes),
-                                    contentDescription = item.letter,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier.height(AlphabetTracingArrowImageHeight)
-                                )
-                            } else {
-                                Text(
-                                    text = item.letter,
-                                    color = Color.Black,
-                                    fontSize = AlphabetTracingLetterSize,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                            // The letter guide on a white card, its sound on a pill below
                             Box(
-                                modifier = Modifier.height(Dimens50),
+                                Modifier.coloringCard(20.dp, 6.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = viewModel.phonicsSound,
-                                    color = phonicsColor,
-                                    style = MaterialTheme.typography.bodyLarge.scaled(),
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
-                                )
+                                if (arrowRes != null) {
+                                    Image(
+                                        painter = painterResource(id = arrowRes),
+                                        contentDescription = item.letter,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier.height(AlphabetTracingArrowImageHeight)
+                                    )
+                                } else {
+                                    Text(
+                                        text = item.letter,
+                                        color = Color.Black,
+                                        fontSize = AlphabetTracingLetterSize,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier.height(Dimens50).padding(top = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    Modifier
+                                        .graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
+                                        .coloringCard(50.dp, 4.dp)
+                                        .padding(horizontal = 16.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = viewModel.phonicsSound,
+                                        color = phonicsColor,
+                                        style = MaterialTheme.typography.bodyLarge.scaled(),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
@@ -254,8 +267,7 @@ fun ColoringAlphabetsPage(
                         modifier = Modifier
                             .offset(x = canvasX)
                             .height(size).width(canvasWidth)
-                            .shadow(Dimens8, RoundedCornerShape(Dimens24))
-                            .background(Color(0xFFEFEFEF), RoundedCornerShape(Dimens24))
+                            .coloringCard(Dimens24, 8.dp)
                             .padding(Dimens16)
                     ) {
                         val res = getImageResForAlphabet(item.outlineImageName)
@@ -281,14 +293,16 @@ fun ColoringAlphabetsPage(
 
                             val res = getImageResFromWord(item.word)
                             res?.let {
-                                Image(
-                                    painter = painterResource(id = res),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier.fillMaxHeight(0.32f)
-                                )
+                                Box(Modifier.coloringCard(20.dp, 6.dp).padding(10.dp)) {
+                                    Image(
+                                        painter = painterResource(id = res),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier.fillMaxHeight(0.3f)
+                                    )
+                                }
 
-                                Spacer(modifier = Modifier.height(Dimens8))
+                                Spacer(modifier = Modifier.height(Dimens16))
                             }
 
                             Text(
@@ -296,7 +310,8 @@ fun ColoringAlphabetsPage(
                                 style = MaterialTheme.typography.headlineSmall.scaled(),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.coloringCard(50.dp, 4.dp).padding(horizontal = 18.dp, vertical = 2.dp)
                             )
                         }
                     }

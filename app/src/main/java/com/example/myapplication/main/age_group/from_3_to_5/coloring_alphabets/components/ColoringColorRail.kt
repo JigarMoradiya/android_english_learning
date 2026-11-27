@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.coloringCard
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.view_model.BrushTexture
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.view_model.ColoringAlphabetsUiState
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -122,8 +123,7 @@ fun ColoringColorRail(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens16))
-            .background(Color.Black.copy(alpha = 0.85f))
+            .coloringCard(Dimens16, 6.dp)   // a white paint palette
             .padding(Dimens6),
         horizontalArrangement = Arrangement.spacedBy(Dimens6),
         verticalAlignment = Alignment.CenterVertically
@@ -156,9 +156,11 @@ fun ColoringColorRail(
                             .alpha(alphaValue)
                             .clip(CircleShape)
                             .background(brush)
-                            .then(
-                                if (isSelected) Modifier.border(Dimens2, Color.White, CircleShape)
-                                else Modifier
+                            // A faint rim keeps pale swatches visible on the white palette; the picked one gets a dark ring
+                            .border(
+                                if (isSelected) 3.dp else 1.dp,
+                                if (isSelected) Color(0xFF2E1F5E) else Color.Black.copy(alpha = 0.14f),
+                                CircleShape
                             )
                             .clickable { onBrushSelect(brush, selectedTool.texture) }
                     )
@@ -177,7 +179,7 @@ fun ColoringColorRail(
                     modifier = Modifier
                         .size(Dimens32)
                         .clip(CircleShape)
-                        .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.White)
+                        .background(if (isSelected) MaterialTheme.colorScheme.primary else Color(0xFFF1EEFA))
                         .clickable {
                             selectedTool = tool
                             // Switching category left the old brush selected even
