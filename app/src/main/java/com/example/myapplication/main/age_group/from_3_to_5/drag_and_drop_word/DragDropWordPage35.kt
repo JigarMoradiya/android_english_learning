@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -10,31 +14,32 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
-import com.example.myapplication.data.model.DeviceInfo
-import com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word.components.DragDropScreen35
+import com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word.components.DragDrop35Room
 import com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word.view_model.DragDropWordViewModel35
 import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.view_model.DifficultyLevel
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import com.example.myapplication.main.common.ActivityCompletePopup
-import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.CountdownBadge
-import com.example.myapplication.main.common.FeedbackText
-import com.example.myapplication.main.common.InstructionBadge
-import com.example.myapplication.main.common.buttons.KidsLabel
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PartyConfetti
+import com.example.myapplication.main.common.PlayCountdownPill
+import com.example.myapplication.main.common.PlayExitButton
+import com.example.myapplication.main.common.PlayHearts
+import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.main.common.PlayRoomBackdrop
+import com.example.myapplication.main.common.PlayRoundProgress
 
-
+// Drag & Drop Word (3-5) in a toy playroom: build the word in the cubby-holes of a wooden shelf by
+// dragging chunky alphabet blocks into them. A wrong word makes the blocks shake and costs a heart
+// (hearts never end the game); a right word sets off confetti and counts down to the next one.
 @Composable
 fun DragDropWordPage35(
     navController: NavController, difficultyLevel: DifficultyLevel,
@@ -46,54 +51,45 @@ fun DragDropWordPage35(
 
     val uiState = viewModel.uiState
 
+    var lives by remember { mutableIntStateOf(3) }
+    LaunchedEffect(uiState.showError) {
+        if (uiState.showError) lives = (lives - 1).coerceAtLeast(0)
+    }
+    LaunchedEffect(uiState.showResult) {
+        if (!uiState.showResult && uiState.round == 1) lives = 3
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        PlayRoomBackdrop()
 
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        // Content stays inside the safe area; only the backdrop fills the whole screen
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            DragDrop35Room(viewModel, modifier = Modifier.fillMaxSize())
 
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-        ) {
-            // HEADER
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BackButtonWithText(
-                    modifier = Modifier.weight(1f),
-                    title = if (difficultyLevel == DifficultyLevel.EASY) stringResource(R.string.drag_drop_words) else stringResource(R.string.word_jigsaw),
-                    onBackClick = { navController.popBackStack() }
-                )
-
-                if (uiState.showSuccess) {
-                    KidsLabel("${uiState.round}/${uiState.totalRounds}")
-                    CountdownBadge(
-                        count = uiState.countdownValue,
-                        modifier = Modifier.padding(end = Dimens16, top = DeviceInfo.screenTopPadding()),
-                        text = stringResource(R.string.next_word_in)
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                Box(Modifier.align(Alignment.Center)) {
+                    if (uiState.showSuccess) {
+                        PlayCountdownPill(count = uiState.countdownValue, label = stringResource(R.string.next_word_in))
+                    } else {
+                        PlayPromptPill(text = stringResource(R.string.build_word_blocks_prompt), onClick = null)
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                ) {
+                    PlayHearts(lives = lives)
+                    PlayRoundProgress(
+                        done = (uiState.round - 1) + if (uiState.showSuccess) 1 else 0,
+                        total = uiState.totalRounds
                     )
-                } else {
-                    InstructionBadge(
-                        text = stringResource(R.string.drag_to_build_word),
-                        modifier = Modifier.padding(end = Dimens16).padding(top = DeviceInfo.screenTopPadding())
-                    )
-                    KidsLabel("${uiState.round}/${uiState.totalRounds}")
                 }
             }
-
-            DragDropScreen35(viewModel, modifier = Modifier.fillMaxSize())
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                FeedbackText(
-                    title = stringResource(viewModel.uiState.feedbackTextRes),
-                    subtitle = stringResource(viewModel.uiState.feedbackSubTextRes),
-                    isSuccess = viewModel.uiState.showSuccess,
-                    isVisible = viewModel.uiState.showError || viewModel.uiState.showSuccess
-                )
-            }
         }
+
+        PartyConfetti(play = uiState.showSuccess)
 
         AnimatedVisibility(
             visible = uiState.showResult,
