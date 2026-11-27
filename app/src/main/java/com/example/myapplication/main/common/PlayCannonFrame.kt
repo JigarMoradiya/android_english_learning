@@ -154,7 +154,7 @@ fun PlayCannonFrame(
                             delay(350)
                             AudioPlayerManager.playThemeSound("pond_splash", 0.5f)
                         }
-                        burst.animateTo(1f, tween(900))
+                        burst.animateTo(1f, tween(1200))
                     } else {
                         AudioPlayerManager.playThemeSound("room_clack")
                         sunk.add(option)
@@ -284,7 +284,7 @@ fun PlayCannonFrame(
                 }
                 val ri = options.indexOf(correct)
                 if (burst.value > 0f && answered && ri >= 0) {
-                    drawBurst(Offset(size.width * barrelX(ri, n), size.height * barrelY(ri, n)), s.toPx(), burst.value)
+                    drawBurst(Offset(size.width * barrelX(ri, n), size.height * barrelY(ri, n)), s.toPx() * 1.5f, burst.value)
                 }
             }
 
@@ -504,8 +504,35 @@ private fun DrawScope.drawBarrel() {
     // Number plate
     drawCircle(Color(0xFFFFB300), w * 0.18f, Offset(w / 2, h * 0.52f))
     drawCircle(Color(0xFFC77F00), w * 0.18f, Offset(w / 2, h * 0.52f), style = Stroke(w * 0.025f))
-    // Ripple where it sits in the water
-    drawOval(Color(0x66FFFFFF), Offset(-w * 0.04f, h * 0.9f), Size(w * 1.08f, h * 0.14f), style = Stroke(3.dp.toPx()))
+    // The water the barrel floats in: a wavy surface over its lower part, with a foam line and ripples beside it
+    val wy = h * 0.84f
+    val water = Path().apply {
+        moveTo(-w * 0.12f, wy)
+        val humps = 5
+        for (k in 0 until humps) {
+            val x0 = -w * 0.12f + w * 1.24f * k / humps
+            val x1 = -w * 0.12f + w * 1.24f * (k + 1) / humps
+            cubicTo(x0 + (x1 - x0) * 0.33f, wy - h * 0.03f, x0 + (x1 - x0) * 0.66f, wy - h * 0.03f, x1, wy)
+        }
+        lineTo(w * 1.12f, h * 1.02f)
+        lineTo(-w * 0.12f, h * 1.02f)
+        close()
+    }
+    drawPath(water, Brush.verticalGradient(listOf(Color(0xCC4FC9E0), Color(0xE61A9CC4)), wy, h * 1.02f))
+    val foam = Path().apply {
+        moveTo(-w * 0.12f, wy)
+        val humps = 5
+        for (k in 0 until humps) {
+            val x0 = -w * 0.12f + w * 1.24f * k / humps
+            val x1 = -w * 0.12f + w * 1.24f * (k + 1) / humps
+            cubicTo(x0 + (x1 - x0) * 0.33f, wy - h * 0.03f, x0 + (x1 - x0) * 0.66f, wy - h * 0.03f, x1, wy)
+        }
+    }
+    drawPath(foam, Color.White.copy(alpha = 0.85f), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+    for (side in listOf(-1f, 1f)) {
+        val cx = w / 2 + side * w * 0.62f
+        drawArc(Color.White.copy(alpha = 0.45f), 200f, 140f, false, Offset(cx - w * 0.16f, h * 0.9f), Size(w * 0.32f, h * 0.09f), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+    }
 }
 
 /**
@@ -517,10 +544,10 @@ private fun DrawScope.drawBurst(c: Offset, s: Float, t: Float) {
     // Shockwave
     drawCircle(Color.White.copy(alpha = 0.7f * fade), s * (0.2f + 1.3f * t), c, style = Stroke(4.dp.toPx() * fade + 1f))
     // Fireball
-    val fb = (t / 0.4f).coerceIn(0f, 1f)
-    val fireAlpha = if (t < 0.3f) 1f else (1f - (t - 0.3f) / 0.5f).coerceIn(0f, 1f)
+    val fb = (t / 0.45f).coerceIn(0f, 1f)
+    val fireAlpha = if (t < 0.35f) 1f else (1f - (t - 0.35f) / 0.5f).coerceIn(0f, 1f)
     if (fireAlpha > 0f) {
-        val r = s * (0.2f + 0.7f * fb)
+        val r = s * (0.25f + 0.85f * fb)
         drawCircle(
             Brush.radialGradient(
                 listOf(Color(0xFFFFF7C2).copy(alpha = fireAlpha), Color(0xFFFFB52E).copy(alpha = fireAlpha), Color(0xFFF2582B).copy(alpha = fireAlpha * 0.9f), Color.Transparent),
@@ -535,7 +562,7 @@ private fun DrawScope.drawBurst(c: Offset, s: Float, t: Float) {
         val a = (-120f + k * 48f + hash(k) * 20f) * PI.toFloat() / 180f
         val d = s * (0.2f + 0.7f * t) * (0.7f + hash(k + 9) * 0.6f)
         val p = Offset(c.x + cos(a) * d, c.y + sin(a) * d * 0.8f - s * 0.45f * t)
-        drawCircle(Color(0xFF4A4F5A).copy(alpha = 0.5f * fade * (if (t < 0.1f) t / 0.1f else 1f)), s * (0.12f + 0.3f * t), p)
+        drawCircle(Color(0xFF3A3F4A).copy(alpha = 0.7f * fade * (if (t < 0.1f) t / 0.1f else 1f)), s * (0.16f + 0.4f * t), p)
     }
     // Planks and splinters thrown out, falling back with gravity
     for (k in 0 until 11) {
