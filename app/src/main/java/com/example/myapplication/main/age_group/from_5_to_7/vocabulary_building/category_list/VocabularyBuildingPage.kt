@@ -35,7 +35,7 @@ import com.example.myapplication.utils.AudioPlayerManager
 import kotlinx.coroutines.launch
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.ChalkboardBackdrop
 
 
 @Composable
@@ -48,7 +48,8 @@ fun VocabularyBuildingPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.purpleBlue, shape = KidsFloatingShape.stars)
+        // A classroom chalkboard
+        ChalkboardBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackButtonWithText(
                 modifier = Modifier,
@@ -63,8 +64,8 @@ fun VocabularyBuildingPage(
 
             LazyRow(
                 contentPadding = PaddingValues(
-                    start = DeviceInfo.screenHorizontalPadding(),
-                    end = DeviceInfo.screenHorizontalPadding(), top = Dimens16
+                    start = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16),
+                    end = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16), top = Dimens16
                 ),
                 horizontalArrangement = Arrangement.spacedBy(Dimens16),
                 modifier = Modifier

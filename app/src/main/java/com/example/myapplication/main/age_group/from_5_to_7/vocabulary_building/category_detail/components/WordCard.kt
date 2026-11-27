@@ -24,6 +24,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.darker
+import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.vocabCard
 import com.example.myapplication.main.common.buttons.KidsIconButton
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -48,11 +50,15 @@ fun WordCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens16))
+            .padding(bottom = 6.dp)
+            // Candy card: white (or the colour itself for the colour words), lip in the category colour
+            .vocabCard(
+                face = if (isColorCategory) bgColor else Color.White,
+                lip = darker(bgColor, if (isColorCategory) 0.3f else 0.1f)
+            )
             .clickable {
                 onSpeakClick()
             }
-            .background(bgColor)
             .padding(vertical = Dimens8)
     ) {
 
