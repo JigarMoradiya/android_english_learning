@@ -4,18 +4,17 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,31 +26,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
-import com.example.myapplication.main.common.buttons.KidsActionButton
-import com.example.myapplication.ui.theme.AppDimens.Dimens12
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.ui.theme.AppDimens.Dimens20
-import com.example.myapplication.ui.theme.AppDimens.Dimens24
-import com.example.myapplication.ui.theme.ButtonType
-import com.example.myapplication.utils.extensions.scaled
+import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.SpeedArt
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.AudioPlayerManager
 
-// Shown once before the first round starts — kids need to know how the game
-// works before tiles start appearing. Same two-part card shape as
-// ActivityCompletePopup (gradient header band + white content area) so it
-// reads as part of the same visual family, not a one-off dialog.
+// Shown once before the first round starts: kids need to know how the game works before tiles start
+// appearing. An orange candy card like the Speed Round card it opens from, with the stopwatch on top
+// and a green candy start button. Same as iOS SpeedGameInstructionsPopup.swift.
 @Composable
 fun SpeedGameInstructionsPopup(onStart: () -> Unit) {
-    val cardWidth = LocalConfiguration.current.screenWidthDp * 0.52f
+    val cardWidth = LocalConfiguration.current.screenWidthDp * 0.5f
 
     var cardVisible by remember { mutableStateOf(false) }
     val cardScale by animateFloatAsState(
@@ -64,80 +61,66 @@ fun SpeedGameInstructionsPopup(onStart: () -> Unit) {
         animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow),
         label = "card_alpha"
     )
-
     LaunchedEffect(Unit) { cardVisible = true }
 
+    val orange = Color(0xFFE67639)
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f)),
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
                 .width(cardWidth.dp)
-                .graphicsLayer {
-                    scaleX = cardScale
-                    scaleY = cardScale
-                    alpha = cardAlpha
-                }
-                .shadow(Dimens24, RoundedCornerShape(Dimens24), ambientColor = Color.Black.copy(alpha = 0.25f))
-                .clip(RoundedCornerShape(Dimens24))
-                .background(Color.White)
+                .graphicsLayer { scaleX = cardScale; scaleY = cardScale; alpha = cardAlpha }
+                .drawBehind { drawRoundRect(Color(0xFF9E4A1C), Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                .clip(RoundedCornerShape(28.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFFF2A070), orange)))
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ── Header: orange gradient + clock + title ────────────────────
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color(0xFFFFA35C), Color(0xFFE67639))
-                        )
-                    )
-                    .padding(vertical = Dimens16),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Dimens12)
-                ) {
-                    Text(text = "⏱️", style = MaterialTheme.typography.displayLarge.scaled())
-                    Text(
-                        text = stringResource(R.string.speed_round_instructions_title),
-                        style = MaterialTheme.typography.headlineSmall.scaled(),
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = Dimens12)
-                    )
-                }
-            }
-
-            // ── Content ───────────────────────────────────────────────────
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Dimens20)
-            ) {
-                Text(
-                    text = stringResource(R.string.speed_round_instructions_desc),
-                    style = MaterialTheme.typography.bodyMedium.scaled(),
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF7070A0),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(Dimens16))
-
-                KidsActionButton(
-                    text = stringResource(R.string.start_game),
-                    icon = Icons.AutoMirrored.Filled.ArrowForward,
-                    type = ButtonType.GREEN,
-                    isIconStart = false,
-                    onClick = onStart
-                )
-            }
+            SpeedArt()
+            Text(
+                text = stringResource(R.string.speed_round_instructions_title),
+                style = MaterialTheme.typography.titleLarge.baloo(),
+                fontSize = 30.sp,
+                color = Color.White,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.speed_round_instructions_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 16.sp,
+                color = Color.White.copy(alpha = 0.95f),
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(14.dp))
+            CandyGoButton(text = stringResource(R.string.start_game), onClick = {
+                AudioPlayerManager.playSoundMenuClick()
+                onStart()
+            })
         }
+    }
+}
+
+@Composable
+private fun CandyGoButton(text: String, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "goPress")
+    Box(
+        modifier = Modifier
+            .scale(press)
+            .drawBehind { drawRoundRect(Color(0xFF22A04D), Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF3CCF6E))
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(horizontal = 26.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("$text  ›", style = MaterialTheme.typography.titleLarge.baloo(), fontSize = 22.sp, color = Color.White, maxLines = 1)
     }
 }

@@ -239,7 +239,7 @@ private fun TwinsArt() {
 
 /** Speed Round: a stopwatch with speed lines. */
 @Composable
-private fun SpeedArt() {
+internal fun SpeedArt() {
     Canvas(Modifier.size(width = 120.dp, height = 90.dp)) {
         val c = Offset(size.width * 0.58f, size.height * 0.56f)
         val r = size.height * 0.36f
