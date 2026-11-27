@@ -357,12 +357,18 @@ private fun PiratesBackdrop(time: Float) {
         // Mirrors the picture card on the left: same distance from the edge, same bottom line
         val ix = w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
         val iy = h * 0.97f - h * 0.06f
-        drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.14f, iy), Size(h * 0.28f, h * 0.06f))
-        drawLine(Color(0xFF7A4A1E), Offset(ix, iy + h * 0.02f), Offset(ix + h * 0.015f, iy - h * 0.1f), h * 0.011f, StrokeCap.Round)
-        for (k in 0 until 5) {
-            val a = (-150f + k * 40f) * PI.toFloat() / 180f
-            drawLine(Color(0xFF2FA85A), Offset(ix + h * 0.015f, iy - h * 0.1f),
-                Offset(ix + h * 0.015f + cos(a) * h * 0.08f, iy - h * 0.1f + sin(a) * h * 0.045f + h * 0.025f), h * 0.013f, StrokeCap.Round)
+        drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.17f, iy), Size(h * 0.34f, h * 0.06f))
+        // Two palms on the island: a tall one leaning right and a shorter one leaning left
+        for ((dx, trunkH, lean) in listOf(Triple(-h * 0.085f, 0.10f, 0.015f), Triple(h * 0.08f, 0.13f, -0.02f))) {
+            val bx = ix + dx
+            val tx = bx + h * lean
+            val ty = iy - h * trunkH
+            drawLine(Color(0xFF7A4A1E), Offset(bx, iy + h * 0.02f), Offset(tx, ty), h * 0.011f, StrokeCap.Round)
+            for (k in 0 until 5) {
+                val a = (-150f + k * 40f) * PI.toFloat() / 180f
+                drawLine(Color(0xFF2FA85A), Offset(tx, ty),
+                    Offset(tx + cos(a) * h * 0.065f, ty + sin(a) * h * 0.04f + h * 0.025f), h * 0.013f, StrokeCap.Round)
+            }
         }
         // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
         for (r in 0 until 4) {

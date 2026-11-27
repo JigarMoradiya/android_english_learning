@@ -192,7 +192,7 @@ fun LetterPhonicsSoundPage(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .padding(start = Dimens24),   // a clear gap between the letter grid and this panel
+                    .padding(start = Dimens24, end = Dimens16),   // a gap from the grid, and a margin on the right
                 contentAlignment = Alignment.Center
             ) {
                 val item = uiState.selectedItem

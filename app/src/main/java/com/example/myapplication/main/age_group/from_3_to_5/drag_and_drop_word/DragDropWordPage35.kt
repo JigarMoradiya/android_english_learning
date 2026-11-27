@@ -62,7 +62,7 @@ fun DragDropWordPage35(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Rose wall and a wooden table, same family as the other Letter games but its own tint
-        PlayTableBackdrop(top = Color(0xFFFFF0F4), bottom = Color(0xFFFFD6E2), tableTop = 0.48f)
+        PlayTableBackdrop(top = Color(0xFFFFF0F4), bottom = Color(0xFFFFD6E2), tableTop = 0.48f, garland = false)
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
