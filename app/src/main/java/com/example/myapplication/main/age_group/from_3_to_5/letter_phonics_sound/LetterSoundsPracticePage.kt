@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -57,7 +58,11 @@ import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.ui.theme.baloo
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.main.common.kidsGlassCapsule
 import com.example.myapplication.main.common.kidsGlassCard
@@ -92,7 +97,8 @@ fun LetterSoundsPracticePage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.stars)
+        // Periwinkle wall and a wooden table, with a garland
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEFF1FF), bottom = Color(0xFFD7DCFF), tableTop = 0.24f, garland = false)
 
         if (question != null) {
             BoxWithConstraints(
@@ -162,7 +168,7 @@ private fun LeftInfoPanel(
                 verticalArrangement = Arrangement.spacedBy(Dimens10),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFF1A237E))
+                    .phonicsCard(Dimens12 + 6.dp)
                     .padding(Dimens16)
             ) {
                 Text(
@@ -223,7 +229,7 @@ private fun AnswerDisplay(uiState: LetterSoundPracticeUiState) {
 
     Box(
         modifier = Modifier
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFF1A237E))
+            .phonicsCard(Dimens12 + 6.dp)
             .padding(horizontal = Dimens16, vertical = Dimens6),
         contentAlignment = Alignment.Center
     ) {
@@ -261,7 +267,7 @@ private fun ScoreChip(score: Int) {
         horizontalArrangement = Arrangement.spacedBy(Dimens6),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .kidsGlassCapsule(strokeColor = Color(0xFF1A237E))
+            .phonicsCard(50.dp, 4.dp)
             .padding(horizontal = Dimens14, vertical = Dimens6)
     ) {
         Icon(
@@ -311,8 +317,9 @@ private fun RightAnswerPanel(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(Dimens100)
+                        .drawBehind { drawCircle(Color(0xFF123F8F), size.minDimension / 2, Offset(size.width / 2, size.height / 2 + 6.dp.toPx())) }
                         .clip(CircleShape)
-                        .background(Color(0xFF1565C0))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF5AA9FF), Color(0xFF1565C0))))
                         .clickable { onReplay() }
                 ) {
                     Icon(
@@ -362,50 +369,33 @@ private fun LetterOptionButton(
     val selected = uiState.selectedAnswer == option
     val isCorrect = option == question.correct
 
-    val fillColor = when {
-        !answered -> Color.Transparent
-        selected && isCorrect -> Color(0xFFC8E6C9)
-        selected && !isCorrect -> Color(0xFFFFCDD2)
-        isCorrect -> Color(0xFFC8E6C9)
-        else -> Color.White.copy(alpha = 0.60f)
-    }
-    val borderColor = when {
-        !answered -> Color(0xFFB0BEC5)
-        isCorrect -> Color(0xFF2E7D32)
-        selected -> Color(0xFFC62828)
-        else -> Color(0xFFB0BEC5).copy(alpha = 0.5f)
-    }
-    val textColor = when {
-        !answered -> Color(0xFF263238)
-        isCorrect -> Color(0xFF1B5E20)
-        selected -> Color(0xFFB71C1C)
-        else -> Color(0xFF90A4AE)
+    // Candy tile in the letter's colour; once answered: right turns green, a wrong pick coral, the rest fade
+    val base = when {
+        answered && isCorrect -> Color(0xFF3CCF6E)
+        answered && selected -> Color(0xFFFF6B5E)
+        else -> phonicsCandyFor(option)
     }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens4),
         modifier = modifier
-            .scale(if (selected) 1.03f else 1.0f)
-            .kidsGlassCard(
-                cornerRadius = Dimens12,
-                strokeColor = if (answered) borderColor else Color(0xFF1A237E).copy(alpha = 0.4f)
-            )
-            .background(fillColor, RoundedCornerShape(Dimens12))
-            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
+            .scale(if (selected) 1.05f else 1.0f)
+            .graphicsLayer { alpha = if (answered && !isCorrect && !selected) 0.5f else 1f }
+            .padding(bottom = 6.dp)
+            .phonicsTile(base, Dimens12 + 4.dp, 6.dp)
             .then(if (!answered) Modifier.clickable { onTap() } else Modifier)
             .padding(vertical = Dimens10, horizontal = Dimens8)
     ) {
         Text(
             text = option,
-            style = MaterialTheme.typography.displayMedium.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = textColor
+            style = MaterialTheme.typography.displayMedium.baloo(),
+            color = Color.White
         )
         if (answered && isCorrect) {
-            Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(Dimens20))
+            Icon(Icons.Default.CheckCircle, null, tint = Color.White, modifier = Modifier.size(Dimens20))
         } else if (answered && selected && !isCorrect) {
-            Icon(Icons.Default.Cancel, null, tint = Color(0xFFC62828), modifier = Modifier.size(Dimens20))
+            Icon(Icons.Default.Cancel, null, tint = Color.White, modifier = Modifier.size(Dimens20))
         }
     }
 }

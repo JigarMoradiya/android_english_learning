@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,7 +78,8 @@ import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.ui.theme.AppDimens.FillBlankLetterBoxSize
 import kotlinx.coroutines.launch
@@ -100,7 +102,8 @@ fun LetterPhonicsSoundPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        // Periwinkle wall and a wooden table, with a garland
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEFF1FF), bottom = Color(0xFFD7DCFF), tableTop = 0.24f, garland = true)
 
         Row(
             modifier = Modifier
@@ -161,20 +164,18 @@ fun LetterPhonicsSoundPage(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .clip(RoundedCornerShape(Dimens12))
-                                            .background(
-                                                if (isSelected) PrimaryOrange else PrimaryBlue.copy(alpha = 0.2f)
-                                            )
+                                            .padding(bottom = 5.dp)
+                                            .phonicsTile(phonicsCandyFor(item.letter), Dimens12)
+                                            .then(if (isSelected) Modifier.border(3.dp, Color.White, RoundedCornerShape(Dimens12)) else Modifier)
                                             .clickable { viewModel.onLetterTap(item) },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             text = item.letter,
-                                            style = MaterialTheme.typography.headlineLarge.copy(
-                                                fontSize = (boxSize.value * 0.7).sp,
+                                            style = MaterialTheme.typography.headlineLarge.baloo().copy(
+                                                fontSize = (boxSize.value * 0.6).sp,
                                             ),
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isSelected) Color.White else Color.Black
+                                            color = Color.White
                                         )
                                     }
                                 }
@@ -204,7 +205,8 @@ fun LetterPhonicsSoundPage(
                 } else {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(Dimens8)
+                        verticalArrangement = Arrangement.spacedBy(Dimens8),
+                        modifier = Modifier.padding(end = Dimens16).phonicsCard(24.dp).padding(horizontal = Dimens24, vertical = Dimens16)
                     ) {
                         Text(
                             text = stringResource(R.string.tap_a_letter),
@@ -273,103 +275,108 @@ private fun PhonicsDetailPanel(
 
     val phonicsWords = remember(item.phonicsSoundText) { item.phonicsSoundText.split(" ") }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier
-            .fillMaxHeight()
-            .padding(Dimens16)
-    ) {
-
-        // "A says"
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens8)
+    // Small white pills and a picture card standing on the table, so the wall, garland and table stay in view
+    val ink = Color.Black.copy(alpha = 0.8f)
+    val lit = Color(0xFF7B1FA2)
+    BoxWithConstraints(Modifier.fillMaxHeight()) {
+        val imageH = maxHeight * 0.3f
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterVertically),
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(horizontal = Dimens16, vertical = Dimens8)
         ) {
-            Text(
-                text = item.letter,
-                style = MaterialTheme.typography.displayLarge,
-                fontSize = LetterRecognitionLetterSize,
-                fontWeight = FontWeight.Bold,
-                color = if (highlightedIndex == 0) Color(0xFF7B1FA2) else PrimaryOrange,
-                modifier = Modifier.graphicsLayer {
-                    scaleX = if (highlightedIndex == 0) 1.2f else 1f
-                    scaleY = if (highlightedIndex == 0) 1.2f else 1f
-                }
-            )
-            Text(
-                text = "says",
-                style = MaterialTheme.typography.headlineMedium.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = if (highlightedIndex == 1) Color(0xFF7B1FA2) else Color.Black.copy(alpha = 0.8f),
-            )
-        }
-
-        Spacer(Modifier.height(Dimens8))
-
-        // "Aaa Aaa Aaa"
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens8),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            phonicsWords.forEachIndexed { index, word ->
-                val isHighlighted = highlightedIndex == 2 + index
+            // "A says"
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens8),
+                modifier = Modifier.padding(bottom = 4.dp).phonicsCard(50.dp, 4.dp).padding(horizontal = Dimens24, vertical = 2.dp)
+            ) {
                 Text(
-                    text = word.lowercase(),
-                    style = MaterialTheme.typography.displaySmall.scaled(),
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isHighlighted) Color(0xFF7B1FA2) else Color.Black.copy(alpha = 0.5f),
+                    text = item.letter,
+                    style = MaterialTheme.typography.displayLarge.baloo(),
+                    fontSize = LetterRecognitionLetterSize * 0.7f,
+                    color = if (highlightedIndex == 0) lit else PrimaryOrange,
                     modifier = Modifier.graphicsLayer {
-                        scaleX = if (isHighlighted) 1.2f else 1f
-                        scaleY = if (isHighlighted) 1.2f else 1f
+                        scaleX = if (highlightedIndex == 0) 1.2f else 1f
+                        scaleY = if (highlightedIndex == 0) 1.2f else 1f
                     }
                 )
+                Text(
+                    text = "says",
+                    style = MaterialTheme.typography.headlineMedium.scaled(),
+                    fontWeight = FontWeight.Medium,
+                    color = if (highlightedIndex == 1) lit else ink,
+                )
             }
-        }
 
-        Spacer(Modifier.height(Dimens24))
-
-        // "A for Ant"
-        val startIndex = 2 + phonicsWords.size
-        Text(
-            text = item.letter,
-            style = MaterialTheme.typography.displayLarge,
-            fontSize = LetterRecognitionLetterSize,
-            fontWeight = FontWeight.Bold,
-            color = if (highlightedIndex == startIndex) Color(0xFF7B1FA2) else PrimaryOrange,
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "for",
-                style = MaterialTheme.typography.headlineSmall.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = if (highlightedIndex == startIndex + 1) Color(0xFF7B1FA2) else Color.Black.copy(alpha = 0.8f),
-            )
-            Text(
-                text = " ${item.word}",
-                style = MaterialTheme.typography.headlineLarge.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = if (highlightedIndex == startIndex + 2) Color(0xFF7B1FA2) else Color.Black.copy(alpha = 0.8f),
-            )
-        }
-
-        Spacer(Modifier.height(Dimens16))
-
-        // Image — same size pattern as LetterRecognitionPage
-        getImageResFromWord(item.word)?.let { resId ->
-            Image(
-                painter = painterResource(resId),
-                contentDescription = item.word,
-                modifier = Modifier
-                    .fillMaxHeight(0.5f)
-                    .graphicsLayer {
-                        if (animateObjectImage) {
-                            scaleX = wiggleScale
-                            scaleY = wiggleScale
-                            rotationZ = wiggleRotation
+            // "aaa aaa aaa"
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Dimens8),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 4.dp).phonicsCard(50.dp, 4.dp).padding(horizontal = Dimens24, vertical = 4.dp)
+            ) {
+                phonicsWords.forEachIndexed { index, word ->
+                    val isHighlighted = highlightedIndex == 2 + index
+                    Text(
+                        text = word.lowercase(),
+                        style = MaterialTheme.typography.displaySmall.scaled(),
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isHighlighted) lit else Color.Black.copy(alpha = 0.5f),
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = if (isHighlighted) 1.2f else 1f
+                            scaleY = if (isHighlighted) 1.2f else 1f
                         }
-                    }
-            )
+                    )
+                }
+            }
+
+            // Picture on a candy card
+            getImageResFromWord(item.word)?.let { resId ->
+                Box(Modifier.padding(bottom = 6.dp).phonicsCard(24.dp, 6.dp).padding(10.dp)) {
+                    Image(
+                        painter = painterResource(resId),
+                        contentDescription = item.word,
+                        modifier = Modifier
+                            .height(imageH)
+                            .graphicsLayer {
+                                if (animateObjectImage) {
+                                    scaleX = wiggleScale
+                                    scaleY = wiggleScale
+                                    rotationZ = wiggleRotation
+                                }
+                            }
+                    )
+                }
+            }
+
+            // "A for Ant"
+            val startIndex = 2 + phonicsWords.size
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens8),
+                modifier = Modifier.padding(bottom = 4.dp).phonicsCard(50.dp, 4.dp).padding(horizontal = Dimens24, vertical = 2.dp)
+            ) {
+                Text(
+                    text = item.letter,
+                    style = MaterialTheme.typography.displayLarge.baloo(),
+                    fontSize = LetterRecognitionLetterSize * 0.45f,
+                    color = if (highlightedIndex == startIndex) lit else PrimaryOrange,
+                )
+                Text(
+                    text = "for",
+                    style = MaterialTheme.typography.headlineSmall.scaled(),
+                    fontWeight = FontWeight.Medium,
+                    color = if (highlightedIndex == startIndex + 1) lit else ink,
+                )
+                Text(
+                    text = item.word,
+                    style = MaterialTheme.typography.headlineLarge.scaled(),
+                    fontWeight = FontWeight.Medium,
+                    color = if (highlightedIndex == startIndex + 2) lit else ink,
+                )
+            }
         }
     }
 }
