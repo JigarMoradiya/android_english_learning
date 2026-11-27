@@ -519,7 +519,7 @@ private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit, o
                 text = "Learn • Play • Grow 🎓",
                 style = MaterialTheme.typography.labelSmall.scaled().baloo(FontWeight.Medium),
                 color = PlayPalette.Ink.copy(alpha = 0.7f),
-                modifier = Modifier.offset(y = (-10).dp) // Baloo's deep descender leaves a gap
+                modifier = Modifier.offset(y = 2.dp)
             )
         }
 

@@ -142,7 +142,7 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
 
             // Word + picture for whichever letter is currently showing. Fixed width: "Bat" and "Drum"
             // differ in width, and without it the row reflows as the word changes.
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(130.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(170.dp)) {
                 displayWord?.let { word ->
                     getImageResFromWord(word)?.let { imageRes ->
                         Box(
@@ -155,7 +155,8 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
                     Text(
                         text = word.replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.titleLarge.baloo(),
-                        fontSize = 26.sp,
+                        // long words ('Watermelon') shrink instead of being cut off
+                        fontSize = minOf(26f, 150f / (word.length.coerceAtLeast(1) * 0.66f)).sp,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -199,9 +200,9 @@ private fun CandyStartButton(text: String, modifier: Modifier, onClick: () -> Un
             .clip(RoundedCornerShape(22.dp))
             .background(Color(0xFF3CCF6E))
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text("$text  ›", style = MaterialTheme.typography.titleLarge.baloo(), fontSize = 22.sp, color = Color.White, maxLines = 1)
+        Text("$text  ›", style = MaterialTheme.typography.titleLarge.baloo(), fontSize = 17.sp, color = Color.White, maxLines = 1)
     }
 }
