@@ -50,9 +50,10 @@ fun VocabularyBuildingDetailPage(
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
+                // The right margin matches the left, so the last column does not touch the screen edge
                 contentPadding = PaddingValues(
-                    start = DeviceInfo.screenHorizontalPadding(),
-                    end = DeviceInfo.screenHorizontalPadding(), top = Dimens16, bottom = Dimens16
+                    start = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16),
+                    end = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16), top = Dimens16, bottom = Dimens16
                 ),
                 verticalArrangement = Arrangement.spacedBy(Dimens12),
                 horizontalArrangement = Arrangement.spacedBy(Dimens12)
