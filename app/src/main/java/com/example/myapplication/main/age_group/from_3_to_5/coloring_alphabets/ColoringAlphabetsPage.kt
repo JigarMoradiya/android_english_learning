@@ -336,7 +336,8 @@ fun ColoringAlphabetsPage(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = DeviceInfo.screenHorizontalPadding())
+                    // Same margin on the right as on the left, so Next does not touch the screen edge
+                    .padding(start = DeviceInfo.screenHorizontalPadding(), end = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16))
                     .padding(bottom = Dimens16),
                 verticalAlignment = Alignment.CenterVertically
             ) {
