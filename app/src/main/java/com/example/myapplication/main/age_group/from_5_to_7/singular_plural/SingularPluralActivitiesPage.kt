@@ -29,12 +29,13 @@ import com.example.myapplication.main.common.buttons.KidsActivityCard
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.LessonNotebookBackdrop
 
 @Composable
 fun SingularPluralActivitiesPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.musicNotes)
+        // A page of a school notebook
+        LessonNotebookBackdrop()
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -62,7 +63,8 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                         size = size,
                         title = stringResource(R.string.match_singular_plural),
                         icon = Icons.Filled.SwapHorizontalCircle,
-                        accentColor = Color(0xFF105BAB)
+                        accentColor = Color(0xFF105BAB),
+                        candy = true
                     ) {
                         navController.navigate(RouteNavigation.MatchSingularPlural.route)
                     }
@@ -71,7 +73,8 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                         size = size,
                         title = stringResource(R.string.choose_correct_form),
                         icon = Icons.Filled.CheckCircle,
-                        accentColor = Color(0xFFD81B60)
+                        accentColor = Color(0xFFD81B60),
+                        candy = true
                     ) {
                         navController.navigate(RouteNavigation.ChooseSingularPluralForm.route)
                     }
@@ -80,7 +83,8 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                         size = size,
                         title = stringResource(R.string.spot_wrong_plural),
                         icon = Icons.Filled.Search,
-                        accentColor = Color(0xFF1E8449)
+                        accentColor = Color(0xFF1E8449),
+                        candy = true
                     ) {
                         navController.navigate(RouteNavigation.SpotWrongPlural.route)
                     }
