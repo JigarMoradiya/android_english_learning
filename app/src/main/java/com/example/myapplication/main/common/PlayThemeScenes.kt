@@ -585,15 +585,52 @@ private fun DrawScope.drawSkyBackdrop(time: Float) {
             quadraticBezierTo(bx + h * 0.01f, by - h * 0.012f, bx + h * 0.025f, by + flap)
         }, Color(0xFF3B4A6B), style = Stroke(h * 0.006f, cap = StrokeCap.Round))
     }
-    // Rolling hills and a village at the bottom
-    hills(h * 0.8f, h * 0.8f, h * 0.2f, 1.2f, 0.6f, Color(0xFF9ED98B))
-    hills(h * 0.85f, h * 0.88f, h * 0.16f, 1.9f, 2.0f, Color(0xFF6CC067))
-    drawRect(Brush.verticalGradient(listOf(Color(0xFF6CC067), Color(0xFF4FA24F)), h * 0.9f, h), Offset(0f, h * 0.9f), Size(w, h * 0.1f))
-    for ((fx, col) in listOf(0.12f to Color(0xFFE5484D), 0.34f to Color(0xFFFFB23F), 0.62f to Color(0xFF7C6CF0), 0.86f to Color(0xFF2FA3E6))) {
-        val hx = w * fx
-        val hy = h * 0.92f
-        drawRect(col, Offset(hx - h * 0.03f, hy - h * 0.035f), Size(h * 0.06f, h * 0.035f))
-        drawPath(Path().apply { moveTo(hx - h * 0.04f, hy - h * 0.035f); lineTo(hx, hy - h * 0.075f); lineTo(hx + h * 0.04f, hy - h * 0.035f); close() }, Color(0xFF9B5A3A))
+    // Land: three hill layers that each fill all the way to the bottom edge, with field furrows that
+    // follow the contour, and houses and trees standing on the hill surface
+    class Hill(val baseY: Float, val amp: Float, val waves: Float, val phase: Float, val color: Color, val furrow: Color)
+    val hillsList = listOf(
+        Hill(h * 0.74f, h * 0.2f, 1.2f, 0.6f, Color(0xFFA9E08F), Color(0x1A2E7D32)),
+        Hill(h * 0.82f, h * 0.16f, 1.9f, 2.0f, Color(0xFF7BCB63), Color(0x242E7D32)),
+        Hill(h * 0.92f, h * 0.1f, 2.6f, 3.3f, Color(0xFF58AD4E), Color(0x2E1B5E20))
+    )
+    fun hillY(hl: Hill, x: Float): Float {
+        val u = x * (2f * PI.toFloat() * hl.waves / w)
+        return hl.baseY - hl.amp * (0.5f + 0.35f * sin(u + hl.phase) + 0.15f * sin(u * 2.3f + hl.phase * 1.7f))
+    }
+    for ((idx, hl) in hillsList.withIndex()) {
+        hills(h, hl.baseY, hl.amp, hl.waves, hl.phase, hl.color)
+        // Furrows following the hill's contour
+        for (k in 1..3) {
+            val path = Path()
+            var x = 0f
+            while (x <= w + 8f) {
+                val y = hillY(hl, x) + k * h * (0.035f - idx * 0.006f)
+                if (x == 0f) path.moveTo(x, y) else path.lineTo(x, y)
+                x += 8f
+            }
+            drawPath(path, hl.furrow, style = Stroke(h * 0.006f))
+        }
+        if (idx == 1) {
+            // Houses on the middle hill
+            for ((fx, col) in listOf(0.1f to Color(0xFFE5484D), 0.36f to Color(0xFFFFB23F), 0.66f to Color(0xFF7C6CF0), 0.9f to Color(0xFF2FA3E6))) {
+                val hx = w * fx
+                val hy = hillY(hl, hx) + h * 0.012f
+                drawRect(col, Offset(hx - h * 0.03f, hy - h * 0.035f), Size(h * 0.06f, h * 0.035f))
+                drawRect(Color(0x55FFFFFF), Offset(hx - h * 0.008f, hy - h * 0.022f), Size(h * 0.016f, h * 0.022f))
+                drawPath(Path().apply { moveTo(hx - h * 0.04f, hy - h * 0.035f); lineTo(hx, hy - h * 0.075f); lineTo(hx + h * 0.04f, hy - h * 0.035f); close() }, Color(0xFF9B5A3A))
+            }
+        }
+        if (idx == 2) {
+            // Round trees on the near hill
+            for ((tx, ts) in listOf(0.06f to 1f, 0.22f to 0.8f, 0.48f to 0.9f, 0.62f to 0.75f, 0.8f to 1.05f, 0.95f to 0.8f)) {
+                val x0 = w * tx
+                val y0 = hillY(hl, x0) + h * 0.01f
+                val r = h * 0.04f * ts
+                drawRect(Color(0xFF7A4B26), Offset(x0 - r * 0.12f, y0 - r * 1.1f), Size(r * 0.24f, r * 1.1f))
+                drawCircle(Color(0xFF2E8B3E), r, Offset(x0, y0 - r * 1.55f))
+                drawCircle(Color(0xFF4FB05A), r * 0.7f, Offset(x0 - r * 0.25f, y0 - r * 1.8f))
+            }
+        }
     }
 }
 
