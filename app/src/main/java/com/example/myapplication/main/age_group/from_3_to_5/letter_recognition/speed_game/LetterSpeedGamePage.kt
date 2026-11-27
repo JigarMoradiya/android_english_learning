@@ -3,6 +3,7 @@ package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -87,6 +88,10 @@ fun LetterSpeedGamePage(
                 feedbackText = stringResource(R.string.great_job),
                 onNext = { viewModel.loadNewBatch() },
                 nextLabel = stringResource(R.string.play_again),
+                accent = Color(0xFFE67639),
+                accentLight = Color(0xFFF2A070),
+                accentDark = Color(0xFF9E4A1C),
+                emoji = "⏱️",
                 onClose = {
                     viewModel.stopTimer()
                     navController.popBackStack()

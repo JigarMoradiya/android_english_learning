@@ -139,6 +139,11 @@ fun ActivityCompletePopup(
     dismissType: ButtonType = ButtonType.RED,
     recapItems: List<ActivityRecapItem> = emptyList(),
     onRecapWordTap: ((String) -> Unit)? = null,
+    // A game can tint the result card in its own colour and swap the trophy (Speed Round: orange stopwatch)
+    accent: Color = PlayPalette.Purple,
+    accentLight: Color = Color(0xFF8E74F7),
+    accentDark: Color = PlayPalette.PurpleDark,
+    emoji: String = "🏆",
     onClose: () -> Unit
 ) {
     val cardWidth = LocalConfiguration.current.screenWidthDp * 0.5f
@@ -248,7 +253,7 @@ fun ActivityCompletePopup(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clipToBounds() // keep the scaled-up rays inside the header
-                    .background(Brush.verticalGradient(listOf(Color(0xFF8E74F7), PlayPalette.Purple)))
+                    .background(Brush.verticalGradient(listOf(accentLight, accent)))
                     .padding(vertical = Dimens16),
                 contentAlignment = Alignment.Center
             ) {
@@ -281,7 +286,7 @@ fun ActivityCompletePopup(
                         NewStickerBadge(sticker, bobDp = { -mascotBeat * 4f })
                     } else {
                         Text(
-                            "🏆",
+                            emoji,
                             style = MaterialTheme.typography.displayLarge.scaled(),
                             modifier = Modifier.graphicsLayer { translationY = -mascotBeat * 4.dp.toPx() }
                         )
@@ -289,7 +294,7 @@ fun ActivityCompletePopup(
                     Text(
                         text = feedbackText,
                         style = MaterialTheme.typography.titleLarge.scaled().copy(
-                            shadow = Shadow(PlayPalette.PurpleDark, Offset(0f, 4f), 0f)
+                            shadow = Shadow(accentDark, Offset(0f, 4f), 0f)
                         ).baloo(),
                         color = Color.White,
                         textAlign = TextAlign.Center,
@@ -332,7 +337,7 @@ fun ActivityCompletePopup(
                         Text(
                             text = "$score",
                             style = MaterialTheme.typography.displayMedium.scaled().baloo(),
-                            color = PlayPalette.Purple
+                            color = accent
                         )
                         Text(
                             text = "/ $total",
