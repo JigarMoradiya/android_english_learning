@@ -899,8 +899,8 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
         ) {
             Text(text = "⭐", style = MindMingleTitleStyle.scaled())
         }
-        // Baloo carries tall built-in line spacing; trim it so the two rows sit snug.
-        Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
+        // The font's line spacing is trimmed, so the gap between the two rows is set here
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = "Word of the Day ✨",
                 style = MindMingleTaglineStyle.scaled().trimmed(),
