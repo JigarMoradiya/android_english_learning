@@ -14,6 +14,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.runtime.getValue
+import com.example.myapplication.main.common.rememberSceneTime
+import kotlin.math.sin
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -35,7 +42,7 @@ import com.example.myapplication.utils.AudioPlayerManager
 import kotlinx.coroutines.launch
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.ChalkboardBackdrop
+import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.VocabSkyBackdrop
 
 
 @Composable
@@ -45,11 +52,12 @@ fun VocabularyBuildingPage(
 ) {
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
+    val time by rememberSceneTime()
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // A classroom chalkboard
-        ChalkboardBackdrop()
+        // Up in the sky: the balloons float over drifting clouds, with green land below
+        VocabSkyBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackButtonWithText(
                 modifier = Modifier,
@@ -73,11 +81,13 @@ fun VocabularyBuildingPage(
                     .height(screenHeight * 0.6f)
             ) {
 
-                items(vocabularyCategoryDataList) { category ->
+                itemsIndexed(vocabularyCategoryDataList) { index, category ->
                     val str = stringResource(id = category.titleRes)
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            // Each balloon bobs gently on its own beat
+                            .offset { IntOffset(0, (sin(time * 1.1f + index * 1.3f) * 8.dp.toPx()).toInt()) }
                             .clickable {
                                 AudioPlayerManager.playSoundMenuClick()
                                 scope.launch {

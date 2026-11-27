@@ -25,7 +25,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.ChalkboardBackdrop
+import com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.VocabSkyBackdrop
 
 
 @Composable
@@ -41,8 +41,8 @@ fun VocabularyBuildingDetailPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // A classroom chalkboard
-        ChalkboardBackdrop()
+        // The same sky and land as the category list
+        VocabSkyBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackButtonWithText(
                 title = title,
@@ -51,7 +51,6 @@ fun VocabularyBuildingDetailPage(
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                // The right margin matches the left, so the last column does not touch the board's frame
                 contentPadding = PaddingValues(
                     start = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16),
                     end = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16), top = Dimens16, bottom = Dimens16
