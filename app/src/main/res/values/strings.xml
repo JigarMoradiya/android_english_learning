@@ -64,6 +64,7 @@
     <string name="drag_balloons_prompt">Drag the balloons to finish the word!</string>
     <string name="fill_blank_garden_prompt">Feed the caterpillar the missing letters!</string>
     <string name="build_word_blocks_prompt">Build the word with the blocks!</string>
+    <string name="arrange_frog_prompt">Put the pads in order for the frog!</string>
     <string name="next_bus_in">Next bus in</string>
     <string name="next_parachute_in">Next parachute in</string>
     <string name="next_boat_in">Next boat in</string>

@@ -1,45 +1,60 @@
 package com.example.myapplication.main.age_group.from_3_to_5.arrange_letter_sequence
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.LetterMode
-import com.example.myapplication.main.age_group.from_3_to_5.arrange_letter_sequence.components.BottomArrangeLetterOptions
-import com.example.myapplication.main.age_group.from_3_to_5.arrange_letter_sequence.components.TopArrangeLetterSlots
 import com.example.myapplication.main.age_group.from_3_to_5.arrange_letter_sequence.view_model.ArrangeLetterInSequenceViewModel
-import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.main.common.CountdownBadge
-import com.example.myapplication.main.common.FeedbackText
-import com.example.myapplication.main.common.InstructionBadge
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import com.example.myapplication.main.common.ActivityCompletePopup
-import com.example.myapplication.main.common.buttons.KidsLabel
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.utils.extensions.scaled
+import com.example.myapplication.main.common.FrogMood
+import com.example.myapplication.main.common.LilyPad
+import com.example.myapplication.main.common.PadState
+import com.example.myapplication.main.common.PartyConfetti
+import com.example.myapplication.main.common.PlayCountdownPill
+import com.example.myapplication.main.common.PlayExitButton
+import com.example.myapplication.main.common.PlayHearts
+import com.example.myapplication.main.common.PlayPondBackdrop
+import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.main.common.PlayRoundProgress
+import com.example.myapplication.main.common.PondFrog
+import com.example.myapplication.main.common.PondSplash
+import com.example.myapplication.main.common.rememberSceneTime
+import kotlin.math.floor
+import kotlin.math.sin
 
+// Arrange in Sequence (3-5) at a frog pond: the empty ripples are a path across the pond. Tap the
+// lily pads at the bottom to put the letters in order. When the order is right the frog hops pad to
+// pad across the pond to the far bank (and the next frog starts on the near bank). A wrong order
+// makes the frog look worried and costs a heart; hearts never end the game.
 @Composable
 fun ArrangeLetterInSequencePage(
     navController: NavController,
@@ -50,78 +65,157 @@ fun ArrangeLetterInSequencePage(
         viewModel.setMode(mode)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    val ui = viewModel.uiState
+    val time by rememberSceneTime()
 
-        KidsGradientBackground(gradient = KidsGradient.peachYellow, shape = KidsFloatingShape.bubbles)
+    // 0 = on the near (left) bank, k = on pad k, n + 1 = on the far (right) bank
+    val hop = remember { Animatable(0f) }
+    val splash = remember { Animatable(0f) }
+    val n = ui.topSlots.size
+    LaunchedEffect(ui.round, n) { hop.snapTo(0f) }
+    LaunchedEffect(ui.showSuccess, ui.round) {
+        if (ui.showSuccess && n > 0) {
+            hop.animateTo((n + 1).toFloat(), tween((n + 1) * 420, easing = LinearEasing))
+        }
+    }
+    LaunchedEffect(ui.showError) {
+        if (ui.showError) {
+            splash.snapTo(0f)
+            splash.animateTo(1f, tween(700))
+        }
+    }
 
-        Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+    var lives by remember { mutableIntStateOf(3) }
+    LaunchedEffect(ui.showError) {
+        if (ui.showError) lives = (lives - 1).coerceAtLeast(0)
+    }
+    LaunchedEffect(ui.showResult) {
+        if (!ui.showResult && ui.round == 1) lives = 3
+    }
 
-            // HEADER
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BackButtonWithText(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.arrange_letter_in_sequence),
-                    onBackClick = { navController.popBackStack() }
-                )
+    Box(Modifier.fillMaxSize()) {
+        PlayPondBackdrop()
 
-                KidsLabel("${viewModel.uiState.round}/${viewModel.uiState.totalRounds}")
+        // Content stays inside the safe area; only the backdrop fills the whole screen
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val h = maxHeight
+            val w = maxWidth
+            val count = n.coerceAtLeast(1)
+            val pad = minOf(h * 0.22f, w * 0.78f / (count + 0.1f * count))
+            val stepX = (w * 0.66f - pad) / (count - 1).coerceAtLeast(1)
+            val startX = w * 0.17f
+            val rowY = h * 0.46f
 
-                if (viewModel.uiState.showNext && !viewModel.uiState.showResult) {
-                    CountdownBadge(
-                        count = viewModel.uiState.countdown,
-                        modifier = Modifier.padding(end = Dimens16),
-                        text = stringResource(R.string.next_letter_in)
-                    )
+            fun padX(i: Int) = startX + stepX * i  // left edge of the pad, i = 0..n-1
+            fun padCenter(i: Int): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> =
+                Pair(padX(i) + pad / 2, rowY + pad * 0.4f)
+
+            // Frog position: bank -> pads -> bank, hopping in an arc between each
+            val frogSize = pad * 0.95f
+            val p = hop.value
+            val seg = floor(p).toInt().coerceIn(0, n)
+            val t = p - seg
+            fun spot(k: Int): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> = when {
+                k <= 0 -> Pair(w * 0.07f + pad * 0.1f, h * 0.6f)
+                k > n -> Pair(w * 0.93f - pad * 0.7f, h * 0.6f)
+                else -> padCenter(k - 1)
+            }
+            val from = spot(seg)
+            val to = spot((seg + 1).coerceAtMost(n + 1))
+            val arc = if (t > 0f && t < 1f) pad * (sin(t * Math.PI.toFloat()) * 0.9f) else 0.dp
+            val fx = from.first + (to.first - from.first) * t
+            val fy = from.second + (to.second - from.second) * t - arc
+            val idleBob = if (t == 0f) (sin(time * 2.4f) * 2f).dp else 0.dp
+
+            // Pads for the slots, forming the path across the pond
+            ui.topSlots.forEachIndexed { index, letter ->
+                val state = when {
+                    letter == null -> PadState.Empty
+                    ui.showSuccess -> PadState.Right
+                    ui.showError -> PadState.Wrong
+                    else -> PadState.Filled
+                }
+                Box(
+                    Modifier
+                        .offset(x = padX(index), y = rowY + (sin(time * 1.5f + index) * 3f).dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { viewModel.onTopLetterClick(index) }
+                ) {
+                    LilyPad(letter, pad, state, colorIndex = index)
                 }
             }
 
-            Spacer(Modifier.weight(1f))
+            // The frog
+            Box(Modifier.offset(x = fx - frogSize / 2, y = fy - frogSize * 0.8f + idleBob)) {
+                PondFrog(frogSize, if (ui.showError) FrogMood.Worried else if (t > 0f) FrogMood.Jumping else FrogMood.Happy)
+            }
+            // Splash where the wrong path would have started
+            Box(Modifier.offset(x = padX(0) - pad * 0.2f, y = rowY - pad * 0.1f)) {
+                PondSplash(splash.value, pad * 1.4f)
+            }
 
-            TopArrangeLetterSlots(viewModel)
+            // Lily pads with the letters to pick from, floating in the foreground
+            val optPad = minOf(h * 0.2f, w * 0.1f)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(optPad * 0.2f),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = h * 0.07f)
+            ) {
+                ui.bottomOptions.forEachIndexed { index, letter ->
+                    Box(
+                        Modifier
+                            .offset(y = (sin(time * 1.7f + index * 1.2f) * 4f).dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                enabled = !ui.showNext
+                            ) { viewModel.onBottomLetterClick(letter) }
+                    ) {
+                        LilyPad(letter, optPad, PadState.Filled, colorIndex = letter.firstOrNull()?.code ?: index)
+                    }
+                }
+            }
 
-            Spacer(modifier = Modifier.height(Dimens16.scaled()))
-
-            InstructionBadge(
-                text = stringResource(R.string.arrange_letter_tap_instruction),
-                icon = Icons.Rounded.SwapHoriz
-            )
-
-            Spacer(modifier = Modifier.height(Dimens16.scaled()))
-
-            BottomArrangeLetterOptions(viewModel)
-
-            Spacer(Modifier.weight(1f))
-
-            FeedbackText(
-                title = stringResource(viewModel.uiState.feedbackTextRes),
-                subtitle = stringResource(viewModel.uiState.feedbackSubTextRes),
-                isSuccess = viewModel.uiState.showSuccess,
-                isVisible = viewModel.uiState.showError || viewModel.uiState.showNext
-            )
+            // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                Box(Modifier.align(Alignment.Center)) {
+                    if (ui.showNext && !ui.showResult) {
+                        PlayCountdownPill(count = ui.countdown, label = stringResource(R.string.next_letter_in))
+                    } else {
+                        PlayPromptPill(text = stringResource(R.string.arrange_frog_prompt), onClick = null)
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                ) {
+                    PlayHearts(lives = lives)
+                    PlayRoundProgress(done = (ui.round - 1) + if (ui.showSuccess) 1 else 0, total = ui.totalRounds)
+                }
+            }
         }
 
+        PartyConfetti(play = ui.showSuccess)
+
         AnimatedVisibility(
-            visible = viewModel.uiState.showResult,
+            visible = ui.showResult,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
             ActivityCompletePopup(
                 stars = when {
-                    viewModel.uiState.correctCount.toFloat() / viewModel.uiState.totalRounds >= 0.8f -> 3
-                    viewModel.uiState.correctCount.toFloat() / viewModel.uiState.totalRounds >= 0.5f -> 2
+                    ui.correctCount.toFloat() / ui.totalRounds >= 0.8f -> 3
+                    ui.correctCount.toFloat() / ui.totalRounds >= 0.5f -> 2
                     else -> 1
                 },
-                score = viewModel.uiState.correctCount,
-                total = viewModel.uiState.totalRounds,
-                scoreLabel = if (viewModel.uiState.correctCount == viewModel.uiState.totalRounds) "perfect! 🎯" else "first try 🎯",
-                feedbackTextRes = viewModel.uiState.feedbackTextRes,
-                feedbackSubTextRes = viewModel.uiState.feedbackSubTextRes,
+                score = ui.correctCount,
+                total = ui.totalRounds,
+                scoreLabel = if (ui.correctCount == ui.totalRounds) "perfect! 🎯" else "first try 🎯",
+                feedbackTextRes = ui.feedbackTextRes,
+                feedbackSubTextRes = ui.feedbackSubTextRes,
                 onNext = { viewModel.restartGame() },
                 onClose = { navController.popBackStack() }
             )
