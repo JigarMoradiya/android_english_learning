@@ -2,7 +2,9 @@ package com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word.
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,10 +32,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -41,78 +52,133 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word.view_model.DragDropWordViewModel35
 import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.view_model.LetterItem
 import com.example.myapplication.main.common.BlockState
 import com.example.myapplication.main.common.CubbyState
-import com.example.myapplication.main.common.ShelfCubby
-import com.example.myapplication.main.common.ToyBlock
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.utils.AudioPlayerManager
 
-// Drag & Drop Word on the toy playroom look: the word is built in the cubby-holes of a wooden shelf,
-// the letters are chunky alphabet blocks lying on the rug. The drag logic (hit-testing, snapping
-// back, validating) is unchanged and lives in [DragDropWordViewModel35].
+// Drag & Drop Word (3-5) on a rose wall and a wooden table: the picture card stands on the table at the
+// left, the word is built in carved grooves in the table, and chunky candy letter tiles wait below.
+// The drag logic (hit-testing, snapping back, validating) lives in [DragDropWordViewModel35].
 @Composable
 fun DragDrop35Room(viewModel: DragDropWordViewModel35, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val h = maxHeight
         val w = maxWidth
         val n = viewModel.dropped.size.coerceAtLeast(1)
-        val cubby = minOf(h * 0.22f, w * 0.88f / (n + 0.25f * (n - 1)))
-        val block = minOf(h * 0.2f, w * 0.11f)
+        val slot = minOf(h * 0.21f, w * 0.56f / (n + 0.22f * (n - 1)))
+        val tile = minOf(h * 0.19f, w * 0.1f)
         val image = getImageResFromWord(viewModel.targetWord)
+        val pic = minOf(h * 0.36f, w * 0.2f)
 
-        Column(Modifier.fillMaxSize().padding(top = h * 0.15f), horizontalAlignment = Alignment.CenterHorizontally) {
-            // Picture hung on the wall in a frame, to the side of the shelf's top
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (image != null) {
-                    Box(
-                        Modifier
-                            .rotate(3f)
-                            .shadow(8.dp, RoundedCornerShape(12.dp))
-                            .background(Color.White, RoundedCornerShape(12.dp))
-                            .padding(8.dp)
-                    ) {
-                        Image(painterResource(image), contentDescription = null, modifier = Modifier.size(minOf(h * 0.26f, w * 0.14f)))
+        // Picture card, standing on the table and leaning on the wall
+        if (image != null) {
+            Box(
+                Modifier
+                    .offset(x = w * 0.2f - pic / 2, y = h * 0.67f - pic)
+                    .size(pic)
+                    .rotate(-2.5f)
+                    .contactShadow()
+                    .drawBehind {
+                        drawRoundRect(Color(0xFFE0568B).compositeOver(Color(0x66000000)), Offset(0f, 8.dp.toPx()), size, CornerRadius(pic.toPx() * 0.14f))
                     }
-                }
-            }
-
-            Spacer(Modifier.height(h * 0.03f))
-
-            // ── Shelf: a plank under the cubby-holes ───────────────────────────────
-            Box(contentAlignment = Alignment.BottomCenter) {
-                Box(
-                    Modifier
-                        .width(cubby * (n + 0.25f * (n - 1)) + 36.dp)
-                        .height(cubby * 1.1f + 26.dp)
-                        .shadow(6.dp, RoundedCornerShape(10.dp))
-                        .background(Color(0xFFD9A15A), RoundedCornerShape(10.dp))
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(cubby * 0.25f),
-                    modifier = Modifier.padding(bottom = 18.dp)
-                ) {
-                    viewModel.dropped.forEachIndexed { index, item ->
-                        SlotCubby(viewModel, index, item, cubby)
-                    }
-                }
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            // ── Blocks lying on the rug ────────────────────────────────────────────
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(block * 0.25f),
-                verticalAlignment = Alignment.Bottom,
-                modifier = Modifier.height(block * 1.2f).padding(bottom = h * 0.06f)
+                    .background(Color.White, RoundedCornerShape(pic * 0.14f))
+                    .border(3.dp, Color(0xFFFFC9DA), RoundedCornerShape(pic * 0.14f))
+                    .padding(pic * 0.07f),
+                contentAlignment = Alignment.Center
             ) {
-                viewModel.letters.forEachIndexed { i, item ->
-                    PoolBlock(viewModel, item, i, block)
-                }
+                Image(painterResource(image), contentDescription = null, modifier = Modifier.fillMaxSize())
             }
+        }
+
+        // Word grooves, carved into the table at the right
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(slot * 0.22f),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(x = w * 0.17f, y = h * 0.6f - slot / 2)
+        ) {
+            viewModel.dropped.forEachIndexed { index, item ->
+                SlotCubby(viewModel, index, item, slot)
+            }
+        }
+
+        // Letter tiles waiting on the table, along the bottom
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(tile * 0.22f),
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .height(tile * 1.15f)
+                .offset(y = -(h * 0.045f))
+        ) {
+            viewModel.letters.forEachIndexed { i, item ->
+                PoolBlock(viewModel, item, i, tile)
+            }
+        }
+    }
+}
+
+private val CandyPalette = listOf(
+    Color(0xFFFF6F91), Color(0xFF4DA3FF), Color(0xFFFFB02E), Color(0xFF3CCF6E), Color(0xFF9C5BD6), Color(0xFFFF8A3D)
+)
+
+private fun Color.compositeOver(bg: Color): Color {
+    val a = bg.alpha
+    return Color(red * (1 - a) + bg.red * a, green * (1 - a) + bg.green * a, blue * (1 - a) + bg.blue * a, 1f)
+}
+
+/** A candy letter tile: lit gradient face, a darker lip underneath and a white letter. */
+@Composable
+private fun CandyLetter(letter: String, size: Dp, colorIndex: Int, state: BlockState = BlockState.Normal) {
+    val base = when (state) {
+        BlockState.Wrong -> Color(0xFFFF6B5E)
+        BlockState.Right -> Color(0xFF3CCF6E)
+        BlockState.Normal -> CandyPalette[colorIndex.mod(CandyPalette.size)]
+    }
+    val lip = base.compositeOver(Color(0x66000000))
+    val shape = RoundedCornerShape(size * 0.2f)
+    Box(
+        Modifier
+            .size(size)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lip, Offset(0f, size.toPx() * 0.09f), this.size, CornerRadius(size.toPx() * 0.2f)) }
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(base.compositeOver(Color(0x55FFFFFF)), base))),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = letter,
+            style = MaterialTheme.typography.titleLarge.baloo(),
+            fontSize = (size.value * 0.58f).sp,
+            color = Color.White
+        )
+    }
+}
+
+/** A groove carved into the table: dark inside with a soft top shadow, a dashed cream outline while empty. */
+@Composable
+private fun TableGroove(size: Dp, empty: Boolean) {
+    Canvas(Modifier.size(size)) {
+        val r = CornerRadius(size.toPx() * 0.2f)
+        drawRoundRect(Color(0x40FFF4DA), Offset(0f, 2.dp.toPx()), this.size, r) // lit lower edge
+        drawRoundRect(Color(0xFF9A6234), Offset.Zero, this.size, r)
+        drawRoundRect(
+            Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent), 0f, this.size.height * 0.5f),
+            Offset.Zero, this.size, r
+        )
+        if (empty) {
+            val inset = size.toPx() * 0.12f
+            drawRoundRect(
+                Color(0xB3FFF4DA), Offset(inset, inset), Size(this.size.width - 2 * inset, this.size.height - 2 * inset), CornerRadius(size.toPx() * 0.12f),
+                style = Stroke(size.toPx() * 0.035f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(size.toPx() * 0.1f, size.toPx() * 0.07f)))
+            )
         }
     }
 }
@@ -193,7 +259,15 @@ private fun SlotCubby(viewModel: DragDropWordViewModel35, index: Int, item: Lett
                 }
             }
     ) {
-        ShelfCubby(item?.letter, cubby, state, colorIndex = item?.letter?.firstOrNull()?.code ?: index)
+        Box(contentAlignment = Alignment.Center) {
+            TableGroove(cubby, empty = item == null)
+            if (item != null) {
+                CandyLetter(
+                    item.letter, cubby * 0.9f, item.letter.firstOrNull()?.code ?: index,
+                    if (state == CubbyState.Wrong) BlockState.Wrong else if (state == CubbyState.Right) BlockState.Right else BlockState.Normal
+                )
+            }
+        }
     }
 }
 
@@ -243,6 +317,6 @@ private fun PoolBlock(viewModel: DragDropWordViewModel35, item: LetterItem, inde
                 )
             }
     ) {
-        ToyBlock(item.letter, block, colorIndex = item.letter.firstOrNull()?.code ?: index, state = BlockState.Normal)
+        CandyLetter(item.letter, block, item.letter.firstOrNull()?.code ?: index)
     }
 }

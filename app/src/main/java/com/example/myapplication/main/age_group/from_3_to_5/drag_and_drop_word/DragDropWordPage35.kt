@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,7 +35,7 @@ import com.example.myapplication.main.common.PlayCountdownPill
 import com.example.myapplication.main.common.PlayExitButton
 import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayPromptPill
-import com.example.myapplication.main.common.PlayRoomBackdrop
+import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.PlayRoundProgress
 
 // Drag & Drop Word (3-5) in a toy playroom: build the word in the cubby-holes of a wooden shelf by
@@ -60,7 +61,8 @@ fun DragDropWordPage35(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayRoomBackdrop()
+        // Rose wall and a wooden table, same family as the other Letter games but its own tint
+        PlayTableBackdrop(top = Color(0xFFFFF0F4), bottom = Color(0xFFFFD6E2), tableTop = 0.48f)
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -108,6 +110,10 @@ fun DragDropWordPage35(
                 feedbackTextRes = viewModel.uiState.feedbackTextRes,
                 feedbackSubTextRes = viewModel.uiState.feedbackSubTextRes,
                 onNext = { viewModel.restartGame() },
+                accent = Color(0xFFE0568B),
+                accentLight = Color(0xFFF58AB0),
+                accentDark = Color(0xFFA8305E),
+                emoji = "🧩",
                 onClose = { navController.popBackStack() }
             )
         }
