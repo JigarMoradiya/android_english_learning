@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.fill_blank
 
+import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -81,6 +82,10 @@ fun FillBlankLettersPage(
             delay(900) // a moment to celebrate first
             crawl.animateTo(1.4f, tween(1300, easing = FastOutLinearInEasing))
         }
+    }
+
+    LaunchedEffect(ui.showNext) {
+        if (ui.showNext && ui.isAnswerCorrect) AudioPlayerManager.playThemeSound("garden_chirp")
     }
 
     var lives by remember { mutableIntStateOf(3) }

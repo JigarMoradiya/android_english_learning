@@ -112,7 +112,14 @@ fun PlayGameFrame(
         } else {
             shake.animateTo(1f, tween(500))
         }
-        if (theme == PlayTheme.TRAIN) AudioPlayerManager.playSoundTrainOut()
+        when (theme) {
+            PlayTheme.TRAIN -> AudioPlayerManager.playSoundTrainOut()
+            PlayTheme.ROCKET -> AudioPlayerManager.playThemeSound("rocket_launch")
+            PlayTheme.SUBMARINE -> AudioPlayerManager.playThemeSound("sub_ping")
+            PlayTheme.BUS -> AudioPlayerManager.playThemeSound("bus_horn")
+            PlayTheme.PARACHUTE -> AudioPlayerManager.playThemeSound("parachute_whoosh")
+            PlayTheme.BOAT -> AudioPlayerManager.playThemeSound("boat_horn")
+        }
         coroutineScope {
             launch { vehicleX.animateTo(1.4f, tween(1200, easing = FastOutLinearInEasing)) }
         }

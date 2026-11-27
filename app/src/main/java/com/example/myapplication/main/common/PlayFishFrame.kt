@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -100,7 +101,10 @@ fun PlayFishFrame(
     val timeNow = rememberUpdatedState(time)
     // Everything pauses in place the moment a fish is picked, so the right one can swim into the gap
     var frozenAt by remember(questionKey) { mutableStateOf<Float?>(null) }
-    LaunchedEffect(questionKey, answered) { frozenAt = if (answered) timeNow.value else null }
+    LaunchedEffect(questionKey, answered) {
+        frozenAt = if (answered) timeNow.value else null
+        if (answered) AudioPlayerManager.playThemeSound("fish_catch")
+    }
     val settle = remember { Animatable(0f) }
     LaunchedEffect(questionKey) { settle.snapTo(0f) }
     LaunchedEffect(questionKey, answered) {

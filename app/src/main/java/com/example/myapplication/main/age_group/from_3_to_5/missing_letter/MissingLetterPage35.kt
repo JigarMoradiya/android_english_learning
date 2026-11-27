@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.missing_letter
 
+import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -53,6 +54,9 @@ fun MissingLetterPage35(
 
     // Hearts: one lost for every wrong try, refilled when a new game starts
     var lives by remember { mutableIntStateOf(3) }
+    LaunchedEffect(uiState.showSuccess) {
+        if (uiState.showSuccess) AudioPlayerManager.playThemeSound("party_pop")
+    }
     LaunchedEffect(uiState.showError) {
         if (uiState.showError) lives = (lives - 1).coerceAtLeast(0)
     }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.arrange_letter_sequence
 
+import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -75,11 +76,13 @@ fun ArrangeLetterInSequencePage(
     LaunchedEffect(ui.round, n) { hop.snapTo(0f) }
     LaunchedEffect(ui.showSuccess, ui.round) {
         if (ui.showSuccess && n > 0) {
+            AudioPlayerManager.playThemeSound("pond_ribbit")
             hop.animateTo((n + 1).toFloat(), tween((n + 1) * 420, easing = LinearEasing))
         }
     }
     LaunchedEffect(ui.showError) {
         if (ui.showError) {
+            AudioPlayerManager.playThemeSound("pond_splash")
             splash.snapTo(0f)
             splash.animateTo(1f, tween(700))
         }

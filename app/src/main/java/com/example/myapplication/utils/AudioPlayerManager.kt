@@ -81,7 +81,9 @@ object AudioPlayerManager {
 
     /** Names of the theme sound files (without .wav) that are preloaded at start-up. */
     private val themeSounds = listOf(
-        "farm_cluck", "farm_peep", "farm_match"
+        "farm_cluck", "farm_peep", "farm_match",
+        "rocket_launch", "sub_ping", "bus_horn", "parachute_whoosh", "boat_horn",
+        "fish_catch", "party_pop", "garden_chirp", "room_clack", "pond_ribbit", "pond_splash"
     )
 
     /** Plays one of [themeSounds]; ignored when the clip is not bundled. */

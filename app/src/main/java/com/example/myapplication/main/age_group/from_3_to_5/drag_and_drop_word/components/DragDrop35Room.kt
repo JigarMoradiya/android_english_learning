@@ -180,6 +180,7 @@ private fun SlotCubby(viewModel: DragDropWordViewModel35, index: Int, item: Lett
                                     if (from != null) viewModel.restoreToSlot(item, from) else viewModel.returnToPool(item, index)
                                 } else {
                                     viewModel.clearSlot(index)
+                                    AudioPlayerManager.playThemeSound("room_clack")
                                     viewModel.place(item, target)
                                     viewModel.validate()
                                 }
@@ -231,7 +232,8 @@ private fun PoolBlock(viewModel: DragDropWordViewModel35, item: LetterItem, inde
                         val target = viewModel.slotRects.entries.firstOrNull { it.value.inflate(20f).contains(end) }?.key
                         if (target != null && viewModel.dropped[target] == null) {
                             AudioPlayerManager.playSoundDragItem()
-                            viewModel.place(item, target)
+                            AudioPlayerManager.playThemeSound("room_clack")
+                                    viewModel.place(item, target)
                             viewModel.validate()
                         } else {
                             viewModel.fallbackReturn(item)
