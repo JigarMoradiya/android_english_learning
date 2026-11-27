@@ -365,9 +365,9 @@ private fun PiratesBackdrop(time: Float) {
                 Offset(ix + h * 0.015f + cos(a) * h * 0.08f, iy - h * 0.1f + sin(a) * h * 0.045f + h * 0.025f), h * 0.013f, StrokeCap.Round)
         }
         // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
-        for (r in 0 until 7) {
-            val y0 = h * (0.15f + 0.125f * r)
-            val spacing = h * (0.5f + 0.06f * (r % 3))
+        for (r in 0 until 4) {
+            val y0 = h * (0.2f + 0.2f * r)
+            val spacing = h * (1.0f + 0.12f * (r % 3))
             val drift = (time * h * (0.018f + 0.004f * r) + r * spacing * 0.41f) % spacing
             var k = 0
             var x = -spacing
@@ -382,7 +382,7 @@ private fun PiratesBackdrop(time: Float) {
                     cubicTo(cx - hw * 0.55f, y - ah * 1.6f, cx - hw * 0.1f, y - ah * 1.6f, cx, y)
                     cubicTo(cx + hw * 0.1f, y + ah * 1.6f, cx + hw * 0.55f, y + ah * 1.6f, cx + hw, y)
                 }
-                drawPath(crest, Color.White.copy(alpha = 0.38f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(crest, Color.White.copy(alpha = 0.3f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
                 x += spacing
                 k++
             }
