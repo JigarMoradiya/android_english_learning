@@ -11,6 +11,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 
 // A calm indoor "display shelf" look for menu pages: a warm wall with a faint dot pattern, and a
@@ -64,4 +68,90 @@ fun PlayShelf(modifier: Modifier = Modifier) {
             drawLine(Color(0x22703A12), Offset(gx - 24.dp.toPx(), top + 6.dp.toPx()), Offset(gx + 24.dp.toPx(), top + 6.dp.toPx()), 2.dp.toPx())
         }
     }
+}
+
+/**
+ * Cream wall with a garland of little flags across the top, and a wooden table across the bottom
+ * (from [tableTop] of the height down) that the cards stand on.
+ */
+@Composable
+fun PlayTableBackdrop(
+    modifier: Modifier = Modifier,
+    top: Color = Color(0xFFFFF4E0),
+    bottom: Color = Color(0xFFFFE2BC),
+    tableTop: Float = 0.70f
+) {
+    Canvas(modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        val ty = h * tableTop
+        // Wall
+        drawRect(Brush.verticalGradient(listOf(top, bottom), 0f, ty), size = Size(w, ty + 2f))
+        val step = h / 7f
+        var row = 0
+        var y = step * 0.5f
+        while (y < ty) {
+            var x = if (row % 2 == 0) step * 0.5f else step
+            while (x < w + step) {
+                drawCircle(Color(0x33FFFFFF), step * 0.16f, Offset(x, y))
+                x += step
+            }
+            y += step * 0.75f
+            row++
+        }
+        // Garland across the top: two swags of little flags
+        val flagColors = listOf(Color(0xFFFF6F91), Color(0xFFFFC233), Color(0xFF3CCF6E), Color(0xFF4DA3FF), Color(0xFFE67639), Color(0xFF9C5BD6))
+        val y0 = h * 0.02f
+        val sag = h * 0.06f
+        // starts to the right of the back button, so the top-left corner stays clean
+        val gx0 = w * 0.32f
+        for (sw in 0 until 2) {
+            val x0 = gx0 + (w - gx0) * sw / 2f
+            val x1 = gx0 + (w - gx0) * (sw + 1) / 2f
+            val cx = (x0 + x1) / 2f
+            val cy = y0 + sag * 2f
+            val string = Path().apply { moveTo(x0, y0); quadraticBezierTo(cx, cy, x1, y0) }
+            drawPath(string, Color(0x99785A3C), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            val n = 9
+            for (i in 0 until n) {
+                val t = (i + 0.5f) / n
+                val px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1
+                val py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0
+                val fw = h * 0.034f
+                val fh = h * 0.07f
+                val flag = Path().apply {
+                    moveTo(px - fw, py); lineTo(px + fw, py); lineTo(px, py + fh); close()
+                }
+                drawPath(flag, flagColors[(sw * n + i) % flagColors.size])
+            }
+        }
+        // Where the wall meets the table
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x26000000)), ty - 14.dp.toPx(), ty), Offset(0f, ty - 14.dp.toPx()), Size(w, 14.dp.toPx()))
+        // The table top: warm wood with plank seams and a lit front edge
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFEDC48F), Color(0xFFD39B5C)), ty, h), Offset(0f, ty), Size(w, h - ty))
+        drawRect(Color(0xFFF8DDB4), Offset(0f, ty), Size(w, 5.dp.toPx()))
+        val seams = listOf(0.28f, 0.62f)
+        for ((k, f) in seams.withIndex()) {
+            val sy = ty + (h - ty) * f
+            drawLine(Color(0x2B703A12), Offset(0f, sy), Offset(w, sy), 2.dp.toPx())
+            // butt joints between the seams, staggered
+            val nextY = if (k + 1 < seams.size) ty + (h - ty) * seams[k + 1] else h
+            var jx = w * (0.18f + 0.3f * k)
+            while (jx < w) {
+                drawLine(Color(0x22703A12), Offset(jx, sy), Offset(jx, nextY), 2.dp.toPx())
+                jx += w * 0.42f
+            }
+        }
+        // Wood grain
+        for (k in 0 until 14) {
+            val gy = ty + (h - ty) * (0.08f + 0.9f * ((k * 37) % 14) / 14f)
+            val gx = w * ((k * 53) % 100) / 100f
+            drawLine(Color(0x14703A12), Offset(gx, gy), Offset(gx + w * 0.12f, gy), 2.dp.toPx(), StrokeCap.Round)
+        }
+    }
+}
+
+/** A soft dark oval under a card, so it looks like it stands on the table. Put it before the card's own drawing. */
+fun Modifier.contactShadow(): Modifier = this.drawBehind {
+    drawOval(Color(0x40000000), Offset(size.width * 0.03f, size.height - 2.dp.toPx()), Size(size.width * 0.94f, 22.dp.toPx()))
 }

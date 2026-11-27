@@ -56,8 +56,8 @@ import com.example.myapplication.data.generation.letter.LetterRepository
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PlayPromptPill
-import com.example.myapplication.main.common.PlayShelf
-import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
@@ -95,93 +95,90 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
     val lip = lerp(color, Color.Black, 0.28f)
     val top = lerp(color, Color.White, 0.3f)
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val screenH = maxHeight
         // A lilac wall, so this page is the same family as the picker but not identical
-        PlayWallBackdrop(Modifier.fillMaxSize(), top = Color(0xFFF6EEFC), bottom = Color(0xFFE6D7F7))
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFF6EEFC), bottom = Color(0xFFE6D7F7))
 
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            val cardW = (maxWidth * 0.56f).coerceAtMost(460.dp)
-            val cardH = (maxHeight * 0.5f).coerceAtMost(210.dp)
+        val cardW = (maxWidth * 0.56f).coerceAtMost(460.dp)
+        val cardH = (screenH * 0.46f).coerceAtMost(210.dp)
+        val cardBottom = screenH * 0.82f
 
+        // The card stands on the table
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = cardBottom - cardH)
+                .width(cardW)
+                .height(cardH)
+                .contactShadow()
+                .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                .clip(RoundedCornerShape(28.dp))
+                .background(Brush.verticalGradient(listOf(top, color)))
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            // The flipping letter on its own cream block
+            Box(
+                modifier = Modifier
+                    .size(cardH * 0.62f)
+                    .graphicsLayer {
+                        if (pair.isUpsideDownFlip) rotationX = displayAngle else rotationY = displayAngle
+                        cameraDistance = 12 * density
+                    }
+                    .drawBehind { drawRoundRect(Color(0x33000000), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0xFFFFF6E6)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = displayLetter.toString(),
+                    style = MaterialTheme.typography.titleLarge.baloo(),
+                    fontSize = (cardH.value * 0.46f).sp,
+                    color = color
+                )
+            }
+
+            // Word + picture for whichever letter is currently showing. Fixed width: "Bat" and "Drum"
+            // differ in width, and without it the row reflows as the word changes.
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(130.dp)) {
+                displayWord?.let { word ->
+                    getImageResFromWord(word)?.let { imageRes ->
+                        Box(
+                            Modifier.size(cardH * 0.46f).clip(RoundedCornerShape(18.dp)).background(Color.White),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(painterResource(imageRes), contentDescription = word, modifier = Modifier.size(cardH * 0.38f))
+                        }
+                    }
+                    Text(
+                        text = word.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.titleLarge.baloo(),
+                        fontSize = 26.sp,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackButtonWithText(
                 title = "${stringResource(R.string.menu_tricky_twins)} - ${pair.title}",
                 expandWidth = false,
                 onBackClick = { navController.popBackStack() },
                 modifier = Modifier.align(Alignment.TopStart)
             )
-
-            Column(
-                modifier = Modifier.align(Alignment.Center).padding(top = 36.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+            Box(Modifier.align(Alignment.TopCenter).padding(top = screenH * 0.2f)) {
                 PlayPromptPill(text = stringResource(R.string.tricky_twins_intro_title), onClick = null)
-
-                // The card, standing on a short shelf
-                Box(Modifier.padding(top = 18.dp, bottom = 26.dp), contentAlignment = Alignment.BottomCenter) {
-                    PlayShelf(Modifier.width(cardW + 32.dp).offset(y = 26.dp))
-                    Row(
-                        modifier = Modifier
-                            .width(cardW)
-                            .height(cardH)
-                            .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(Brush.verticalGradient(listOf(top, color)))
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        // The flipping letter on its own cream block
-                        Box(
-                            modifier = Modifier
-                                .size(cardH * 0.62f)
-                                .graphicsLayer {
-                                    if (pair.isUpsideDownFlip) rotationX = displayAngle else rotationY = displayAngle
-                                    cameraDistance = 12 * density
-                                }
-                                .drawBehind { drawRoundRect(Color(0x33000000), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(Color(0xFFFFF6E6)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = displayLetter.toString(),
-                                style = MaterialTheme.typography.titleLarge.baloo(),
-                                fontSize = (cardH.value * 0.46f).sp,
-                                color = color
-                            )
-                        }
-
-                        // Word + picture for whichever letter is currently showing. Fixed width: "Bat" and
-                        // "Drum" differ in width, and without it the row reflows as the word changes.
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(130.dp)) {
-                            displayWord?.let { word ->
-                                getImageResFromWord(word)?.let { imageRes ->
-                                    Box(
-                                        Modifier.size(cardH * 0.46f).clip(RoundedCornerShape(18.dp)).background(Color.White),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Image(painterResource(imageRes), contentDescription = word, modifier = Modifier.size(cardH * 0.38f))
-                                    }
-                                }
-                                Text(
-                                    text = word.replaceFirstChar { it.uppercase() },
-                                    style = MaterialTheme.typography.titleLarge.baloo(),
-                                    fontSize = 26.sp,
-                                    color = Color.White,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
-                }
             }
-
-            // Start tracing: a candy button in the bottom-right corner
+            // Start tracing: a candy button in the bottom-right corner, on the table
             CandyStartButton(
                 text = stringResource(R.string.tricky_twins_start_tracing),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 18.dp)
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 12.dp)
             ) {
                 AudioPlayerManager.playThemeSound("room_clack")
                 navController.navigate(RouteNavigation.MirrorLettersPractice.createRoute(pair.name))

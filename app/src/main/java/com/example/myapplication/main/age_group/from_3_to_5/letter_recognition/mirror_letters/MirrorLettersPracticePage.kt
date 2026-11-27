@@ -1,6 +1,12 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.mirror_letters
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -28,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -40,9 +47,9 @@ import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.vie
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.letterPalettes
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.mirror_letters.view_model.MirrorLettersViewModel
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens4
 import com.example.myapplication.ui.theme.AppDimens.Dimens40
@@ -78,13 +85,15 @@ fun MirrorLettersPracticePage(
         }
     }
     val strokeColor = strokeColors.getValue(currentLetter)
+    val lip = pair.accentColor.copy(alpha = 0.55f)
 
     DisposableEffect(pair) {
         onDispose { viewModel.recordSession(pair) }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        // A mint wall: same family as the other Tricky Twins pages, a different tint
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEFFAF3), bottom = Color(0xFFD3EEDD), tableTop = 0.78f)
 
         Column(
             modifier = Modifier
@@ -103,7 +112,7 @@ fun MirrorLettersPracticePage(
                 BoxWithConstraints {
                     val gap = Dimens40
                     val size = min(
-                        min(maxWidth, maxHeight),
+                        min(maxWidth, maxHeight - 34.dp),
                         (maxWidth - gap) / 1.5f
                     )
                     val previewSize = size * 0.45f
@@ -111,17 +120,19 @@ fun MirrorLettersPracticePage(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.Bottom
                     ) {
                         Box(
                             modifier = Modifier.size(previewSize),
                             contentAlignment = Alignment.Center
                         ) {
-                            Card(
-                                modifier = Modifier.fillMaxSize(),
-                                shape = RoundedCornerShape(Dimens16),
-                                elevation = CardDefaults.cardElevation(Dimens4),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .contactShadow()
+                                    .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), this.size, CornerRadius(22.dp.toPx())) }
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(Color.White)
                             ) {
                                 GuidelineCanvas(LetterMode.LOWERCASE, lineAlphaFactor = 0.2f)
                             }
@@ -139,11 +150,13 @@ fun MirrorLettersPracticePage(
                             modifier = Modifier.size(size),
                             contentAlignment = Alignment.Center
                         ) {
-                            Card(
-                                modifier = Modifier.fillMaxSize(),
-                                shape = RoundedCornerShape(Dimens16),
-                                elevation = CardDefaults.cardElevation(Dimens4),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .contactShadow()
+                                    .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), this.size, CornerRadius(22.dp.toPx())) }
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(Color.White)
                             ) {
                                 GuidelineCanvas(LetterMode.LOWERCASE)
                             }
@@ -177,8 +190,14 @@ fun MirrorLettersPracticePage(
                     finishedStrokes = emptyList()
                     currentStroke = emptyList()
                 },
-                onPrevious = { currentIndex = (currentIndex - 1 + letters.size) % letters.size },
-                onNext = { currentIndex = (currentIndex + 1) % letters.size }
+                onPrevious = {
+                    AudioPlayerManager.playThemeSound("room_clack")
+                    currentIndex = (currentIndex - 1 + letters.size) % letters.size
+                },
+                onNext = {
+                    AudioPlayerManager.playThemeSound("room_clack")
+                    currentIndex = (currentIndex + 1) % letters.size
+                }
             )
         }
     }
