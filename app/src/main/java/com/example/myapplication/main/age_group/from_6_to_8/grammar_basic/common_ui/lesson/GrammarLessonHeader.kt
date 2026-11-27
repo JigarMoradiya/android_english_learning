@@ -20,7 +20,8 @@ fun GrammarLessonHeader(
     title: String,
     onBackClick: () -> Unit,
     onPracticeClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    themed: Boolean = false // the new notebook look (only the pages that opted in)
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -36,7 +37,7 @@ fun GrammarLessonHeader(
             modifier = Modifier.padding(end = Dimens16),
             text = stringResource(R.string.practice_activity),
             icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            type = ButtonType.BLUE,
+            type = if (themed) ButtonType.GREEN else ButtonType.BLUE,
             onClick = onPracticeClick,
             isSmall = true,
             isIconStart = false

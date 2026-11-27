@@ -33,7 +33,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.AppDimens.nounLessonImagesDimension
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.LessonNotebookBackdrop
 
 
 @Composable
@@ -45,7 +45,8 @@ fun OppositeWordsPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.dots)
+        // A page of a school notebook
+        LessonNotebookBackdrop()
 
         Column(
             modifier = Modifier
@@ -61,7 +62,8 @@ fun OppositeWordsPage(
                 },
                 onPracticeClick = {
                     navController.navigate(RouteNavigation.OppositeWordActivities.route)
-                }
+                },
+                themed = true
             )
 
             LazyColumn(
@@ -72,7 +74,7 @@ fun OppositeWordsPage(
 
                 // Explanation 0
                 item {
-                    GrammarExplanationSection(explanationText = uiState.explanationText0)
+                    GrammarExplanationSection(explanationText = uiState.explanationText0, themed = true, tone = 0)
                 }
 
                     // Explanation 1
@@ -83,8 +85,8 @@ fun OppositeWordsPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(0.4f), verticalArrangement = Arrangement.spacedBy(Dimens16)) {
-                            GrammarExplanationSection(explanationText = uiState.explanationText1)
-                            GrammarExplanationSection(explanationText = uiState.explanationText2)
+                            GrammarExplanationSection(explanationText = uiState.explanationText1, themed = true, tone = 1)
+                            GrammarExplanationSection(explanationText = uiState.explanationText2, themed = true, tone = 2)
                         }
 
                         Column(modifier = Modifier.weight(0.6f), verticalArrangement = Arrangement.spacedBy(Dimens16)) {
@@ -94,14 +96,15 @@ fun OppositeWordsPage(
                                 size = nounLessonImagesDimension * 1.2f,
                                 padding = Dimens8,
                                 isSmallText = true,
+                                themed = true,
                                 onExampleClick = {
                                     viewModel.onExampleTapped(it)
                                 },
                             )
 
-                            GrammarExplanationSection(explanationText = uiState.explanationText3)
+                            GrammarExplanationSection(explanationText = uiState.explanationText3, themed = true, tone = 3)
 
-                            GrammarExplanationSection(explanationText = uiState.explanationText4)
+                            GrammarExplanationSection(explanationText = uiState.explanationText4, themed = true, tone = 4)
                         }
                     }
                 }

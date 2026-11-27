@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.stickyNote
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,13 +22,20 @@ import com.example.myapplication.utils.extensions.scaled
 @Composable
 fun GrammarExplanationSection(
     explanationText: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    themed: Boolean = false, // the sticky-note look (only the pages that opted in)
+    tone: Int = 0            // picks the note's colour and tilt
 ) {
+    val notes = listOf(Color(0xFFFFF3A8), Color(0xFFFFD9E4), Color(0xFFD6F5E3), Color(0xFFFFE3C8), Color(0xFFE6DCFF))
     Box(
-        modifier = modifier
+        modifier = (if (themed) modifier
+            .padding(top = 6.dp)
+            .fillMaxWidth()
+            .stickyNote(notes[tone.mod(notes.size)], tilt = (tone.mod(3) - 1) * 0.7f)
+        else modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens16))
-            .background(Color(0xFFFFFDE7))
+            .background(Color(0xFFFFFDE7)))
             .padding(Dimens16)
     ) {
         Text(

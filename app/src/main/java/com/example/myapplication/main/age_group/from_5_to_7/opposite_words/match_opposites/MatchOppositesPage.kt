@@ -72,7 +72,8 @@ import com.example.myapplication.ui.theme.colorList
 import com.example.myapplication.utils.extensions.scaled
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.LessonNotebookBackdrop
+import com.example.myapplication.main.common.flashCard
 
 @Composable
 fun MatchOppositesPage(
@@ -94,7 +95,8 @@ fun MatchOppositesPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        // A page of a school notebook
+        LessonNotebookBackdrop()
 
         Column(
             modifier = Modifier
@@ -184,12 +186,8 @@ fun MatchOppositesPage(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(MatchWordBoxHeight)
-                                        .clip(RoundedCornerShape(Dimens12))
-                                        .background(
-                                            colorList[index % colorList.size].copy(
-                                                alpha = if (isMatched) 0.15f else 0.25f
-                                            )
-                                        )
+                                        // A flash card in the pair's colour
+                                        .flashCard(colorList[index % colorList.size], Dimens12)
                                         .border(
                                             2.dp,
                                             if (isMatched) Color(0xFF2E7D32) else Color.Transparent,
@@ -279,12 +277,8 @@ fun MatchOppositesPage(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(MatchWordBoxHeight)
-                                        .clip(RoundedCornerShape(Dimens12))
-                                        .background(
-                                            colorList[index % colorList.size].copy(
-                                                alpha = if (isMatched) 0.15f else 0.25f
-                                            )
-                                        )
+                                        // A flash card in the pair's colour
+                                        .flashCard(colorList[index % colorList.size], Dimens12)
                                         .border(
                                             2.dp,
                                             if (isMatched) Color(0xFF2E7D32) else Color.Transparent,

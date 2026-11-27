@@ -34,7 +34,7 @@ import com.example.myapplication.main.common.buttons.KidsActivityCard
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.LessonNotebookBackdrop
 
 @Composable
 fun OppositeWordActivitiesPage(navController: NavController) {
@@ -42,7 +42,8 @@ fun OppositeWordActivitiesPage(navController: NavController) {
     var selectedDifficulty by remember { mutableStateOf(OppositeDifficulty.EASY) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachYellow, shape = KidsFloatingShape.bubbles)
+        // A page of a school notebook
+        LessonNotebookBackdrop()
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,7 +79,8 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                         size = size,
                         title = "Match\nOpposite Words",
                         icon = Icons.Filled.SwapHorizontalCircle,
-                        accentColor = Color(0xFF7B2D8B)
+                        accentColor = Color(0xFF7B2D8B),
+                        candy = true
                     ) {
                         navController.navigate(RouteNavigation.MatchOpposites.matchOpposites(selectedDifficulty.name))
                     }
@@ -88,6 +90,7 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                         title = "Choose Correct\nOpposite",
                         icon = Icons.Filled.CheckCircle,
                         accentColor = Color(0xFFD35400),
+                        candy = true,
                     ) {
                         navController.navigate(RouteNavigation.ChooseOpposite.chooseOpposite(selectedDifficulty.name))
                     }

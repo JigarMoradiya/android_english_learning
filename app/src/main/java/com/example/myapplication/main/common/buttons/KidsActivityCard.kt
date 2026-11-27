@@ -12,6 +12,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.flashCard
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,14 +38,15 @@ fun KidsActivityCard(
     subtitle: String? = null,
     icon: ImageVector,
     accentColor: Color,
+    candy: Boolean = false, // a white flash card with a lip in the accent colour (only the pages that opted in)
     onClick: () -> Unit
 ) {
     Column(
-        modifier = Modifier
+        modifier = (if (candy) Modifier.size(size).flashCard(accentColor, Dimens24, 8.dp) else Modifier
             .size(size)
             .clip(RoundedCornerShape(Dimens24))
             .background(accentColor.copy(alpha = 0.12f))
-            .border(Dimens2, accentColor.copy(alpha = 0.3f), RoundedCornerShape(Dimens24))
+            .border(Dimens2, accentColor.copy(alpha = 0.3f), RoundedCornerShape(Dimens24)))
             .clickable {
                 AudioPlayerManager.playSoundMenuClick()
                 onClick()

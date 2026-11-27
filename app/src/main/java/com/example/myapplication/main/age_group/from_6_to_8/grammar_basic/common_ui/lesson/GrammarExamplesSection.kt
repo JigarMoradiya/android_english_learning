@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.example.myapplication.main.common.flashCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ fun GrammarExamplesSection(
     padding: Dp,
     isSmallText: Boolean = false,
     modifier : Modifier = Modifier,
+    themed: Boolean = false, // the flash-card look (only the pages that opted in)
     onExampleClick: (GrammarExampleModel) -> Unit,
 ) {
     LazyRow(
@@ -63,9 +65,10 @@ fun GrammarExamplesSection(
                         onExampleClick(example)
                     }) {
                 Column(
-                    modifier = Modifier
+                    modifier = (if (themed) Modifier.padding(bottom = 6.dp).flashCard(cardColor, Dimens16)
+                    else Modifier
                         .clip(RoundedCornerShape(Dimens16))
-                        .background(cardColor.copy(alpha = 0.30f))
+                        .background(cardColor.copy(alpha = 0.30f)))
                         .padding(vertical = Dimens8), horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
@@ -93,11 +96,11 @@ fun GrammarExamplesSection(
                         )
                         .padding(Dimens8)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.8f))
+                        .background(if (themed) cardColor else Color.White.copy(alpha = 0.8f))
                         .padding(Dimens6)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = Color.Black, modifier = Modifier.size(Dimens16)
+                        imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = if (themed) Color.White else Color.Black, modifier = Modifier.size(Dimens16)
                     )
                 }
 
