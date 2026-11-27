@@ -107,6 +107,10 @@ fun ActivityCompletePopup(
     nextLabel: String = "Continue",
     dismissLabel: String = "Close",
     dismissType: ButtonType = ButtonType.RED,
+    accent: Color = PlayPalette.Purple,
+    accentLight: Color = Color(0xFF8E74F7),
+    accentDark: Color = PlayPalette.PurpleDark,
+    emoji: String = "🏆",
     onClose: () -> Unit
 ) = ActivityCompletePopup(
     stars = stars, score = score, total = total, scoreLabel = scoreLabel,
@@ -116,6 +120,7 @@ fun ActivityCompletePopup(
     nextLabel = nextLabel,
     dismissLabel = dismissLabel,
     dismissType = dismissType,
+    accent = accent, accentLight = accentLight, accentDark = accentDark, emoji = emoji,
     onClose = onClose
 )
 

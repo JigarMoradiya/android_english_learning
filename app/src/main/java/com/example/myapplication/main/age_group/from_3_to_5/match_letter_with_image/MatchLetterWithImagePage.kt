@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -30,7 +31,7 @@ import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.PartyConfetti
 import com.example.myapplication.main.common.PlayExitButton
 import com.example.myapplication.main.common.PlayHearts
-import com.example.myapplication.main.common.PlayNotebookBackdrop
+import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
 
@@ -50,7 +51,8 @@ fun MatchLetterWithImagePage(
     LaunchedEffect(uiState.round) { lives = 3 }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayNotebookBackdrop()
+        // Peach wall and a wooden table the picture cards stand on (same family as the Letter Recognition pages)
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFFFF1EC), bottom = Color(0xFFFFDDD3), tableTop = 0.70f, garland = false)
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -87,6 +89,10 @@ fun MatchLetterWithImagePage(
                 scoreLabel = uiState.scoreLabel,
                 feedbackTextRes = uiState.feedbackTextRes,
                 feedbackSubTextRes = uiState.feedbackSubTextRes,
+                accent = Color(0xFF1FA39A),
+                accentLight = Color(0xFF5CC7BF),
+                accentDark = Color(0xFF0E6F68),
+                emoji = "🖼️",
                 onNext = { viewModel.playAgain() },
                 onClose = {
                     viewModel.closePopup()
