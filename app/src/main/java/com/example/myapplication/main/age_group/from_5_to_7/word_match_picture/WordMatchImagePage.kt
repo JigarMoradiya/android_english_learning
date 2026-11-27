@@ -51,8 +51,6 @@ fun WordMatchImagePage(
             display = ::shown,
             answered = uiState.showSuccess,
             promptText = stringResource(R.string.shoot_right_word),
-            countdown = uiState.countdown,
-            countdownLabel = stringResource(R.string.next_shot_in),
             done = uiState.questionIndex + if (uiState.showSuccess) 1 else 0,
             total = uiState.totalQuestions,
             lives = lives,

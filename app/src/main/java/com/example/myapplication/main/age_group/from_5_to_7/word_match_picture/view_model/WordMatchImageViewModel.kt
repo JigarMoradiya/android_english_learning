@@ -32,7 +32,7 @@ class WordMatchImageViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val batchSize = 5
-    private val matchChimeDelayMs = 400L
+    private val matchChimeDelayMs = 900L // the blast plays first, then the word is spoken
 
     // All words sorted easy→hard (by length), shuffled within each length
     private val progressionPool: List<String> by lazy {
@@ -102,8 +102,8 @@ class WordMatchImageViewModel @Inject constructor(
             return
         }
         if (!wrongAttemptsInBatch.contains(word)) correctAttemptsInBatch.add(word)
-        uiState = uiState.copy(showSuccess = true, countdown = 3)
-        AudioPlayerManager.playSoundCorrectAnswer()
+        // The blast itself is the sound of a right answer (played by the cannon scene)
+        uiState = uiState.copy(showSuccess = true)
 
         val last = uiState.questionIndex + 1 >= batchSize
         viewModelScope.launch {
@@ -113,14 +113,9 @@ class WordMatchImageViewModel @Inject constructor(
                 delay(1600)
                 showCompletionPopup()
             } else {
-                countdownJob = launch {
-                    for (i in 2 downTo 1) {
-                        delay(1000)
-                        uiState = uiState.copy(countdown = i)
-                    }
-                    delay(1000)
-                    loadQuestion(uiState.questionIndex + 1)
-                }
+                // Let the blast play out and the word be heard, then the next picture
+                delay(1500)
+                loadQuestion(uiState.questionIndex + 1)
             }
         }
     }

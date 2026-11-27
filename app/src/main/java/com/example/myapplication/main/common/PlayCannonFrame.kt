@@ -56,6 +56,7 @@ import com.example.myapplication.ui.theme.PlayPalette
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.extensions.scaled
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -74,7 +75,11 @@ private val PillInk = Color(0xFF4A1B35)
 
 // Layout as fractions of the safe area: barrel centres, the cannon's pivot and its length
 private const val CANNON_X = 0.5f
-private const val CANNON_Y = 0.83f
+// Phones are wide and short, so the dock is a thin strip and the cannon sits low; tablets have height to
+// spare, so the cannon stands higher on a deeper dock
+private fun isTabletShape(aspect: Float) = aspect < 1.75f
+private fun cannonY(aspect: Float) = if (isTabletShape(aspect)) 0.78f else 0.88f
+private fun dockDepth(aspect: Float) = if (isTabletShape(aspect)) 0.13f else 0.045f
 private const val CANNON_LEN = 0.19f
 
 private fun barrelX(i: Int, n: Int) = 0.5f + (i - (n - 1) / 2f) * 0.25f
@@ -96,8 +101,6 @@ fun PlayCannonFrame(
     display: (String) -> String,
     answered: Boolean,
     promptText: String,
-    countdown: Int,
-    countdownLabel: String,
     done: Int,
     total: Int,
     lives: Int,
@@ -136,7 +139,7 @@ fun PlayCannonFrame(
                 target = option
                 scope.launch {
                     val dx = (barrelX(i, n) - CANNON_X) * w.value
-                    val dy = (CANNON_Y - barrelY(i, n)) * h.value
+                    val dy = (cannonY(w.value / h.value) - barrelY(i, n)) * h.value
                     val angle = Math.toDegrees(atan2(dx.toDouble(), dy.toDouble())).toFloat()
                     aim.animateTo(angle, tween(180))
                     AudioPlayerManager.playThemeSound("cannon_boom")
@@ -145,9 +148,13 @@ fun PlayCannonFrame(
                     ball.snapTo(0f)
                     onPick(option)
                     if (option == correct) {
-                        AudioPlayerManager.playThemeSound("pond_splash")
+                        AudioPlayerManager.playThemeSound("barrel_blast")
                         burst.snapTo(0f)
-                        burst.animateTo(1f, tween(650))
+                        launch {
+                            delay(350)
+                            AudioPlayerManager.playThemeSound("pond_splash", 0.5f)
+                        }
+                        burst.animateTo(1f, tween(900))
                     } else {
                         AudioPlayerManager.playThemeSound("room_clack")
                         sunk.add(option)
@@ -246,7 +253,7 @@ fun PlayCannonFrame(
             Canvas(Modifier.fillMaxSize()) {
                 drawDock()
                 val px = size.width * CANNON_X
-                val py = size.height * CANNON_Y
+                val py = size.height * cannonY(size.width / size.height)
                 val len = size.height * CANNON_LEN
                 val sinceFire = ball.value
                 val recoil = if (sinceFire > 0f && sinceFire < 0.4f) sin(sinceFire / 0.4f * PI.toFloat()) * len * 0.12f else 0f
@@ -323,8 +330,7 @@ fun PlayCannonFrame(
         ) {
             PlayExitButton(onClick = onExit, modifier = Modifier.align(Alignment.CenterStart))
             Box(Modifier.align(Alignment.Center)) {
-                if (answered) PlayCountdownPill(count = countdown, label = countdownLabel)
-                else PlayPromptPill(text = promptText, onClick = null)
+                PlayPromptPill(text = promptText, onClick = null)
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -347,9 +353,9 @@ private fun PiratesBackdrop(time: Float) {
         drawRect(Brush.verticalGradient(listOf(Color(0xFF5EDAE3), Color(0xFF1AA6CC), Color(0xFF0E86B5)), 0f, h))
         // Sun glow
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6C8), Color.Transparent), Offset(w * 0.12f, h * 0.05f), h * 0.5f), h * 0.5f, Offset(w * 0.12f, h * 0.05f))
-        // Palm island, far right, below the header so it stays clear
+        // Palm island, bottom right, beside the dock
         val ix = w * 0.93f
-        val iy = h * 0.3f
+        val iy = h * 0.8f
         drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.14f, iy), Size(h * 0.28f, h * 0.06f))
         drawLine(Color(0xFF7A4A1E), Offset(ix, iy + h * 0.02f), Offset(ix + h * 0.015f, iy - h * 0.1f), h * 0.011f, StrokeCap.Round)
         for (k in 0 until 5) {
@@ -381,7 +387,7 @@ private fun PiratesBackdrop(time: Float) {
 /** The dock the cannon stands on, drawn well past the bottom edge so no navigation bar gap shows. */
 private fun DrawScope.drawDock() {
     val cx = size.width * CANNON_X
-    val top = size.height * (CANNON_Y + 0.09f)
+    val top = size.height * (cannonY(size.width / size.height) + dockDepth(size.width / size.height))
     val half = size.height * 0.46f
     val bottom = size.height + 400f
     drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
@@ -490,25 +496,67 @@ private fun DrawScope.drawBarrel() {
     drawOval(Color(0x66FFFFFF), Offset(-w * 0.04f, h * 0.9f), Size(w * 1.08f, h * 0.14f), style = Stroke(3.dp.toPx()))
 }
 
-/** The barrel bursting: planks flying out, a ring of foam and golden sparks. */
+/**
+ * The barrel blowing up: a white flash, a fireball that cools from yellow to red, dark smoke, a shockwave,
+ * planks and splinters thrown out and falling back, sparks, and a splash of water at the waterline.
+ */
 private fun DrawScope.drawBurst(c: Offset, s: Float, t: Float) {
-    drawCircle(Color.White.copy(alpha = 0.85f * (1f - t)), s * (0.3f + 0.9f * t), c, style = Stroke(5.dp.toPx() * (1f - t * 0.6f)))
-    for (k in 0 until 8) {
-        val a = (k * 45f + 20f) * PI.toFloat() / 180f
-        val d = s * (0.2f + 0.85f * t)
-        val p = Offset(c.x + cos(a) * d, c.y + sin(a) * d - s * 0.25f * sin(t * PI.toFloat()))
-        rotate(k * 40f + t * 320f, p) {
-            drawRoundRect(Color(0xFFB36B35).copy(alpha = 1f - t * 0.8f), Offset(p.x - s * 0.06f, p.y - s * 0.16f), Size(s * 0.12f, s * 0.32f), CornerRadius(s * 0.03f))
+    val fade = (1f - t).coerceIn(0f, 1f)
+    // Shockwave
+    drawCircle(Color.White.copy(alpha = 0.7f * fade), s * (0.2f + 1.3f * t), c, style = Stroke(4.dp.toPx() * fade + 1f))
+    // Fireball
+    val fb = (t / 0.4f).coerceIn(0f, 1f)
+    val fireAlpha = if (t < 0.3f) 1f else (1f - (t - 0.3f) / 0.5f).coerceIn(0f, 1f)
+    if (fireAlpha > 0f) {
+        val r = s * (0.2f + 0.7f * fb)
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color(0xFFFFF7C2).copy(alpha = fireAlpha), Color(0xFFFFB52E).copy(alpha = fireAlpha), Color(0xFFF2582B).copy(alpha = fireAlpha * 0.9f), Color.Transparent),
+                c, r
+            ), r, c
+        )
+    }
+    // Flash
+    if (t < 0.2f) drawCircle(Color.White.copy(alpha = 1f - t / 0.2f), s * (0.25f + 0.5f * t / 0.2f), c)
+    // Smoke drifting up
+    for (k in 0 until 6) {
+        val a = (-120f + k * 48f + hash(k) * 20f) * PI.toFloat() / 180f
+        val d = s * (0.2f + 0.7f * t) * (0.7f + hash(k + 9) * 0.6f)
+        val p = Offset(c.x + cos(a) * d, c.y + sin(a) * d * 0.8f - s * 0.45f * t)
+        drawCircle(Color(0xFF4A4F5A).copy(alpha = 0.5f * fade * (if (t < 0.1f) t / 0.1f else 1f)), s * (0.12f + 0.3f * t), p)
+    }
+    // Planks and splinters thrown out, falling back with gravity
+    for (k in 0 until 11) {
+        val a = (k * 33f + hash(k + 3) * 25f) * PI.toFloat() / 180f
+        val speed = s * (0.8f + hash(k + 20) * 0.9f)
+        val px = c.x + cos(a) * speed * t
+        val py = c.y + sin(a) * speed * t - s * 0.5f * t + s * 1.5f * t * t
+        val big = k % 3 != 0
+        val pw = s * (if (big) 0.1f else 0.04f)
+        val ph = s * (if (big) 0.3f else 0.16f)
+        val alpha = if (t < 0.8f) 1f else (1f - (t - 0.8f) / 0.2f)
+        rotate(k * 47f + t * (260f + k * 30f), Offset(px, py)) {
+            drawRoundRect(Color(if (k % 2 == 0) 0xFFB36B35 else 0xFF8A4F22).copy(alpha = alpha), Offset(px - pw / 2, py - ph / 2), Size(pw, ph), CornerRadius(pw * 0.3f))
+            if (big) drawRect(Color(0x55FFE2B8).copy(alpha = alpha * 0.33f), Offset(px - pw / 2, py - ph / 2), Size(pw * 0.3f, ph))
         }
     }
-    for (k in 0 until 6) {
-        val a = (-160f + k * 28f) * PI.toFloat() / 180f
-        val d = s * 1.0f * t
-        drawCircle(Color(0xFFBFEFFF).copy(alpha = 1f - t), s * 0.05f, Offset(c.x + cos(a) * d, c.y + sin(a) * d * 1.3f + s * 0.3f * t * t))
+    // Sparks: short bright streaks flying out
+    for (k in 0 until 12) {
+        val a = (k * 30f + hash(k + 50) * 20f) * PI.toFloat() / 180f
+        val d0 = s * (0.2f + 1.0f * t * (0.7f + hash(k + 60) * 0.5f))
+        val d1 = d0 + s * 0.12f
+        val sy = s * 0.4f * t * t
+        drawLine(Color(0xFFFFD84D).copy(alpha = fade), Offset(c.x + cos(a) * d0, c.y + sin(a) * d0 + sy),
+            Offset(c.x + cos(a) * d1, c.y + sin(a) * d1 + sy), 2.5.dp.toPx(), StrokeCap.Round)
     }
-    for (k in 0 until 5) {
-        val a = (k * 72f + 10f) * PI.toFloat() / 180f
-        val d = s * (0.4f + 0.7f * t)
-        drawCircle(Color(0xFFFFD84D).copy(alpha = 1f - t), s * 0.045f, Offset(c.x + cos(a) * d, c.y + sin(a) * d))
+    // Water splash at the waterline: a foam ring and droplets thrown up
+    val wy = c.y + s * 0.5f
+    drawOval(Color.White.copy(alpha = 0.6f * fade), Offset(c.x - s * (0.5f + 0.6f * t), wy - s * 0.05f * (1f + t)), Size(s * (1f + 1.2f * t), s * 0.12f * (1f + t)), style = Stroke(3.dp.toPx()))
+    for (k in 0 until 10) {
+        val vx = (k - 4.5f) * 0.16f * s
+        val vy = -s * (0.9f + hash(k + 70) * 0.7f)
+        val x = c.x + vx * t * 1.4f
+        val y = wy + vy * t + s * 1.7f * t * t
+        if (y < wy + s * 0.05f) drawCircle(Color(0xFFD6F4FF).copy(alpha = 0.9f * fade), s * 0.035f, Offset(x, y))
     }
 }

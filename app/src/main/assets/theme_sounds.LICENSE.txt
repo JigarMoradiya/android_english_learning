@@ -18,3 +18,4 @@ pond_ribbit.wav | https://freesound.org/people/egomassive/sounds/536759/ | egoma
 pond_splash.wav | https://freesound.org/people/vero.marengere/sounds/524524/ | vero.marengere | https://creativecommons.org/publicdomain/zero/1.0/ | 15.38 s | 10.20 s, 0.90 s, 150 ms fade-out
 
 cannon_boom.wav: synthesised in code for this app (falling sine thump + filtered noise); no third-party material, no licence restrictions.
+barrel_blast.wav: synthesised in code for this app (crack, falling-sine boom, filtered noise, wood-debris crackle); no third-party material, no licence restrictions.
