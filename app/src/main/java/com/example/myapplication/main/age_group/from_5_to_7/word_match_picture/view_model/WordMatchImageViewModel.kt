@@ -3,9 +3,6 @@ package com.example.myapplication.main.age_group.from_5_to_7.word_match_picture.
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.access.ModuleID
@@ -16,7 +13,6 @@ import com.example.myapplication.data.progress.LearningSession
 import com.example.myapplication.data.progress.ModuleProgressRepository
 import com.example.myapplication.data.progress.SessionRepository
 import com.example.myapplication.data.progress.models.MatchLetterWithImageProgress
-import com.example.myapplication.ui.theme.colorList
 import com.example.myapplication.utilities.TextToSpeechManager
 import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.FeedbackConstant.feedbackMatchLetterSubtitles
@@ -27,7 +23,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.collections.plus
-import kotlin.math.abs
 
 @HiltViewModel
 class WordMatchImageViewModel @Inject constructor(
@@ -37,6 +32,7 @@ class WordMatchImageViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val batchSize = 5
+    private val matchChimeDelayMs = 400L
 
     // All words sorted easy→hard (by length), shuffled within each length
     private val progressionPool: List<String> by lazy {
@@ -47,194 +43,95 @@ class WordMatchImageViewModel @Inject constructor(
             .values
             .flatMap { it.shuffled() }
     }
-    private val wrongTriesBeforeHint = 2
-    private val matchChimeDelayMs = 400L
 
     var uiState by mutableStateOf(WordMatchImageUiState())
         private set
 
-    var dragStart by mutableStateOf<Offset?>(null)
-        private set
-
-    var dragEnd by mutableStateOf<Offset?>(null)
-        private set
-
-    // Wrong-count per word this round (not just "was it ever wrong") —
-    // drives the hint trigger.
-    private var wrongAttemptsInBatch = mutableMapOf<String, Int>()
+    private var batchWords: List<String> = emptyList()
+    private var wrongAttemptsInBatch = mutableSetOf<String>()
     private var correctAttemptsInBatch = mutableSetOf<String>()
     private var batchStartMs = System.currentTimeMillis()
-    private var totalDrag = Offset.Zero
-
-    // Timed mode (beat the clock)
-    private val batchDurationMs = 30_000L
-    private var remainingMs = 0L
-    private var timerJob: Job? = null
-    private var timedOut = false
+    private var countdownJob: Job? = null
 
     init {
         loadNewBatch()
-    }
-
-    fun getLetterColor(letter: String): Color {
-        return colorList[abs(letter.hashCode()) % colorList.size]
-    }
-
-    fun getLineColor(index: Int): Color {
-        return colorList[index % colorList.size]
     }
 
     // -----------------------------
     // LOAD
     // -----------------------------
     fun loadNewBatch() {
-
+        countdownJob?.cancel()
         // Familiar short words first, longer vocabulary as rounds progress
         val start = ((uiState.round - 1) * batchSize) % maxOf(progressionPool.size - batchSize + 1, 1)
-        val uniqueWords = progressionPool.subList(start, minOf(start + batchSize, progressionPool.size)).toList()
-
-        val batch = uniqueWords.map { word ->
-            word to word
-        }
-
-        wrongAttemptsInBatch = mutableMapOf()
+        batchWords = progressionPool.subList(start, minOf(start + batchSize, progressionPool.size)).toList().shuffled()
+        wrongAttemptsInBatch = mutableSetOf()
         correctAttemptsInBatch = mutableSetOf()
         batchStartMs = System.currentTimeMillis()
-        timedOut = false
-        startTimerIfNeeded()
-        dragStart = null
-        dragEnd = null
+        uiState = uiState.copy(showPopup = false, wrongCount = 0)
+        loadQuestion(0)
+    }
+
+    private fun loadQuestion(index: Int) {
+        val word = batchWords[index]
+        // Two other words of about the same length, so the choice is about the word, not its size
+        val wrongs = progressionPool
+            .filter { !it.equals(word, true) && kotlin.math.abs(it.length - word.length) <= 1 }
+            .shuffled()
+            .take(2)
         uiState = uiState.copy(
-            batchLetters = batch,
-            shuffledImages = batch.shuffled(),
-            matchedLetters = emptySet(),
-            matchedOrder = emptyList(),
-            hintedLetters = emptySet(),
-            draggingLetter = null,
-            letterPositions = emptyMap(),
-            imagePositions = emptyMap(),
-            imageRects = emptyMap(),
+            currentWord = word,
+            options = (listOf(word) + wrongs).shuffled(),
+            questionIndex = index,
+            showSuccess = false,
+            countdown = 3
         )
     }
 
     // -----------------------------
-    // DRAG
+    // ANSWER
     // -----------------------------
-    fun startDrag(letter: String, start: Offset) {
-        totalDrag = Offset.Zero
-
-        dragStart = start
-        dragEnd = start
-
-        uiState = uiState.copy(
-            draggingLetter = letter
-        )
-    }
-
-    fun updateDrag(delta: Offset) {
-
-        totalDrag += delta
-
-        val start = dragStart ?: return
-
-        dragEnd = start + totalDrag
-    }
-
-    fun endDrag() {
-
-        totalDrag = Offset.Zero
-
-        val letter = uiState.draggingLetter ?: return
-        val end = dragEnd ?: return
-
-        val target = uiState.imageRects.entries.firstOrNull {
-            it.value.contains(end)
-        }?.key
-
-        if (target == letter) {
-            markLetterAsMatched(letter)
-        } else {
-            if (target != null) {
-                val newCount = (wrongAttemptsInBatch[letter] ?: 0) + 1
-                wrongAttemptsInBatch[letter] = newCount
-                if (newCount >= wrongTriesBeforeHint) {
-                    uiState = uiState.copy(hintedLetters = uiState.hintedLetters + letter)
-                }
-            }
-            // WRONG MATCH
+    /** The cannon ball reached a barrel. A wrong barrel just costs a heart; the child tries another. */
+    fun checkAnswer(choice: String) {
+        if (uiState.showSuccess) return
+        val word = uiState.currentWord
+        if (!choice.equals(word, true)) {
+            wrongAttemptsInBatch.add(word)
+            uiState = uiState.copy(wrongCount = uiState.wrongCount + 1)
             AudioPlayerManager.playSoundWrongAnswer()
+            return
         }
-
-        dragStart = null
-        dragEnd = null
-
-        uiState = uiState.copy(
-            draggingLetter = null
-        )
-    }
-
-    fun markLetterAsMatched(letter: String) {
-
-        if (uiState.matchedLetters.contains(letter)) return
-
-        if (wrongAttemptsInBatch[letter] == null) {
-            correctAttemptsInBatch.add(letter)
-        }
-
-        val updatedSet = uiState.matchedLetters + letter
-        val updatedOrder = uiState.matchedOrder + letter
-        val updatedHints = uiState.hintedLetters - letter
-
-        uiState = uiState.copy(matchedLetters = updatedSet, matchedOrder = updatedOrder, hintedLetters = updatedHints)
+        if (!wrongAttemptsInBatch.contains(word)) correctAttemptsInBatch.add(word)
+        uiState = uiState.copy(showSuccess = true, countdown = 3)
         AudioPlayerManager.playSoundCorrectAnswer()
 
-        // show popup when all matched
-        if (updatedSet.size == uiState.batchLetters.size) {
-            // Last pair — sequence chime, then spoken word, then popup,
-            // driven by TTS's actual completion callback rather than a
-            // guessed delay.
-            viewModelScope.launch {
-                delay(matchChimeDelayMs)
-                ttsManager.speak(letter, utteranceId = "matchWordDone", onDone = {
-                    viewModelScope.launch { showCompletionPopup() }
-                })
-            }
-        } else {
-            // Speak the word after the correct-answer chime finishes, not
-            // on top of it — firing both at once made them mix/overlap.
-            viewModelScope.launch {
-                delay(matchChimeDelayMs)
-                ttsManager.speak(letter)
+        val last = uiState.questionIndex + 1 >= batchSize
+        viewModelScope.launch {
+            delay(matchChimeDelayMs)
+            ttsManager.speak(word)
+            if (last) {
+                delay(1600)
+                showCompletionPopup()
+            } else {
+                countdownJob = launch {
+                    for (i in 2 downTo 1) {
+                        delay(1000)
+                        uiState = uiState.copy(countdown = i)
+                    }
+                    delay(1000)
+                    loadQuestion(uiState.questionIndex + 1)
+                }
             }
         }
     }
 
-    fun toggleTimedMode() {
-        uiState = uiState.copy(timedMode = !uiState.timedMode, round = 1)
-        loadNewBatch()
-    }
-
-    private fun startTimerIfNeeded() {
-        timerJob?.cancel()
-        uiState = uiState.copy(timerProgress = 1f)
-        if (!uiState.timedMode) return
-        remainingMs = batchDurationMs
-        timerJob = viewModelScope.launch {
-            while (remainingMs > 0) {
-                delay(100)
-                if (uiState.showPopup) return@launch
-                remainingMs -= 100
-                uiState = uiState.copy(timerProgress = (remainingMs.toFloat() / batchDurationMs).coerceAtLeast(0f))
-            }
-            timedOut = true
-            AudioPlayerManager.playSoundWrongAnswer()
-            showCompletionPopup()
-        }
+    fun speakWord() {
+        ttsManager.speak(uiState.currentWord)
     }
 
     private fun showCompletionPopup() {
-        timerJob?.cancel()
-        val score = if (timedOut) correctAttemptsInBatch.size else batchSize - wrongAttemptsInBatch.size
+        countdownJob?.cancel()
+        val score = batchSize - wrongAttemptsInBatch.size
         val stars = computeStars(score, batchSize)
         recordSession(score)
         uiState = uiState.copy(
@@ -248,53 +145,13 @@ class WordMatchImageViewModel @Inject constructor(
     }
 
     // -----------------------------
-    // POSITION TRACKING
-    // -----------------------------
-    fun updateLetterPosition(letter: String, offset: Offset) {
-        if (uiState.letterPositions[letter] == offset) return
-        val updated = uiState.letterPositions.toMutableMap()
-        updated[letter] = offset
-        uiState = uiState.copy(letterPositions = updated)
-        recomputeFramesReady()
-    }
-
-    fun updateImagePosition(letter: String, offset: Offset) {
-        if (uiState.imagePositions[letter] == offset) return
-        val updated = uiState.imagePositions.toMutableMap()
-        updated[letter] = offset
-        uiState = uiState.copy(imagePositions = updated)
-        recomputeFramesReady()
-    }
-
-    fun updateImageRect(letter: String, rect: Rect) {
-        val updated = uiState.imageRects + (letter to rect)
-        uiState = uiState.copy(imageRects = updated)
-    }
-
-    fun recomputeFramesReady() {
-
-        if (uiState.framesReady) return
-
-        val validLetters = uiState.batchLetters.map { it.first }.toSet()
-
-        val letterOK = validLetters.all { uiState.letterPositions[it] != null }
-        val imageOK = validLetters.all { uiState.imagePositions[it] != null }
-
-        if (letterOK && imageOK) {
-            uiState = uiState.copy(framesReady = true)
-        }
-    }
-
-    // -----------------------------
     fun playAgain() {
-        uiState = uiState.copy(
-            round = uiState.round + 1,
-            showPopup = false
-        )
+        uiState = uiState.copy(round = uiState.round + 1, showPopup = false)
         loadNewBatch()
     }
 
     fun closePopup() {
+        countdownJob?.cancel()
         uiState = uiState.copy(showPopup = false)
     }
 
@@ -310,9 +167,9 @@ class WordMatchImageViewModel @Inject constructor(
                 durationSeconds = duration,
                 score = score,
                 totalQuestions = batchSize,
-                wrongItems = wrongAttemptsInBatch.keys.sorted(),
+                wrongItems = wrongAttemptsInBatch.sorted(),
                 correctItems = correctAttemptsInBatch.sorted(),
-                subConfig = if (uiState.timedMode) "TIMED" else null
+                subConfig = null
             )
         )
 
@@ -320,7 +177,7 @@ class WordMatchImageViewModel @Inject constructor(
             ?: MatchLetterWithImageProgress()
 
         val alphabet = ('A'..'Z').toList()
-        val newWeakIndices = wrongAttemptsInBatch.keys
+        val newWeakIndices = wrongAttemptsInBatch
             .mapNotNull { word ->
                 val ch = word.firstOrNull()?.uppercaseChar() ?: return@mapNotNull null
                 alphabet.indexOf(ch).takeIf { it >= 0 }

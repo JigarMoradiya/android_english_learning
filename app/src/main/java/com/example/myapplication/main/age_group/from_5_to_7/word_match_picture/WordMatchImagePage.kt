@@ -4,106 +4,62 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
-import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.age_group.from_5_to_7.word_match_picture.view_model.WordMatchImageViewModel
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.graphics.Color
-import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.GameTimerBar
 import com.example.myapplication.main.common.ActivityCompletePopup
-import com.example.myapplication.main.common.InstructionBadge
-import com.example.myapplication.main.common.buttons.KidsLabel
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.ui.theme.AppDimens.Dimens12
+import com.example.myapplication.main.common.PlayCannonFrame
+import com.example.myapplication.main.common.getImageResFromWord
 
-
+// Word Match Picture (5-7) on the pirate sea: a picture card, three barrels with words, and a cannon.
+// Tap the barrel whose word matches the picture and the cannon fires at it. A wrong barrel is knocked
+// under and costs a heart (hearts never end the game); the right one bursts and the next picture comes.
 @Composable
 fun WordMatchImagePage(
     navController: NavController,
     viewModel: WordMatchImageViewModel = hiltViewModel()
 ) {
-
     val uiState = viewModel.uiState
 
+    var lives by remember { mutableIntStateOf(3) }
+    LaunchedEffect(uiState.wrongCount) {
+        if (uiState.wrongCount > 0) lives = (lives - 1).coerceAtLeast(0)
+    }
+    LaunchedEffect(uiState.showPopup, uiState.round) {
+        if (!uiState.showPopup) lives = 3
+    }
+
+    fun shown(word: String) = word.replaceFirstChar { it.uppercase() }
+
     Box(modifier = Modifier.fillMaxSize()) {
-
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.leaves)
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-        ) {
-
-            // HEADER
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                BackButtonWithText(
-                    title = stringResource(R.string.word_match_picture),
-                    modifier = Modifier.weight(1f),
-                    onBackClick = { navController.popBackStack() }
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically,modifier = Modifier.padding(top = DeviceInfo.screenTopPadding())) {
-                    InstructionBadge(
-                        text = stringResource(R.string.drag_word_to_connect_letters),
-                        isSmall = true,
-                        modifier = Modifier.padding(horizontal = Dimens12)
-                    )
-
-                    // Beat-the-clock toggle
-                    IconButton(onClick = { viewModel.toggleTimedMode() }) {
-                        Icon(
-                            imageVector = Icons.Filled.Timer,
-                            contentDescription = "Timed mode",
-                            tint = if (uiState.timedMode) Color(0xFF2E7D32) else Color.Gray
-                        )
-                    }
-
-                    KidsLabel("🎯 Round ${uiState.round}")
-                }
-            }
-
-            if (uiState.timedMode) {
-                GameTimerBar(
-                    progress = uiState.timerProgress,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .fillMaxWidth(0.5f)
-                        .padding(top = Dimens12)
-                )
-            }
-
-            // CENTER CONTENT
-            MatchWordWithImageContent(
-                viewModel,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
+        PlayCannonFrame(
+            questionKey = uiState.round * 100 + uiState.questionIndex,
+            options = uiState.options,
+            correct = uiState.currentWord,
+            imageRes = getImageResFromWord(uiState.currentWord),
+            display = ::shown,
+            answered = uiState.showSuccess,
+            promptText = stringResource(R.string.shoot_right_word),
+            countdown = uiState.countdown,
+            countdownLabel = stringResource(R.string.next_shot_in),
+            done = uiState.questionIndex + if (uiState.showSuccess) 1 else 0,
+            total = uiState.totalQuestions,
+            lives = lives,
+            onPick = { viewModel.checkAnswer(it) },
+            onPictureClick = { viewModel.speakWord() },
+            onExit = { navController.popBackStack() }
+        )
 
         AnimatedVisibility(
             visible = uiState.showPopup,
@@ -113,11 +69,15 @@ fun WordMatchImagePage(
             ActivityCompletePopup(
                 stars = uiState.earnedStars,
                 score = uiState.batchScore,
-                total = 5,
+                total = uiState.totalQuestions,
                 scoreLabel = uiState.scoreLabel,
                 feedbackTextRes = uiState.feedbackTextRes,
                 feedbackSubTextRes = uiState.feedbackSubTextRes,
                 onNext = { viewModel.playAgain() },
+                accent = Color(0xFF1AA6CC),
+                accentLight = Color(0xFF5EDAE3),
+                accentDark = Color(0xFF0E6E92),
+                emoji = "⚓",
                 onClose = {
                     viewModel.closePopup()
                     navController.popBackStack()

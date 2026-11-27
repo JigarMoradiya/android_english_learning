@@ -57,6 +57,8 @@
     <string name="next_word_in">Next word in</string>
     <string name="next_train_in">Next train in</string>
     <string name="next_catch_in">Next catch in</string>
+    <string name="shoot_right_word">Shoot the barrel with the right word!</string>
+    <string name="next_shot_in">Next shot in</string>
     <string name="catch_the_word">Catch the right word!</string>
     <string name="next_rocket_in">Next rocket in</string>
     <string name="find_the_opposite">Find the opposite!</string>

@@ -1,0 +1,471 @@
+package com.example.myapplication.main.common
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.AudioPlayerManager
+import com.example.myapplication.utils.extensions.scaled
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+// "Pirate cannon" - the playable screen for picture-to-word questions. A picture card sits at the
+// bottom left, the answer words float in barrels on the sea, and a cannon on the dock fires at the
+// barrel the child taps. The right barrel bursts; a wrong one is knocked under (the child may try
+// again). Same as iOS PlayCannonFrame.swift.
+
+private val PillFace = Color(0xFFFFD9E6)
+private val PillLip = Color(0xFFE9A3BF)
+private val PillInk = Color(0xFF4A1B35)
+
+// Layout as fractions of the safe area: barrel centres, the cannon's pivot and its length
+private const val CANNON_X = 0.5f
+private const val CANNON_Y = 0.85f
+private const val CANNON_LEN = 0.17f
+
+private fun barrelX(i: Int, n: Int) = 0.5f + (i - (n - 1) / 2f) * 0.25f
+private fun barrelY(i: Int, n: Int) = if (n == 3 && i == 1) 0.47f else 0.55f
+
+/**
+ * @param questionKey changes whenever a new question is loaded
+ * @param options the answer words, one per barrel; [correct] is the right one
+ * @param answered the right barrel has been hit (the next question is counting down)
+ * @param onPick the cannon's ball reached the barrel the child tapped; the game decides right or wrong
+ * @param onPictureClick tapping the picture card (e.g. to hear the word)
+ */
+@Composable
+fun PlayCannonFrame(
+    questionKey: Int,
+    options: List<String>,
+    correct: String,
+    imageRes: Int?,
+    display: (String) -> String,
+    answered: Boolean,
+    promptText: String,
+    countdown: Int,
+    countdownLabel: String,
+    done: Int,
+    total: Int,
+    lives: Int,
+    onPick: (String) -> Unit,
+    onPictureClick: (() -> Unit)?,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val time by rememberSceneTime()
+    val scope = rememberCoroutineScope()
+    val sunk = remember(questionKey) { mutableStateListOf<String>() }
+    var target by remember(questionKey) { mutableStateOf<String?>(null) }
+    var bonked by remember(questionKey) { mutableStateOf<String?>(null) }
+    var busy by remember(questionKey) { mutableStateOf(false) }
+    val aim = remember { Animatable(0f) }
+    val ball = remember { Animatable(0f) }
+    val burst = remember { Animatable(0f) }
+    val bonk = remember { Animatable(0f) }
+    LaunchedEffect(questionKey) {
+        aim.snapTo(0f); ball.snapTo(0f); burst.snapTo(0f); bonk.snapTo(0f)
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        PiratesBackdrop(time)
+
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val w = maxWidth
+            val h = maxHeight
+            val n = options.size.coerceAtLeast(1)
+            val s = min(h.value * 0.30f, w.value * 0.15f).dp // barrel size
+
+            fun fire(i: Int) {
+                val option = options[i]
+                if (busy || answered || sunk.contains(option)) return
+                busy = true
+                target = option
+                scope.launch {
+                    val dx = (barrelX(i, n) - CANNON_X) * w.value
+                    val dy = (CANNON_Y - barrelY(i, n)) * h.value
+                    val angle = Math.toDegrees(atan2(dx.toDouble(), dy.toDouble())).toFloat()
+                    aim.animateTo(angle, tween(180))
+                    AudioPlayerManager.playThemeSound("cannon_boom")
+                    ball.snapTo(0.001f)
+                    ball.animateTo(1f, tween(340, easing = LinearEasing))
+                    ball.snapTo(0f)
+                    onPick(option)
+                    if (option == correct) {
+                        AudioPlayerManager.playThemeSound("pond_splash")
+                        burst.snapTo(0f)
+                        burst.animateTo(1f, tween(650))
+                    } else {
+                        AudioPlayerManager.playThemeSound("room_clack")
+                        sunk.add(option)
+                        bonked = option
+                        bonk.snapTo(0f)
+                        bonk.animateTo(1f, tween(450))
+                    }
+                    busy = false
+                }
+            }
+
+            // Barrels with their word pills
+            options.forEachIndexed { i, option ->
+                val isRight = option == correct
+                val isSunk = sunk.contains(option)
+                val popped = answered && isRight && burst.value > 0.02f
+                val cx = w * barrelX(i, n)
+                val cy = h * barrelY(i, n) + h * 0.012f * sin(time * 1.4f + i * 2f)
+                val tilt = sin(time * 1.1f + i * 1.7f) * 3f +
+                    if (option == bonked) sin(bonk.value * 40f) * 10f * (1f - bonk.value) else 0f
+                val pillH = h * 0.12f
+                val shown = display(option)
+                val pillMaxW = w * 0.23f
+                val fontSp = min(30f, (pillMaxW.value - 30f) / (shown.length.coerceAtLeast(1) * 0.68f))
+                val pillGreen = answered && isRight
+                val pillFace = if (pillGreen) PlayPalette.Green else if (isSunk) Color(0xFFFFC2BA) else PillFace
+                val pillLip = if (pillGreen) Color(0xFF22A04D) else if (isSunk) Color(0xFFE88A7F) else PillLip
+                val dim = if (isSunk) 0.45f else 1f
+
+                // Barrel (hidden once it has burst)
+                if (!popped) {
+                    Box(
+                        Modifier
+                            .offset(x = cx - s / 2, y = cy - s * 0.55f)
+                            .size(s, s * 1.1f)
+                            .graphicsLayer {
+                                rotationZ = tilt
+                                alpha = dim
+                                scaleX = if (isSunk) 0.88f else 1f
+                                scaleY = if (isSunk) 0.88f else 1f
+                                translationY = if (isSunk) s.toPx() * 0.12f else 0f
+                            }
+                            .clickable(
+                                enabled = !answered && !isSunk,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { fire(i) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Canvas(Modifier.fillMaxSize()) { drawBarrel() }
+                        Text(
+                            text = "${i + 1}",
+                            style = MaterialTheme.typography.titleLarge.baloo(),
+                            fontSize = (s.value * 0.22f).sp.scaled(),
+                            color = Color(0xFF5A3A00),
+                            modifier = Modifier.offset(y = s * 0.06f)
+                        )
+                    }
+                }
+
+                // Word pill above the barrel
+                Box(
+                    Modifier
+                        .offset(x = cx - pillMaxW / 2, y = cy - s * 0.55f - pillH - 6.dp)
+                        .size(pillMaxW, pillH),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier
+                            .wrapContentSize()
+                            .graphicsLayer {
+                                alpha = dim
+                                val pop = if (pillGreen) 1f + 0.12f * sin(burst.value * PI.toFloat()) else 1f
+                                scaleX = pop; scaleY = pop
+                            }
+                            .drawBehind {
+                                drawRoundRect(pillLip, Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2))
+                            }
+                            .clip(RoundedCornerShape(50))
+                            .background(pillFace)
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = shown,
+                            style = MaterialTheme.typography.titleLarge.baloo(),
+                            fontSize = fontSp.sp.scaled(),
+                            maxLines = 1,
+                            color = if (pillGreen) Color.White else PillInk
+                        )
+                    }
+                }
+            }
+
+            // Dock, cannon, ball and the burst of the barrel that was hit
+            Canvas(Modifier.fillMaxSize()) {
+                drawDock()
+                val px = size.width * CANNON_X
+                val py = size.height * CANNON_Y
+                val len = size.height * CANNON_LEN
+                drawCannon(px, py, len, aim.value)
+                val ti = options.indexOf(target)
+                if (ball.value > 0f && ti >= 0) {
+                    val rad = (aim.value * PI / 180.0).toFloat()
+                    val mx = px + sin(rad) * len
+                    val my = py - cos(rad) * len
+                    val tx = size.width * barrelX(ti, n)
+                    val ty = size.height * barrelY(ti, n)
+                    val t = ball.value
+                    val bx = mx + (tx - mx) * t
+                    val by = my + (ty - my) * t - size.height * 0.05f * sin(t * PI.toFloat())
+                    // Smoke at the muzzle
+                    if (t < 0.6f) {
+                        val a = 1f - t / 0.6f
+                        drawCircle(Color.White.copy(alpha = 0.7f * a), len * (0.25f + 0.5f * t), Offset(mx, my))
+                        drawCircle(Color(0xFFDDE7EE).copy(alpha = 0.6f * a), len * (0.18f + 0.4f * t), Offset(mx + len * 0.2f * t, my - len * 0.15f))
+                    }
+                    drawCircle(Color(0xFF1B2433), size.height * 0.032f, Offset(bx, by))
+                    drawCircle(Color(0x55FFFFFF), size.height * 0.012f, Offset(bx - size.height * 0.01f, by - size.height * 0.01f))
+                }
+                val ri = options.indexOf(correct)
+                if (burst.value > 0f && answered && ri >= 0) {
+                    drawBurst(Offset(size.width * barrelX(ri, n), size.height * barrelY(ri, n)), s.toPx(), burst.value)
+                }
+            }
+
+            // The picture the words are about, bottom left
+            if (imageRes != null) {
+                val pic = min(h.value * 0.30f, w.value * 0.17f).dp
+                Box(
+                    Modifier
+                        .offset(x = w * 0.02f, y = h * 0.97f - pic)
+                        .size(pic)
+                        .drawBehind {
+                            drawRoundRect(Color(0xFFE9A3BF), Offset(0f, 6.dp.toPx()), size, CornerRadius(pic.toPx() * 0.14f))
+                        }
+                        .background(Color.White, RoundedCornerShape(pic * 0.14f))
+                        .border(3.dp, Color(0xFFFFC9DA), RoundedCornerShape(pic * 0.14f))
+                        .then(
+                            if (onPictureClick != null) Modifier.clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = onPictureClick
+                            ) else Modifier
+                        )
+                        .padding(pic * 0.07f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(painterResource(imageRes), contentDescription = null, modifier = Modifier.fillMaxSize())
+                    if (onPictureClick != null) {
+                        Text(
+                            "🔊", fontSize = (pic.value * 0.18f).sp,
+                            modifier = Modifier.align(Alignment.BottomEnd)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            PlayExitButton(onClick = onExit, modifier = Modifier.align(Alignment.CenterStart))
+            Box(Modifier.align(Alignment.Center)) {
+                if (answered) PlayCountdownPill(count = countdown, label = countdownLabel)
+                else PlayPromptPill(text = promptText, onClick = null)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(done = done, total = total)
+            }
+        }
+    }
+}
+
+/** Turquoise sea with drifting wave lines, light dots and a little palm island far away. */
+@Composable
+private fun PiratesBackdrop(time: Float) {
+    Canvas(Modifier.fillMaxSize().clipToBounds()) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFF5EDAE3), Color(0xFF1AA6CC), Color(0xFF0E86B5)), 0f, h))
+        // Sun glow
+        drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6C8), Color.Transparent), Offset(w * 0.12f, h * 0.05f), h * 0.5f), h * 0.5f, Offset(w * 0.12f, h * 0.05f))
+        // Palm island, far right
+        val ix = w * 0.9f
+        val iy = h * 0.2f
+        drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.16f, iy), Size(h * 0.32f, h * 0.07f))
+        drawLine(Color(0xFF7A4A1E), Offset(ix, iy + h * 0.02f), Offset(ix + h * 0.02f, iy - h * 0.12f), h * 0.012f, StrokeCap.Round)
+        for (k in 0 until 5) {
+            val a = (-150f + k * 40f) * PI.toFloat() / 180f
+            drawLine(Color(0xFF2FA85A), Offset(ix + h * 0.02f, iy - h * 0.12f),
+                Offset(ix + h * 0.02f + cos(a) * h * 0.09f, iy - h * 0.12f + sin(a) * h * 0.05f + h * 0.03f), h * 0.014f, StrokeCap.Round)
+        }
+        // Waves
+        for (r in 0 until 7) {
+            val y = h * (0.14f + 0.125f * r)
+            val path = Path()
+            var x = -20f
+            path.moveTo(x, y)
+            while (x < w + 20f) {
+                path.lineTo(x, y + sin((x / w) * 14f + time * (0.8f + 0.1f * r) + r) * h * 0.012f)
+                x += 12f
+            }
+            drawPath(path, Color.White.copy(alpha = 0.22f), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+        }
+        // Light dots
+        for (k in 0 until 18) {
+            val sx = hash(k * 5 + 1) * w
+            val sy = h * 0.1f + hash(k * 7 + 3) * h * 0.8f
+            drawCircle(Color.White.copy(alpha = 0.10f + 0.10f * sin(time * 1.2f + k)), h * 0.008f, Offset(sx, sy))
+        }
+    }
+}
+
+/** The dock the cannon stands on, drawn well past the bottom edge so no navigation bar gap shows. */
+private fun DrawScope.drawDock() {
+    val cx = size.width * CANNON_X
+    val top = size.height * (CANNON_Y + 0.12f)
+    val half = size.height * 0.46f
+    val bottom = size.height + 400f
+    drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
+    drawRect(Color(0x55FFE9C4), Offset(cx - half, top), Size(half * 2, 4.dp.toPx()))
+    var y = top + size.height * 0.07f
+    while (y < size.height) {
+        drawLine(Color(0x33502A0A), Offset(cx - half, y), Offset(cx + half, y), 2.dp.toPx())
+        y += size.height * 0.07f
+    }
+    for (side in listOf(-1f, 1f)) {
+        val x = cx + side * half
+        drawRoundRect(Color(0xFF7A4520), Offset(x - size.height * 0.03f, top - size.height * 0.07f), Size(size.height * 0.06f, bottom - top + size.height * 0.07f), CornerRadius(size.height * 0.02f))
+        drawRoundRect(Color(0xFF9A5E2E), Offset(x - size.height * 0.036f, top - size.height * 0.085f), Size(size.height * 0.072f, size.height * 0.03f), CornerRadius(size.height * 0.015f))
+    }
+}
+
+/** The cannon: carriage and wheels, and a blue barrel with a gold muzzle ring and a star, turned by [angle] degrees. */
+private fun DrawScope.drawCannon(px: Float, py: Float, len: Float, angle: Float) {
+    // Carriage and wheels
+    drawRoundRect(Color(0xFF8A4F22), Offset(px - len * 0.6f, py - len * 0.05f), Size(len * 1.2f, len * 0.42f), CornerRadius(len * 0.12f))
+    for (side in listOf(-1f, 1f)) {
+        val c = Offset(px + side * len * 0.5f, py + len * 0.28f)
+        drawCircle(Color(0xFFD93B3B), len * 0.27f, c)
+        drawCircle(Color(0xFF7A1F1F), len * 0.27f, c, style = Stroke(len * 0.05f))
+        drawCircle(Color(0xFFFFD34D), len * 0.1f, c)
+    }
+    rotate(angle, Offset(px, py)) {
+        val tw = len * 0.46f
+        drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF2B4FB8), Color(0xFF4F7CFF), Color(0xFF2B4FB8)), px - tw / 2, px + tw / 2),
+            Offset(px - tw / 2, py - len), Size(tw, len * 1.12f), CornerRadius(len * 0.2f))
+        // Gold muzzle ring and a dark mouth
+        drawRoundRect(Color(0xFFFFC83D), Offset(px - tw * 0.58f, py - len * 1.04f), Size(tw * 1.16f, len * 0.16f), CornerRadius(len * 0.07f))
+        drawOval(Color(0xFF0E1630), Offset(px - tw * 0.34f, py - len * 1.06f), Size(tw * 0.68f, len * 0.1f))
+        // Star emblem
+        val sc = Offset(px, py - len * 0.5f)
+        val star = Path()
+        for (k in 0 until 10) {
+            val r = if (k % 2 == 0) len * 0.14f else len * 0.06f
+            val a = (-90f + k * 36f) * PI.toFloat() / 180f
+            val x = sc.x + cos(a) * r
+            val y = sc.y + sin(a) * r
+            if (k == 0) star.moveTo(x, y) else star.lineTo(x, y)
+        }
+        star.close()
+        drawPath(star, Color(0xFFFFD84D))
+        drawCircle(Color(0xFFFFC83D), len * 0.1f, Offset(px, py + len * 0.02f)) // pivot
+    }
+}
+
+/** A barrel floating in the water: planks, two iron bands, a lid, and a ripple at the waterline. */
+private fun DrawScope.drawBarrel() {
+    val w = size.width
+    val h = size.height
+    val body = CornerRadius(w * 0.2f)
+    drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF8E5128), Color(0xFFC57C46), Color(0xFF8E5128)), 0f, w),
+        Offset(w * 0.05f, h * 0.1f), Size(w * 0.9f, h * 0.86f), body)
+    for (k in 1..3) {
+        drawLine(Color(0x33401F08), Offset(w * (0.05f + 0.9f * k / 4f), h * 0.14f), Offset(w * (0.05f + 0.9f * k / 4f), h * 0.92f), 2.dp.toPx())
+    }
+    for (by in listOf(0.27f, 0.74f)) {
+        drawRoundRect(Color(0xFF5C6676), Offset(w * 0.03f, h * by), Size(w * 0.94f, h * 0.09f), CornerRadius(h * 0.04f))
+        drawRoundRect(Color(0x55FFFFFF), Offset(w * 0.1f, h * by + h * 0.012f), Size(w * 0.8f, h * 0.02f), CornerRadius(h * 0.01f))
+    }
+    drawOval(Color(0xFFDDA06B), Offset(w * 0.08f, h * 0.02f), Size(w * 0.84f, h * 0.2f))
+    drawOval(Color(0xFF8E5128), Offset(w * 0.08f, h * 0.02f), Size(w * 0.84f, h * 0.2f), style = Stroke(2.dp.toPx()))
+    // Number plate
+    drawCircle(Color(0xFFFFB300), w * 0.18f, Offset(w / 2, h * 0.52f))
+    drawCircle(Color(0xFFC77F00), w * 0.18f, Offset(w / 2, h * 0.52f), style = Stroke(w * 0.025f))
+    // Ripple where it sits in the water
+    drawOval(Color(0x66FFFFFF), Offset(-w * 0.04f, h * 0.9f), Size(w * 1.08f, h * 0.14f), style = Stroke(3.dp.toPx()))
+}
+
+/** The barrel bursting: planks flying out, a ring of foam and golden sparks. */
+private fun DrawScope.drawBurst(c: Offset, s: Float, t: Float) {
+    drawCircle(Color.White.copy(alpha = 0.85f * (1f - t)), s * (0.3f + 0.9f * t), c, style = Stroke(5.dp.toPx() * (1f - t * 0.6f)))
+    for (k in 0 until 8) {
+        val a = (k * 45f + 20f) * PI.toFloat() / 180f
+        val d = s * (0.2f + 0.85f * t)
+        val p = Offset(c.x + cos(a) * d, c.y + sin(a) * d - s * 0.25f * sin(t * PI.toFloat()))
+        rotate(k * 40f + t * 320f, p) {
+            drawRoundRect(Color(0xFFB36B35).copy(alpha = 1f - t * 0.8f), Offset(p.x - s * 0.06f, p.y - s * 0.16f), Size(s * 0.12f, s * 0.32f), CornerRadius(s * 0.03f))
+        }
+    }
+    for (k in 0 until 6) {
+        val a = (-160f + k * 28f) * PI.toFloat() / 180f
+        val d = s * 1.0f * t
+        drawCircle(Color(0xFFBFEFFF).copy(alpha = 1f - t), s * 0.05f, Offset(c.x + cos(a) * d, c.y + sin(a) * d * 1.3f + s * 0.3f * t * t))
+    }
+    for (k in 0 until 5) {
+        val a = (k * 72f + 10f) * PI.toFloat() / 180f
+        val d = s * (0.4f + 0.7f * t)
+        drawCircle(Color(0xFFFFD84D).copy(alpha = 1f - t), s * 0.045f, Offset(c.x + cos(a) * d, c.y + sin(a) * d))
+    }
+}

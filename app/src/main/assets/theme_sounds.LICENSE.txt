@@ -16,3 +16,5 @@ garden_chirp.wav | https://freesound.org/people/swiftoid/sounds/182507/ | swifto
 room_clack.wav | https://freesound.org/people/200221-WeanBekker/sounds/543705/ | 200221-WeanBekker | https://creativecommons.org/publicdomain/zero/1.0/ | 24.00 s | 14.10 s, 0.50 s, 100 ms fade-out
 pond_ribbit.wav | https://freesound.org/people/egomassive/sounds/536759/ | egomassive (derived from CC0 original by Craig Smith) | https://creativecommons.org/publicdomain/zero/1.0/ | 0.57 s | whole clip, 80 ms fade-out
 pond_splash.wav | https://freesound.org/people/vero.marengere/sounds/524524/ | vero.marengere | https://creativecommons.org/publicdomain/zero/1.0/ | 15.38 s | 10.20 s, 0.90 s, 150 ms fade-out
+
+cannon_boom.wav: synthesised in code for this app (falling sine thump + filtered noise); no third-party material, no licence restrictions.
