@@ -161,3 +161,28 @@ fun Modifier.contactShadow(): Modifier = this.drawBehind {
         drawCircle(Brush.radialGradient(listOf(Color(0x4D000000), Color(0x1A000000), Color.Transparent), center, r), r, center)
     }
 }
+
+/** A wooden tray the answer buttons stand on (used by the train Speed Round). */
+@Composable
+fun PlayWoodTray(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val r = CornerRadius(18.dp.toPx())
+        val lipH = 6.dp.toPx()
+        // Darker lip underneath, then the lit top of the plank
+        drawRoundRect(Color(0xFF9A5F2B), Offset(0f, lipH), Size(w, h - lipH), r)
+        drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFF0C48A), Color(0xFFD39B5C)), 0f, h - lipH), Offset(0f, 0f), Size(w, h - lipH), r)
+        drawRoundRect(Color(0x66FFFFFF), Offset(6.dp.toPx(), 3.dp.toPx()), Size(w - 12.dp.toPx(), 3.dp.toPx()), CornerRadius(2.dp.toPx()))
+        // Wood grain
+        for (k in 0 until 9) {
+            val gy = (h - lipH) * (0.22f + 0.6f * ((k * 37) % 9) / 9f)
+            val gx = w * ((k * 53) % 100) / 100f
+            drawLine(Color(0x1F703A12), Offset(gx, gy), Offset(gx + w * 0.1f, gy), 2.dp.toPx(), StrokeCap.Round)
+        }
+        // Screws at both ends
+        for (x in listOf(14.dp.toPx(), w - 14.dp.toPx())) {
+            drawCircle(Color(0x55703A12), 3.dp.toPx(), Offset(x, (h - lipH) / 2f))
+        }
+    }
+}
