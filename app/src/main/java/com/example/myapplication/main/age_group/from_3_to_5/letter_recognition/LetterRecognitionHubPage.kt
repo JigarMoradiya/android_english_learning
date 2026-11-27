@@ -55,8 +55,7 @@ import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.speed_game.SpeedGameInstructionsPopup
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.PlayBackdrop
-import com.example.myapplication.main.common.PlayExitButton
-import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
 import kotlinx.coroutines.delay
@@ -79,21 +78,18 @@ fun LetterRecognitionHubPage(navController: NavController) {
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val cardH = (maxHeight * 0.66f).coerceAtMost(300.dp)
 
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PlayExitButton(onClick = { navController.popBackStack() })
-            }
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
-                PlayPromptPill(text = stringResource(R.string.letter_recognition), onClick = null)
-            }
+            // Info page: the usual back arrow with the title beside it
+            BackButtonWithText(
+                title = stringResource(R.string.letter_recognition),
+                onBackClick = { navController.popBackStack() },
+                modifier = Modifier.align(Alignment.TopStart)
+            )
 
             Row(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(horizontal = 24.dp, vertical = 8.dp)
-                    .padding(top = 28.dp)
+                    .padding(top = 40.dp)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
