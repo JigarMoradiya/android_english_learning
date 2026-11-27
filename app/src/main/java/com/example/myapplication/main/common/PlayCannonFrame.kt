@@ -359,17 +359,8 @@ private fun PiratesBackdrop(time: Float) {
         val iy = h * 0.97f - h * 0.06f
         drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.17f, iy), Size(h * 0.34f, h * 0.06f))
         // Two palms leaning towards each other so their trunks cross
-        for ((dx, trunkH, lean) in listOf(Triple(-h * 0.05f, 0.12f, 0.10f), Triple(h * 0.05f, 0.14f, -0.10f))) {
-            val bx = ix + dx
-            val tx = bx + h * lean
-            val ty = iy - h * trunkH
-            drawLine(Color(0xFF7A4A1E), Offset(bx, iy + h * 0.02f), Offset(tx, ty), h * 0.011f, StrokeCap.Round)
-            for (k in 0 until 5) {
-                val a = (-150f + k * 40f) * PI.toFloat() / 180f
-                drawLine(Color(0xFF2FA85A), Offset(tx, ty),
-                    Offset(tx + cos(a) * h * 0.065f, ty + sin(a) * h * 0.04f + h * 0.025f), h * 0.013f, StrokeCap.Round)
-            }
-        }
+        drawPalm(ix - h * 0.05f, iy + h * 0.02f, ix + h * 0.06f, iy - h * 0.13f, h, bow = h * 0.025f)
+        drawPalm(ix + h * 0.05f, iy + h * 0.02f, ix - h * 0.06f, iy - h * 0.16f, h, bow = -h * 0.025f)
         // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
         for (r in 0 until 4) {
             val y0 = h * (0.2f + 0.2f * r)
@@ -399,6 +390,46 @@ private fun PiratesBackdrop(time: Float) {
             val sy = h * 0.1f + hash(k * 7 + 3) * h * 0.8f
             drawCircle(Color.White.copy(alpha = 0.10f + 0.10f * sin(time * 1.2f + k)), h * 0.008f, Offset(sx, sy))
         }
+    }
+}
+
+/** A coconut palm: a curved, ringed trunk that tapers upwards, drooping fronds and a cluster of coconuts. */
+private fun DrawScope.drawPalm(bx: Float, by: Float, tx: Float, ty: Float, h: Float, bow: Float) {
+    val cx = (bx + tx) / 2f + bow
+    val cy = (by + ty) / 2f
+    var px = bx
+    var py = by
+    val n = 16
+    for (i in 1..n) {
+        val t = i / n.toFloat()
+        val x = (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * cx + t * t * tx
+        val y = (1 - t) * (1 - t) * by + 2 * (1 - t) * t * cy + t * t * ty
+        drawLine(if (i % 2 == 0) Color(0xFF9A6634) else Color(0xFF7A4B22), Offset(px, py), Offset(x, y), h * (0.022f - 0.011f * t), StrokeCap.Butt)
+        px = x; py = y
+    }
+    val len = h * 0.115f
+    val angles = floatArrayOf(-170f, -140f, -112f, -68f, -40f, -10f)
+    for ((k, deg) in angles.withIndex()) {
+        val a = deg * PI.toFloat() / 180f
+        val tipX = tx + cos(a) * len
+        val tipY = ty + sin(a) * len * 0.55f + len * 0.5f
+        val cX = tx + cos(a) * len * 0.55f
+        val cY = ty + sin(a) * len * 0.9f
+        val w = h * 0.022f
+        val blade = Path().apply {
+            moveTo(tx, ty)
+            quadraticBezierTo(cX, cY - w, tipX, tipY)
+            quadraticBezierTo(cX, cY + w, tx, ty)
+            close()
+        }
+        drawPath(blade, if (k % 2 == 0) Color(0xFF2FA85A) else Color(0xFF3DBB6A))
+        val rib = Path().apply { moveTo(tx, ty); quadraticBezierTo(cX, cY, tipX, tipY) }
+        drawPath(rib, Color(0xFF1E7A42), style = Stroke(h * 0.004f, cap = StrokeCap.Round))
+    }
+    // Coconuts tucked under the crown
+    for ((ox, oy) in listOf(-0.013f to 0.012f, 0.013f to 0.015f, 0f to 0.026f)) {
+        drawCircle(Color(0xFF5A3A1E), h * 0.013f, Offset(tx + ox * h, ty + oy * h))
+        drawCircle(Color(0x55FFFFFF), h * 0.004f, Offset(tx + ox * h - h * 0.004f, ty + oy * h - h * 0.004f))
     }
 }
 
