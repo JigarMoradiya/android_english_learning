@@ -381,7 +381,7 @@ private fun PiratesBackdrop(time: Float) {
 /** The dock the cannon stands on, drawn well past the bottom edge so no navigation bar gap shows. */
 private fun DrawScope.drawDock() {
     val cx = size.width * CANNON_X
-    val top = size.height * (CANNON_Y + 0.07f)
+    val top = size.height * (CANNON_Y + 0.09f)
     val half = size.height * 0.46f
     val bottom = size.height + 400f
     drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
