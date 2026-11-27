@@ -1,7 +1,10 @@
 package com.example.myapplication.main.age_group.from_3_to_5.missing_letter
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,30 +14,32 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
-import com.example.myapplication.data.model.DeviceInfo
-import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.components.MissingLetterScreen35
+import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.components.MissingLetter35Party
 import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.view_model.DifficultyLevel
 import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.view_model.MissingLetterViewModel35
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import com.example.myapplication.main.common.ActivityCompletePopup
-import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.CountdownBadge
-import com.example.myapplication.main.common.InstructionBadge
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.main.common.buttons.KidsLabel
+import com.example.myapplication.main.common.PartyConfetti
+import com.example.myapplication.main.common.PlayCountdownPill
+import com.example.myapplication.main.common.PlayExitButton
+import com.example.myapplication.main.common.PlayHearts
+import com.example.myapplication.main.common.PlayPartyBackdrop
+import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.main.common.PlayRoundProgress
 
-
+// Missing Letter (3-5) as a balloon party: the word hangs as pennant flags, the letters are balloons
+// you drag onto the empty flags. A wrong letter shakes its flag and costs a heart (hearts never end the
+// game); a finished word sets off confetti and counts down to the next one.
 @Composable
 fun MissingLetterPage35(
     navController: NavController, difficultyLevel : DifficultyLevel,
@@ -46,43 +51,46 @@ fun MissingLetterPage35(
 
     val uiState = viewModel.uiState
 
+    // Hearts: one lost for every wrong try, refilled when a new game starts
+    var lives by remember { mutableIntStateOf(3) }
+    LaunchedEffect(uiState.showError) {
+        if (uiState.showError) lives = (lives - 1).coerceAtLeast(0)
+    }
+    LaunchedEffect(uiState.showResult) {
+        if (!uiState.showResult && uiState.round == 1) lives = 3
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        PlayPartyBackdrop()
 
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.diamonds)
-        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        // Content stays inside the safe area; only the backdrop fills the whole screen
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            MissingLetter35Party(viewModel, modifier = Modifier.fillMaxSize())
 
-            // HEADER
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BackButtonWithText(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(R.string.missing_letter),
-                    onBackClick = { navController.popBackStack() }
-                )
-
-                if (uiState.showSuccess) {
-                    KidsLabel("${uiState.round}/${uiState.totalRounds}")
-                    CountdownBadge(
-                        count = uiState.countdownValue,
-                        modifier = Modifier.padding(end = Dimens16),
-                        text = stringResource(R.string.next_word_in)
+            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                Box(Modifier.align(Alignment.Center)) {
+                    if (uiState.showSuccess) {
+                        PlayCountdownPill(count = uiState.countdownValue, label = stringResource(R.string.next_word_in))
+                    } else {
+                        PlayPromptPill(text = stringResource(R.string.drag_balloons_prompt), onClick = null)
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                ) {
+                    PlayHearts(lives = lives)
+                    PlayRoundProgress(
+                        done = (uiState.round - 1) + if (uiState.showSuccess) 1 else 0,
+                        total = uiState.totalRounds
                     )
-                } else {
-                    InstructionBadge(
-                        text = stringResource(R.string.drag_letters_to_complete_word),
-                        modifier = Modifier.padding(end = Dimens16)
-                    )
-                    KidsLabel("${uiState.round}/${uiState.totalRounds}")
                 }
             }
-
-            MissingLetterScreen35(
-                viewModel,
-                modifier = Modifier.fillMaxSize()
-            )
         }
+
+        PartyConfetti(play = uiState.showSuccess)
 
         AnimatedVisibility(
             visible = uiState.showResult,
