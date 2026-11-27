@@ -1,5 +1,15 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -22,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -75,10 +86,11 @@ fun LetterRecognitionPage(
     val letters = viewModel.lettersData
 
     val selectedItem = letters.find { it.first == uiState.selectedLetter }
+    val blockColors = listOf(Color(0xFFFFB020), Color(0xFFFF6F91), Color(0xFF2FBF62), Color(0xFF3D94F0), Color(0xFF9C5BD6), Color(0xFFE67639))
 
     // Matches iOS's `.purple` and `.easeInOut(duration: 0.2)` so both platforms feel identical.
-    val highlightPurple = Color(0xFFBF5AF2)
-    val dimBlack = Color.Black.copy(alpha = 0.4f)
+    val highlightPurple = Color(0xFFFFE27A) // lit up while that part is spoken
+    val dimBlack = Color.White.copy(alpha = 0.75f)
     val colorSpec = tween<Color>(durationMillis = 200, easing = FastOutSlowInEasing)
     val scaleSpec = tween<Float>(durationMillis = 200, easing = FastOutSlowInEasing)
 
@@ -113,9 +125,10 @@ fun LetterRecognitionPage(
         label = "soundScale"
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.musicNotes)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val screenH = maxHeight
+        // A pale blue wall and a table for the big card to stand on (no garland: the letter grid needs the room)
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = 0.80f, garland = false)
         Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -168,6 +181,7 @@ fun LetterRecognitionPage(
                                     label = "scale"
                                 )
 
+                                val blockColor = blockColors[index % blockColors.size]
                                 Box(
                                     modifier = Modifier
                                         .size(boxSize) // FIXED SIZE (VERY IMPORTANT)
@@ -175,11 +189,12 @@ fun LetterRecognitionPage(
                                             scaleX = scale
                                             scaleY = scale
                                         }
+                                        .drawBehind {
+                                            drawRoundRect(lerp(blockColor, Color.Black, 0.25f), Offset(0f, 4.dp.toPx()), size, CornerRadius(12.dp.toPx()))
+                                        }
                                         .clip(RoundedCornerShape(Dimens12))
-                                        .background(
-                                            if (isSelected) PrimaryOrange
-                                            else PrimaryBlue.copy(alpha = 0.2f)
-                                        )
+                                        .background(blockColor)
+                                        .then(if (isSelected) Modifier.border(3.dp, Color.White, RoundedCornerShape(Dimens12)) else Modifier)
                                         .clickable {
                                             viewModel.onLetterClick(item.first, item.second)
                                         },
@@ -192,7 +207,7 @@ fun LetterRecognitionPage(
                                             fontSize = (boxSize.value * 0.7).sp,
                                         ),
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) Color.White else Color.Black
+                                        color = Color.White
                                     )
                                 }
                             }
@@ -204,87 +219,104 @@ fun LetterRecognitionPage(
             }
 
             // -------------------------------
-            // RIGHT SIDE → DETAILS
+            // RIGHT SIDE → DETAILS, on a big candy card standing on the table
             // -------------------------------
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.BottomCenter
             ) {
+                val selIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
+                val cardColor = if (selIndex >= 0) blockColors[selIndex % blockColors.size] else Color(0xFF3674B5)
+                val cardH = screenH * 0.74f
+                // Sizes follow the card, not the phone's font-size setting, so the card never overflows
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                Box(
+                    modifier = Modifier
+                        .padding(bottom = screenH * 0.1f)
+                        .fillMaxWidth(0.9f)
+                        .height(cardH)
+                        .contactShadow()
+                        .drawBehind { drawRoundRect(lerp(cardColor, Color.Black, 0.28f), Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(Brush.verticalGradient(listOf(lerp(cardColor, Color.White, 0.3f), cardColor))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (selectedItem != null) {
+                        val letter = selectedItem.first
+                        val word = selectedItem.second
+                        val sound = selectedItem.third
+                        // Every part gets a fixed share of the card's height, so nothing can overflow
+                        val inner = cardH - 24.dp
+                        val letterH = inner * 0.40f
+                        val saysH = inner * 0.13f
+                        val picH = inner * 0.30f
+                        val wordH = inner * 0.14f
 
-                if (selectedItem != null) {
-
-                    val letter = selectedItem.first
-                    val word = selectedItem.second
-                    val sound = selectedItem.third
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(Dimens16)
-                    ) {
-
-                        Text(
-                            text = letter,
-                            style = MaterialTheme.typography.displayLarge.scaled().copy(fontSize = LetterRecognitionLetterSize * 1.2f),
-                            fontWeight = FontWeight.Bold,
-                            color = letterColor,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = letterScale
-                                scaleY = letterScale
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.fillMaxSize().padding(vertical = 12.dp)
+                        ) {
+                            Box(Modifier.height(letterH), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = letter,
+                                    style = MaterialTheme.typography.titleLarge.baloo(),
+                                    fontSize = (letterH.value * 0.72f / fontScale).sp,
+                                    lineHeight = (letterH.value * 0.8f / fontScale).sp,
+                                    color = letterColor,
+                                    modifier = Modifier.graphicsLayer { scaleX = letterScale; scaleY = letterScale }
+                                )
                             }
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "says",
-                                style = MaterialTheme.typography.displayMedium.scaled(),
-                                fontWeight = FontWeight.Medium,
-                                color = saysColor,
-                                modifier = Modifier.graphicsLayer {
-                                    scaleX = saysScale
-                                    scaleY = saysScale
+                            Row(Modifier.height(saysH), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "says",
+                                    style = MaterialTheme.typography.titleLarge.baloo(),
+                                    fontSize = (saysH.value * 0.62f / fontScale).sp,
+                                    lineHeight = (saysH.value * 0.8f / fontScale).sp,
+                                    color = saysColor,
+                                    modifier = Modifier.graphicsLayer { scaleX = saysScale; scaleY = saysScale }
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = sound.lowercase(),
+                                    style = MaterialTheme.typography.titleLarge.baloo(),
+                                    fontSize = (saysH.value * 0.62f / fontScale).sp,
+                                    lineHeight = (saysH.value * 0.8f / fontScale).sp,
+                                    color = soundColor,
+                                    modifier = Modifier.graphicsLayer { scaleX = soundScale; scaleY = soundScale }
+                                )
+                            }
+                            Box(Modifier.height(picH), contentAlignment = Alignment.Center) {
+                                getImageResFromWord(word)?.let {
+                                    Box(
+                                        Modifier.size(picH * 0.96f).clip(RoundedCornerShape(16.dp)).background(Color.White),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Image(painter = painterResource(id = it), contentDescription = word, modifier = Modifier.size(picH * 0.8f))
+                                    }
                                 }
-                            )
-                            Text(
-                                text = " ${sound.lowercase()}",
-                                style = MaterialTheme.typography.displayMedium.scaled(),
-                                fontWeight = FontWeight.Medium,
-                                color = soundColor,
-                                modifier = Modifier.graphicsLayer {
-                                    scaleX = soundScale
-                                    scaleY = soundScale
-                                }
-                            )
+                            }
+                            Box(Modifier.height(wordH), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = word.replaceFirstChar { c -> c.uppercase() },
+                                    style = MaterialTheme.typography.titleLarge.baloo(),
+                                    fontSize = (wordH.value * 0.66f / fontScale).sp,
+                                    lineHeight = (wordH.value * 0.8f / fontScale).sp,
+                                    color = Color.White
+                                )
+                            }
                         }
-                        Spacer(modifier = Modifier.height(Dimens20))
-                        getImageResFromWord(word)?.let {
-                            Image(
-                                painter = painterResource(id = it),
-                                contentDescription = word,
-                                modifier = Modifier
-                                    .fillMaxHeight(0.5f)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(Dimens20))
+                    } else {
                         Text(
-                            text = word,
-                            style = MaterialTheme.typography.displaySmall.scaled(),
-                            fontWeight = FontWeight.Medium,
-                            color = Color.Black.copy(alpha = 0.8f)
+                            text = stringResource(R.string.tap_a_letter),
+                            style = MaterialTheme.typography.titleLarge.baloo(),
+                            fontSize = (cardH.value * 0.11f / fontScale).sp,
+                            color = Color.White,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(16.dp)
                         )
                     }
-
-                } else {
-
-                    Text(
-                        text = stringResource(R.string.tap_a_letter),
-                        style = MaterialTheme.typography.headlineLarge.scaled(),
-                        fontWeight = FontWeight.Medium,
-                        color = Color.DarkGray
-                    )
                 }
             }
         }

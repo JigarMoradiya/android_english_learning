@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 
@@ -79,7 +80,8 @@ fun PlayTableBackdrop(
     modifier: Modifier = Modifier,
     top: Color = Color(0xFFFFF4E0),
     bottom: Color = Color(0xFFFFE2BC),
-    tableTop: Float = 0.70f
+    tableTop: Float = 0.70f,
+    garland: Boolean = true
 ) {
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
@@ -105,7 +107,7 @@ fun PlayTableBackdrop(
         val sag = h * 0.06f
         // starts to the right of the back button, so the top-left corner stays clean
         val gx0 = w * 0.32f
-        for (sw in 0 until 2) {
+        for (sw in 0 until (if (garland) 2 else 0)) {
             val x0 = gx0 + (w - gx0) * sw / 2f
             val x1 = gx0 + (w - gx0) * (sw + 1) / 2f
             val cx = (x0 + x1) / 2f
@@ -151,7 +153,11 @@ fun PlayTableBackdrop(
     }
 }
 
-/** A soft dark oval under a card, so it looks like it stands on the table. Put it before the card's own drawing. */
+/** A soft blurred shadow hugging the bottom of a card, so it looks like it stands on the table. Put it before the card's own drawing. */
 fun Modifier.contactShadow(): Modifier = this.drawBehind {
-    drawOval(Color(0x40000000), Offset(size.width * 0.03f, size.height - 2.dp.toPx()), Size(size.width * 0.94f, 22.dp.toPx()))
+    val r = size.width * 0.5f
+    val center = Offset(size.width / 2f, size.height + 6.dp.toPx())
+    scale(scaleX = 1f, scaleY = 9.dp.toPx() / r, pivot = center) {
+        drawCircle(Brush.radialGradient(listOf(Color(0x4D000000), Color(0x1A000000), Color.Transparent), center, r), r, center)
+    }
 }
