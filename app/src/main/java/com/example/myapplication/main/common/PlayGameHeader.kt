@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -162,18 +163,19 @@ fun PlayChoiceButton(
     state: PlayChoiceState,
     enabled: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    wood: Boolean = false // the train Speed Round: each button is a block of wood
 ) {
     val reveal = state != PlayChoiceState.Normal
     val face = when (state) {
         PlayChoiceState.Correct -> PlayPalette.Green
         PlayChoiceState.Wrong -> PlayPalette.Coral
-        PlayChoiceState.Normal -> Color(0xFFFFF6E6)
+        PlayChoiceState.Normal -> if (wood) Color(0xFFE9B979) else Color(0xFFFFF6E6)
     }
     val lip = when (state) {
         PlayChoiceState.Correct -> Color(0xFF22A04D)
         PlayChoiceState.Wrong -> Color(0xFFD44A3F)
-        PlayChoiceState.Normal -> Color(0xFFE0B04A)
+        PlayChoiceState.Normal -> if (wood) Color(0xFF9A5F2B) else Color(0xFFE0B04A)
     }
     val scale by animateFloatAsState(
         targetValue = if (state == PlayChoiceState.Correct) 1.12f else 1f,
@@ -189,7 +191,21 @@ fun PlayChoiceButton(
                 drawRoundRect(lip, Offset(0f, PlayButtonLip.toPx()), size, CornerRadius(16.dp.toPx()))
             }
             .clip(RoundedCornerShape(16.dp))
-            .background(face)
+            .background(
+                if (wood && state == PlayChoiceState.Normal) Brush.verticalGradient(listOf(Color(0xFFF2CB92), Color(0xFFDDA566)))
+                else Brush.verticalGradient(listOf(face, face))
+            )
+            .then(
+                if (wood && state == PlayChoiceState.Normal) Modifier.drawBehind {
+                    // lit top edge and wood grain
+                    drawRoundRect(Color(0x66FFFFFF), Offset(8.dp.toPx(), 4.dp.toPx()), androidx.compose.ui.geometry.Size(size.width - 16.dp.toPx(), 3.dp.toPx()), CornerRadius(2.dp.toPx()))
+                    for (k in 0 until 6) {
+                        val gy = size.height * (0.28f + 0.6f * ((k * 37) % 6) / 6f)
+                        val gx = size.width * ((k * 53) % 70) / 100f
+                        drawLine(Color(0x22703A12), Offset(gx, gy), Offset(gx + size.width * 0.25f, gy), 2.dp.toPx(), androidx.compose.ui.graphics.StrokeCap.Round)
+                    }
+                } else Modifier
+            )
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -198,7 +214,7 @@ fun PlayChoiceButton(
             style = MaterialTheme.typography.titleLarge.baloo(),
             fontSize = fontPx.sp.scaled(),
             maxLines = 1,
-            color = if (reveal) Color.White else Color(0xFF4A2E12)
+            color = if (reveal) Color.White else if (wood) Color(0xFF4A2812) else Color(0xFF4A2E12)
         )
     }
 }

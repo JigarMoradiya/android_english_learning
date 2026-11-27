@@ -180,16 +180,6 @@ fun PlayGameFrame(
             val rowW = if (split) w * 0.5f else w * 0.82f
             val tileW = minOf(rowW * 0.96f / (n + 0.2f * (n - 1)), w * 0.22f)
             val tileH = h * 0.15f
-            // Train Speed Round: the answers stand on a wooden tray, like the cards on the table elsewhere
-            if (theme == PlayTheme.TRAIN && !split) {
-                PlayWoodTray(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = (h * 0.07f - 14.dp).coerceAtLeast(0.dp))
-                        .width(rowW + 56.dp)
-                        .height(tileH + 28.dp)
-                )
-            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(tileW * 0.2f, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,

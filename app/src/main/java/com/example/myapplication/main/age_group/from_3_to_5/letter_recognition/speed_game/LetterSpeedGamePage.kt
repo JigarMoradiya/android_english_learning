@@ -68,6 +68,7 @@ fun LetterSpeedGamePage(
                         else -> PlayChoiceState.Normal
                     },
                     enabled = !answered,
+                    wood = true,
                     onClick = { viewModel.onTapLetter(letter) }
                 )
             }
