@@ -357,10 +357,6 @@ private fun PiratesBackdrop(time: Float) {
         // Mirrors the picture card on the left: same distance from the edge, same bottom line
         val ix = w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
         val iy = h * 0.97f - h * 0.06f
-        drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.17f, iy), Size(h * 0.34f, h * 0.06f))
-        // Two palms leaning towards each other so their trunks cross
-        drawPalm(ix - h * 0.05f, iy + h * 0.02f, ix + h * 0.06f, iy - h * 0.13f, h, bow = h * 0.025f)
-        drawPalm(ix + h * 0.05f, iy + h * 0.02f, ix - h * 0.06f, iy - h * 0.16f, h, bow = -h * 0.025f)
         // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
         for (r in 0 until 4) {
             val y0 = h * (0.2f + 0.2f * r)
@@ -384,12 +380,43 @@ private fun PiratesBackdrop(time: Float) {
                 k++
             }
         }
+        // The island is drawn over the waves so they roll behind it
+        drawIsland(ix, iy, h)
+        drawPalm(ix - h * 0.05f, iy + h * 0.025f, ix + h * 0.06f, iy - h * 0.12f, h, bow = h * 0.025f)
+        drawPalm(ix + h * 0.05f, iy + h * 0.025f, ix - h * 0.06f, iy - h * 0.15f, h, bow = -h * 0.025f)
         // Light dots
         for (k in 0 until 18) {
             val sx = hash(k * 5 + 1) * w
             val sy = h * 0.1f + hash(k * 7 + 3) * h * 0.8f
             drawCircle(Color.White.copy(alpha = 0.10f + 0.10f * sin(time * 1.2f + k)), h * 0.008f, Offset(sx, sy))
         }
+    }
+}
+
+/** A little sandy island: foam and shallow water around it, a lit sand mound, a grassy patch, pebbles and speckles. */
+private fun DrawScope.drawIsland(ix: Float, iy: Float, h: Float) {
+    // Shallow water and foam ring
+    drawOval(Color(0x667FE8EE), Offset(ix - h * 0.21f, iy - h * 0.018f), Size(h * 0.42f, h * 0.10f))
+    drawOval(Color(0xAAFFFFFF), Offset(ix - h * 0.185f, iy - h * 0.008f), Size(h * 0.37f, h * 0.078f))
+    // Wet sand rim, then the dry mound on top
+    drawOval(Color(0xFFD2A867), Offset(ix - h * 0.17f, iy + h * 0.004f), Size(h * 0.34f, h * 0.064f))
+    drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.17f, iy), Size(h * 0.34f, h * 0.058f))
+    drawOval(Brush.verticalGradient(listOf(Color(0xFFF7E3B2), Color(0xFFEBCB8E)), iy - h * 0.02f, iy + h * 0.04f), Offset(ix - h * 0.13f, iy - h * 0.014f), Size(h * 0.26f, h * 0.05f))
+    // Grassy patch where the palms grow
+    drawOval(Color(0xFF4FAE5A), Offset(ix - h * 0.095f, iy + h * 0.008f), Size(h * 0.19f, h * 0.03f))
+    drawOval(Color(0xFF6CCB6E), Offset(ix - h * 0.085f, iy + h * 0.006f), Size(h * 0.17f, h * 0.02f))
+    for (k in 0 until 9) {
+        val gx = ix - h * 0.085f + k * h * 0.021f
+        val gy = iy + h * 0.02f
+        drawLine(Color(0xFF3E9A4C), Offset(gx, gy), Offset(gx - h * 0.006f, gy - h * 0.016f), h * 0.004f, StrokeCap.Round)
+        drawLine(Color(0xFF3E9A4C), Offset(gx, gy), Offset(gx + h * 0.007f, gy - h * 0.013f), h * 0.004f, StrokeCap.Round)
+    }
+    // Pebbles and sand speckles
+    drawOval(Color(0xFFA8A296), Offset(ix + h * 0.10f, iy + h * 0.022f), Size(h * 0.03f, h * 0.02f))
+    drawOval(Color(0xFFC9C3B4), Offset(ix + h * 0.106f, iy + h * 0.022f), Size(h * 0.016f, h * 0.008f))
+    drawOval(Color(0xFFA8A296), Offset(ix - h * 0.135f, iy + h * 0.026f), Size(h * 0.022f, h * 0.014f))
+    for (k in 0 until 10) {
+        drawCircle(Color(0x33A9783A), h * 0.002f, Offset(ix - h * 0.15f + hash(k * 3 + 1) * h * 0.30f, iy + h * 0.012f + hash(k * 5 + 2) * h * 0.04f))
     }
 }
 
