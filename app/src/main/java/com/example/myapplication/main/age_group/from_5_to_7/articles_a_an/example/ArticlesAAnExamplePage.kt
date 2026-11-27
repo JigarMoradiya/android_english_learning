@@ -29,7 +29,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import java.util.Locale
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.LessonNotebookBackdrop
 
 
 @Composable
@@ -43,7 +43,8 @@ fun ArticlesAAnExamplePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.indigoPurple, shape = KidsFloatingShape.curveLines)
+        // A page of a school notebook
+        LessonNotebookBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

@@ -55,7 +55,9 @@ import com.example.myapplication.utils.extensions.scaled
 import java.util.Locale
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.LessonNotebookBackdrop
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.stickyNote
 
 
 @Composable
@@ -67,7 +69,8 @@ fun ArticlesAAnPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.purpleBlue, shape = KidsFloatingShape.stars)
+        // A page of a school notebook
+        LessonNotebookBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             BackButtonWithText(
                 title = stringResource(R.string.articles_a_an),
@@ -106,7 +109,9 @@ fun ArticlesAAnPage(
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .padding(bottom = 6.dp)
+                                        // A flash card: pink for "a", orange for "an"
+                                        .flashCard(if (item.article.lowercase() == "an") Color(0xFFFF8A3D) else Color(0xFFFF6F91), 14.dp)
                                         .clickable {
                                             viewModel.speakAndTrack("${item.article}, ${item.word}", item.word)
                                         }
@@ -155,7 +160,9 @@ fun ArticlesAAnPage(
 
                     Column(
                         modifier = Modifier
-                            .background(Color(0xFFDBD3F3), RoundedCornerShape(Dimens12))
+                            .padding(top = 6.dp)
+                            // The guide is a sticky note taped on the page
+                            .stickyNote(Color(0xFFFFF3A8), tilt = -0.7f)
                             .padding(Dimens16)
                     ) {
 
@@ -263,7 +270,7 @@ fun ArticlesAAnPage(
                     KidsActionButton(
                         text = stringResource(R.string.see_more_examples),
                         icon = Icons.AutoMirrored.Filled.List,
-                        type = ButtonType.PURPLE,
+                        type = ButtonType.GREEN,
                         onClick = {
                             navController.navigate(RouteNavigation.ArticlesAAnExample.route)
                         }
