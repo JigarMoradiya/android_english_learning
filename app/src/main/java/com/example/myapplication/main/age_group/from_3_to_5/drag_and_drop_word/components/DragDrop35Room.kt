@@ -1,6 +1,10 @@
 package com.example.myapplication.main.age_group.from_3_to_5.drag_and_drop_word.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -41,7 +45,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -62,6 +68,7 @@ import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.utils.AudioPlayerManager
+import kotlinx.coroutines.delay
 
 // Drag & Drop Word (3-5) on a rose wall and a wooden table: the picture card stands on the table at the
 // left, the word is built in carved grooves in the table, and chunky candy letter tiles wait below.
@@ -162,6 +169,31 @@ private fun CandyLetter(letter: String, size: Dp, colorIndex: Int, state: BlockS
     }
 }
 
+/** A bouncing coral arrow above a tile, pointing down toward the tile pool. */
+@Composable
+private fun DownArrowHint(size: Dp, modifier: Modifier = Modifier) {
+    val bounce by rememberInfiniteTransition(label = "hint").animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "bounce"
+    )
+    val a = size * 0.42f
+    Canvas(
+        modifier
+            .offset(y = -(a * 1.05f) + a * 0.25f * bounce)
+            .size(a, a * 1.1f)
+    ) {
+        val w = this.size.width
+        val h = this.size.height
+        val arrow = Path().apply {
+            moveTo(w * 0.32f, 0f); lineTo(w * 0.68f, 0f); lineTo(w * 0.68f, h * 0.48f)
+            lineTo(w, h * 0.48f); lineTo(w * 0.5f, h); lineTo(0f, h * 0.48f); lineTo(w * 0.32f, h * 0.48f); close()
+        }
+        drawPath(arrow, Color.White, style = Stroke(w * 0.2f, join = StrokeJoin.Round))
+        drawPath(arrow, Color(0xFFFF5A4D))
+        drawPath(arrow, Color(0xFFFF5A4D), style = Stroke(w * 0.06f, join = StrokeJoin.Round))
+    }
+}
+
 /** A groove carved into the table: dark inside with a soft top shadow, a dashed cream outline while empty. */
 @Composable
 private fun TableGroove(size: Dp, empty: Boolean) {
@@ -202,6 +234,18 @@ private fun SlotCubby(viewModel: DragDropWordViewModel35, index: Int, item: Lett
         }
         shake.snapTo(0f)
     }
+
+    // Hint: the whole word is in but wrong and the child has done nothing for a few seconds. Every wrong
+    // letter gets a bouncing arrow that points down to the tiles, meaning "move me back down".
+    var hintOn by remember { mutableStateOf(false) }
+    LaunchedEffect(showError) {
+        hintOn = false
+        if (showError) {
+            delay(3000)
+            hintOn = true
+        }
+    }
+    val isWrongLetter = item != null && item.letter != viewModel.targetWord.getOrNull(index)?.toString()
 
     val state = when {
         item == null -> CubbyState.Empty
@@ -266,6 +310,9 @@ private fun SlotCubby(viewModel: DragDropWordViewModel35, index: Int, item: Lett
                     item.letter, cubby * 0.9f, item.letter.firstOrNull()?.code ?: index,
                     if (state == CubbyState.Wrong) BlockState.Wrong else if (state == CubbyState.Right) BlockState.Right else BlockState.Normal
                 )
+            }
+            if (hintOn && isWrongLetter && showError && !isDragging) {
+                DownArrowHint(cubby, Modifier.align(Alignment.TopCenter))
             }
         }
     }
