@@ -198,11 +198,18 @@ fun ActivityCompletePopup(
         }
     }
 
-    // Finishing an activity earns a sticker for the sticker book (shown in the header).
+    // Every 3rd great scored round (3 stars) earns a sticker for the sticker book (shown in the header);
+    // ordinary rounds and learning screens do not count, so stickers stay special. Until then the popup
+    // shows how many great rounds are done.
     val context = LocalContext.current
     var newSticker by remember { mutableStateOf<StickerBook.Sticker?>(null) }
+    var greatRounds by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) {
-        if (!isPreview && stars >= 1) newSticker = StickerBook.awardNext(context)
+        if (!isPreview && stars >= 3 && total > 0) {
+            val reward = StickerBook.recordGreatRound(context)
+            newSticker = reward.sticker
+            greatRounds = if (reward.sticker == null) reward.progress else null
+        }
     }
 
     // Mascot pops in after the card: jumps for joy on a good result, sways otherwise.
@@ -365,6 +372,17 @@ fun ActivityCompletePopup(
                         style = MaterialTheme.typography.bodyMedium.scaled(),
                         fontWeight = FontWeight.Medium,
                         color = PlayPalette.Ink.copy(alpha = 0.6f),
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                // Progress towards the next sticker
+                greatRounds?.let { n ->
+                    Text(
+                        text = "⭐ $n of ${StickerBook.GREAT_ROUNDS_PER_STICKER} great rounds for a new sticker",
+                        style = MaterialTheme.typography.bodyMedium.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = accent,
                         textAlign = TextAlign.Center
                     )
                 }

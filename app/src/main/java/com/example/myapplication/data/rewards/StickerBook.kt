@@ -38,6 +38,25 @@ object StickerBook {
 
     private const val PREFS = "sticker_book"
     private const val KEY_OWNED = "owned"
+    private const val KEY_GREAT = "great_rounds"
+
+    /** Great rounds (3 stars) needed for one sticker. */
+    const val GREAT_ROUNDS_PER_STICKER = 3
+
+    /** [sticker] is set when this round completed the set of great rounds; otherwise [progress] great rounds count so far. */
+    data class RoundReward(val sticker: Sticker?, val progress: Int)
+
+    /** Counts one great round; every [GREAT_ROUNDS_PER_STICKER]th one earns a sticker (null once the book is full). */
+    fun recordGreatRound(context: Context): RoundReward {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val count = prefs.getInt(KEY_GREAT, 0) + 1
+        if (count >= GREAT_ROUNDS_PER_STICKER) {
+            prefs.edit { putInt(KEY_GREAT, 0) }
+            return RoundReward(awardNext(context), 0)
+        }
+        prefs.edit { putInt(KEY_GREAT, count) }
+        return RoundReward(null, count)
+    }
 
     fun owned(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
