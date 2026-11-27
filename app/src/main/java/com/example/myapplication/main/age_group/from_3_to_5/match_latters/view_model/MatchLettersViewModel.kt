@@ -132,6 +132,7 @@ class MatchLettersViewModel @Inject constructor(
         } else {
             wrongAttemptsInBatch.add(u)
             AudioPlayerManager.playSoundWrongAnswer()
+            uiState = uiState.copy(wrongCount = uiState.wrongCount + 1)
         }
 
         didSpeakThisTurn = false

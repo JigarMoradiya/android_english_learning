@@ -9,6 +9,8 @@ data class MatchLettersUiState(
     val selectedLower: Char? = null,
     val matchedPairs: Set<Char> = emptySet(),
     val round: Int = 1,
+    // Counts wrong pairs, so the screen can react to each one
+    val wrongCount: Int = 0,
 
     val showPopup: Boolean = false,
     val feedbackTextRes: Int = R.string.feedbackPhrases_1,

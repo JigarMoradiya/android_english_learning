@@ -25,6 +25,11 @@ object AudioPlayerManager {
         soundMap["game_complete"] = load(context, "number_puzzle_complete.wav")
         soundMap["clap"] = load(context, "clap.wav")
         soundMap["train_out"] = load(context, "train_out.wav")
+        // Theme sounds for the playable screens (real CC0 recordings, see assets/*.LICENSE.txt). A
+        // clip that is missing is simply skipped, so a screen never breaks over a sound.
+        themeSounds.forEach { name ->
+            soundMap[name] = try { load(context, "$name.wav") } catch (e: IOException) { 0 }
+        }
     }
 
     private fun load(context: Context, fileName: String): Int {
@@ -72,6 +77,16 @@ object AudioPlayerManager {
     fun stopSoundTrain() {
         if (trainStreamId != 0) soundPool?.stop(trainStreamId)
         trainStreamId = 0
+    }
+
+    /** Names of the theme sound files (without .wav) that are preloaded at start-up. */
+    private val themeSounds = listOf(
+        "farm_cluck", "farm_peep", "farm_match"
+    )
+
+    /** Plays one of [themeSounds]; ignored when the clip is not bundled. */
+    fun playThemeSound(name: String, volume: Float = 1f) {
+        play(name, volume)
     }
 
     private fun play(key: String, volume: Float = 1f) {
