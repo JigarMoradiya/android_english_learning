@@ -27,6 +27,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.example.myapplication.main.common.PlayGardenBackdrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,10 +72,11 @@ fun FillBlankSetupScreen(navController: NavController) {
     var selectedMode     by rememberSaveable { mutableStateOf(LetterMode.UPPERCASE) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.purpleBlue, shape = KidsFloatingShape.stars)
+        // The same sunny garden as the game
+        PlayGardenBackdrop()
 
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Header — BackButtonWithText manages its own horizontal padding
@@ -92,7 +98,7 @@ fun FillBlankSetupScreen(navController: NavController) {
                     .padding(horizontal = Dimens20),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                SectionLabel(stringResource(R.string.fill_blank_where_blank))
+                GardenSectionLabel(stringResource(R.string.fill_blank_where_blank))
                 Spacer(Modifier.height(Dimens8))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -110,7 +116,7 @@ fun FillBlankSetupScreen(navController: NavController) {
 
                 Spacer(Modifier.height(Dimens16))
 
-                SectionLabel(stringResource(R.string.fill_blank_letter_style))
+                GardenSectionLabel(stringResource(R.string.fill_blank_letter_style))
                 Spacer(Modifier.height(Dimens8))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -132,7 +138,7 @@ fun FillBlankSetupScreen(navController: NavController) {
             KidsActionButton(
                 text = stringResource(R.string.lets_go),
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                type = ButtonType.BLUE,
+                type = ButtonType.GREEN,
                 isSmall = true,
                 isIconStart = false,
                 onClick = {
@@ -183,13 +189,11 @@ private fun PositionCard(
         animationSpec = spring(), label = "posBg"
     )
 
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens12),
-        color = bgColor,
-        shadowElevation = if (isSelected) Dimens8 else Dimens4,
-        tonalElevation = 0.dp
+    Box(
+        modifier = modifier
+            .padding(bottom = 6.dp)
+            .gardenCard(bgColor, Dimens12, 6.dp)
+            .clickable(onClick = onClick)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -288,13 +292,11 @@ fun CaseCard(
     val sublabel  = if (mode == LetterMode.UPPERCASE) stringResource(R.string.fill_blank_uppercase)
                    else stringResource(R.string.fill_blank_lowercase)
 
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens12),
-        color = bgColor,
-        shadowElevation = if (isSelected) Dimens8 else Dimens4,
-        tonalElevation = 0.dp
+    Box(
+        modifier = modifier
+            .padding(bottom = 6.dp)
+            .gardenCard(bgColor, Dimens12, 6.dp)
+            .clickable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
