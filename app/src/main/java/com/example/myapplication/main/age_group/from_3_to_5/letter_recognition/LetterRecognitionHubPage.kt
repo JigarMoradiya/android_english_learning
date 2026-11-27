@@ -1,13 +1,19 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,116 +23,111 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.speed_game.SpeedGameInstructionsPopup
 import com.example.myapplication.main.base.nav.RouteNavigation
-import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.ui.theme.AppDimens.Dimens24
-import com.example.myapplication.ui.theme.AppDimens.Dimens8
+import com.example.myapplication.main.common.PlayBackdrop
+import com.example.myapplication.main.common.PlayExitButton
+import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
-import com.example.myapplication.utils.extensions.scaled
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 
-// Entry point for Letter Recognition — a small fork instead of going straight
-// into the grid, so the Tricky Twins mirror-letters activity has a home
-// without needing its own separate main-menu tile.
+// Letter Recognition hub: three big picture cards on a sunny sky. Each card pops in, squashes when
+// pressed and plays its own sound (a pop for Explore, a wooden clack for Tricky Twins, the steam
+// whistle for the Speed Round train). Same as iOS LetterRecognitionHubView.swift.
 @Composable
 fun LetterRecognitionHubPage(navController: NavController) {
-    // Shown here, before navigating in, rather than as an overlay on top of
-    // an already-loaded Speed Round screen — same shape as Tricky Twins'
-    // Picker -> Intro -> Practice flow, where "Start" is what actually
-    // pushes you into the game.
+    // Shown here, before navigating in, rather than as an overlay on top of an already-loaded
+    // Speed Round screen: "Start" is what actually pushes you into the game.
     var showSpeedRoundInstructions by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.diamonds)
+        PlayBackdrop(Modifier.fillMaxSize())
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-        ) {
-            BackButtonWithText(
-                title = stringResource(R.string.letter_recognition),
-                onBackClick = { navController.popBackStack() }
-            )
+        // Content stays inside the safe area; only the backdrop fills the whole screen
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val cardH = (maxHeight * 0.66f).coerceAtMost(300.dp)
 
-            Spacer(modifier = Modifier.weight(1f))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PlayExitButton(onClick = { navController.popBackStack() })
+            }
+            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
+                PlayPromptPill(text = stringResource(R.string.letter_recognition), onClick = null)
+            }
 
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens24)
+                    .align(Alignment.Center)
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .padding(top = 28.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 HubCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), height = cardH, index = 0,
                     title = stringResource(R.string.explore_letters),
                     description = stringResource(R.string.explore_letters_desc),
-                    icon = Icons.Rounded.TouchApp,
-                    color = Color(0xFF3674B5)
+                    color = Color(0xFF3674B5),
+                    art = { ExploreArt() }
                 ) {
-                    AudioPlayerManager.playSoundMenuClick()
+                    AudioPlayerManager.playThemeSound("party_pop")
                     navController.navigate(RouteNavigation.LetterRecognitionExplore.route)
                 }
-
-                Spacer(modifier = Modifier.width(Dimens16))
-
                 HubCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), height = cardH, index = 1,
                     title = stringResource(R.string.menu_tricky_twins),
                     description = stringResource(R.string.menu_tricky_twins_desc),
-                    icon = Icons.Rounded.SwapHoriz,
-                    color = Color(0xFF8E24AA)
+                    color = Color(0xFF8E24AA),
+                    art = { TwinsArt() }
                 ) {
-                    AudioPlayerManager.playSoundMenuClick()
+                    AudioPlayerManager.playThemeSound("room_clack")
                     navController.navigate(RouteNavigation.MirrorLettersPicker.route)
                 }
-
-                Spacer(modifier = Modifier.width(Dimens16))
-
                 HubCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), height = cardH, index = 2,
                     title = stringResource(R.string.menu_speed_round),
                     description = stringResource(R.string.menu_speed_round_desc),
-                    icon = Icons.Rounded.Bolt,
-                    color = Color(0xFFE67639)
+                    color = Color(0xFFE67639),
+                    art = { SpeedArt() }
                 ) {
-                    AudioPlayerManager.playSoundMenuClick()
+                    AudioPlayerManager.playSoundTrainOut() // the game stops it when the first question starts
                     showSpeedRoundInstructions = true
                 }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
         }
 
         if (showSpeedRoundInstructions) {
@@ -140,61 +141,121 @@ fun LetterRecognitionHubPage(navController: NavController) {
 
 @Composable
 private fun HubCard(
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
+    height: Dp,
+    index: Int,
     title: String,
     description: String,
-    icon: ImageVector,
     color: Color,
+    art: @Composable () -> Unit,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(targetValue = if (pressed) 0.95f else 1f, label = "hubCardScale")
+    val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "hubCardPress")
+    // Pops in one after the other
+    val pop = remember { Animatable(0.6f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        delay(120L * index)
+        scope.launch { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow)) }
+    }
+    val lip = lerp(color, Color.Black, 0.28f)
+    val top = lerp(color, Color.White, 0.3f)
 
-    Column(
+    Box(
         modifier = modifier
-            .scale(scale)
-            .shadow(elevation = 10.dp, shape = RoundedCornerShape(20.dp), ambientColor = color.copy(alpha = 0.35f))
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color.White)
+            .height(height)
+            .scale(pop.value * press)
+            .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.verticalGradient(listOf(top, color)))
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(vertical = Dimens24, horizontal = Dimens8),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Big friendly colored badge behind the icon, rather than a bare icon
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = color,
-                modifier = Modifier.size(32.dp)
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { art() }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge.baloo(),
+                fontSize = 24.sp,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 14.sp,
+                color = Color.White.copy(alpha = 0.92f),
+                textAlign = TextAlign.Center,
+                maxLines = 2
             )
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(Dimens16))
+// ---- Card pictures, drawn in code ----
 
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color.Black.copy(alpha = 0.85f),
-            textAlign = TextAlign.Center
-        )
+@Composable
+private fun LetterTile(letter: String, tint: Color, size: Dp, rotation: Float, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .rotate(rotation)
+            .size(size)
+            .drawBehind { drawRoundRect(lerp(tint, Color.Black, 0.25f), Offset(0f, 5.dp.toPx()), this.size, CornerRadius(14.dp.toPx())) }
+            .clip(RoundedCornerShape(14.dp))
+            .background(tint),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(letter, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = (size.value * 0.68f).sp, color = Color.White)
+    }
+}
 
-        Spacer(modifier = Modifier.height(4.dp))
+/** Explore Letters: three alphabet blocks fanned out. */
+@Composable
+private fun ExploreArt() {
+    Row(horizontalArrangement = Arrangement.spacedBy((-8).dp), verticalAlignment = Alignment.CenterVertically) {
+        LetterTile("A", Color(0xFFFFC233), 62.dp, -12f)
+        LetterTile("B", Color(0xFFFF6F91), 70.dp, 0f, Modifier.padding(bottom = 10.dp))
+        LetterTile("C", Color(0xFF3CCF6E), 62.dp, 12f)
+    }
+}
 
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall.scaled(),
-            fontWeight = FontWeight.Medium,
-            color = Color.Black.copy(alpha = 0.5f),
-            textAlign = TextAlign.Center
-        )
+/** Tricky Twins: b and d facing each other with a mirror between them. */
+@Composable
+private fun TwinsArt() {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        LetterTile("b", Color(0xFFFFC233), 62.dp, 0f)
+        Box(Modifier.width(5.dp).height(78.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.85f)))
+        LetterTile("d", Color(0xFF3CCF6E), 62.dp, 0f)
+    }
+}
+
+/** Speed Round: a stopwatch with speed lines. */
+@Composable
+private fun SpeedArt() {
+    Canvas(Modifier.size(width = 120.dp, height = 90.dp)) {
+        val c = Offset(size.width * 0.58f, size.height * 0.56f)
+        val r = size.height * 0.36f
+        // speed lines
+        for ((i, y) in listOf(-0.18f, 0.0f, 0.18f).withIndex()) {
+            drawLine(Color.White.copy(alpha = 0.85f), Offset(size.width * (0.02f + i * 0.04f), c.y + size.height * y), Offset(size.width * 0.2f, c.y + size.height * y), 5.dp.toPx(), StrokeCap.Round)
+        }
+        // knob + face
+        drawRoundRect(Color(0xFFFFF6E6), Offset(c.x - r * 0.2f, c.y - r - r * 0.3f), androidx.compose.ui.geometry.Size(r * 0.4f, r * 0.3f), CornerRadius(4.dp.toPx()))
+        drawCircle(Color(0xFFE0B04A), r + 4.dp.toPx(), c + Offset(0f, 4.dp.toPx()))
+        drawCircle(Color(0xFFFFF6E6), r, c)
+        drawCircle(Color(0xFFFFB38A), r * 0.86f, c, style = Stroke(3.dp.toPx()))
+        for (k in 0 until 4) {
+            val a = Math.toRadians(90.0 * k)
+            val p1 = Offset(c.x + (r * 0.7f * Math.cos(a)).toFloat(), c.y + (r * 0.7f * Math.sin(a)).toFloat())
+            val p2 = Offset(c.x + (r * 0.58f * Math.cos(a)).toFloat(), c.y + (r * 0.58f * Math.sin(a)).toFloat())
+            drawLine(Color(0xFF4A2E12), p1, p2, 3.dp.toPx(), StrokeCap.Round)
+        }
+        drawLine(Color(0xFFE5484D), c, Offset(c.x + r * 0.45f, c.y - r * 0.45f), 4.dp.toPx(), StrokeCap.Round)
+        drawCircle(Color(0xFF4A2E12), 4.dp.toPx(), c)
     }
 }
