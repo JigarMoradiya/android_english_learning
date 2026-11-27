@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -54,7 +55,8 @@ import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.speed_game.SpeedGameInstructionsPopup
 import com.example.myapplication.main.base.nav.RouteNavigation
-import com.example.myapplication.main.common.PlayBackdrop
+import com.example.myapplication.main.common.PlayShelf
+import com.example.myapplication.main.common.PlayWallBackdrop
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
@@ -72,7 +74,7 @@ fun LetterRecognitionHubPage(navController: NavController) {
     var showSpeedRoundInstructions by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayBackdrop(Modifier.fillMaxSize())
+        PlayWallBackdrop(Modifier.fillMaxSize())
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -84,6 +86,19 @@ fun LetterRecognitionHubPage(navController: NavController) {
                 onBackClick = { navController.popBackStack() },
                 modifier = Modifier.align(Alignment.TopStart)
             )
+
+            // The shelf the cards stand on: same box as the card row, with the plank at its bottom edge
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(vertical = 8.dp)
+                    .padding(top = 40.dp)
+                    .fillMaxWidth()
+                    .height(cardH),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                PlayShelf(Modifier.padding(horizontal = 8.dp).offset(y = 26.dp))
+            }
 
             Row(
                 modifier = Modifier

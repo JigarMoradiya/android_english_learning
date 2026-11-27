@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -49,7 +50,8 @@ import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.PlayBackdrop
+import com.example.myapplication.main.common.PlayShelf
+import com.example.myapplication.main.common.PlayWallBackdrop
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
@@ -63,7 +65,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun MirrorLettersPickerPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayBackdrop(Modifier.fillMaxSize())
+        PlayWallBackdrop(Modifier.fillMaxSize())
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -82,14 +84,17 @@ fun MirrorLettersPickerPage(navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 PlayPromptPill(text = stringResource(R.string.tricky_twins_pick_a_pair), onClick = null)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    MirrorLetterPair.entries.forEachIndexed { i, pair ->
-                        PairCard(pair, cardH, i, Modifier.weight(1f)) {
-                            AudioPlayerManager.playThemeSound("room_clack")
-                            navController.navigate(RouteNavigation.MirrorLettersIntro.createRoute(pair.name))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                    PlayShelf(Modifier.padding(horizontal = 8.dp).offset(y = 10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        MirrorLetterPair.entries.forEachIndexed { i, pair ->
+                            PairCard(pair, cardH, i, Modifier.weight(1f)) {
+                                AudioPlayerManager.playThemeSound("room_clack")
+                                navController.navigate(RouteNavigation.MirrorLettersIntro.createRoute(pair.name))
+                            }
                         }
                     }
                 }
