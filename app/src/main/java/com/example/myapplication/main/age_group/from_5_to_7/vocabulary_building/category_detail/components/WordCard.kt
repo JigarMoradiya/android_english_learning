@@ -125,18 +125,13 @@ fun WordCard(
             if (!isColorCategory) {
                 val res = getImageResFromWord(img)
                 res?.let {
-                    // The picture on a soft disc in the category colour
-                    Box(
-                        Modifier.size(VocabularyImageHeight * 1.2f).clip(CircleShape).background(accent.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(id = res),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.height(VocabularyImageHeight)
-                        )
-                    }
+                    // The picture sits straight on the card
+                    Image(
+                        painter = painterResource(id = res),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(VocabularyImageHeight * 1.15f)
+                    )
                 }
             }
 
