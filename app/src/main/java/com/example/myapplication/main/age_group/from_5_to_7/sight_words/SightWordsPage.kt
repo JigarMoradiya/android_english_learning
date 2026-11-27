@@ -21,6 +21,8 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +42,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.ButtonType
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.common.buttons.KidsIconButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens20
@@ -59,7 +61,8 @@ fun SightWordsPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.musicNotes)
+        // A wall of speech bubbles
+        SightWordsBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             val currentWord = viewModel.currentWord
             Row(Modifier.weight(1f)) {
@@ -78,14 +81,22 @@ fun SightWordsPage(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
-                        Text(
-                            text = currentWord.word,
-                            style = MaterialTheme.typography.displayLarge.copy(
-                                fontSize = SightWordFont
-                            ),
-                            fontWeight = FontWeight.Bold,
-                            color = PrimaryBlue
-                        )
+                        // The word on a big flash card
+                        Box(
+                            Modifier
+                                .padding(bottom = 8.dp)
+                                .flashCard(Color(0xFFFF6F91), 28.dp, 8.dp)
+                                .padding(horizontal = 36.dp, vertical = 10.dp)
+                        ) {
+                            Text(
+                                text = currentWord.word,
+                                style = MaterialTheme.typography.displayLarge.copy(
+                                    fontSize = SightWordFont
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF2E1F5E)
+                            )
+                        }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
                             KidsIconButton(

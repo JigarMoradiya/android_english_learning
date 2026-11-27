@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.example.myapplication.main.common.flashCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,8 +40,9 @@ fun UseCaseCard(
 
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens12))
-            .background(Color.Yellow.copy(alpha = 0.2f))
+            .padding(bottom = 6.dp)
+            // A flash card with an amber lip
+            .flashCard(Color(0xFFFFB02E), 16.dp)
             .padding(Dimens12),
         verticalArrangement = Arrangement.spacedBy(Dimens6)
     ) {

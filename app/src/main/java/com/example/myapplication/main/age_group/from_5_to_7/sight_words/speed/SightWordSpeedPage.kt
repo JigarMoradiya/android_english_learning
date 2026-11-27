@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,8 @@ import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.GameTimerBar
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.age_group.from_5_to_7.sight_words.SightWordsBackdrop
+import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.common.buttons.KidsLabel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens20
@@ -55,7 +57,8 @@ fun SightWordSpeedPage(
     val uiState = viewModel.uiState
 
     Box(Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        // A wall of speech bubbles
+        SightWordsBackdrop()
 
         Column(
             modifier = Modifier
@@ -94,16 +97,24 @@ fun SightWordSpeedPage(
                     text = stringResource(R.string.speed_mode_prompt),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.Gray,
+                    color = Color(0xFF6B4F42),
                     textAlign = TextAlign.Center
                 )
 
-                Text(
-                    text = uiState.currentWord,
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = SightWordFont),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
+                // The word flashes on a big flash card
+                Box(
+                    Modifier
+                        .padding(bottom = 8.dp)
+                        .flashCard(Color(0xFFFF6F91), 32.dp, 8.dp)
+                        .padding(horizontal = 56.dp, vertical = 14.dp)
+                ) {
+                    Text(
+                        text = uiState.currentWord,
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = SightWordFont),
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF2E1F5E)
+                    )
+                }
 
                 GameTimerBar(
                     progress = uiState.progress,
