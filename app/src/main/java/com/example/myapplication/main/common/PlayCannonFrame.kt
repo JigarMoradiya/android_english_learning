@@ -74,8 +74,8 @@ private val PillInk = Color(0xFF4A1B35)
 
 // Layout as fractions of the safe area: barrel centres, the cannon's pivot and its length
 private const val CANNON_X = 0.5f
-private const val CANNON_Y = 0.85f
-private const val CANNON_LEN = 0.17f
+private const val CANNON_Y = 0.83f
+private const val CANNON_LEN = 0.19f
 
 private fun barrelX(i: Int, n: Int) = 0.5f + (i - (n - 1) / 2f) * 0.25f
 private fun barrelY(i: Int, n: Int) = if (n == 3 && i == 1) 0.47f else 0.55f
@@ -248,7 +248,9 @@ fun PlayCannonFrame(
                 val px = size.width * CANNON_X
                 val py = size.height * CANNON_Y
                 val len = size.height * CANNON_LEN
-                drawCannon(px, py, len, aim.value)
+                val sinceFire = ball.value
+                val recoil = if (sinceFire > 0f && sinceFire < 0.4f) sin(sinceFire / 0.4f * PI.toFloat()) * len * 0.12f else 0f
+                drawCannon(px, py, len, aim.value, recoil)
                 val ti = options.indexOf(target)
                 if (ball.value > 0f && ti >= 0) {
                     val rad = (aim.value * PI / 180.0).toFloat()
@@ -259,7 +261,12 @@ fun PlayCannonFrame(
                     val t = ball.value
                     val bx = mx + (tx - mx) * t
                     val by = my + (ty - my) * t - size.height * 0.05f * sin(t * PI.toFloat())
-                    // Smoke at the muzzle
+                    // Muzzle flash, then smoke
+                    if (t < 0.22f) {
+                        val f = 1f - t / 0.22f
+                        drawCircle(Color(0xFFFF9F1C).copy(alpha = f), len * 0.42f * (0.6f + f * 0.6f), Offset(mx, my))
+                        drawCircle(Color(0xFFFFE27A).copy(alpha = f), len * 0.26f * (0.6f + f * 0.6f), Offset(mx, my))
+                    }
                     if (t < 0.6f) {
                         val a = 1f - t / 0.6f
                         drawCircle(Color.White.copy(alpha = 0.7f * a), len * (0.25f + 0.5f * t), Offset(mx, my))
@@ -340,15 +347,15 @@ private fun PiratesBackdrop(time: Float) {
         drawRect(Brush.verticalGradient(listOf(Color(0xFF5EDAE3), Color(0xFF1AA6CC), Color(0xFF0E86B5)), 0f, h))
         // Sun glow
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6C8), Color.Transparent), Offset(w * 0.12f, h * 0.05f), h * 0.5f), h * 0.5f, Offset(w * 0.12f, h * 0.05f))
-        // Palm island, far right
-        val ix = w * 0.9f
-        val iy = h * 0.2f
-        drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.16f, iy), Size(h * 0.32f, h * 0.07f))
-        drawLine(Color(0xFF7A4A1E), Offset(ix, iy + h * 0.02f), Offset(ix + h * 0.02f, iy - h * 0.12f), h * 0.012f, StrokeCap.Round)
+        // Palm island, far right, below the header so it stays clear
+        val ix = w * 0.93f
+        val iy = h * 0.3f
+        drawOval(Color(0xFFE9C98A), Offset(ix - h * 0.14f, iy), Size(h * 0.28f, h * 0.06f))
+        drawLine(Color(0xFF7A4A1E), Offset(ix, iy + h * 0.02f), Offset(ix + h * 0.015f, iy - h * 0.1f), h * 0.011f, StrokeCap.Round)
         for (k in 0 until 5) {
             val a = (-150f + k * 40f) * PI.toFloat() / 180f
-            drawLine(Color(0xFF2FA85A), Offset(ix + h * 0.02f, iy - h * 0.12f),
-                Offset(ix + h * 0.02f + cos(a) * h * 0.09f, iy - h * 0.12f + sin(a) * h * 0.05f + h * 0.03f), h * 0.014f, StrokeCap.Round)
+            drawLine(Color(0xFF2FA85A), Offset(ix + h * 0.015f, iy - h * 0.1f),
+                Offset(ix + h * 0.015f + cos(a) * h * 0.08f, iy - h * 0.1f + sin(a) * h * 0.045f + h * 0.025f), h * 0.013f, StrokeCap.Round)
         }
         // Waves
         for (r in 0 until 7) {
@@ -374,7 +381,7 @@ private fun PiratesBackdrop(time: Float) {
 /** The dock the cannon stands on, drawn well past the bottom edge so no navigation bar gap shows. */
 private fun DrawScope.drawDock() {
     val cx = size.width * CANNON_X
-    val top = size.height * (CANNON_Y + 0.12f)
+    val top = size.height * (CANNON_Y + 0.07f)
     val half = size.height * 0.46f
     val bottom = size.height + 400f
     drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
@@ -391,36 +398,72 @@ private fun DrawScope.drawDock() {
     }
 }
 
-/** The cannon: carriage and wheels, and a blue barrel with a gold muzzle ring and a star, turned by [angle] degrees. */
-private fun DrawScope.drawCannon(px: Float, py: Float, len: Float, angle: Float) {
-    // Carriage and wheels
-    drawRoundRect(Color(0xFF8A4F22), Offset(px - len * 0.6f, py - len * 0.05f), Size(len * 1.2f, len * 0.42f), CornerRadius(len * 0.12f))
-    for (side in listOf(-1f, 1f)) {
-        val c = Offset(px + side * len * 0.5f, py + len * 0.28f)
-        drawCircle(Color(0xFFD93B3B), len * 0.27f, c)
-        drawCircle(Color(0xFF7A1F1F), len * 0.27f, c, style = Stroke(len * 0.05f))
-        drawCircle(Color(0xFFFFD34D), len * 0.1f, c)
+/**
+ * The cannon: a wooden carriage on spoked wheels and a glossy blue barrel with gold bands, a gold muzzle,
+ * a star and a knob at the back, turned by [angle] degrees. [recoil] slides the barrel back a little.
+ */
+private fun DrawScope.drawCannon(px: Float, py: Float, len: Float, angle: Float, recoil: Float) {
+    // Carriage: a wooden block with plank lines and a darker lip
+    val cw = len * 1.5f
+    drawRoundRect(Color(0xFF5E3414), Offset(px - cw / 2, py + len * 0.05f), Size(cw, len * 0.45f), CornerRadius(len * 0.14f))
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFC98A4B), Color(0xFF9A5C2A)), py - len * 0.02f, py + len * 0.42f),
+        Offset(px - cw / 2, py - len * 0.02f), Size(cw, len * 0.44f), CornerRadius(len * 0.14f))
+    drawRoundRect(Color(0x55FFE6BE), Offset(px - cw / 2 + len * 0.1f, py + len * 0.01f), Size(cw - len * 0.2f, len * 0.035f), CornerRadius(len * 0.02f))
+    for (k in 1..2) {
+        val x = px - cw / 2 + cw * k / 3f
+        drawLine(Color(0x44401F08), Offset(x, py + len * 0.04f), Offset(x, py + len * 0.4f), 2.dp.toPx())
     }
+    // Spoked wheels with iron rims
+    for (side in listOf(-1f, 1f)) {
+        val c = Offset(px + side * len * 0.58f, py + len * 0.3f)
+        val r = len * 0.31f
+        drawCircle(Color(0x33000000), r, Offset(c.x, c.y + len * 0.03f))
+        drawCircle(Color(0xFFD9954F), r, c)
+        for (k in 0 until 6) {
+            val a = k * 60f * PI.toFloat() / 180f
+            drawLine(Color(0xFF7A4520), c, Offset(c.x + cos(a) * r, c.y + sin(a) * r), len * 0.045f, StrokeCap.Round)
+        }
+        drawCircle(Color(0xFF4A4F5C), r, c, style = Stroke(len * 0.07f))
+        drawCircle(Color(0xFFFFC83D), len * 0.09f, c)
+        drawCircle(Color(0xFFB8860B), len * 0.09f, c, style = Stroke(len * 0.02f))
+    }
+    // Barrel, turned about the pivot
     rotate(angle, Offset(px, py)) {
-        val tw = len * 0.46f
-        drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF2B4FB8), Color(0xFF4F7CFF), Color(0xFF2B4FB8)), px - tw / 2, px + tw / 2),
-            Offset(px - tw / 2, py - len), Size(tw, len * 1.12f), CornerRadius(len * 0.2f))
-        // Gold muzzle ring and a dark mouth
-        drawRoundRect(Color(0xFFFFC83D), Offset(px - tw * 0.58f, py - len * 1.04f), Size(tw * 1.16f, len * 0.16f), CornerRadius(len * 0.07f))
-        drawOval(Color(0xFF0E1630), Offset(px - tw * 0.34f, py - len * 1.06f), Size(tw * 0.68f, len * 0.1f))
-        // Star emblem
-        val sc = Offset(px, py - len * 0.5f)
+        val tw = len * 0.5f
+        val x0 = px - tw / 2
+        val back = recoil
+        val top = py - len + back
+        val bottom = py + len * 0.16f + back
+        // Knob at the back
+        drawCircle(Color(0xFF1E3A8A), len * 0.11f, Offset(px, bottom + len * 0.04f))
+        drawCircle(Color(0x55FFFFFF), len * 0.035f, Offset(px - len * 0.03f, bottom + len * 0.01f))
+        // Body, with a shine
+        drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF1B3A9C), Color(0xFF4F7CFF), Color(0xFF2B50C0), Color(0xFF16307F)), x0, x0 + tw),
+            Offset(x0, top), Size(tw, bottom - top), CornerRadius(len * 0.16f))
+        drawRoundRect(Color(0x66FFFFFF), Offset(x0 + tw * 0.16f, top + len * 0.12f), Size(tw * 0.13f, bottom - top - len * 0.3f), CornerRadius(len * 0.05f))
+        // Gold bands
+        for (by in listOf(0.12f, 0.5f, 0.88f)) {
+            val y = top + (bottom - top) * by - len * 0.04f
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFE27A), Color(0xFFE0A21B)), y, y + len * 0.09f),
+                Offset(x0 - tw * 0.07f, y), Size(tw * 1.14f, len * 0.09f), CornerRadius(len * 0.04f))
+        }
+        // Flared muzzle with a dark mouth
+        drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFE27A), Color(0xFFE0A21B)), top - len * 0.05f, top + len * 0.1f),
+            Offset(x0 - tw * 0.16f, top - len * 0.05f), Size(tw * 1.32f, len * 0.15f), CornerRadius(len * 0.06f))
+        drawOval(Color(0xFF0B1230), Offset(x0 + tw * 0.04f, top - len * 0.04f), Size(tw * 0.92f, len * 0.1f))
+        // Star emblem with an outline
+        val sc = Offset(px, top + (bottom - top) * 0.31f)
         val star = Path()
         for (k in 0 until 10) {
-            val r = if (k % 2 == 0) len * 0.14f else len * 0.06f
+            val r = if (k % 2 == 0) len * 0.16f else len * 0.07f
             val a = (-90f + k * 36f) * PI.toFloat() / 180f
             val x = sc.x + cos(a) * r
             val y = sc.y + sin(a) * r
             if (k == 0) star.moveTo(x, y) else star.lineTo(x, y)
         }
         star.close()
+        drawPath(star, Color(0xFF16307F), style = Stroke(len * 0.04f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawPath(star, Color(0xFFFFD84D))
-        drawCircle(Color(0xFFFFC83D), len * 0.1f, Offset(px, py + len * 0.02f)) // pivot
     }
 }
 
