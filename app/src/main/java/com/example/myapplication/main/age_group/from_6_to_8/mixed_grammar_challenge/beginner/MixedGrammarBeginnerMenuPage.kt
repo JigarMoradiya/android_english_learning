@@ -1,5 +1,14 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.beginner
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.PostAdd
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.ChallengeStationRow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.ChallengeStationCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,7 +42,7 @@ import com.example.myapplication.main.common.KidsGradientBackground
 @Composable
 fun MixedGrammarBeginnerMenuPage(navController: NavController) {
     Box(Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.speechBubbles)
+        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
         Column(
             Modifier
                 .fillMaxSize()
@@ -41,40 +50,12 @@ fun MixedGrammarBeginnerMenuPage(navController: NavController) {
         ) {
             BackButtonWithText(stringResource(R.string.grammar_challenge_beginner), onBackClick = { navController.popBackStack() })
 
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                val spacing = Dimens16
-                val cardWidth = (maxWidth - spacing * 8) / 3
-                val cardHeight = maxHeight * 0.7f
-                val size = min(cardWidth,cardHeight)
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Spacer(Modifier.weight(1f))
-                    KidsActivityCard(
-                        size = size,
-                        title = stringResource(R.string.tap_the_word_),
-                        subtitle = stringResource(R.string.tap_the_right_word_in_the_sentence),
-                        icon = Icons.Filled.TouchApp,
-                        accentColor = Color(0xFF2E7D32)
-                    ) {
-                        navController.navigate(RouteNavigation.TapTheWord.route)
-                    }
-                    Spacer(Modifier.width(spacing))
-                    KidsActivityCard(
-                        size = size,
-                        title = stringResource(R.string.multiple_choice),
-                        subtitle = stringResource(R.string.pick_the_correct_option),
-                        icon = Icons.Filled.CheckCircle,
-                        accentColor = Color(0xFF1565C0)
-                    ) {
-                        navController.navigate(RouteNavigation.GrammarMultipleChoice.route)
-                    }
-                    Spacer(Modifier.weight(1f))
+            ChallengeStationRow(sidePadding = 120.dp) {
+                ChallengeStationCard(stringResource(R.string.tap_the_word_), stringResource(R.string.tap_the_right_word_in_the_sentence), Icons.Filled.TouchApp, Color(0xFF3CCF6E), 0, Modifier.weight(1f).fillMaxHeight()) {
+                    navController.navigate(RouteNavigation.TapTheWord.route)
+                }
+                ChallengeStationCard(stringResource(R.string.multiple_choice), stringResource(R.string.pick_the_correct_option), Icons.Filled.CheckCircle, Color(0xFF2FA3E6), 1, Modifier.weight(1f).fillMaxHeight()) {
+                    navController.navigate(RouteNavigation.GrammarMultipleChoice.route)
                 }
             }
 

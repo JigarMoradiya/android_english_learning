@@ -1,5 +1,15 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.beginner.tap_the_word
 
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.foundation.layout.width
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,7 +85,7 @@ fun TapTheWordPage(
     val context = LocalContext.current
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.lilacPink, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
         if (uiState.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -98,27 +108,18 @@ fun TapTheWordPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                KidsLabel(
-                    txt = "Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",
-                    type = ButtonType.PURPLE
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
 
-                KidsActionButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result)
-                           else stringResource(R.string.next),
-                    icon = if (uiState.isLastIndex) null
-                           else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    isIconStart = false,
-                    isSmall = true,
-                    type = when {
-                        !uiState.showNext  -> ButtonType.DISABLE
-                        uiState.isLastIndex -> ButtonType.POSITIVE
-                        else               -> ButtonType.ORANGE
-                    },
-                    disable = !uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() },
-                    modifier = Modifier.padding(end = Dimens16)
+                StoryNextButton(
+                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                    enabled = uiState.showNext,
+                    onClick = { viewModel.moveToNextQuestion() }
                 )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             // ── Body ──────────────────────────────────────────────────────────
@@ -143,16 +144,14 @@ fun TapTheWordPage(
                             verticalArrangement = Arrangement.Center
                         ) {
                             getImageResForSentence(q.imageName)?.let {
-                                Image(
-                                    painter = painterResource(it),
-                                    contentDescription = q.imageName,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxHeight(0.7f)
-                                        .aspectRatio(1f)
-                                        .shadow(Dimens6, RoundedCornerShape(Dimens12))
-                                        .clip(RoundedCornerShape(Dimens12))
-                                )
+                                StoryPhotoFrame(modifier = Modifier.fillMaxHeight(0.7f).aspectRatio(1f)) {
+                                    Image(
+                                        painter = painterResource(it),
+                                        contentDescription = q.imageName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
                         }
 
@@ -175,10 +174,13 @@ fun TapTheWordPage(
                                 // Sentence text
                                 Text(
                                     text = q.sentence,
-                                    style = MaterialTheme.typography.titleMedium.scaled(),
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                                    color = PlayPalette.Ink,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = Dimens12)
+                                    modifier = Modifier
+                                        .padding(bottom = 5.dp)
+                                        .flashCard(Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+                                        .padding(horizontal = 22.dp, vertical = 10.dp)
                                 )
 
                                 // Instruction badge: "Tap all the [NOUN]s in the sentence"
@@ -303,8 +305,8 @@ private fun TapInstructionBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
-            .background(typeColor.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
-            .border(1.5.dp, typeColor.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+            .padding(bottom = 4.dp)
+            .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Icon(
@@ -347,31 +349,21 @@ private fun TapWordChip(
     enabled: Boolean,
     onTap: () -> Unit
 ) {
-    val bgColor = when (chipType) {
-        ButtonType.GREEN -> Color(0xFF388E3C).copy(alpha = 0.85f)
-        ButtonType.RED   -> Color.Red.copy(alpha = 0.85f)
-        else             -> Color.White
+    val lip = when (chipType) {
+        ButtonType.GREEN -> Color(0xFF3CCF6E)
+        ButtonType.RED -> Color(0xFFE5484D)
+        else -> Color(0xFF2FA3E6)
     }
-    val textColor = when (chipType) {
-        ButtonType.GREEN, ButtonType.RED -> Color.White
-        else -> Color.Black
+    val face = when (chipType) {
+        ButtonType.GREEN -> listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E))
+        ButtonType.RED -> listOf(Color(0xFFFF8A80), Color(0xFFE5484D))
+        else -> null
     }
-
-    Box(
-        modifier = Modifier
-            .shadow(3.dp, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .background(bgColor)
-            .border(1.dp, Color.Gray.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { onTap() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = word,
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.SemiBold,
-            color = textColor
-        )
-    }
+    StoryWordTile(
+        text = word,
+        lip = lip,
+        face = face,
+        textColor = if (face == null) PlayPalette.Ink else Color.White,
+        onClick = if (enabled) onTap else null
+    )
 }

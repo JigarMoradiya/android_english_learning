@@ -1,5 +1,10 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.ChallengeStationRow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.ChallengeStationCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,7 +64,7 @@ fun MixedGrammarChallengePage(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     Box(Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.indigoPurple, shape = KidsFloatingShape.curveLines)
+        PlayWallBackdrop(top = Color(0xFFFFF3DC), bottom = Color(0xFFFFDDB8))
         Column(
             Modifier
                 .fillMaxSize()
@@ -67,59 +72,27 @@ fun MixedGrammarChallengePage(navController: NavController) {
         ) {
             BackButtonWithText("Grammar Challenge", onBackClick = { navController.popBackStack() })
 
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val spacing = Dimens16
-                val cardWidth = (maxWidth - spacing * 8) / 3
-                val cardHeight = maxHeight * 0.7f
-                val size = min(cardWidth,cardHeight)
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Spacer(Modifier.weight(1f))
-                    // Beginner: FREE_LIMITED — daily limit for free users, unlimited premium
-                    KidsActivityCard(
-                        size = size,
-                        title = "Beginner",
-                        subtitle = "Start simple",
-                        icon = Icons.Filled.Star,
-                        accentColor = Color(0xFF2E7D32)
-                    ) {
-                        scope.launch {
-                            val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_BEGINNER)
-                            if (allowed) navController.navigate(RouteNavigation.MixedGrammarBeginner.route)
-                        }
+            ChallengeStationRow {
+                // Beginner: FREE_LIMITED — daily limit for free users, unlimited premium
+                ChallengeStationCard("Beginner", "Start simple", Icons.Filled.Star, Color(0xFF3CCF6E), 0, Modifier.weight(1f).fillMaxHeight()) {
+                    scope.launch {
+                        val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_BEGINNER)
+                        if (allowed) navController.navigate(RouteNavigation.MixedGrammarBeginner.route)
                     }
-                    Spacer(Modifier.width(spacing))
-                    // Medium: PREMIUM
-                    KidsActivityCard(
-                        size = size,
-                        title = "Medium",
-                        subtitle = "Step it up",
-                        icon = Icons.Filled.Whatshot,
-                        accentColor = Color(0xFFE65100)
-                    ) {
-                        scope.launch {
-                            val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_MEDIUM)
-                            if (allowed) navController.navigate(RouteNavigation.DragToGrammarBucket.route)
-                        }
+                }
+                // Medium: PREMIUM
+                ChallengeStationCard("Medium", "Step it up", Icons.Filled.Whatshot, Color(0xFFFF8A3D), 1, Modifier.weight(1f).fillMaxHeight()) {
+                    scope.launch {
+                        val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_MEDIUM)
+                        if (allowed) navController.navigate(RouteNavigation.DragToGrammarBucket.route)
                     }
-                    Spacer(Modifier.width(spacing))
-                    // Advanced: PREMIUM
-                    KidsActivityCard(
-                        size = size,
-                        title = "Advanced",
-                        subtitle = "Master level",
-                        icon = Icons.Filled.EmojiEvents,
-                        accentColor = Color(0xFF6A1B9A)
-                    ) {
-                        scope.launch {
-                            val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_ADVANCED)
-                            if (allowed) navController.navigate(RouteNavigation.MixedGrammarAdvanced.route)
-                        }
+                }
+                // Advanced: PREMIUM
+                ChallengeStationCard("Advanced", "Master level", Icons.Filled.EmojiEvents, Color(0xFFFF6F91), 2, Modifier.weight(1f).fillMaxHeight()) {
+                    scope.launch {
+                        val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_ADVANCED)
+                        if (allowed) navController.navigate(RouteNavigation.MixedGrammarAdvanced.route)
                     }
-                    Spacer(Modifier.weight(1f))
                 }
             }
         }
