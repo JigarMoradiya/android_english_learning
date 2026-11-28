@@ -1,5 +1,18 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.advanced.fix_sentence
 
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -85,7 +98,7 @@ fun FixTheSentencePage(
     val context = LocalContext.current
 
     Box(Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
 
         if (uiState.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -106,25 +119,18 @@ fun FixTheSentencePage(
                     modifier = Modifier.weight(1f),
                     onBackClick = { navController.popBackStack() }
                 )
-                KidsLabel(
-                    txt = "Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",
-                    type = ButtonType.PURPLE
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
-                KidsActionButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result)
-                           else stringResource(R.string.next),
-                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    isIconStart = false,
-                    isSmall = true,
-                    type = when {
-                        !uiState.showNext   -> ButtonType.DISABLE
-                        uiState.isLastIndex -> ButtonType.POSITIVE
-                        else                -> ButtonType.ORANGE
-                    },
-                    disable = !uiState.showNext,
-                    onClick = { viewModel.moveToNext() },
-                    modifier = Modifier.padding(end = Dimens16)
+
+                StoryNextButton(
+                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                    enabled = uiState.showNext,
+                    onClick = { viewModel.moveToNext() }
                 )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             // ── Body ──────────────────────────────────────────────────────────
@@ -141,15 +147,14 @@ fun FixTheSentencePage(
 
                         if (DeviceInfo.isTablet){
                             getImageResForSentence(q.imageName)?.let { resId ->
-                                Image(
-                                    painter = painterResource(id = resId),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(mixGrammarAdvanceFixSentenceImageSize * 1.6f)
-                                        .shadow(Dimens8, RoundedCornerShape(Dimens16))
-                                        .clip(RoundedCornerShape(Dimens16))
-                                )
+                                StoryPhotoFrame(modifier = Modifier.size(mixGrammarAdvanceFixSentenceImageSize * 1.6f)) {
+                                    Image(
+                                        painter = painterResource(id = resId),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
 
                             Spacer(Modifier.height(Dimens16))
@@ -164,15 +169,14 @@ fun FixTheSentencePage(
                             // Image
                             if (!DeviceInfo.isTablet){
                                 getImageResForSentence(q.imageName)?.let { resId ->
-                                    Image(
-                                        painter = painterResource(id = resId),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(mixGrammarAdvanceFixSentenceImageSize)
-                                            .shadow(Dimens8, RoundedCornerShape(Dimens16))
-                                            .clip(RoundedCornerShape(Dimens16))
-                                    )
+                                    StoryPhotoFrame(modifier = Modifier.size(mixGrammarAdvanceFixSentenceImageSize)) {
+                                        Image(
+                                            painter = painterResource(id = resId),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    }
                                 }
                             }
 
@@ -190,13 +194,8 @@ fun FixTheSentencePage(
                                 // Instruction badge (scissors)
                                 Row(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(Dimens12))
-                                        .background(Color(0xFFC62828).copy(alpha = 0.10f))
-                                        .border(
-                                            width = 1.5.dp,
-                                            color = Color(0xFFC62828).copy(alpha = 0.3f),
-                                            shape = RoundedCornerShape(Dimens12)
-                                        )
+                                        .padding(bottom = 4.dp)
+                                        .flashCard(Color(0xFFE5484D), corner = 14.dp, lipSize = 4.dp)
                                         .padding(horizontal = Dimens12, vertical = Dimens8),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(Dimens6)
@@ -258,22 +257,19 @@ fun FixTheSentencePage(
                                 if (fixWord.isWrong) {
                                     Text(
                                         text = displayText,
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontWeight = FontWeight.Bold
-                                        ),
+                                        style = MaterialTheme.typography.titleMedium.baloo(),
                                         color = Color.White,
                                         modifier = Modifier
-                                            .padding(horizontal = 3.dp, vertical = 4.dp)
-                                            .clip(RoundedCornerShape(Dimens8))
-                                            .background(Color.Red.copy(alpha = 0.85f))
-                                            .border(1.5.dp, Color.Red, RoundedCornerShape(Dimens8))
+                                            .padding(start = 3.dp, end = 3.dp, top = 4.dp, bottom = 7.dp)
+                                            .drawBehind { drawRoundRect(Color(0xFFB93636), Offset(0f, 3.dp.toPx()), size, CornerRadius(12.dp.toPx())) }
+                                            .background(Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFE5484D))), RoundedCornerShape(12.dp))
                                             .padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 } else {
                                     Text(
                                         text = displayText,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = Color.Black.copy(alpha = 0.85f),
+                                        style = MaterialTheme.typography.titleMedium.baloo(),
+                                        color = PlayPalette.Ink,
                                         modifier = Modifier.padding(horizontal = 3.dp, vertical = 4.dp)
                                     )
                                 }
@@ -350,55 +346,20 @@ private fun FixOptionChip(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    val bgTarget = when (state) {
-        FixOptionState.NORMAL   -> Color.White
-        FixOptionState.SELECTED -> Color(0xFF5C6BC0).copy(alpha = 0.15f)
-        FixOptionState.CORRECT  -> Color(0xFF2E7D32).copy(alpha = 0.15f)
-        FixOptionState.WRONG    -> Color.Red.copy(alpha = 0.12f)
+    val lip: Color
+    val face: List<Color>?
+    val fg: Color
+    when (state) {
+        FixOptionState.NORMAL -> { lip = Color(0xFF2FA3E6); face = null; fg = PlayPalette.Ink }
+        FixOptionState.SELECTED -> { lip = Color(0xFFFF8A3D); face = listOf(Color(0xFFFFC233), Color(0xFFFF8A3D)); fg = Color.White }
+        FixOptionState.CORRECT -> { lip = Color(0xFF3CCF6E); face = listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E)); fg = Color.White }
+        FixOptionState.WRONG -> { lip = Color(0xFFE5484D); face = listOf(Color(0xFFFF8A80), Color(0xFFE5484D)); fg = Color.White }
     }
-    val borderTarget = when (state) {
-        FixOptionState.NORMAL   -> Color.Gray.copy(alpha = 0.3f)
-        FixOptionState.SELECTED -> Color(0xFF5C6BC0)
-        FixOptionState.CORRECT  -> Color(0xFF2E7D32)
-        FixOptionState.WRONG    -> Color.Red
-    }
-    val textColor = when (state) {
-        FixOptionState.NORMAL   -> Color.Black
-        FixOptionState.SELECTED -> Color(0xFF5C6BC0)
-        FixOptionState.CORRECT  -> Color(0xFF2E7D32)
-        FixOptionState.WRONG    -> Color.Red
-    }
-    val icon: ImageVector? = when (state) {
-        FixOptionState.CORRECT -> Icons.Filled.CheckCircle
-        FixOptionState.WRONG   -> Icons.Filled.Cancel
-        else                   -> null
-    }
-
-    val bg by animateColorAsState(targetValue = bgTarget, animationSpec = tween(200), label = "chipBg")
-    val border by animateColorAsState(targetValue = borderTarget, animationSpec = tween(200), label = "chipBorder")
-
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens12))
-            .background(bg)
-            .border(2.dp, border, RoundedCornerShape(Dimens12))
-            .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = Dimens16, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = textColor,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-        Text(
-            text = option.lowercase(),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = textColor
-        )
-    }
+    StoryWordTile(
+        text = option.lowercase(),
+        lip = lip,
+        face = face,
+        textColor = fg,
+        onClick = if (enabled) onClick else null
+    )
 }

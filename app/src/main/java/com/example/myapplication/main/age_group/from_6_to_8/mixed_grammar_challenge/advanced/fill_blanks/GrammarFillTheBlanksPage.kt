@@ -1,5 +1,20 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.advanced.fill_blanks
 
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,7 +102,7 @@ fun GrammarFillTheBlanksPage(
     val context = LocalContext.current
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         if (uiState.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -110,27 +125,18 @@ fun GrammarFillTheBlanksPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                KidsLabel(
-                    txt = "Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",
-                    type = ButtonType.PURPLE
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
 
-                KidsActionButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result)
-                           else stringResource(R.string.next),
-                    icon = if (uiState.isLastIndex) null
-                           else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    isIconStart = false,
-                    isSmall = true,
-                    type = when {
-                        !uiState.showNext   -> ButtonType.DISABLE
-                        uiState.isLastIndex -> ButtonType.POSITIVE
-                        else                -> ButtonType.ORANGE
-                    },
-                    disable = !uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() },
-                    modifier = Modifier.padding(end = Dimens16)
+                StoryNextButton(
+                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                    enabled = uiState.showNext,
+                    onClick = { viewModel.moveToNextQuestion() }
                 )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             // ── Body ──────────────────────────────────────────────────────────
@@ -154,16 +160,14 @@ fun GrammarFillTheBlanksPage(
 
                             // Image
                             getImageResForSentence(q.imageName)?.let { resId ->
-                                Image(
-                                    painter = painterResource(resId),
-                                    contentDescription = q.imageName,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .fillMaxHeight(0.6f)
-                                        .aspectRatio(1f)
-                                        .shadow(Dimens8, RoundedCornerShape(Dimens16))
-                                        .clip(RoundedCornerShape(Dimens16))
-                                )
+                                StoryPhotoFrame(modifier = Modifier.fillMaxHeight(0.6f).aspectRatio(1f), tilt = 1.2f) {
+                                    Image(
+                                        painter = painterResource(resId),
+                                        contentDescription = q.imageName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
 
                             Spacer(Modifier.height(Dimens16))
@@ -202,9 +206,8 @@ fun GrammarFillTheBlanksPage(
                                             Text(
                                                 text = if (index == 0) segment.text.replaceFirstChar { it.uppercase() }
                                                        else segment.text.lowercase(),
-                                                style = MaterialTheme.typography.titleMedium.scaled(),
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.Black.copy(alpha = 0.85f)
+                                                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                                                color = PlayPalette.Ink
                                             )
                                         }
                                         is SentenceSegment.Blank -> {
@@ -313,8 +316,8 @@ private fun FbInstructionBadge() {
         horizontalArrangement = Arrangement.spacedBy(Dimens6),
         modifier = Modifier
             .padding(horizontal = Dimens16)
-            .background(purple.copy(alpha = 0.10f), RoundedCornerShape(Dimens12))
-            .border(1.5.dp, purple.copy(alpha = 0.3f), RoundedCornerShape(Dimens12))
+            .padding(bottom = 4.dp)
+            .flashCard(Color(0xFFFF8A3D), corner = 14.dp, lipSize = 4.dp)
             .padding(horizontal = Dimens12, vertical = Dimens8)
     ) {
         Icon(
@@ -342,64 +345,47 @@ private fun BlankSlotChip(
     isSubmitted: Boolean,
     onRemove: () -> Unit
 ) {
-    val purple = Color(0xFF6A1B9A)
-    val green  = Color(0xFF388E3C)
-    val red    = Color.Red
-
-    val borderColor = when (slotState) {
-        FillSlotState.EMPTY   -> purple.copy(alpha = 0.5f)
-        FillSlotState.CORRECT -> green
-        FillSlotState.WRONG   -> red
-    }
-    val bgColor = when (slotState) {
-        FillSlotState.EMPTY   -> purple.copy(alpha = 0.06f)
-        FillSlotState.CORRECT -> green.copy(alpha = 0.12f)
-        FillSlotState.WRONG   -> red.copy(alpha = 0.10f)
-    }
-    val textColor = when (slotState) {
-        FillSlotState.EMPTY   -> purple
-        FillSlotState.CORRECT -> green
-        FillSlotState.WRONG   -> red
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens4),
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens8))
-            .background(bgColor)
-            .border(Dimens2, borderColor, RoundedCornerShape(Dimens8))
-            .clickable(enabled = placed != null && !isSubmitted) { onRemove() }
-            .padding(horizontal = Dimens10, vertical = Dimens4)
-    ) {
-        if (placed != null) {
-            // Show check/x icon when submitted
-            if (isSubmitted) {
-                Icon(
-                    imageVector = if (slotState == FillSlotState.CORRECT)
-                        Icons.Filled.CheckCircle else Icons.Filled.Close,
-                    contentDescription = null,
-                    tint = textColor,
-                    modifier = Modifier.size(Dimens12)
-                )
-            }
-            Text(
-                text = if (index == 0) placed.word.replaceFirstChar { it.uppercase() }
-                       else placed.word.lowercase(),
-                style = MaterialTheme.typography.titleSmall.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = textColor
-            )
-        } else {
-            // Empty blank placeholder
-            Text(
-                text = "_____",
-                style = MaterialTheme.typography.titleSmall.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = purple.copy(alpha = 0.4f)
-            )
+    if (placed != null) {
+        // A placed word: a candy tile (gold while checking, then green / red)
+        val lip = when (slotState) { FillSlotState.CORRECT -> Color(0xFF3CCF6E); FillSlotState.WRONG -> Color(0xFFE5484D); else -> Color(0xFFFF8A3D) }
+        val face = when (slotState) {
+            FillSlotState.CORRECT -> listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E))
+            FillSlotState.WRONG -> listOf(Color(0xFFFF8A80), Color(0xFFE5484D))
+            else -> listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))
         }
+        val mark = if (isSubmitted) (if (slotState == FillSlotState.CORRECT) "✓ " else "✕ ") else ""
+        StoryWordTile(
+            text = mark + if (index == 0) placed.word.replaceFirstChar { it.uppercase() } else placed.word.lowercase(),
+            lip = lip,
+            face = face,
+            textColor = Color.White,
+            onClick = if (!isSubmitted) onRemove else null
+        )
+    } else {
+        // Empty blank: a dashed slot
+        Text(
+            text = "_____",
+            style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+            color = Color.Transparent,
+            modifier = Modifier
+                .padding(bottom = 5.dp)
+                .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                .dashedBorder(Color(0xFFFF8A3D), 14.dp)
+                .padding(horizontal = 14.dp, vertical = 6.dp)
+        )
     }
+}
+
+/** A dashed rounded outline. */
+private fun Modifier.dashedBorder(color: Color, corner: androidx.compose.ui.unit.Dp): Modifier = this.drawBehind {
+    drawRoundRect(
+        color = color,
+        cornerRadius = CornerRadius(corner.toPx()),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = 2.5.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+        )
+    )
 }
 
 // ── Word Pool ─────────────────────────────────────────────────────────────────
@@ -446,20 +432,5 @@ private fun WordPoolSection(
 
 @Composable
 private fun FbPoolWordChip(word: FillBlankWord, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .shadow(3.dp, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
-            .border(1.5.dp, Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(horizontal = Dimens12, vertical = Dimens8)
-    ) {
-        Text(
-            text = word.word.lowercase(),
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.SemiBold,
-            color = Color.Black
-        )
-    }
+    StoryWordTile(text = word.word.lowercase(), lip = Color(0xFF2FA3E6), onClick = onClick)
 }

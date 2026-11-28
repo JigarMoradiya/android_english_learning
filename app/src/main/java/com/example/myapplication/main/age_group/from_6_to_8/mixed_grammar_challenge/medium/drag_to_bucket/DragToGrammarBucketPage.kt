@@ -1,5 +1,18 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.medium.drag_to_bucket
 
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Brush
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -107,7 +120,7 @@ fun DragToGrammarBucketPage(
             .fillMaxSize()
             .onGloballyPositioned { rootCoords = it }
     ) {
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.dots)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         val question = uiState.currentQuestion ?: return@Box
 
@@ -126,22 +139,18 @@ fun DragToGrammarBucketPage(
                     modifier = Modifier.weight(1f),
                     onBackClick = { navController.popBackStack() }
                 )
-                KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",)
-
-                KidsActionButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    icon = if (uiState.isLastIndex) null else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    isIconStart = false,
-                    isSmall = true,
-                    type = when {
-                        !uiState.showNext  -> ButtonType.DISABLE
-                        uiState.isLastIndex -> ButtonType.POSITIVE
-                        else               -> ButtonType.ORANGE
-                    },
-                    disable = !uiState.showNext,
-                    onClick = { viewModel.moveToNext() },
-                    modifier = Modifier.padding(end = Dimens16)
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
+
+                StoryNextButton(
+                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                    enabled = uiState.showNext,
+                    onClick = { viewModel.moveToNext() }
+                )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             Column(
@@ -155,15 +164,14 @@ fun DragToGrammarBucketPage(
 
                 if (DeviceInfo.isTablet){
                     getImageResForSentence(question.imageName)?.let { resId ->
-                        Image(
-                            painter = painterResource(resId),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(mixGrammarMediumImageSize * 1.6f)
-                                .clip(RoundedCornerShape(Dimens8))
-                                .shadow(Dimens4, RoundedCornerShape(Dimens8))
-                        )
+                        StoryPhotoFrame(modifier = Modifier.size(mixGrammarMediumImageSize * 1.6f)) {
+                            Image(
+                                painter = painterResource(resId),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
                 }
 
@@ -176,15 +184,14 @@ fun DragToGrammarBucketPage(
                     Spacer(Modifier.weight(1f))
                     if (!DeviceInfo.isTablet){
                         getImageResForSentence(question.imageName)?.let { resId ->
-                            Image(
-                                painter = painterResource(resId),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(mixGrammarMediumImageSize)
-                                    .clip(RoundedCornerShape(Dimens8))
-                                    .shadow(Dimens4, RoundedCornerShape(Dimens8))
-                            )
+                            StoryPhotoFrame(modifier = Modifier.size(mixGrammarMediumImageSize)) {
+                                Image(
+                                    painter = painterResource(resId),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
                     }
 
@@ -199,9 +206,8 @@ fun DragToGrammarBucketPage(
 
                         Text(
                             text = question.sentence,
-                            style = MaterialTheme.typography.bodyLarge.scaled(),
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black.copy(alpha = 0.85f)
+                            style = MaterialTheme.typography.bodyLarge.scaled().baloo(),
+                            color = PlayPalette.Ink
                         )
 
                         InstructionBadge()
@@ -344,9 +350,8 @@ private fun BucketCard(
     Column(
         modifier = modifier
             .heightIn(min = mixGrammarMediumBucketMinHeight)
-            .clip(RoundedCornerShape(Dimens16))
-            .background(color.copy(alpha = 0.07f))
-            .border(2.dp, color.copy(alpha = 0.4f), RoundedCornerShape(Dimens16))
+            .padding(bottom = 6.dp)
+            .flashCard(color, corner = 20.dp, lipSize = 6.dp)
             .padding(Dimens12)
             .onGloballyPositioned { onPositioned(it) },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -355,8 +360,7 @@ private fun BucketCard(
         // Label pill
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(color)
+                .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.85f), color)), CircleShape)
                 .padding(horizontal = Dimens12, vertical = Dimens4),
             horizontalArrangement = Arrangement.spacedBy(Dimens4),
             verticalAlignment = Alignment.CenterVertically
@@ -374,11 +378,12 @@ private fun BucketCard(
             ) {
                 placedWords.forEach { item ->
                     val correct = isCorrectlyPlaced(item, type)
-                    val chipColor = if (isComplete) (if (correct) Color(0xFF2E7D32) else Color.Red.copy(alpha = 0.85f)) else color
+                    val chipColor = if (isComplete) (if (correct) Color(0xFF3CCF6E) else Color(0xFFE5484D)) else color
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(Dimens8))
-                            .background(chipColor.copy(alpha = 0.85f))
+                            .padding(bottom = 3.dp)
+                            .drawBehind { drawRoundRect(lerp(chipColor, Color.Black, 0.2f), Offset(0f, 3.dp.toPx()), size, CornerRadius(12.dp.toPx())) }
+                            .background(chipColor, RoundedCornerShape(12.dp))
                             .padding(horizontal = Dimens8, vertical = Dimens4),
                         horizontalArrangement = Arrangement.spacedBy(Dimens4),
                         verticalAlignment = Alignment.CenterVertically
@@ -417,11 +422,10 @@ private fun WordChip(
     Box(
         modifier = Modifier
             .onGloballyPositioned { onPositioned(it) }
-            .shadow(if (isVisible) 2.dp else 0.dp, RoundedCornerShape(Dimens12))
-            .clip(RoundedCornerShape(Dimens12))
-            .background(if (isVisible) Color.White else Color.Transparent)
-            .border(1.5.dp, if (isVisible) Color.Gray.copy(alpha = 0.3f) else Color.Transparent, RoundedCornerShape(Dimens12))
-            .padding(horizontal = Dimens12, vertical = Dimens8)
+            .padding(bottom = 5.dp)
+            .then(if (isVisible) Modifier.drawBehind { drawRoundRect(Color(0xFFCC6A1F), Offset(0f, 5.dp.toPx()), size, CornerRadius(14.dp.toPx())) } else Modifier)
+            .background(if (isVisible) Color.White else Color.Transparent, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
             .pointerInput(word) {
                 detectDragGestures(
                     onDragStart = { onDragStart() },
@@ -432,7 +436,7 @@ private fun WordChip(
             }
     ) {
         if (isVisible) {
-            Text(word.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleSmall.scaled(), fontWeight = FontWeight.SemiBold, color = Color.Black)
+            Text(word.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge.scaled().baloo(), color = PlayPalette.Ink)
         }
     }
 }
@@ -443,14 +447,13 @@ private fun WordChip(
 private fun FloatingWordChip(word: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .shadow(10.dp, RoundedCornerShape(Dimens12))
-            .clip(RoundedCornerShape(Dimens12))
-            .background(Color.White)
-            .border(2.dp, Color(0xFF5C6BC0).copy(alpha = 0.5f), RoundedCornerShape(Dimens12))
-            .padding(horizontal = Dimens12, vertical = Dimens8)
-            .scale(1.08f)
+            .scale(1.1f)
+            .shadow(10.dp, RoundedCornerShape(14.dp))
+            .drawBehind { drawRoundRect(Color(0xFFCC6A1F), Offset(0f, 5.dp.toPx()), size, CornerRadius(14.dp.toPx())) }
+            .background(Color.White, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
-        Text(word.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleSmall.scaled(), fontWeight = FontWeight.SemiBold, color = Color.Black)
+        Text(word.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleLarge.scaled().baloo(), color = PlayPalette.Ink)
     }
 }
 
@@ -460,9 +463,8 @@ private fun FloatingWordChip(word: String, modifier: Modifier = Modifier) {
 private fun InstructionBadge() {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens12))
-            .background(Color(0xFF5C6BC0).copy(alpha = 0.10f))
-            .border(1.5.dp, Color(0xFF5C6BC0).copy(alpha = 0.3f), RoundedCornerShape(Dimens12))
+            .padding(bottom = 4.dp)
+            .flashCard(Color(0xFFFF8A3D), corner = 14.dp, lipSize = 4.dp)
             .padding(horizontal = Dimens12, vertical = Dimens4),
         horizontalArrangement = Arrangement.spacedBy(Dimens8),
         verticalAlignment = Alignment.CenterVertically

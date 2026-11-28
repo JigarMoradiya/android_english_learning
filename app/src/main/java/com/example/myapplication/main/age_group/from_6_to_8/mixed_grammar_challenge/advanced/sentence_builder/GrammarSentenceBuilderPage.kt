@@ -1,5 +1,20 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.advanced.sentence_builder
 
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,7 +103,7 @@ fun GrammarSentenceBuilderPage(
     val context = LocalContext.current
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.periwinkleBlue, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         if (uiState.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -111,27 +126,18 @@ fun GrammarSentenceBuilderPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                KidsLabel(
-                    txt = "Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",
-                    type = ButtonType.PURPLE
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
 
-                KidsActionButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result)
-                           else stringResource(R.string.next),
-                    icon = if (uiState.isLastIndex) null
-                           else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    isIconStart = false,
-                    isSmall = true,
-                    type = when {
-                        !uiState.showNext   -> ButtonType.DISABLE
-                        uiState.isLastIndex -> ButtonType.POSITIVE
-                        else                -> ButtonType.ORANGE
-                    },
-                    disable = !uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() },
-                    modifier = Modifier.padding(end = Dimens16)
+                StoryNextButton(
+                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                    enabled = uiState.showNext,
+                    onClick = { viewModel.moveToNextQuestion() }
                 )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             // ── Body ──────────────────────────────────────────────────────────
@@ -156,16 +162,14 @@ fun GrammarSentenceBuilderPage(
 
                             // Image
                             getImageResForSentence(q.imageName)?.let { resId ->
-                                Image(
-                                    painter = painterResource(resId),
-                                    contentDescription = q.imageName,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .fillMaxHeight(0.65f)
-                                        .aspectRatio(1f)
-                                        .shadow(Dimens8, RoundedCornerShape(Dimens16))
-                                        .clip(RoundedCornerShape(Dimens16))
-                                )
+                                StoryPhotoFrame(modifier = Modifier.fillMaxHeight(0.65f).aspectRatio(1f)) {
+                                    Image(
+                                        painter = painterResource(resId),
+                                        contentDescription = q.imageName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
 
                             Spacer(Modifier.height(Dimens16))
@@ -263,8 +267,8 @@ private fun SbInstructionBadge() {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .padding(horizontal = Dimens16)
-            .background(blue.copy(alpha = 0.10f), RoundedCornerShape(Dimens12))
-            .border(1.5.dp, blue.copy(alpha = 0.3f), RoundedCornerShape(Dimens12))
+            .padding(bottom = 4.dp)
+            .flashCard(Color(0xFF2FA3E6), corner = 14.dp, lipSize = 4.dp)
             .padding(horizontal = Dimens12, vertical = Dimens8)
     ) {
         Icon(
@@ -294,10 +298,10 @@ private fun AnswerArea(
     chipColor: (Int) -> Color,
     onRemove: (AdvBuildWord) -> Unit
 ) {
-    val borderColor = when {
-        isSubmitted && isCorrect  -> Color(0xFF388E3C)
-        isSubmitted && !isCorrect -> Color.Red
-        else                      -> Color(0xFF1565C0).copy(alpha = 0.3f)
+    val trayLip = when {
+        isSubmitted && isCorrect  -> Color(0xFF2E9E5B)
+        isSubmitted && !isCorrect -> Color(0xFFC23B3B)
+        else                      -> Color(0xFF1795A0)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(Dimens8)) {
@@ -314,16 +318,17 @@ private fun AnswerArea(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = mixGrammarMediumBucketMinHeight)
-                .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(Dimens12))
-                .border(Dimens2, borderColor, RoundedCornerShape(Dimens12))
+                .padding(bottom = 5.dp)
+                .drawBehind { drawRoundRect(trayLip, Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                .background(Color.White, RoundedCornerShape(20.dp))
                 .padding(Dimens20),
             contentAlignment = Alignment.Center
         ) {
             if (placedWords.isEmpty()) {
                 Text(
                     text = stringResource(R.string.tap_words_below_to_build_your_sentence),
-                    style = MaterialTheme.typography.bodyMedium.scaled(),
-                    color = Color.Gray.copy(alpha = 0.5f),
+                    style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
+                    color = PlayPalette.Ink.copy(alpha = 0.4f),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(Dimens8),
@@ -385,31 +390,20 @@ private fun PlacedWordChip(
     color: Color,
     onRemove: (AdvBuildWord) -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens4),
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens8))
-            .background(color)
-            .clickable(enabled = !isSubmitted) { onRemove(word) }
-            .padding(horizontal = Dimens10, vertical = Dimens6)
-    ) {
-        if (isSubmitted) {
-            Icon(
-                imageVector = if (color == Color(0xFF388E3C)) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(Dimens12)
-            )
-        }
-        Text(
-            text = if (index == 0) word.text.replaceFirstChar { it.uppercase() }
-                   else word.text.lowercase(),
-            style = MaterialTheme.typography.labelLarge.scaled(),
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White
-        )
+    val good = isSubmitted && color == Color(0xFF388E3C)
+    val lip = when { !isSubmitted -> Color(0xFF2FA3E6); good -> Color(0xFF3CCF6E); else -> Color(0xFFE5484D) }
+    val face = when {
+        !isSubmitted -> listOf(Color(0xFF6CC4F5), Color(0xFF2FA3E6))
+        good -> listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E))
+        else -> listOf(Color(0xFFFF8A80), Color(0xFFE5484D))
     }
+    StoryWordTile(
+        text = if (index == 0) word.text.replaceFirstChar { it.uppercase() } else word.text.lowercase(),
+        lip = lip,
+        face = face,
+        textColor = Color.White,
+        onClick = if (!isSubmitted) ({ onRemove(word) }) else null
+    )
 }
 
 // ── Word Pool ─────────────────────────────────────────────────────────────────
@@ -457,20 +451,5 @@ private fun WordPool(
 
 @Composable
 private fun PoolWordChip(word: AdvBuildWord, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .shadow(3.dp, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
-            .border(1.5.dp, Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(horizontal = Dimens10, vertical = Dimens6)
-    ) {
-        Text(
-            text = word.text.lowercase(),
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.SemiBold,
-            color = Color.Black
-        )
-    }
+    StoryWordTile(text = word.text.lowercase(), lip = Color(0xFFFF8A3D), onClick = onClick)
 }
