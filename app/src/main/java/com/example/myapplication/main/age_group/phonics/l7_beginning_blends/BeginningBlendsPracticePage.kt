@@ -344,7 +344,7 @@ private fun RightAnswerPanel(
                 )
             } else {
                 Text(
-                    text = "🖼️",
+                    text = com.example.myapplication.main.common.PhonicsStandIn.of(question.imageName),
                     style = MaterialTheme.typography.displayMedium.scaled()
                 )
             }

@@ -175,7 +175,7 @@ fun EndingBlendsPracticePage(
                                 if (imgId != 0) {
                                     Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
                                 } else {
-                                    Text("🖼️", style = MaterialTheme.typography.displayMedium.scaled())
+                                    Text(com.example.myapplication.main.common.PhonicsStandIn.of(question.imageName), style = MaterialTheme.typography.displayMedium.scaled())
                                 }
                             }
                             // Options

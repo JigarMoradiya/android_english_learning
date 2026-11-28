@@ -153,7 +153,7 @@ fun DigraphsPracticePage(
                                 if (imgId != 0) {
                                     Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
                                 } else {
-                                    Text("🖼️", style = MaterialTheme.typography.displayMedium.scaled())
+                                    Text(com.example.myapplication.main.common.PhonicsStandIn.of(question.imageName), style = MaterialTheme.typography.displayMedium.scaled())
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(Dimens12), modifier = Modifier.padding(horizontal = Dimens20)) {

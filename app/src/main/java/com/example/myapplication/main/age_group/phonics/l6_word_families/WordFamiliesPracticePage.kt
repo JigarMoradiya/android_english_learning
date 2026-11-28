@@ -333,7 +333,7 @@ private fun RightAnswerPanel(
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
-                Text(text = "🖼️", style = MaterialTheme.typography.displayMedium.scaled())
+                Text(text = com.example.myapplication.main.common.PhonicsStandIn.of(question.imageName), style = MaterialTheme.typography.displayMedium.scaled())
             }
         }
 
