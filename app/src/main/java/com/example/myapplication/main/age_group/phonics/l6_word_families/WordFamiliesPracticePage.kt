@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l6_word_families
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
@@ -92,6 +93,7 @@ fun WordFamiliesPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.selectedAnswer}-${uiState.isCorrect}")
 
         if (question != null) {
             BoxWithConstraints(

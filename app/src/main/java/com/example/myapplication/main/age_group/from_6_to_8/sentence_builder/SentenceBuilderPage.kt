@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.sentence_builder
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.heightIn
@@ -86,6 +87,7 @@ fun SentenceBuilderPage(
     Box(modifier = Modifier.fillMaxSize()) {
 
         PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.isCorrect}")
 
         Column(
             modifier = Modifier

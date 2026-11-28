@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.pronouns.practice
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
@@ -69,6 +70,7 @@ fun PronounPracticePage(
         modifier = Modifier.fillMaxSize()
     ) {
         PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
+        PlayReactionLayer(isCorrect = if (uiState.showNext) uiState.isAnswerCorrect else null, token = "${uiState.currentIndex}-${if (uiState.showNext) uiState.isAnswerCorrect else null}")
 
         Column(
             modifier = Modifier

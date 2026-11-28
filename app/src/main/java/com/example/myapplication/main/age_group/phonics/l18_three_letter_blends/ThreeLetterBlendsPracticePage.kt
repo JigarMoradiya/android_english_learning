@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l18_three_letter_blends
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
@@ -82,6 +83,7 @@ fun ThreeLetterBlendsPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.selectedAnswer}-${uiState.isCorrect}")
 
         if (uiState.isFinished) {
             BlendFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

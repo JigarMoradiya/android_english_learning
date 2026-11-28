@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.medium.drag_to_bucket
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
@@ -121,6 +122,7 @@ fun DragToGrammarBucketPage(
             .onGloballyPositioned { rootCoords = it }
     ) {
         PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
+        PlayReactionLayer(isCorrect = if (uiState.showNext) uiState.isAnswerCorrect else null, token = "${uiState.currentIndex}-${if (uiState.showNext) uiState.isAnswerCorrect else null}")
 
         val question = uiState.currentQuestion ?: return@Box
 

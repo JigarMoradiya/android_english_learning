@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l9_digraphs
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
@@ -87,6 +88,7 @@ fun DigraphsPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.selectedAnswer}-${uiState.isCorrect}")
 
         if (uiState.isFinished) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

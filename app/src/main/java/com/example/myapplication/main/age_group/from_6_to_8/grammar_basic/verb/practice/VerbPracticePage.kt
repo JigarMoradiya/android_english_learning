@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.verb.practice
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
 import androidx.compose.foundation.layout.width
@@ -49,6 +50,7 @@ fun VerbPracticePage(
         modifier = Modifier.fillMaxSize()
     ) {
         PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
+        PlayReactionLayer(isCorrect = if (uiState.showNext) uiState.isAnswerCorrect else null, token = "${uiState.currentIndex}-${if (uiState.showNext) uiState.isAnswerCorrect else null}")
 
         Column(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.one_word_answer
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.model.DeviceInfo
@@ -85,6 +86,7 @@ fun OneWordAnswerPage(
     Box(modifier = Modifier.fillMaxSize()) {
 
         PlayWallBackdrop(top = Color(0xFFE6F8F1), bottom = Color(0xFFC9EEE0))
+        PlayReactionLayer(isCorrect = uiState.selectedAnswer?.let { sel -> viewModel.backgroundType(sel) == ButtonType.GREEN }, token = "${uiState.currentIndex}-${uiState.selectedAnswer?.let { sel -> viewModel.backgroundType(sel) == ButtonType.GREEN }}")
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
             Row(

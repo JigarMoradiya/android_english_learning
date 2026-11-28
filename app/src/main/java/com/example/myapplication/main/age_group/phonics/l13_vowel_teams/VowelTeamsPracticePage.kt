@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l13_vowel_teams
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -76,6 +77,7 @@ fun VowelTeamsPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
+        PlayReactionLayer(isCorrect = viewModel.uiState.isCorrect, token = "${viewModel.uiState.currentIndex}-${viewModel.uiState.selectedAnswer}-${viewModel.uiState.isCorrect}")
 
         Box(
             modifier = Modifier

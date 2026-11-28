@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l20_silent_letters
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -84,6 +85,7 @@ fun SilentLettersPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.isCorrect}")
 
         if (uiState.isFinished) {
             SilentFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

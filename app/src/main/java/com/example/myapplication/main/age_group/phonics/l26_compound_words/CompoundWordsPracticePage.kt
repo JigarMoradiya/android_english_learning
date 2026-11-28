@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l26_compound_words
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -75,6 +76,7 @@ fun CompoundWordsPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.isCorrect}")
 
         if (uiState.isFinished) {
             CWFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -75,6 +76,7 @@ fun StarWordsPracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFE3EA), bottom = Color(0xFFFFC6D4))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.isCorrect}")
 
         if (uiState.isFinished) {
             SWFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

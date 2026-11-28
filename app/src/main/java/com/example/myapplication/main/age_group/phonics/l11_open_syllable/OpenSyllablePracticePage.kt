@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l11_open_syllable
 
+import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
@@ -93,6 +94,7 @@ fun OpenSyllablePracticePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
+        PlayReactionLayer(isCorrect = uiState.isCorrect, token = "${uiState.currentIndex}-${uiState.selectedAnswer}-${uiState.isCorrect}")
 
         if (uiState.isFinished) {
             FinishedView(
