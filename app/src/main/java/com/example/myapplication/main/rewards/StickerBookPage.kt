@@ -1,10 +1,20 @@
 package com.example.myapplication.main.rewards
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -59,17 +69,19 @@ fun StickerBookPage(navController: NavController) {
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 BackButtonWithText(
                     title = "My Stickers",
                     expandWidth = false,
                     onBackClick = { navController.popBackStack() }
                 )
-                Text(
-                    text = "${owned.size} / ${StickerBook.all.size} collected",
-                    style = MaterialTheme.typography.titleSmall.scaled().baloo(),
-                    color = Color(0xFFA0612B),
-                    modifier = Modifier.padding(top = DeviceInfo.screenTopPadding())
+                Spacer(Modifier.weight(1f))
+                CollectedBadge(
+                    owned = owned.size,
+                    total = StickerBook.all.size,
+                    modifier = Modifier
+                        .padding(top = DeviceInfo.screenTopPadding())
+                        .padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
                 )
             }
 
@@ -114,6 +126,53 @@ fun StickerBookPage(navController: NavController) {
                                 )
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Candy pill: a star medal, "3 / 40 collected" and a little progress bar. */
+@Composable
+private fun CollectedBadge(owned: Int, total: Int, modifier: Modifier = Modifier) {
+    val fraction = if (total > 0) owned / total.toFloat() else 0f
+    Box(modifier.padding(bottom = 4.dp)) {
+        Box(Modifier.matchParentSize().offset(y = 4.dp).background(Color(0xFFE9B873), CircleShape))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.background(Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))), CircleShape)
+                    .border(2.dp, Color.White, CircleShape)
+            ) {
+                Text("★", color = Color.White, fontSize = 16.sp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.width(IntrinsicSize.Max)) {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "$owned / $total",
+                        style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                        color = Color(0xFF7A4519)
+                    )
+                    Text(
+                        text = "collected",
+                        style = MaterialTheme.typography.labelMedium.scaled(),
+                        color = Color(0xFFA0612B),
+                        modifier = Modifier.padding(bottom = 1.dp)
+                    )
+                }
+                Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color(0x2EA0612B))) {
+                    Box(
+                        Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(fraction.coerceAtLeast(0.06f))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))), CircleShape)
+                    )
                 }
             }
         }
