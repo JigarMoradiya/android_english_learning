@@ -1,0 +1,180 @@
+package com.example.myapplication.main.age_group.from_6_to_8.common
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.extensions.scaled
+
+// Shared building blocks for the Age 6-8 question screens. Same as iOS StoryStyle.swift.
+
+/** A tilted white photo frame with a strip of tape on top; [content] is the picture. */
+@Composable
+fun StoryPhotoFrame(modifier: Modifier = Modifier, tilt: Float = -1.2f, content: @Composable () -> Unit) {
+    Box(
+        modifier
+            .rotate(tilt)
+            .contactShadow()
+            .background(Color.White, RoundedCornerShape(16.dp))
+            .padding(8.dp)
+    ) {
+        Box(Modifier.clip(RoundedCornerShape(10.dp))) { content() }
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-17).dp)
+                .rotate(-3f)
+                .size(64.dp, 18.dp)
+                .background(Color(0xBFFFC233))
+        )
+    }
+}
+
+enum class StoryOptionState { Idle, Right, Wrong, Dim }
+
+private val OptionLips = listOf(Color(0xFFFF6F91), Color(0xFFFF8A3D), Color(0xFF2FA3E6), Color(0xFF9C5BD6), Color(0xFF3CCF6E))
+
+/** A big candy answer tile. Idle = white with a coloured lip; right = green with a tick; wrong = red with a cross. */
+@Composable
+fun StoryOptionTile(text: String, state: StoryOptionState, index: Int, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val lip = when (state) {
+        StoryOptionState.Right -> Color(0xFF2E9E5B)
+        StoryOptionState.Wrong -> Color(0xFFC23B3B)
+        else -> lerp(OptionLips[index % OptionLips.size], Color.Black, 0.1f)
+    }
+    val face = when (state) {
+        StoryOptionState.Right -> Brush.verticalGradient(listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E)))
+        StoryOptionState.Wrong -> Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFE5484D)))
+        else -> Brush.verticalGradient(listOf(Color.White, Color.White))
+    }
+    val scale by animateFloatAsState(if (state == StoryOptionState.Right) 1.05f else 1f, spring(dampingRatio = 0.55f), label = "optScale")
+    val rot by animateFloatAsState(if (state == StoryOptionState.Wrong) -2f else 0f, spring(dampingRatio = 0.55f), label = "optRot")
+    val colored = state == StoryOptionState.Right || state == StoryOptionState.Wrong
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        modifier = modifier
+            .padding(bottom = 6.dp)
+            .scale(scale)
+            .rotate(rot)
+            .alpha(if (state == StoryOptionState.Dim) 0.55f else 1f)
+            .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
+            .background(face, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+            color = if (colored) Color.White else PlayPalette.Ink,
+            maxLines = 1
+        )
+        if (colored) Text(if (state == StoryOptionState.Right) "✓" else "✕", color = Color.White, fontSize = 20.sp)
+    }
+}
+
+/** A candy "Next" pill; grey while not available. */
+@Composable
+fun StoryNextButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val lip = if (enabled) Color(0xFFCC6A1F) else Color(0xFF9A96A8)
+    val face = if (enabled) listOf(Color(0xFFFFB020), Color(0xFFFF8A3D)) else listOf(Color(0xFFCFCBDA), Color(0xFFB9B4C8))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .padding(bottom = 4.dp)
+            .drawBehind { drawRoundRect(lip, Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+            .background(Brush.verticalGradient(face), CircleShape)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 26.dp, vertical = 10.dp)
+    ) {
+        Text(text, color = Color.White, style = MaterialTheme.typography.titleSmall.scaled().baloo())
+        Text("›", color = Color.White, fontSize = 20.sp)
+    }
+}
+
+/** "3/8" with a row of dots: done = green, current = orange. */
+@Composable
+fun StoryProgressPill(current: Int, total: Int, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
+            .padding(bottom = 4.dp)
+            .flashCard(Color(0xFFFF8A3D), corner = 20.dp, lipSize = 4.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text("${minOf(current + 1, total)}/$total", color = Color(0xFF7A4519), style = MaterialTheme.typography.labelMedium.scaled().baloo())
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (i in 0 until maxOf(total, 1)) {
+                val c = when {
+                    i < current -> Color(0xFF3CCF6E)
+                    i == current -> Color(0xFFFF8A3D)
+                    else -> Color(0x33A0612B)
+                }
+                Box(Modifier.width(if (i == current) 16.dp else 8.dp).height(8.dp).background(c, CircleShape))
+            }
+        }
+    }
+}
+
+/** The question: a white card with a coloured lip and a "?" medal. */
+@Composable
+fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color = Color(0xFF17B8A6)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+            .flashCard(tint, corner = 20.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(46.dp)
+                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.75f), tint)), CircleShape)
+                .border(3.dp, Color.White, CircleShape)
+        ) {
+            Text("?", color = Color.White, style = MaterialTheme.typography.titleLarge.scaled().baloo())
+        }
+        Text(text, color = PlayPalette.Ink, style = MaterialTheme.typography.titleLarge.scaled().baloo(), modifier = Modifier.weight(1f, fill = false))
+    }
+}
