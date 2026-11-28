@@ -116,3 +116,19 @@ fun Modifier.playBob(amplitude: androidx.compose.ui.unit.Dp = 6.dp, periodMs: In
         rotationZ = sin(phase.toDouble() * 0.5).toFloat() * 2.2f
     }
 }
+
+/** A slow, small float so a menu tile feels alive; each tile has its own phase from its index. Same as iOS playFloat(). */
+@Composable
+fun Modifier.playFloat(index: Int, amplitude: androidx.compose.ui.unit.Dp = 3.dp): Modifier {
+    val t = rememberInfiniteTransition(label = "float")
+    val phase by t.animateFloat(
+        0f, (2 * Math.PI).toFloat(),
+        infiniteRepeatable(tween(4200, easing = LinearEasing)),
+        label = "floatPhase"
+    )
+    return this.graphicsLayer {
+        val a = phase.toDouble() + index * 0.9
+        translationY = sin(a).toFloat() * amplitude.toPx()
+        rotationZ = (sin(a * 0.8) * 0.9).toFloat()
+    }
+}

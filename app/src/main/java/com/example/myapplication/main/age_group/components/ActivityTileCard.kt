@@ -1,5 +1,12 @@
 package com.example.myapplication.main.age_group.components
 
+import com.example.myapplication.main.common.playFloat
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,6 +62,9 @@ fun ActivityTileCard(
     onClick: () -> Unit
 ) {
     val imageSize = tileHeight * (if (showCard) 0.72f else 0.9f)
+    val scope = rememberCoroutineScope()
+    val spark = remember { Animatable(1f) }
+    val hop = remember { Animatable(0f) }
 
     val cardModifier = if (showCard) {
         // Candy tile: white face on a tinted lip; pops in staggered by index, then
@@ -67,7 +77,21 @@ fun ActivityTileCard(
         val sink by animateDpAsState(if (pressed) TileLip else 0.dp, label = "tileSink")
         Modifier
             .playPopIn(index)
-            .graphicsLayer { translationY = sink.toPx() }
+            .playFloat(index)
+            .graphicsLayer { translationY = sink.toPx() - hop.value * tileHeight.toPx() * 0.08f }
+            .drawWithContent {
+                drawContent()
+                // A ring of little stars flies out from the tile after a tap
+                val p = spark.value
+                if (p > 0.01f && p < 0.99f) {
+                    val r = size.width * (0.35f + 0.35f * p)
+                    for (i in 0 until 8) {
+                        val a = i / 8f * 2f * Math.PI.toFloat()
+                        val c = if (i % 2 == 0) Color(0xFFFFC233) else tint
+                        drawCircle(c.copy(alpha = 1f - p), size.width * 0.045f * (1f - p * 0.5f), Offset(size.width / 2f + kotlin.math.cos(a) * r, size.height / 2f + kotlin.math.sin(a) * r))
+                    }
+                }
+            }
             .drawBehind {
                 translate(top = (TileLip - sink).toPx()) {
                     drawOutline(cardShape.createOutline(size, layoutDirection, this), lipColor)
@@ -83,7 +107,15 @@ fun ActivityTileCard(
             .clickable(
                 indication = null,
                 interactionSource = interactionSource,
-                onClick = onClick
+                onClick = {
+                    // The tile hops and throws a few stars before it opens
+                    scope.launch {
+                        launch { spark.snapTo(0f); spark.animateTo(1f, tween(600)) }
+                        hop.animateTo(1f, tween(110))
+                        hop.animateTo(0f, tween(110))
+                        onClick()
+                    }
+                }
             )
     } else {
         Modifier
