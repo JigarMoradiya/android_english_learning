@@ -151,7 +151,7 @@ private fun SWDotProgress(current: Int, total: Int, modifier: Modifier = Modifie
     ) {
         Text(
             text      = "Question ${current + 1} of $total",
-            style     = MaterialTheme.typography.labelMedium.scaled(),
+            style     = MaterialTheme.typography.bodyMedium.scaled(),
             color     = Color(0xFF546E7A),
             textAlign = TextAlign.Center
         )
@@ -194,13 +194,13 @@ private fun SWQuestionCard(question: SWPracticeQuestion, uiState: SWPracticeUiSt
         )
         Text(
             text       = "Find the real star word!",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelLarge.scaled(),
             color      = Color(0xFF78909C),
             textAlign  = TextAlign.Center
         )
         Text(
             text       = "Only one is spelled right!",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelLarge.scaled(),
             fontWeight = FontWeight.Bold,
             color      = swAccent,
             modifier   = Modifier
@@ -226,7 +226,7 @@ private fun SWQuestionCard(question: SWPracticeQuestion, uiState: SWPracticeUiSt
                     .border(1.dp, borderCol, RoundedCornerShape(50.dp))
                     .padding(horizontal = Dimens12, vertical = Dimens6)
             ) {
-                Text(text = "⭐", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "⭐", style = MaterialTheme.typography.labelLarge.scaled())
                 Text(
                     text       = question.correct,
                     style      = MaterialTheme.typography.titleSmall.scaled(),
@@ -251,11 +251,11 @@ private fun SWScoreView(score: Int, currentIndex: Int) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$score", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-            Text(text = "Correct", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Correct", style = MaterialTheme.typography.labelLarge.scaled(), color = Color(0xFF546E7A))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$wrong", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-            Text(text = "Wrong", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Wrong", style = MaterialTheme.typography.labelLarge.scaled(), color = Color(0xFF546E7A))
         }
     }
 }

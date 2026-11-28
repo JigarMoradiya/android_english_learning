@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l2_short_vowels
 
+import com.example.myapplication.main.common.PhonicsHintBubble
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -151,13 +152,7 @@ fun ShortVowelsLearnPage(
                         )
                     }
                 } else {
-                    Text(
-                        text = "👈 Tap a vowel to\nhear its sound!",
-                        style = MaterialTheme.typography.titleLarge.scaled(),
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF3949AB).copy(alpha = 0.75f),
-                        textAlign = TextAlign.Center
-                    )
+                    PhonicsHintBubble(text = "Tap a vowel to\nhear its sound!")
                 }
             }
         }

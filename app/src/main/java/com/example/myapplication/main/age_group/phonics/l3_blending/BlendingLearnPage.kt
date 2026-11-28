@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l3_blending
 
+import com.example.myapplication.main.common.PhonicsHintBubble
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -185,13 +186,7 @@ fun BlendingLearnPage(
                             phonicsPhase = uiState.phonicsPhase
                         )
                     } else {
-                        Text(
-                            text = "👈 Tap a word to\nhear it blend!",
-                            style = MaterialTheme.typography.titleLarge.scaled(),
-                            fontWeight = FontWeight.Medium,
-                            color = consColor.copy(alpha = 0.75f),
-                            textAlign = TextAlign.Center
-                        )
+                        PhonicsHintBubble(text = "Tap a word to\nhear it blend!")
                     }
                 }
             }

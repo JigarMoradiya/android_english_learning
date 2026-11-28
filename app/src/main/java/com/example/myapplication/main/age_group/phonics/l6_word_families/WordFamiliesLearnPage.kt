@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l6_word_families
 
+import com.example.myapplication.main.common.PhonicsHintBubble
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -154,13 +155,7 @@ fun WordFamiliesLearnPage(
                         onReplayWord = { viewModel.replayWord() }
                     )
                 } else {
-                    Text(
-                        text = "👈 Tap a family\nto build words!",
-                        style = MaterialTheme.typography.titleLarge.scaled(),
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF2E7D32).copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center
-                    )
+                    PhonicsHintBubble(text = "Tap a family\nto build words!")
                 }
             }
         }

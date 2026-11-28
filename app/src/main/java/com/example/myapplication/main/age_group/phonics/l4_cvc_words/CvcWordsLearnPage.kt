@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l4_cvc_words
 
+import com.example.myapplication.main.common.PhonicsHintBubble
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -183,13 +184,7 @@ fun CvcWordsLearnPage(
                     if (word != null) {
                         CvcAnimationPanel(word = word, uiState = uiState, viewModel = viewModel)
                     } else {
-                        Text(
-                            text = "👈 Tap a word to\nsee it come alive!",
-                            style = MaterialTheme.typography.titleLarge.scaled(),
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xBF4527A0),
-                            textAlign = TextAlign.Center
-                        )
+                        PhonicsHintBubble(text = "Tap a word to\nsee it come alive!")
                     }
                 }
             }

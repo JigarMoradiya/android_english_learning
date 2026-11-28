@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -92,7 +95,7 @@ fun StarWordsLearnPage(
                 ) {
                     Text(
                         text       = "Tap a star to light it up!",
-                        style      = MaterialTheme.typography.labelSmall.scaled(),
+                        style      = MaterialTheme.typography.labelLarge.scaled(),
                         color      = Color(0xFF78909C),
                         modifier   = Modifier
                             .padding(bottom = Dimens4)
@@ -112,10 +115,10 @@ fun StarWordsLearnPage(
                             .padding(top = Dimens6)
                             .padding(horizontal = Dimens4)
                     ) {
-                        Text(text = "💡", style = MaterialTheme.typography.labelSmall.scaled())
+                        Text(text = "💡", style = MaterialTheme.typography.labelLarge.scaled())
                         Text(
                             text  = "✓ parts you can sound out · ❤️ tricky part — learn it by heart!",
-                            style = MaterialTheme.typography.labelSmall.scaled(),
+                            style = MaterialTheme.typography.labelLarge.scaled(),
                             color = Color(0xFF90A4AE)
                         )
                     }
@@ -166,19 +169,20 @@ fun StarWordsLearnPage(
 @Composable
 private fun SWSetButton(set: SWSet, isSelected: Boolean, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
+    val lipColor = set.shadowColor
     val bg = if (isSelected)
-        Modifier.background(Brush.linearGradient(listOf(set.accentColor, set.shadowColor)), RoundedCornerShape(12.dp))
+        Modifier.background(Brush.verticalGradient(listOf(set.accentColor.copy(alpha = 0.85f), set.accentColor)), RoundedCornerShape(16.dp))
     else
-        Modifier.background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
-    val borderColor = if (isSelected) Color.White.copy(alpha = 0.30f) else set.accentColor.copy(alpha = 0.25f)
+        Modifier.background(Color.White, RoundedCornerShape(16.dp))
 
     Row(
         verticalAlignment     = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens8),
         modifier = Modifier
             .fillMaxWidth()
+            .padding(bottom = 5.dp)
+            .drawBehind { drawRoundRect(lipColor, Offset(0f, 5.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
             .then(bg)
-            .border(1.5.dp, borderColor, RoundedCornerShape(12.dp))
             .clickable(interactionSource = interactionSource, indication = null) { onClick() }
             .padding(vertical = Dimens8, horizontal = Dimens10)
     ) {
@@ -186,13 +190,13 @@ private fun SWSetButton(set: SWSet, isSelected: Boolean, onClick: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens2), modifier = Modifier.weight(1f)) {
             Text(
                 text       = set.name,
-                style      = MaterialTheme.typography.titleSmall.scaled(),
+                style      = MaterialTheme.typography.titleMedium.scaled(),
                 fontWeight = FontWeight.ExtraBold,
                 color      = if (isSelected) Color.White else set.accentColor
             )
             Text(
                 text  = "${set.words.size} star words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelLarge.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
             )
         }
@@ -227,14 +231,14 @@ private fun SWSetHeader(set: SWSet) {
             )
             Text(
                 text  = "${set.words.size} star words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelLarge.scaled(),
                 color = Color(0xFF78909C)
             )
         }
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text  = "Tap a star! ⭐",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelLarge.scaled(),
             color = Color(0xFF90A4AE)
         )
     }
@@ -261,10 +265,9 @@ private fun SWStarCard(
     )
 
     val bg = if (isActive)
-        Modifier.background(Brush.linearGradient(listOf(accent, shadow)), RoundedCornerShape(12.dp))
+        Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.85f), accent)), RoundedCornerShape(20.dp))
     else
-        Modifier.background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(12.dp))
-    val borderColor = if (isActive) Color.White.copy(alpha = 0.30f) else accent.copy(alpha = 0.25f)
+        Modifier.background(Color.White, RoundedCornerShape(20.dp))
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -273,14 +276,15 @@ private fun SWStarCard(
             .fillMaxWidth()
             .scale(scale)
             .graphicsLayer { rotationZ = rotation }
+            .padding(bottom = 6.dp)
+            .drawBehind { drawRoundRect(shadow, Offset(0f, 6.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
             .then(bg)
-            .border(1.5.dp, borderColor, RoundedCornerShape(12.dp))
             .clickable(interactionSource = interactionSource, indication = null) { onClick() }
             .padding(vertical = Dimens14)
     ) {
         Text(
             text     = if (isActive) "⭐" else "☆",
-            style    = MaterialTheme.typography.bodyMedium.scaled(),
+            style    = MaterialTheme.typography.titleMedium.scaled(),
             modifier = Modifier.alpha(if (isActive) 1f else 0.4f)
         )
         // Word with the heart (tricky) parts tinted
@@ -296,7 +300,7 @@ private fun SWStarCard(
                     withStyle(SpanStyle(color = color)) { append(part.text) }
                 }
             },
-            style      = MaterialTheme.typography.titleSmall.scaled(),
+            style      = MaterialTheme.typography.headlineMedium.scaled(),
             fontWeight = FontWeight.ExtraBold,
             maxLines   = 1
         )
@@ -308,7 +312,7 @@ private fun SWStarCard(
         } else {
             Text(
                 text  = "💪 Sound it out!",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelLarge.scaled(),
                 color = if (isActive) Color.White.copy(alpha = 0.85f) else Color(0xFF2E7D32)
             )
         }
@@ -330,13 +334,13 @@ private fun SWPartChip(part: SWPart, isActive: Boolean) {
     ) {
         Text(
             text       = part.text,
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelLarge.scaled(),
             fontWeight = FontWeight.Bold,
             color      = tint
         )
         Text(
             text  = if (part.isHeart) "❤️" else "✓",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelLarge.scaled(),
             color = Color(0xFF2E7D32)
         )
     }

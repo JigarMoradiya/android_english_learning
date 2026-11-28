@@ -106,7 +106,7 @@ fun StarWordsIntroPage(navController: NavController) {
                             Text(text = "⭐", style = MaterialTheme.typography.bodyMedium.scaled())
                             Text(
                                 text  = "Star words appear everywhere · learn them by sight!",
-                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                style = MaterialTheme.typography.labelLarge.scaled(),
                                 color = swAccent
                             )
                         }
@@ -170,6 +170,6 @@ private fun SWBulletRow(icon: ImageVector, color: Color, text: String) {
             tint               = color,
             modifier           = Modifier.size(14.dp).padding(top = Dimens2)
         )
-        Text(text = text, style = MaterialTheme.typography.labelSmall.scaled(), color = swAccent)
+        Text(text = text, style = MaterialTheme.typography.labelLarge.scaled(), color = swAccent)
     }
 }
