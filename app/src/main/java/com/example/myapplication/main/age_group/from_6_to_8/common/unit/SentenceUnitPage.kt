@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.from_6_to_8.common.unit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,8 +16,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,21 +117,29 @@ fun SentenceUnitPage(
                 )
             }
 
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier
-                    .padding(horizontal = Dimens16)
+                    .padding(horizontal = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
                     .padding(bottom = Dimens8)
                     .weight(1f)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(Dimens12)
+                contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
             ) {
 
                 itemsIndexed(uiState.sentenceUnitsList) { index, item ->
 
-                    StyledColumn(
-                        unlocked = true,
+                    ChapterCard(
+                        index = index,
+                        title = item.title,
+                        description = item.description,
+                        showProgress = screenType !in hideProgressFor,
+                        completed = viewModel.getLessonCounts(item.unit).first,
+                        total = viewModel.getLessonCounts(item.unit).second,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(Dimens12))
+                            .clip(RoundedCornerShape(24.dp))
                             .clickable {
                                 AudioPlayerManager.playSoundMenuClick()
 
@@ -161,74 +184,64 @@ fun SentenceUnitPage(
                                     if (accessVM.checkAccess(moduleId)) navigate()
                                 }
                             }
-                    ) {
-                        Text(
-                            text = item.title,
-                            color = Color.Black,
-                            style = MaterialTheme.typography.titleSmall.scaled().copy(
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-
-                        Text(
-                            text = item.description,
-                            color = Color.DarkGray,
-                            style = MaterialTheme.typography.labelMedium.scaled().copy(
-                                fontWeight = FontWeight.Normal
-                            )
-                        )
-
-                        if (screenType !in hideProgressFor) {
-
-                            Spacer(modifier = Modifier.height(Dimens12))
-
-                            val lessonCounts = viewModel.getLessonCounts(item.unit)
-                            val completed = lessonCounts.first
-                            val total = lessonCounts.second
-                            // 📊 Header Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.progress),
-                                    style = MaterialTheme.typography.titleSmall.scaled(),
-                                    fontWeight = FontWeight.Medium,
-                                    color = PrimaryBlue // replace with your color
-                                )
-
-                                Text(
-                                    text = "$completed / $total",
-                                    style = MaterialTheme.typography.titleSmall.scaled(),
-                                    fontWeight = FontWeight.Bold,
-                                    color = PrimaryBlue
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(Dimens8))
-                            val progressValue = if (total > 0) completed / total.toFloat() else 0f
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(Dimens6)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.LightGray.copy(alpha = 0.6f))
-                            ) {
-                                if (progressValue > 0f) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(progressValue)
-                                            .fillMaxHeight()
-                                            .background(PrimaryGreen)
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    )
                 }
             }
 
+        }
+    }
+}
+
+private val ChapterTints = listOf(
+    Color(0xFFFF6F91), Color(0xFFFF8A3D), Color(0xFF3CCF6E),
+    Color(0xFF2FA3E6), Color(0xFF9C5BD6), Color(0xFFFFB020)
+)
+
+/** A chapter flash card: a numbered medal, title, one-line description and a progress bar. */
+@Composable
+private fun ChapterCard(
+    index: Int,
+    title: String,
+    description: String,
+    showProgress: Boolean,
+    completed: Int,
+    total: Int,
+    modifier: Modifier = Modifier
+) {
+    val tint = ChapterTints[index % ChapterTints.size]
+    val fraction = if (total > 0) completed / total.toFloat() else 0f
+    Box(modifier.padding(bottom = 6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .flashCard(tint, corner = 18.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(58.dp)
+                    .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.75f), tint)), CircleShape)
+                    .border(3.dp, Color.White, CircleShape)
+            ) {
+                Text("${index + 1}", color = Color.White, style = MaterialTheme.typography.titleMedium.scaled().baloo())
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                Text(title, color = PlayPalette.Ink, maxLines = 1, style = MaterialTheme.typography.titleSmall.scaled().baloo())
+                Text(description, color = PlayPalette.Ink.copy(alpha = 0.6f), maxLines = 2, style = MaterialTheme.typography.labelMedium.scaled())
+                if (showProgress) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(tint.copy(alpha = 0.18f))) {
+                            if (fraction > 0f) {
+                                Box(Modifier.fillMaxWidth(fraction.coerceAtLeast(0.06f)).fillMaxHeight().background(tint, CircleShape))
+                            }
+                        }
+                        Text("$completed/$total", color = tint, style = MaterialTheme.typography.labelMedium.scaled().baloo())
+                    }
+                }
+            }
         }
     }
 }
