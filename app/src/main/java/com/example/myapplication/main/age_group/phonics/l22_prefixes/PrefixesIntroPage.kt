@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l22_prefixes
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -47,7 +48,7 @@ private val pfBlueLight = Color(0xFF3949AB)
 @Composable
 fun PrefixesIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         BoxWithConstraints(
             modifier = Modifier

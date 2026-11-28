@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -37,130 +38,40 @@ fun Modifier.kidsGlassCard(
     elevation: Dp = 3.dp
 ): Modifier {
     val shape = RoundedCornerShape(cornerRadius)
+    val lipSize = minOf(5.dp, maxOf(3.dp, cornerRadius * 0.3f))
     return this
-        // 1. Soft shadow (tinted with strokeColor for warmth)
-        .shadow(
-            elevation = elevation,
-            shape = shape,
-            clip = false,
-            ambientColor = strokeColor.copy(alpha = 0.10f),
-            spotColor = strokeColor.copy(alpha = 0.14f)
-        )
-        // 2. Clip so background + inner highlight stay inside the rounded shape
-        .clip(shape)
-        // 3. Glass background: accent tint + frosted white + inner highlight
+        // Soft shadow
+        .shadow(elevation = elevation, shape = shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f))
+        // The lip in a softened accent colour, drawn under the card (outside the clip)
         .drawBehind {
-            val w = size.width
-            val h = size.height
-            val r = cornerRadius.toPx()
-
-            // Accent color tint — lets the context color bleed through like iOS glass picks up ambient color
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        strokeColor.copy(alpha = 0.16f),
-                        strokeColor.copy(alpha = 0.08f)
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(w, h)
-                ),
-                cornerRadius = CornerRadius(r, r),
-                size = Size(w, h)
-            )
-
-            // Frosted white overlay — slightly reduced so accent tint shows through
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.58f),
-                        Color.White.copy(alpha = 0.38f)
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(w, h)
-                ),
-                cornerRadius = CornerRadius(r, r),
-                size = Size(w, h)
-            )
-
-            // Inner top-edge highlight (light reflection on frosted glass surface)
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.75f),
-                        Color.White.copy(alpha = 0.00f)
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(0f, h * 0.24f)
-                ),
-                cornerRadius = CornerRadius(r, r),
-                size = Size(w, h * 0.24f)
-            )
+            drawRoundRect(candyLip(strokeColor), Offset(0f, lipSize.toPx()), size, CornerRadius(cornerRadius.toPx()))
         }
-        // 4. Gradient stroke border — accent color fades from top-left to bottom-right
-        .border(
-            width = 1.2.dp,
-            brush = Brush.linearGradient(
-                colorStops = arrayOf(
-                    0.00f to strokeColor.copy(alpha = 0.75f),
-                    0.55f to strokeColor.copy(alpha = 0.28f),
-                    1.00f to strokeColor.copy(alpha = 0.08f)
-                )
-            ),
-            shape = shape
-        )
+        // White face
+        .clip(shape)
+        .drawBehind { drawRoundRect(Color.White, size = size, cornerRadius = CornerRadius(cornerRadius.toPx())) }
 }
 
-/**
- * Capsule-shaped glass modifier — same frosted-glass effect as kidsGlassCard
- * but fully-rounded (pill shape). Used for navigation and control buttons.
- */
+/** Capsule-shaped candy modifier: a white pill with a lip in the accent colour. Used for navigation and control buttons. */
 fun Modifier.kidsGlassCapsule(
     strokeColor: Color = Color.White,
     elevation: Dp = 2.dp
 ): Modifier {
     val shape = RoundedCornerShape(50)
     return this
-        .shadow(
-            elevation = elevation,
-            shape = shape,
-            clip = false,
-            ambientColor = strokeColor.copy(alpha = 0.10f),
-            spotColor = strokeColor.copy(alpha = 0.14f)
-        )
-        .clip(shape)
+        .shadow(elevation = elevation, shape = shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f))
         .drawBehind {
-            val w = size.width; val h = size.height; val r = minOf(w, h) / 2f
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(strokeColor.copy(alpha = 0.16f), strokeColor.copy(alpha = 0.08f)),
-                    start = Offset(0f, 0f), end = Offset(w, h)
-                ),
-                cornerRadius = CornerRadius(r, r), size = Size(w, h)
-            )
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.58f), Color.White.copy(alpha = 0.38f)),
-                    start = Offset(0f, 0f), end = Offset(w, h)
-                ),
-                cornerRadius = CornerRadius(r, r), size = Size(w, h)
-            )
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.00f)),
-                    start = Offset(0f, 0f), end = Offset(0f, h * 0.24f)
-                ),
-                cornerRadius = CornerRadius(r, r), size = Size(w, h * 0.24f)
-            )
+            drawRoundRect(candyLip(strokeColor), Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f))
         }
-        .border(
-            width = 1.dp,
-            brush = Brush.linearGradient(colorStops = arrayOf(
-                0.00f to strokeColor.copy(alpha = 0.75f),
-                0.55f to strokeColor.copy(alpha = 0.28f),
-                1.00f to strokeColor.copy(alpha = 0.08f)
-            )),
-            shape = shape
-        )
+        .clip(shape)
+        .drawBehind { drawRoundRect(Color.White, size = size, cornerRadius = CornerRadius(size.height / 2f)) }
+}
+
+/** A softer, lighter version of an accent colour for the lip under a candy card (dark accents are lifted). */
+private fun candyLip(accent: Color): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(accent.toArgb(), hsv)
+    if (hsv[1] < 0.08f) return Color(0xFFD6D2E4)
+    return Color(android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], minOf(1f, hsv[1] * 0.85f), maxOf(hsv[2], 0.78f))))
 }
 
 /**

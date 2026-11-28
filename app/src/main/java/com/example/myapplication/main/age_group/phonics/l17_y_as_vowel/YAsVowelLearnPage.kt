@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l17_y_as_vowel
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -86,7 +87,7 @@ fun YAsVowelLearnPage(
     LaunchedEffect(Unit) { viewModel.onScreenAppear() }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         Row(
             modifier = Modifier

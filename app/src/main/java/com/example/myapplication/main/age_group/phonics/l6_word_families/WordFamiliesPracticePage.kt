@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l6_word_families
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -90,7 +91,7 @@ fun WordFamiliesPracticePage(
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
 
         if (question != null) {
             BoxWithConstraints(

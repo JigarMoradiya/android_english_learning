@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l21_word_endings
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -73,7 +74,7 @@ fun WordEndingsLearnPage(
     val selectedGroup = viewModel.selectedGroup
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.meadowGreen, shape = KidsFloatingShape.leaves)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         BoxWithConstraints(
             modifier = Modifier

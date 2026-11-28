@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l11_open_syllable
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -53,7 +54,7 @@ private val accentColor = Color(0xFF6A1B9A)
 @Composable
 fun OpenSyllableIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.indigoPurple, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         BoxWithConstraints(
             modifier = Modifier

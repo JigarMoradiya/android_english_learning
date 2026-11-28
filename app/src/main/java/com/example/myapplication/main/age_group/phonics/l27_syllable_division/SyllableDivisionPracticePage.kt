@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l27_syllable_division
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -73,7 +74,7 @@ fun SyllableDivisionPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.waves)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         if (uiState.isFinished) {
             SDFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

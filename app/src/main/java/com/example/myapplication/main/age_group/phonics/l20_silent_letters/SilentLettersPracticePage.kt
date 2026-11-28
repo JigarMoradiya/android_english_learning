@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l20_silent_letters
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -82,7 +83,7 @@ fun SilentLettersPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         if (uiState.isFinished) {
             SilentFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

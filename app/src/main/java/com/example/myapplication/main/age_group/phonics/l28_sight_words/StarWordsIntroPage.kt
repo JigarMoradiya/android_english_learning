@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -42,7 +43,7 @@ private val swAccentLight = Color(0xFF880E4F)
 @Composable
 fun StarWordsIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFE3EA), bottom = Color(0xFFFFC6D4))
 
         BoxWithConstraints(
             modifier = Modifier

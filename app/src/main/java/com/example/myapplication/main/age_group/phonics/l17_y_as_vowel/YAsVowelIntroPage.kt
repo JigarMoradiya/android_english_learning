@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l17_y_as_vowel
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -42,7 +43,7 @@ private val yAccentColor = Color(0xFF0097A7)
 @Composable
 fun YAsVowelIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         BoxWithConstraints(
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l16_igh_gh
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -89,7 +90,7 @@ fun IghGhLearnPage(
     LaunchedEffect(Unit) { viewModel.onScreenAppear() }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.indigoPurple, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         Row(
             modifier = Modifier

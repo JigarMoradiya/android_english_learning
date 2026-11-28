@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l15_r_controlled
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
@@ -52,7 +53,7 @@ private val bossyRColor = Color(0xFFC62828)
 @Composable
 fun RControlledIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.meadowGreen, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         BoxWithConstraints(
             modifier = Modifier

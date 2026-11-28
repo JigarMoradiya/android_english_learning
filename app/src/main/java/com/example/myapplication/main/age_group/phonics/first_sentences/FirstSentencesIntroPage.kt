@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,7 @@ private val demoLine = listOf("The", "cat", "sat", "on", "a", "mat.")
 @Composable
 fun FirstSentencesIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         BoxWithConstraints(
             modifier = Modifier

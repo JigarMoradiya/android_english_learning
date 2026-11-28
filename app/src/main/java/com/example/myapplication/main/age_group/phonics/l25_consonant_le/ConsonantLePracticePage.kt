@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l25_consonant_le
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -70,7 +71,7 @@ fun ConsonantLePracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.rosePink, shape = KidsFloatingShape.bubbles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         if (uiState.isFinished) {
             CLEFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

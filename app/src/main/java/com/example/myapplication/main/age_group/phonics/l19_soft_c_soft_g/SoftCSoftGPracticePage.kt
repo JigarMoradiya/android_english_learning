@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l19_soft_c_soft_g
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -76,7 +77,7 @@ fun SoftCSoftGPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.sunsetCoral, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         if (uiState.isFinished) {
             SoftCGFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

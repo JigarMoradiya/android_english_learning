@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l26_compound_words
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -42,7 +43,7 @@ private val cwAccentLight = Color(0xFFE65100)
 @Composable
 fun CompoundWordsIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachYellow, shape = KidsFloatingShape.speechBubbles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         BoxWithConstraints(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l6_word_families
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -53,7 +54,7 @@ import androidx.compose.ui.draw.clip
 @Composable
 fun WordFamiliesIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.aquaGreen, shape = KidsFloatingShape.leaves)
+        PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
 
         BoxWithConstraints(
             modifier = Modifier

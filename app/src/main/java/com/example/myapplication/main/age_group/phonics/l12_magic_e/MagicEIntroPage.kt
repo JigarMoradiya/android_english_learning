@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l12_magic_e
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -59,7 +60,7 @@ private val magicEAccentColor = Color(0xFF880E4F)
 @Composable
 fun MagicEIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.lilacPink, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         BoxWithConstraints(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l22_prefixes
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -67,7 +68,7 @@ fun PrefixesLearnPage(
     LaunchedEffect(Unit) { viewModel.onScreenAppear() }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         Row(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l24_contractions
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -74,7 +75,7 @@ fun ContractionsPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.lilacPink, shape = KidsFloatingShape.speechBubbles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         if (uiState.isFinished) {
             CTFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

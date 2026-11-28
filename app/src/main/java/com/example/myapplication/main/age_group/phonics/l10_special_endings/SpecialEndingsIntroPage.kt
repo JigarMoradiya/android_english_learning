@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l10_special_endings
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +59,7 @@ import com.example.myapplication.utils.extensions.scaled
 @Composable
 fun SpecialEndingsIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.meadowGreen, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
 
         BoxWithConstraints(
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()

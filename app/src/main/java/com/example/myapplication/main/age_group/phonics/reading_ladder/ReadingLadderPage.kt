@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -168,7 +169,7 @@ fun ReadingLadderPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         Column(
             modifier = Modifier

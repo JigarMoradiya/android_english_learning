@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l13_vowel_teams
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -74,7 +75,7 @@ fun VowelTeamsPracticePage(
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachYellow, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         Box(
             modifier = Modifier

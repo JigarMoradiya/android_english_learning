@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l16_igh_gh
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -55,7 +56,7 @@ private val ighAccentColor = Color(0xFF311B92)
 @Composable
 fun IghGhIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.indigoPurple, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         BoxWithConstraints(
             modifier = Modifier

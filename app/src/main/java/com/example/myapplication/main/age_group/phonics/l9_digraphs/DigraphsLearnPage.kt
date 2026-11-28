@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l9_digraphs
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -118,7 +119,7 @@ fun DigraphsLearnPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.leaves)
+        PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
 
         BoxWithConstraints(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
             val totalW = maxWidth

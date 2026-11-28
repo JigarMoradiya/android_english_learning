@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l19_soft_c_soft_g
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ private val softCGAccent = Color(0xFFBF360C)
 @Composable
 fun SoftCSoftGIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.sunsetCoral, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         BoxWithConstraints(
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l24_contractions
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -45,7 +46,7 @@ private val ctPurpleLight = Color(0xFFAB47BC)
 @Composable
 fun ContractionsIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.lilacPink, shape = KidsFloatingShape.speechBubbles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         BoxWithConstraints(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l14_diphthongs
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -77,7 +78,7 @@ fun DiphthongsPracticePage(navController: NavController) {
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         if (uiState.isFinished) {
             DiphthongsPracticeFinishedView(

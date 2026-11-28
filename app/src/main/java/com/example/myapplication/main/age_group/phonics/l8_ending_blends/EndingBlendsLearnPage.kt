@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l8_ending_blends
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -102,7 +103,7 @@ fun EndingBlendsLearnPage(
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
 
         Column(
             modifier = Modifier

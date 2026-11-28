@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l23_suffixes
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -49,7 +50,7 @@ private val sfOrange    = Color(0xFFE65100)
 @Composable
 fun SuffixesIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         BoxWithConstraints(
             modifier = Modifier

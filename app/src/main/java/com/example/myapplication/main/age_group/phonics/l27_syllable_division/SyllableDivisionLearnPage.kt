@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l27_syllable_division
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -65,7 +66,7 @@ fun SyllableDivisionLearnPage(
     val selectedGroup = viewModel.selectedGroup
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.waves)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         Row(
             modifier = Modifier

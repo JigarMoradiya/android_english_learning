@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l5_short_vowel_rules
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -106,7 +107,7 @@ fun ShortVowelRulesLearnPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.oceanBlue, shape = KidsFloatingShape.waves)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         Row(
             modifier = Modifier

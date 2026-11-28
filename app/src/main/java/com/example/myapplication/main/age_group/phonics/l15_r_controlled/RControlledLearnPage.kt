@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l15_r_controlled
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -91,7 +92,7 @@ fun RControlledLearnPage(navController: NavController) {
     LaunchedEffect(Unit) { viewModel.onScreenAppear() }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.meadowGreen, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         Box(
             modifier = Modifier

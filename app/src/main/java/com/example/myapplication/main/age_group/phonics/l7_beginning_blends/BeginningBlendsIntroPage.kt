@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l7_beginning_blends
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,7 @@ import com.example.myapplication.utils.extensions.scaled
 @Composable
 fun BeginningBlendsIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.curveLines)
+        PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
 
         BoxWithConstraints(
             modifier = Modifier

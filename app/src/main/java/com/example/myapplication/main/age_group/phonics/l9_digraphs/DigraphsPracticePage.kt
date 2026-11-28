@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l9_digraphs
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -85,7 +86,7 @@ fun DigraphsPracticePage(
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.musicNotes)
+        PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
 
         if (uiState.isFinished) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

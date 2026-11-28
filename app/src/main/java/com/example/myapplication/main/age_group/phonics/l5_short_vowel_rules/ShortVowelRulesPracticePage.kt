@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l5_short_vowel_rules
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -97,7 +98,7 @@ fun ShortVowelRulesPracticePage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         if (question != null) {
             BoxWithConstraints(

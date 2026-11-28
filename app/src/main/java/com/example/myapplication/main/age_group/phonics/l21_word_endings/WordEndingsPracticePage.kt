@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l21_word_endings
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -72,7 +73,7 @@ fun WordEndingsPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.meadowGreen, shape = KidsFloatingShape.leaves)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         if (uiState.isFinished) {
             WEPFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

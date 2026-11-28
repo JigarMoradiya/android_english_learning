@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l22_prefixes
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -76,7 +77,7 @@ fun PrefixesPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         if (uiState.isFinished) {
             PFFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

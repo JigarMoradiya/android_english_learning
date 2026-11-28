@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.compare
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -210,7 +211,7 @@ fun ComparisonDetailPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = comparison.gradient, shape = comparison.shape)
+        PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
 
         Column(
             modifier = Modifier

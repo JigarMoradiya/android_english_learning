@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l13_vowel_teams
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -54,7 +55,7 @@ private val accentColor = Color(0xFFEF6C00)
 @Composable
 fun VowelTeamsIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachYellow, shape = KidsFloatingShape.hearts)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         BoxWithConstraints(
             modifier = Modifier

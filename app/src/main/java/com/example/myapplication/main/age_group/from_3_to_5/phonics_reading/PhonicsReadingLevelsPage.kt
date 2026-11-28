@@ -1,5 +1,10 @@
 package com.example.myapplication.main.age_group.from_3_to_5.phonics_reading
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -488,7 +493,7 @@ fun PhonicsReadingLevelsPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
         Row(
             modifier = Modifier
@@ -757,9 +762,10 @@ private fun trimPath(full: Path, fraction: Float): Path {
 private fun ZoneBanner(zone: PhonicsZoneItem) {
     Row(
         modifier = Modifier
-            .shadow(Dimens4, RoundedCornerShape(50))
+            .padding(bottom = 4.dp)
+            .drawBehind { drawRoundRect(lerp(zone.color, Color.Black, 0.2f), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
             .background(
-                Brush.horizontalGradient(listOf(zone.color, zone.color.copy(alpha = 0.75f))),
+                Brush.verticalGradient(listOf(zone.color.copy(alpha = 0.85f), zone.color)),
                 RoundedCornerShape(50),
             )
             .padding(horizontal = Dimens16, vertical = Dimens8),
@@ -966,9 +972,8 @@ private fun BillboardCard(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (isLocked) 0.75f else 1f)
-            .shadow(Dimens4, RoundedCornerShape(Dimens16))
-            .background(Color.White.copy(alpha = 0.94f), RoundedCornerShape(Dimens16))
-            .border(Dimens2, strokeColor, RoundedCornerShape(Dimens16))
+            .padding(bottom = 4.dp)
+            .flashCard(strokeColor, corner = Dimens16, lipSize = 4.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1112,8 +1117,8 @@ private fun ProgressHub(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(Dimens8, RoundedCornerShape(Dimens24))
-                .background(Color.White.copy(alpha = 0.9f), RoundedCornerShape(Dimens24))
+                .padding(bottom = 6.dp)
+                .flashCard(Color(0xFF3CCF6E), corner = Dimens24, lipSize = 6.dp)
                 .padding(vertical = if (compact) Dimens12 else Dimens20, horizontal = Dimens16),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) Dimens6 else Dimens10),
@@ -1161,8 +1166,9 @@ private fun ProgressHub(
             if (nextUp != null) {
                 Row(
                     modifier = Modifier
-                        .shadow(Dimens4, RoundedCornerShape(50))
-                        .background(Color(0xFF2E7D32), RoundedCornerShape(50))
+                        .padding(bottom = 4.dp)
+                        .drawBehind { drawRoundRect(Color(0xFF2E9E5B), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                        .background(Brush.verticalGradient(listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E))), RoundedCornerShape(50))
                         .clickable(onClick = onContinue)
                         .padding(horizontal = Dimens16, vertical = Dimens8),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1305,9 +1311,9 @@ private fun ExtraButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens2),
         modifier = modifier
-            .shadow(Dimens3, RoundedCornerShape(Dimens12), spotColor = spotColor)
-            .background(Brush.linearGradient(colors), RoundedCornerShape(Dimens12))
-            .border(Dimens1, Color.White.copy(alpha = 0.22f), RoundedCornerShape(Dimens12))
+            .padding(bottom = 4.dp)
+            .drawBehind { drawRoundRect(spotColor, Offset(0f, 4.dp.toPx()), size, CornerRadius(Dimens12.toPx())) }
+            .background(Brush.verticalGradient(colors), RoundedCornerShape(Dimens12))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

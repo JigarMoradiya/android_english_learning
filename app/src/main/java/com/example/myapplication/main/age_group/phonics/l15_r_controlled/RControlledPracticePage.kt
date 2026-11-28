@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l15_r_controlled
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -78,7 +79,7 @@ fun RControlledPracticePage(navController: NavController) {
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.meadowGreen, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         if (uiState.isFinished) {
             RControlledPracticeFinishedView(

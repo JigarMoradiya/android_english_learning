@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l20_silent_letters
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -45,7 +46,7 @@ private val silentLetterMap = mapOf("kn" to "k", "wr" to "w", "mb" to "b", "gn" 
 @Composable
 fun SilentLettersIntroPage(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         BoxWithConstraints(
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()

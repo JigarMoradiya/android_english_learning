@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -73,7 +74,7 @@ fun StarWordsPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFE3EA), bottom = Color(0xFFFFC6D4))
 
         if (uiState.isFinished) {
             SWFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l7_beginning_blends
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -99,7 +100,7 @@ fun BeginningBlendsLearnPage(
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { viewModel.stop() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.seaBlue, shape = KidsFloatingShape.bubbles)
+        PlayWallBackdrop(top = Color(0xFFF1EAFE), bottom = Color(0xFFDDD0F8))
 
         Column(
             modifier = Modifier

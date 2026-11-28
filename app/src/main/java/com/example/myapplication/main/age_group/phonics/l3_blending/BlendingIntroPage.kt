@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l3_blending
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -70,7 +71,7 @@ fun BlendingIntroPage(navController: NavController) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         BoxWithConstraints(
             modifier = Modifier

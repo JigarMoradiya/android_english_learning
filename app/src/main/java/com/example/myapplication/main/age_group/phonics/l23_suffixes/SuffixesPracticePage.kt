@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l23_suffixes
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -76,7 +77,7 @@ fun SuffixesPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         if (uiState.isFinished) {
             SFFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l17_y_as_vowel
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -77,7 +78,7 @@ fun YAsVowelPracticePage(
     val uiState = viewModel.uiState
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFDDF6F6), bottom = Color(0xFFBDEBEE))
 
         if (uiState.isFinished) {
             YFinishedView(score = uiState.score, total = viewModel.totalQuestions) { viewModel.restart() }

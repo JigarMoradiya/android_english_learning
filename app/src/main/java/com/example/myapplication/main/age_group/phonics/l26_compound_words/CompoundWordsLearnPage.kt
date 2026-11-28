@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l26_compound_words
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -66,7 +67,7 @@ fun CompoundWordsLearnPage(
     val selectedGroup = viewModel.selectedGroup
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.peachYellow, shape = KidsFloatingShape.speechBubbles)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
 
         Row(
             modifier = Modifier

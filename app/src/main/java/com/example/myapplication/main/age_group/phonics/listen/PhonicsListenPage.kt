@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.listen
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.VisibilityThreshold
@@ -109,7 +110,7 @@ fun PhonicsListenPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.creamMint, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
         Column(
             modifier = Modifier

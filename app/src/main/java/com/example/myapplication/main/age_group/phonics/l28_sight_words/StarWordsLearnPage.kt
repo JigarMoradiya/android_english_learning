@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -71,7 +72,7 @@ fun StarWordsLearnPage(
     val selectedSet = viewModel.selectedSet
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFE3EA), bottom = Color(0xFFFFC6D4))
 
         Row(
             modifier = Modifier
