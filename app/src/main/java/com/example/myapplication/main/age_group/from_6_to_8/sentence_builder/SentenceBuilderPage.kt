@@ -1,6 +1,18 @@
 package com.example.myapplication.main.age_group.from_6_to_8.sentence_builder
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,7 +85,7 @@ fun SentenceBuilderPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
         Column(
             modifier = Modifier
@@ -93,172 +105,118 @@ fun SentenceBuilderPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}")
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                )
             }
 
             Spacer(Modifier.weight(1f))
             // CONTENT
-            Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens16),
-                    modifier = Modifier.fillMaxSize()
-                        .padding(horizontal = Dimens16).padding(bottom = Dimens16)
+            val bankLips = listOf(Color(0xFFFF6F91), Color(0xFFFF8A3D), Color(0xFF2FA3E6), Color(0xFF9C5BD6), Color(0xFF3CCF6E))
+            val trayLip = when (uiState.isCorrect) {
+                true -> Color(0xFF3CCF6E)
+                false -> Color(0xFFE5484D)
+                null -> Color(0xFF17B8A6)
+            }
+            val trayFace = if (uiState.isCorrect == false) listOf(Color(0xFFFF8A80), Color(0xFFE5484D)) else listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+
+                // SENTENCE TRAY (the words you have placed)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp)
+                        .flashCard(trayLip, corner = 22.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .heightIn(min = 70.dp)
                 ) {
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(Dimens16),
-                        verticalArrangement = Arrangement.spacedBy(Dimens12)
+                    if (uiState.arrangedWords.isEmpty()) {
+                        Text("Tap the words in the right order", color = PlayPalette.Ink.copy(alpha = 0.4f), style = MaterialTheme.typography.bodyLarge.scaled().baloo())
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-
-                        // ARRANGED WORDS (top)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            uiState.arrangedWords.forEach { word ->
-
-                                val shape = RoundedCornerShape(Dimens12)
-                                val interactionSource = remember { MutableInteractionSource() }
-                                Text(
-                                    text = word,
-                                    style = MaterialTheme.typography.titleSmall.scaled(),
-                                    modifier = Modifier
-                                        .padding(Dimens4)
-                                        .clip(shape)
-                                        .background(Color.Green.copy(alpha = 0.2f), shape)
-                                        .clickable(
-                                            enabled = uiState.isCorrect == null,
-                                            interactionSource = interactionSource,
-                                            indication = LocalIndication.current
-                                        ) {
-                                            viewModel.removeWord(word)
-                                        }
-                                        .padding(horizontal = Dimens10, vertical = Dimens6),
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-
-                        // SENTENCE PREVIEW
-                        if (uiState.arrangedWords.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = viewModel.formattedSentence(),
-                                    style = MaterialTheme.typography.headlineMedium.scaled(),
-                                    modifier = Modifier
-                                        .background(
-                                            Color.Yellow.copy(0.2f),
-                                            RoundedCornerShape(Dimens12)
-                                        )
-                                        .padding(horizontal = Dimens16, vertical = Dimens12),
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-
-                        // SHUFFLED WORDS
-                        FlowRow(
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            uiState.shuffledWords.forEach { word ->
-                                val shape = RoundedCornerShape(Dimens12)
-                                val interactionSource = remember { MutableInteractionSource() }
-                                Text(
-                                    text = word,
-                                    style = MaterialTheme.typography.titleSmall.scaled(),
-                                    modifier = Modifier
-                                        .padding(Dimens4)
-                                        .clip(shape)
-                                        .background(Color.White, shape)
-                                        .border(Dimens1, Color.Gray.copy(0.2f), shape)
-                                        .clickable(
-                                            enabled = uiState.isCorrect == null,
-                                            interactionSource = interactionSource,
-                                            indication = LocalIndication.current
-                                        ) {
-                                            viewModel.addWord(word)
-                                        }
-                                        .padding(horizontal = Dimens12, vertical = Dimens6),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-
-                        // RESULT
-                        uiState.isCorrect?.let { correct ->
-
-                            if (correct) {
-
-                                Text(
-                                    text = stringResource(uiState.feedbackTextRes),
-                                    color = Color(0xFF2E7D32),
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    style = MaterialTheme.typography.titleLarge.scaled(),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-
-                            } else {
-
-                                Text(
-                                    text = stringResource(R.string.its_wrong),
-                                    color = Color.Red,
-                                    style = MaterialTheme.typography.titleLarge.scaled(),
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-
-                                uiState.currentQuestion?.let {
-                                    Text(
-                                        text = buildAnnotatedString {
-                                            withStyle(
-                                                style = SpanStyle(
-                                                    color = Color(0xFF2E7D32),
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            ) {
-                                                append(stringResource(R.string.correct_sentence_is))
-                                            }
-
-                                            append(it.correctSentence)
-                                        },
-                                        style = MaterialTheme.typography.titleMedium.scaled(),
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
-                        }
-
-                        // NEXT BUTTON
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-
-                            KidsActionButton(
-                                text = stringResource(R.string.next),
-                                type = if (uiState.isCorrect == null)
-                                    ButtonType.DISABLE else ButtonType.ORANGE,
-                                onClick = {
-                                    if (uiState.isCorrect != null){
-                                        viewModel.next()
-                                    }
-                                }
+                        uiState.arrangedWords.forEach { word ->
+                            StoryWordTile(
+                                text = word,
+                                lip = trayLip,
+                                face = trayFace,
+                                textColor = Color.White,
+                                onClick = if (uiState.isCorrect == null) ({ viewModel.removeWord(word) }) else null
                             )
                         }
                     }
-
                 }
 
+                // WORD BANK
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                ) {
+                    uiState.shuffledWords.forEachIndexed { i, word ->
+                        StoryWordTile(
+                            text = word,
+                            lip = bankLips[i % bankLips.size],
+                            onClick = if (uiState.isCorrect == null) ({ viewModel.addWord(word) }) else null
+                        )
+                    }
+                }
+
+                // RESULT + NEXT
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    val result = uiState.isCorrect
+                    if (result != null) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(bottom = 5.dp)
+                                .flashCard(if (result) Color(0xFF3CCF6E) else Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                        ) {
+                            Text(if (result) "✓" else "!", color = if (result) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                if (result) {
+                                    Text(stringResource(uiState.feedbackTextRes), color = Color(0xFF2E9E5B), style = MaterialTheme.typography.titleSmall.scaled().baloo())
+                                } else {
+                                    Text(stringResource(R.string.its_wrong), color = Color(0xFFC23B3B), style = MaterialTheme.typography.titleSmall.scaled().baloo())
+                                    uiState.currentQuestion?.let {
+                                        Text(
+                                            text = buildAnnotatedString {
+                                                withStyle(SpanStyle(color = Color(0xFF2E9E5B), fontWeight = FontWeight.Bold)) {
+                                                    append(stringResource(R.string.correct_sentence_is))
+                                                }
+                                                append(it.correctSentence)
+                                            },
+                                            style = MaterialTheme.typography.labelLarge.scaled(),
+                                            color = PlayPalette.Ink
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    StoryNextButton(
+                        text = stringResource(R.string.next),
+                        enabled = uiState.isCorrect != null,
+                        onClick = { viewModel.next() }
+                    )
+                }
+            }
 
             Spacer(Modifier.weight(1f))
         }

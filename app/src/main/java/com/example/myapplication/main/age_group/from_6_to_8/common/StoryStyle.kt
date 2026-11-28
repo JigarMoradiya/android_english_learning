@@ -190,3 +190,19 @@ fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color =
         Text(text, color = PlayPalette.Ink, style = MaterialTheme.typography.titleLarge.scaled().baloo(), modifier = Modifier.weight(1f, fill = false))
     }
 }
+
+/** A chunky word tile with a lip underneath. [face] null = white. */
+@Composable
+fun StoryWordTile(text: String, lip: Color, modifier: Modifier = Modifier, face: List<Color>? = null, textColor: Color = PlayPalette.Ink, onClick: (() -> Unit)? = null) {
+    Box(
+        modifier = modifier
+            .padding(bottom = 5.dp)
+            .drawBehind { drawRoundRect(lerp(lip, Color.Black, 0.1f), Offset(0f, 5.dp.toPx()), size, CornerRadius(14.dp.toPx())) }
+            .background(Brush.verticalGradient(face ?: listOf(Color.White, Color.White)), RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+    ) {
+        Text(text, color = textColor, style = MaterialTheme.typography.titleLarge.scaled().baloo())
+    }
+}
