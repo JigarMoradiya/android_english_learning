@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.from_6_to_8.common
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -41,6 +44,14 @@ import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.extensions.scaled
 
 // Shared building blocks for the Age 6-8 question screens. Same as iOS StoryStyle.swift.
+
+/** A springy press: the tile squishes a little under the finger and pops back (iOS PlayTapBounce). */
+@Composable
+private fun Modifier.playPress(source: MutableInteractionSource): Modifier {
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.94f else 1f, spring(dampingRatio = 0.5f, stiffness = 600f), label = "press")
+    return this.scale(scale)
+}
 
 /** A tilted white photo frame with a strip of tape on top; [content] is the picture. */
 @Composable
@@ -93,18 +104,20 @@ fun StoryOptionTile(
     val scale by animateFloatAsState(if (state == StoryOptionState.Right) 1.05f else 1f, spring(dampingRatio = 0.55f), label = "optScale")
     val rot by animateFloatAsState(if (state == StoryOptionState.Wrong) -2f else 0f, spring(dampingRatio = 0.55f), label = "optRot")
     val colored = state == StoryOptionState.Right || state == StoryOptionState.Wrong
+    val source = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         modifier = modifier
             .padding(bottom = 6.dp)
             .scale(scale)
+            .playPress(source)
             .rotate(rot)
             .alpha(if (state == StoryOptionState.Dim) 0.55f else 1f)
             .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
             .background(face, RoundedCornerShape(18.dp))
             .clip(RoundedCornerShape(18.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 12.dp)
     ) {
         if (idleIcon != null && (state == StoryOptionState.Idle || state == StoryOptionState.Dim)) {
@@ -125,15 +138,17 @@ fun StoryOptionTile(
 fun StoryNextButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     val lip = if (enabled) Color(0xFFCC6A1F) else Color(0xFF9A96A8)
     val face = if (enabled) listOf(Color(0xFFFFB020), Color(0xFFFF8A3D)) else listOf(Color(0xFFCFCBDA), Color(0xFFB9B4C8))
+    val source = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
+            .playPress(source)
             .padding(bottom = 4.dp)
             .drawBehind { drawRoundRect(lip, Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
             .background(Brush.verticalGradient(face), CircleShape)
             .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 26.dp, vertical = 10.dp)
     ) {
         Text(text, color = Color.White, style = MaterialTheme.typography.titleSmall.scaled().baloo())
@@ -194,13 +209,15 @@ fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color =
 /** A chunky word tile with a lip underneath. [face] null = white. */
 @Composable
 fun StoryWordTile(text: String, lip: Color, modifier: Modifier = Modifier, face: List<Color>? = null, textColor: Color = PlayPalette.Ink, onClick: (() -> Unit)? = null) {
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
+            .playPress(source)
             .padding(bottom = 5.dp)
             .drawBehind { drawRoundRect(lerp(lip, Color.Black, 0.1f), Offset(0f, 5.dp.toPx()), size, CornerRadius(14.dp.toPx())) }
             .background(Brush.verticalGradient(face ?: listOf(Color.White, Color.White)), RoundedCornerShape(14.dp))
             .clip(RoundedCornerShape(14.dp))
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null) { onClick() } else Modifier)
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         Text(text, color = textColor, style = MaterialTheme.typography.titleLarge.scaled().baloo())
