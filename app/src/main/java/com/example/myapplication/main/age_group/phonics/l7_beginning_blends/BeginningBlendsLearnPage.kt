@@ -229,7 +229,7 @@ private fun GroupTabButton(group: BlendGroup, isSelected: Boolean, onTap: () -> 
                 )
                 Text(
                     text = group.hint,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = if (isSelected) Color.White.copy(alpha = 0.82f) else Color(0xFF546E7A)
                 )
             }
@@ -332,7 +332,7 @@ private fun BlendTile(blend: BlendEntry, isSelected: Boolean, onTap: () -> Unit)
                 )
                 Text(
                     text = "${blend.words.size} words",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = if (isSelected) Color.White.copy(alpha = 0.65f) else Color(0xFF90A4AE)
                 )
             }
@@ -462,7 +462,7 @@ private fun BigBlendCard(
                 ) {
                     Text(
                         text = "Word Start",
-                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        style = MaterialTheme.typography.labelMedium.scaled(),
                         color = Color.White
                     )
                 }

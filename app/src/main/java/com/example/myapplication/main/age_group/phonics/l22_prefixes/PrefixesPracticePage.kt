@@ -182,7 +182,7 @@ private fun PFInstructionCard() {
         )
         Text(
             text      = "Pick the correct word\nwith the right prefix!",
-            style     = MaterialTheme.typography.labelSmall.scaled(),
+            style     = MaterialTheme.typography.labelMedium.scaled(),
             color     = Color(0xFF455A64),
             textAlign = TextAlign.Center
         )
@@ -215,9 +215,9 @@ private fun PFFormulaCard(question: PrefixesPracticeQuestion, uiState: PrefixesP
                     .background(accentColor.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             )
-            Text(text = "+", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "+", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             Text(text = question.base, style = MaterialTheme.typography.bodyMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF263238))
-            Text(text = "=", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "=", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             if (answered) {
                 Text(text = question.correct, style = MaterialTheme.typography.bodyMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
             } else {
@@ -230,7 +230,7 @@ private fun PFFormulaCard(question: PrefixesPracticeQuestion, uiState: PrefixesP
                 horizontalArrangement = Arrangement.spacedBy(Dimens4)
             ) {
                 Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
-                Text(text = question.correct, style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                Text(text = question.correct, style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
             }
         }
     }
@@ -249,11 +249,11 @@ private fun PFScoreView(score: Int, currentIndex: Int) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$score", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-            Text(text = "Correct", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Correct", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$wrong", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-            Text(text = "Wrong", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Wrong", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
     }
 }

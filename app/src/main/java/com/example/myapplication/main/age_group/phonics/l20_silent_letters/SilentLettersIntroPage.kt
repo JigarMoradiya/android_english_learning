@@ -156,7 +156,7 @@ private fun IntroRow(icon: ImageVector, iconColor: Color, text: String) {
         )
         Text(
             text  = text,
-            style = MaterialTheme.typography.bodySmall.scaled(),
+            style = MaterialTheme.typography.bodyMedium.scaled(),
             color = Color(0xFF455A64)
         )
     }

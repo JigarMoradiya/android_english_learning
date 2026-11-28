@@ -176,7 +176,7 @@ private fun CLEInstructionCard() {
         )
         Text(
             text      = "Choose the correct spelling!",
-            style     = MaterialTheme.typography.labelSmall.scaled(),
+            style     = MaterialTheme.typography.labelMedium.scaled(),
             color     = Color(0xFF455A64),
             textAlign = TextAlign.Center
         )
@@ -208,7 +208,7 @@ private fun CLEFormulaCard(question: CLEPracticeQuestion, uiState: CLEPracticeUi
                     .background(Color(0xFFECEFF1), RoundedCornerShape(6.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             )
-            Text(text = "+", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = cleAccent)
+            Text(text = "+", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = cleAccent)
             Text(
                 text       = question.ending,
                 style      = MaterialTheme.typography.bodyMedium.scaled(),
@@ -219,7 +219,7 @@ private fun CLEFormulaCard(question: CLEPracticeQuestion, uiState: CLEPracticeUi
                     .border(1.5.dp, cleAccent.copy(alpha = 0.30f), RoundedCornerShape(6.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             )
-            Text(text = "=", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "=", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             if (answered) {
                 Text(
                     text       = uiState.selectedAnswer ?: "",
@@ -234,7 +234,7 @@ private fun CLEFormulaCard(question: CLEPracticeQuestion, uiState: CLEPracticeUi
         if (uiState.selectedAnswer != null && uiState.isCorrect == false) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
                 Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
-                Text(text = question.correct, style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                Text(text = question.correct, style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
             }
         }
     }
@@ -253,11 +253,11 @@ private fun CLEScoreView(score: Int, currentIndex: Int) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$score", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-            Text(text = "Correct", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Correct", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$wrong", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-            Text(text = "Wrong", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Wrong", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
     }
 }

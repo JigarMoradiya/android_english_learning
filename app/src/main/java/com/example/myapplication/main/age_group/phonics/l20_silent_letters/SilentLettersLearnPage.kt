@@ -199,7 +199,7 @@ private fun GhostDetectiveCard(group: SilentLettersGroup, isSelected: Boolean, o
         }
         Text(
             text  = "silent $ghostLetter",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
         )
     }
@@ -253,17 +253,17 @@ private fun CaseFileCard(group: SilentLettersGroup) {
                 horizontalArrangement = Arrangement.spacedBy(Dimens4),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "👻", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "👻", style = MaterialTheme.typography.labelMedium.scaled())
                 Text(
                     text  = "Ghost Letter: ${ghostLetter.uppercase()}",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFD0D0D0)
                 )
             }
             Text(
                 text  = "Sounds: ${soundedLetter.uppercase()}",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = group.accentColor
             )
@@ -292,7 +292,7 @@ private fun CaseFileCard(group: SilentLettersGroup) {
             }
             Text(
                 text  = group.rule,
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -429,7 +429,7 @@ private fun SilentWordCard(
             ) {
                 Text(
                     text  = "👻 silent!",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = Color(0xFF9E9E9E)
                 )
             }

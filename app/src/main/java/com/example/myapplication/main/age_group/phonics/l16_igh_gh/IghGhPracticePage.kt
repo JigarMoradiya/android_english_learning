@@ -195,7 +195,7 @@ private fun InstructionCard() {
             )
             Text(
                 text  = "Which letters complete the word?",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }
@@ -327,7 +327,7 @@ private fun OptionTile(
         if (!answered) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(3) {
-                    Text("⭐", style = MaterialTheme.typography.labelSmall.scaled(),
+                    Text("⭐", style = MaterialTheme.typography.labelMedium.scaled(),
                         color = ighAccent.copy(alpha = 0.25f))
                 }
             }

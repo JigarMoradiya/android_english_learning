@@ -213,12 +213,12 @@ private fun FamilyTile(family: WordFamily, isSelected: Boolean, onClick: () -> U
         ) {
             Text(
                 text = "${family.onsets.size} words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.75f) else Color.Gray
             )
             Text(
                 text = family.onsets.take(4).joinToString(", ") { it.word },
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.6f) else Color.Gray.copy(alpha = 0.7f),
                 maxLines = 1
             )
@@ -311,7 +311,7 @@ private fun FamilyHeader(family: WordFamily, tileH: Dp, isRimeHighlighted: Boole
                     withStyle(SpanStyle(color = family.color, fontWeight = FontWeight.Bold)) { append("RHYME") }
                     withStyle(SpanStyle(color = Color.Gray)) { append("!") }
                 },
-                style = MaterialTheme.typography.labelSmall.scaled()
+                style = MaterialTheme.typography.labelMedium.scaled()
             )
         }
     }
@@ -361,7 +361,7 @@ private fun OnsetGrid(
     Column(verticalArrangement = Arrangement.spacedBy(Dimens4)) {
         Text(
             text = "Tap a letter to build a word",
-            style = MaterialTheme.typography.bodySmall.scaled(),
+            style = MaterialTheme.typography.bodyMedium.scaled(),
             color = Color.Gray.copy(alpha = 0.75f)
         )
         Spacer(modifier = Modifier.height(Dimens6))

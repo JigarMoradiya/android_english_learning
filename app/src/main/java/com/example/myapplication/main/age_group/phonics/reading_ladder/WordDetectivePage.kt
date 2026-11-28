@@ -432,7 +432,7 @@ private fun WordPanel(viewModel: WordDetectiveViewModel) {
             }
             Text(
                 text = "✔${uiState.score}  ✘${uiState.wrongCount}",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF546E7A),
             )

@@ -218,7 +218,7 @@ private fun EndBlendGroupTab(group: EndBlendGroup, isSelected: Boolean, onTap: (
                 )
                 Text(
                     text = group.hint,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = if (isSelected) Color.White.copy(0.82f) else Color(0xFF546E7A)
                 )
             }
@@ -245,7 +245,7 @@ private fun EndBlendHeaderTile(blend: EndBlendEntry, isSelected: Boolean, onTap:
             Box(modifier = Modifier.width(1.dp).height(Dimens28).background(if (isSelected) Color.White.copy(0.35f) else Color(0xFFCFD8DC)))
             Column(verticalArrangement = Arrangement.spacedBy(Dimens2)) {
                 Text(text = blend.phonetic, style = MaterialTheme.typography.labelMedium.scaled(), color = if (isSelected) Color.White.copy(0.90f) else Color(0xFF546E7A))
-                Text(text = "${blend.words.size} words", style = MaterialTheme.typography.labelSmall.scaled(), color = if (isSelected) Color.White.copy(0.65f) else Color(0xFF90A4AE))
+                Text(text = "${blend.words.size} words", style = MaterialTheme.typography.labelMedium.scaled(), color = if (isSelected) Color.White.copy(0.65f) else Color(0xFF90A4AE))
             }
         }
     }
@@ -297,7 +297,7 @@ private fun EndBlendDetailView(
                         Text("How to say it", style = MaterialTheme.typography.labelLarge.scaled(), fontWeight = FontWeight.Bold, color = blend.group.color)
                     }
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.background(blend.group.color, RoundedCornerShape(50)).padding(horizontal = Dimens8, vertical = Dimens2)) {
-                        Text("Word End", style = MaterialTheme.typography.labelSmall.scaled(), color = Color.White)
+                        Text("Word End", style = MaterialTheme.typography.labelMedium.scaled(), color = Color.White)
                     }
                 }
                 Text(text = blend.soundHint, style = MaterialTheme.typography.bodyMedium.scaled(), color = Color(0xFF37474F))

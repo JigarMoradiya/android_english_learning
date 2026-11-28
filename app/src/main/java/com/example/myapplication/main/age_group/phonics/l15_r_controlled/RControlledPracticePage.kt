@@ -371,7 +371,7 @@ private fun RControlledOptionTile(
                 )
                 Text(
                     text = "_ $option",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = textColor.copy(alpha = 0.50f)
                 )
             }

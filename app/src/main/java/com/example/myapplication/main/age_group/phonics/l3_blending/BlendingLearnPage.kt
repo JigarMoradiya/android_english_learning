@@ -213,7 +213,7 @@ private fun TabSwitcher(isVC: Boolean, onTabChange: (Boolean) -> Unit, modifier:
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically) {
                 Text("V+C", style = MaterialTheme.typography.labelLarge.scaled(), fontWeight = FontWeight.Bold, color = if (isVC) Color.White else consColor)
-                Text("(at, in)", style = MaterialTheme.typography.labelSmall.scaled(), color = if (isVC) Color.White.copy(alpha = 0.8f) else consColor.copy(alpha = 0.6f))
+                Text("(at, in)", style = MaterialTheme.typography.labelMedium.scaled(), color = if (isVC) Color.White.copy(alpha = 0.8f) else consColor.copy(alpha = 0.6f))
             }
         }
         Box(
@@ -227,7 +227,7 @@ private fun TabSwitcher(isVC: Boolean, onTabChange: (Boolean) -> Unit, modifier:
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically) {
                 Text("C+V", style = MaterialTheme.typography.labelLarge.scaled(), fontWeight = FontWeight.Bold, color = if (!isVC) Color.White else consColor)
-                Text("(ba, go)", style = MaterialTheme.typography.labelSmall.scaled(), color = if (!isVC) Color.White.copy(alpha = 0.8f) else consColor.copy(alpha = 0.6f))
+                Text("(ba, go)", style = MaterialTheme.typography.labelMedium.scaled(), color = if (!isVC) Color.White.copy(alpha = 0.8f) else consColor.copy(alpha = 0.6f))
             }
         }
     }
@@ -307,7 +307,7 @@ private fun MiniTile(letter: String, isVowel: Boolean, selected: Boolean) {
     ) {
         Text(
             text = letter,
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.Bold,
             color = fg
         )
@@ -679,7 +679,7 @@ private fun MergedTile(word: BlendingWordModel, size: androidx.compose.ui.unit.D
         )
         Text(
             text = "✨",
-            style = MaterialTheme.typography.bodySmall.scaled(),
+            style = MaterialTheme.typography.bodyMedium.scaled(),
             modifier = Modifier.offset(x = sparkleXOff, y = sparkleYOff)
         )
     }

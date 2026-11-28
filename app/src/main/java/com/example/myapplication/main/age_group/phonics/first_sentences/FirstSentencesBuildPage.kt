@@ -140,7 +140,7 @@ private fun GroupRow(selected: Int, onSelect: (Int) -> Unit) {
                 Text(text = group.emoji, style = MaterialTheme.typography.bodyMedium.scaled())
                 Text(
                     text = group.title,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     fontWeight = FontWeight.Bold,
                     color = if (on) Color.White else group.color,
                     maxLines = 1

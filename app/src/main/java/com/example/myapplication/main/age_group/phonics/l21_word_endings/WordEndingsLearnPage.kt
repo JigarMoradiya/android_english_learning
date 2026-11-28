@@ -176,7 +176,7 @@ private fun WELGroupButton(group: WordEndingGroup, isSelected: Boolean, onClick:
             )
             Text(
                 text    = group.meaning,
-                style   = MaterialTheme.typography.labelSmall.scaled(),
+                style   = MaterialTheme.typography.labelMedium.scaled(),
                 color   = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF546E7A),
                 maxLines = 2
             )
@@ -197,7 +197,7 @@ private fun WELRuleLegend() {
     ) {
         Text(
             text       = "Spelling rules",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.Bold,
             color      = Color(0xFF546E7A)
         )
@@ -209,7 +209,7 @@ private fun WELRuleLegend() {
                 Icon(rule.icon, null, tint = rule.color, modifier = Modifier.size(12.dp))
                 Text(
                     text  = rule.label,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = rule.color
                 )
             }
@@ -262,7 +262,7 @@ private fun WELGroupHeader(group: WordEndingGroup) {
             )
             Text(
                 text  = "Tap a card to see the spelling trick 👆",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }
@@ -347,7 +347,7 @@ private fun WELRuleExplainTile(
             Icon(rule.icon, null, tint = Color.White, modifier = Modifier.size(12.dp))
             Text(
                 text       = rule.label.uppercase(),
-                style      = MaterialTheme.typography.labelSmall.scaled(),
+                style      = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color      = Color.White
             )
@@ -358,16 +358,16 @@ private fun WELRuleExplainTile(
         ) {
             // WHEN section
             Column(verticalArrangement = Arrangement.spacedBy(Dimens2)) {
-                Text("WHEN", style = MaterialTheme.typography.labelSmall.scaled(),
+                Text("WHEN", style = MaterialTheme.typography.labelMedium.scaled(),
                     fontWeight = FontWeight.Bold, color = rule.color)
-                Text(whenStr, style = MaterialTheme.typography.labelSmall.scaled(),
+                Text(whenStr, style = MaterialTheme.typography.labelMedium.scaled(),
                     color = Color(0xFF455A64))
             }
             // HOW section
             Column(verticalArrangement = Arrangement.spacedBy(Dimens2)) {
-                Text("HOW", style = MaterialTheme.typography.labelSmall.scaled(),
+                Text("HOW", style = MaterialTheme.typography.labelMedium.scaled(),
                     fontWeight = FontWeight.Bold, color = rule.color)
-                Text(howStr, style = MaterialTheme.typography.labelSmall.scaled(),
+                Text(howStr, style = MaterialTheme.typography.labelMedium.scaled(),
                     color = Color(0xFF455A64))
             }
             // Mini example: root + colored suffix
@@ -400,7 +400,7 @@ private fun WELRuleExplainTile(
                 ) {
                     Icon(Icons.Default.Lightbulb, null,
                         tint = Color(0xFFF57F17), modifier = Modifier.size(10.dp))
-                    Text(note, style = MaterialTheme.typography.labelSmall.scaled(),
+                    Text(note, style = MaterialTheme.typography.labelMedium.scaled(),
                         color = Color(0xFFE65100))
                 }
             }
@@ -515,7 +515,7 @@ private fun WELTransformCard(
                     modifier = Modifier.size(11.dp))
                 Text(
                     text  = word.rule.label,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = if (isActive) Color.White.copy(alpha = 0.90f) else word.rule.color
                 )
             }

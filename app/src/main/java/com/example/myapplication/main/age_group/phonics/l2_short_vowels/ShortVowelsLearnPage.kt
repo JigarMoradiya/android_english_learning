@@ -215,7 +215,7 @@ private fun VowelTile(vowel: ShortVowelModel, isSelected: Boolean, onClick: () -
             )
             Text(
                 text = vowel.anchorWord,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color.Gray
             )
         }

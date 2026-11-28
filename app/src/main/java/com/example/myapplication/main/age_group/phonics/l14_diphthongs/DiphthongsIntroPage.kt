@@ -119,17 +119,17 @@ fun DiphthongsIntroPage(navController: NavController) {
                                     )
                                     Text(
                                         text = group.sound,
-                                        style = MaterialTheme.typography.bodySmall.scaled(),
+                                        style = MaterialTheme.typography.bodyMedium.scaled(),
                                         color = Color(0xFF546E7A)
                                     )
                                     Text(
                                         text = "·",
-                                        style = MaterialTheme.typography.bodySmall.scaled(),
+                                        style = MaterialTheme.typography.bodyMedium.scaled(),
                                         color = Color(0xFF90A4AE)
                                     )
                                     Text(
                                         text = group.words.firstOrNull()?.word ?: "",
-                                        style = MaterialTheme.typography.bodySmall.scaled(),
+                                        style = MaterialTheme.typography.bodyMedium.scaled(),
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF455A64)
                                     )

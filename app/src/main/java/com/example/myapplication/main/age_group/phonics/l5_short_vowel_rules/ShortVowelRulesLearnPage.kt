@@ -268,7 +268,7 @@ fun ShortVowelRulesLearnPage(
                             Column(verticalArrangement = Arrangement.spacedBy(Dimens4)) {
                                 Text(
                                     text = "MEMORY TIP",
-                                    style = MaterialTheme.typography.bodySmall.scaled(),
+                                    style = MaterialTheme.typography.bodyMedium.scaled(),
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF2E7D32),
                                     letterSpacing = 0.8.sp
@@ -354,7 +354,7 @@ private fun RuleTab(rule: SpellingRule, isSelected: Boolean, onClick: () -> Unit
             )
             Text(
                 text = rule.pattern,
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = subColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -391,7 +391,7 @@ private fun SectionCard(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = iconColor,
                 letterSpacing = 0.8.sp
@@ -455,7 +455,7 @@ private fun CompareSection(rule: SpellingRule) {
             )
             Text(
                 text = "COMPARE",
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF455A64),
                 letterSpacing = 0.8.sp
@@ -490,7 +490,7 @@ private fun CompareColumn(col: RuleComparison, modifier: Modifier = Modifier) {
         ) {
             Text(
                 text = col.label,
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
@@ -498,7 +498,7 @@ private fun CompareColumn(col: RuleComparison, modifier: Modifier = Modifier) {
 
         Text(
             text = col.condition,
-            style = MaterialTheme.typography.bodySmall.scaled(),
+            style = MaterialTheme.typography.bodyMedium.scaled(),
             color = Color.Gray,
             lineHeight = 18.sp
         )
@@ -515,7 +515,7 @@ private fun CompareColumn(col: RuleComparison, modifier: Modifier = Modifier) {
                 ) {
                     Text(
                         text = word,
-                        style = MaterialTheme.typography.bodySmall.scaled(),
+                        style = MaterialTheme.typography.bodyMedium.scaled(),
                         fontWeight = FontWeight.Bold,
                         color = col.color
                     )
@@ -548,7 +548,7 @@ private fun ExamplesSection(
             )
             Text(
                 text = "TAP A WORD TO HEAR IT",
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = rule.color,
                 letterSpacing = 0.8.sp
@@ -587,7 +587,7 @@ private fun ExampleGroup(
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodySmall.scaled(),
+                    style = MaterialTheme.typography.bodyMedium.scaled(),
                     fontWeight = FontWeight.Bold,
                     color = rule.color.copy(alpha = 0.75f)
                 )

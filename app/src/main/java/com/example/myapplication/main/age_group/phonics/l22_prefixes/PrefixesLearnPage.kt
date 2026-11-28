@@ -155,7 +155,7 @@ private fun PFLGroupButton(group: PrefixGroup, isSelected: Boolean, onClick: () 
             )
             Text(
                 text  = group.meaning,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
             )
         }
@@ -173,7 +173,7 @@ private fun PFLMeaningLegend(accentColor: Color) {
     ) {
         Text(
             text       = "What each means",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.Bold,
             color      = Color(0xFF455A64)
         )
@@ -183,14 +183,14 @@ private fun PFLMeaningLegend(accentColor: Color) {
             ) {
                 Text(
                     text       = g.displayPrefix,
-                    style      = MaterialTheme.typography.labelSmall.scaled(),
+                    style      = MaterialTheme.typography.labelMedium.scaled(),
                     fontWeight = FontWeight.ExtraBold,
                     color      = g.accentColor,
                     modifier   = Modifier.width(36.dp)
                 )
                 Text(
                     text  = g.meaning,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = Color(0xFF455A64)
                 )
             }
@@ -234,7 +234,7 @@ private fun PFLGroupHeader(group: PrefixGroup) {
             )
             Text(
                 text  = "Add it BEFORE the word — no spelling change! 👆",
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -329,7 +329,7 @@ private fun PFLWordCard(
                 )
                 Text(
                     text  = "→",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = lerp(group.accentColor, Color.White.copy(alpha = 0.80f), progress)
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -370,7 +370,7 @@ private fun PFLWordCard(
                     ) {
                         Text(
                             text       = "${group.emoji} ${group.meaning.lowercase()} ${word.base}",
-                            style      = MaterialTheme.typography.labelSmall.scaled(),
+                            style      = MaterialTheme.typography.labelMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = Color(0xFFFFD54F)
                         )

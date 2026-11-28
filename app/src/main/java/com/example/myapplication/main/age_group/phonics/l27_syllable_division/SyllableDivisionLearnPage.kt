@@ -86,7 +86,7 @@ fun SyllableDivisionLearnPage(
                 ) {
                     Text(
                         text       = "Tap a word to chop it into beats!",
-                        style      = MaterialTheme.typography.labelSmall.scaled(),
+                        style      = MaterialTheme.typography.labelMedium.scaled(),
                         color      = Color(0xFF78909C),
                         modifier   = Modifier
                             .padding(bottom = Dimens4)
@@ -157,7 +157,7 @@ private fun SDGroupButton(group: SDGroup, isSelected: Boolean, onClick: () -> Un
             )
             Text(
                 text     = group.rule,
-                style    = MaterialTheme.typography.labelSmall.scaled(),
+                style    = MaterialTheme.typography.labelMedium.scaled(),
                 color    = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C),
                 maxLines = 1
             )
@@ -193,14 +193,14 @@ private fun SDGroupHeader(group: SDGroup) {
             )
             Text(
                 text  = group.rule,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF78909C)
             )
         }
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text  = "Tap to chop! ✂️",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = Color(0xFF90A4AE)
         )
     }

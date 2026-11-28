@@ -181,7 +181,7 @@ private fun SFLGroupButton(group: SuffixGroup, isSelected: Boolean, onClick: () 
             )
             Text(
                 text  = group.meaning,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
             )
         }
@@ -199,7 +199,7 @@ private fun SFLRuleLegend(accentColor: Color) {
     ) {
         Text(
             text       = "Spelling rules",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.Bold,
             color      = Color(0xFF455A64)
         )
@@ -210,7 +210,7 @@ private fun SFLRuleLegend(accentColor: Color) {
             Icon(Icons.Default.AddCircle, contentDescription = null, tint = sfJustAddColor, modifier = Modifier.size(12.dp))
             Text(
                 text  = "just add the suffix",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = sfJustAddColor
             )
         }
@@ -221,7 +221,7 @@ private fun SFLRuleLegend(accentColor: Color) {
             Icon(Icons.Default.SwapHoriz, contentDescription = null, tint = sfDropYColor, modifier = Modifier.size(12.dp))
             Text(
                 text  = "drop y → add i first",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = sfDropYColor
             )
         }
@@ -273,7 +273,7 @@ private fun SFLGroupHeader(group: SuffixGroup) {
             )
             Text(
                 text  = "Add it AFTER the base word 👆",
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -296,23 +296,23 @@ private fun SFLRulesExplanation(group: SuffixGroup) {
         ) {
             Text(
                 text       = "JUST ADD",
-                style      = MaterialTheme.typography.labelSmall.scaled(),
+                style      = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.ExtraBold,
                 color      = sfJustAddColor
             )
             Text(
                 text  = "WHEN: ends in consonant",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF455A64)
             )
             Text(
                 text  = "HOW: base + suffix",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF455A64)
             )
             Text(
                 text       = "help + ful = helpful",
-                style      = MaterialTheme.typography.labelSmall.scaled(),
+                style      = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color      = sfJustAddColor
             )
@@ -327,23 +327,23 @@ private fun SFLRulesExplanation(group: SuffixGroup) {
         ) {
             Text(
                 text       = "DROP Y",
-                style      = MaterialTheme.typography.labelSmall.scaled(),
+                style      = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.ExtraBold,
                 color      = sfDropYColor
             )
             Text(
                 text  = "WHEN: base ends in Y",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF455A64)
             )
             Text(
                 text  = "HOW: drop Y, add i + suffix",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF455A64)
             )
             Text(
                 text       = "happy → happi + ness",
-                style      = MaterialTheme.typography.labelSmall.scaled(),
+                style      = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color      = sfDropYColor
             )
@@ -440,7 +440,7 @@ private fun SFLWordCard(
                 )
                 Text(
                     text  = "→",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = lerp(Color(0xFF90A4AE), Color.White.copy(alpha = 0.80f), progress)
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -483,7 +483,7 @@ private fun SFLWordCard(
                         Icon(word.rule.icon, null, tint = Color(0xFFFFD54F), modifier = Modifier.size(11.dp))
                         Text(
                             text       = word.rule.label,
-                            style      = MaterialTheme.typography.labelSmall.scaled(),
+                            style      = MaterialTheme.typography.labelMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = Color(0xFFFFD54F)
                         )

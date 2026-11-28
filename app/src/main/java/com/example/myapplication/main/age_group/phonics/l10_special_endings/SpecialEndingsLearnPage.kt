@@ -139,7 +139,7 @@ fun SpecialEndingsLearnPage(
                                     )
                                     Text(
                                         entry.phonetic,
-                                        style = MaterialTheme.typography.labelSmall.scaled(),
+                                        style = MaterialTheme.typography.labelMedium.scaled(),
                                         color = if (isSelected) Color.White.copy(0.82f) else Color(0xFF546E7A)
                                     )
                                 }
@@ -243,7 +243,7 @@ private fun L10BigEndingCard(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.background(accent, RoundedCornerShape(50)).padding(horizontal = Dimens8, vertical = Dimens2)
                 ) {
-                    Text("Word End", style = MaterialTheme.typography.labelSmall.scaled(), color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Word End", style = MaterialTheme.typography.labelMedium.scaled(), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
 

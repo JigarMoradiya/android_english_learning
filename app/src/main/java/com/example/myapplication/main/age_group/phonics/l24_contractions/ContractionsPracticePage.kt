@@ -175,7 +175,7 @@ private fun CTInstructionCard() {
         )
         Text(
             text      = "Pick the correct contraction\nfor the two words shown!",
-            style     = MaterialTheme.typography.labelSmall.scaled(),
+            style     = MaterialTheme.typography.labelMedium.scaled(),
             color     = Color(0xFF455A64),
             textAlign = TextAlign.Center
         )
@@ -207,7 +207,7 @@ private fun CTFormulaCard(question: ContractionsPracticeQuestion, uiState: Contr
                     .background(ctAccent.copy(alpha = 0.08f), RoundedCornerShape(6.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             )
-            Text(text = "+", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "+", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             Text(
                 text     = question.word2,
                 style    = MaterialTheme.typography.bodyMedium.scaled(),
@@ -217,7 +217,7 @@ private fun CTFormulaCard(question: ContractionsPracticeQuestion, uiState: Contr
                     .background(ctAccent.copy(alpha = 0.08f), RoundedCornerShape(6.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             )
-            Text(text = "=", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "=", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             if (answered) {
                 // Apostrophe highlighted in accent color
                 Text(
@@ -241,7 +241,7 @@ private fun CTFormulaCard(question: ContractionsPracticeQuestion, uiState: Contr
         if (uiState.selectedAnswer != null && uiState.selectedAnswer != question.correct) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
                 Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
-                Text(text = question.correct, style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                Text(text = question.correct, style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
             }
         }
     }
@@ -260,11 +260,11 @@ private fun CTScoreView(score: Int, currentIndex: Int) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$score", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-            Text(text = "Correct", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Correct", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$wrong", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-            Text(text = "Wrong", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Wrong", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
     }
 }

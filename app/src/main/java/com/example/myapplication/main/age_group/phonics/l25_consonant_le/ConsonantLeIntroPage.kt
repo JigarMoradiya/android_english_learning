@@ -112,7 +112,7 @@ fun ConsonantLeIntroPage(navController: NavController) {
                             )
                             Text(
                                 text  = "The final -e is silent. You only hear the consonant + /l/!",
-                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                style = MaterialTheme.typography.labelMedium.scaled(),
                                 color = cleAccent
                             )
                         }
@@ -172,6 +172,6 @@ private fun CLEBulletRow(icon: ImageVector, color: Color, text: String) {
             imageVector = icon, contentDescription = null, tint = color,
             modifier = Modifier.size(14.dp).padding(top = Dimens2)
         )
-        Text(text = text, style = MaterialTheme.typography.labelSmall.scaled(), color = cleAccent)
+        Text(text = text, style = MaterialTheme.typography.labelMedium.scaled(), color = cleAccent)
     }
 }

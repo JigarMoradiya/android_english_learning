@@ -106,7 +106,7 @@ fun SyllableDivisionIntroPage(navController: NavController) {
                             Text(text = "✂️", style = MaterialTheme.typography.bodyMedium.scaled())
                             Text(
                                 text  = "Every syllable has ONE vowel sound · rab-bit = 2 beats!",
-                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                style = MaterialTheme.typography.labelMedium.scaled(),
                                 color = sdAccent
                             )
                         }
@@ -170,6 +170,6 @@ private fun SDBulletRow(icon: ImageVector, color: Color, text: String) {
             tint               = color,
             modifier           = Modifier.size(14.dp).padding(top = Dimens2)
         )
-        Text(text = text, style = MaterialTheme.typography.labelSmall.scaled(), color = sdAccent)
+        Text(text = text, style = MaterialTheme.typography.labelMedium.scaled(), color = sdAccent)
     }
 }

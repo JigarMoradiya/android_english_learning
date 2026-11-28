@@ -115,7 +115,7 @@ fun SuffixesIntroPage(navController: NavController) {
                             Icon(Icons.Default.Star, null, tint = sfOrange, modifier = Modifier.size(12.dp))
                             Text(
                                 text  = "happy + ness → happiness (y changes to i!)",
-                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                style = MaterialTheme.typography.labelMedium.scaled(),
                                 color = sfOrange
                             )
                         }
@@ -173,7 +173,7 @@ private fun SFBulletRow(icon: ImageVector, color: Color, text: String) {
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = color,
             modifier = Modifier.size(14.dp).padding(top = Dimens2))
-        Text(text = text, style = MaterialTheme.typography.labelSmall.scaled(), color = sfBlue)
+        Text(text = text, style = MaterialTheme.typography.labelMedium.scaled(), color = sfBlue)
     }
 }
 

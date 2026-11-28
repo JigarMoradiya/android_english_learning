@@ -207,7 +207,7 @@ private fun YInstructionCard() {
             )
             Text(
                 text  = "Listen to the word, then pick the Y sound!",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }

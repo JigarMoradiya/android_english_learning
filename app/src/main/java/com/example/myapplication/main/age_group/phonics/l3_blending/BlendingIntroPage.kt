@@ -195,7 +195,7 @@ private fun BlendTypeChip(label: String, example: String, color: Color) {
         )
         Text(
             text = example,
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = color.copy(alpha = 0.7f)
         )
     }

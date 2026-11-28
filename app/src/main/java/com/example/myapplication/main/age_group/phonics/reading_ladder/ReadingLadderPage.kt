@@ -269,7 +269,7 @@ private fun PlayDetectiveButton(onTap: () -> Unit, modifier: Modifier = Modifier
         )
         Text(
             text = "Solve alien words with your ladder",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = Color.White.copy(alpha = 0.85f),
             maxLines = 1,
             modifier = Modifier.weight(1f),
@@ -342,7 +342,7 @@ private fun RungCard(
             ) {
                 Text(
                     text = "${rung.step}",
-                    style = centeredGlyph(MaterialTheme.typography.labelSmall.scaled()),
+                    style = centeredGlyph(MaterialTheme.typography.labelMedium.scaled()),
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     textAlign = TextAlign.Center,
@@ -360,7 +360,7 @@ private fun RungCard(
             )
             Text(
                 text = styled(rung.hint, rung.color),
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A),
             )
         }
@@ -385,7 +385,7 @@ private fun RungCard(
         ) {
             Text(
                 text = "📖 ${rung.levelLabel}",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = rung.color,
                 maxLines = 1,
@@ -439,7 +439,7 @@ private fun LadderWordChip(word: String, color: Color, onTap: () -> Unit) {
             fontWeight = FontWeight.Bold,
             color = Color(0xFF263238),
         )
-        Text(text = "🔊", style = MaterialTheme.typography.labelSmall.scaled())
+        Text(text = "🔊", style = MaterialTheme.typography.labelMedium.scaled())
     }
 }
 

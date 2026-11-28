@@ -177,7 +177,7 @@ private fun SFInstructionCard() {
         )
         Text(
             text      = "Pick the correct word\nwith the right suffix!",
-            style     = MaterialTheme.typography.labelSmall.scaled(),
+            style     = MaterialTheme.typography.labelMedium.scaled(),
             color     = Color(0xFF455A64),
             textAlign = TextAlign.Center
         )
@@ -204,7 +204,7 @@ private fun SFFormulaCard(question: SuffixesPracticeQuestion, uiState: SuffixesP
             horizontalArrangement = Arrangement.spacedBy(Dimens8)
         ) {
             Text(text = question.base, style = MaterialTheme.typography.bodyMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF263238))
-            Text(text = "+", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "+", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             Text(
                 text       = question.suffix,
                 style      = MaterialTheme.typography.bodyMedium.scaled(),
@@ -214,7 +214,7 @@ private fun SFFormulaCard(question: SuffixesPracticeQuestion, uiState: SuffixesP
                     .background(groupColor.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             )
-            Text(text = "=", style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
+            Text(text = "=", style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF546E7A))
             if (answered) {
                 Text(text = question.correct, style = MaterialTheme.typography.bodyMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
             } else {
@@ -224,7 +224,7 @@ private fun SFFormulaCard(question: SuffixesPracticeQuestion, uiState: SuffixesP
         if (uiState.selectedAnswer != null && uiState.selectedAnswer != question.correct) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
                 Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(14.dp))
-                Text(text = question.correct, style = MaterialTheme.typography.labelSmall.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                Text(text = question.correct, style = MaterialTheme.typography.labelMedium.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
             }
         }
         if (isDropY) {
@@ -235,8 +235,8 @@ private fun SFFormulaCard(question: SuffixesPracticeQuestion, uiState: SuffixesP
                     .background(Color(0xFFE65100).copy(alpha = 0.10f), RoundedCornerShape(20.dp))
                     .padding(horizontal = Dimens8, vertical = Dimens4)
             ) {
-                Text(text = "💡", style = MaterialTheme.typography.labelSmall.scaled())
-                Text(text = "Y → I before the suffix!", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFFE65100))
+                Text(text = "💡", style = MaterialTheme.typography.labelMedium.scaled())
+                Text(text = "Y → I before the suffix!", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFFE65100))
             }
         }
     }
@@ -255,11 +255,11 @@ private fun SFScoreView(score: Int, currentIndex: Int) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$score", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-            Text(text = "Correct", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Correct", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$wrong", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-            Text(text = "Wrong", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Wrong", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
     }
 }

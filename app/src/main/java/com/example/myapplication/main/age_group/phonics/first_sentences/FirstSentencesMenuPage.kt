@@ -153,7 +153,7 @@ private fun MenuCard(item: FirstSentencesMenuItem, onClick: () -> Unit) {
             )
             Text(
                 text = item.subtitle,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color.White.copy(alpha = 0.92f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

@@ -87,7 +87,7 @@ fun CompoundWordsLearnPage(
                 ) {
                     Text(
                         text       = "Tap a word to snap it together!",
-                        style      = MaterialTheme.typography.labelSmall.scaled(),
+                        style      = MaterialTheme.typography.labelMedium.scaled(),
                         color      = Color(0xFF78909C),
                         modifier   = Modifier
                             .padding(bottom = Dimens4)
@@ -158,7 +158,7 @@ private fun CWGroupButton(group: CWGroup, isSelected: Boolean, onClick: () -> Un
             )
             Text(
                 text     = "${group.words.size} words",
-                style    = MaterialTheme.typography.labelSmall.scaled(),
+                style    = MaterialTheme.typography.labelMedium.scaled(),
                 color    = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
             )
         }
@@ -194,14 +194,14 @@ private fun CWGroupHeader(group: CWGroup) {
             )
             Text(
                 text  = "${group.words.size} compound words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF78909C)
             )
         }
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text  = "Tap to snap! 🔗",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = Color(0xFF90A4AE)
         )
     }

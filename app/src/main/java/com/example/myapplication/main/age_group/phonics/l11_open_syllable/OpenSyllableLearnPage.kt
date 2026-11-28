@@ -209,7 +209,7 @@ private fun GroupTabButton(group: OpenSyllableGroup, isSelected: Boolean, onTap:
                 )
                 Text(
                     text = group.hint,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = if (isSelected) Color.White.copy(alpha = 0.82f) else Color(0xFF546E7A)
                 )
             }
@@ -365,7 +365,7 @@ private fun GroupDetailView(
                     )
                     Text(
                         text = "long vowel sound",
-                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        style = MaterialTheme.typography.labelMedium.scaled(),
                         color = Color(0xFF546E7A)
                     )
                 }

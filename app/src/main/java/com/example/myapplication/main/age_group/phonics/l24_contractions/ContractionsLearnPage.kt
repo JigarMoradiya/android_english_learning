@@ -159,7 +159,7 @@ private fun CTLGroupButton(group: ContractionGroup, isSelected: Boolean, onClick
             )
             Text(
                 text  = group.rule,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C),
                 maxLines = 2
             )
@@ -178,13 +178,13 @@ private fun CTLApostropheLegend(accentColor: Color) {
     ) {
         Text(
             text       = "Remember!",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.ExtraBold,
             color      = ctPurple
         )
         Text(
             text  = "The ' apostrophe shows where letters were removed",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = Color(0xFF455A64)
         )
         Text(
@@ -195,7 +195,7 @@ private fun CTLApostropheLegend(accentColor: Color) {
                 }
                 append(" = don't")
             },
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.Bold,
             color      = ctPurple
         )
@@ -236,7 +236,7 @@ private fun CTLGroupHeader(group: ContractionGroup) {
             )
             Text(
                 text  = "Tap a card to hear and see how it's made 👆",
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -325,11 +325,11 @@ private fun CTLWordCard(
                         .padding(horizontal = Dimens6, vertical = Dimens2),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = word.word1, style = MaterialTheme.typography.labelSmall.scaled(), color = chipText)
+                    Text(text = word.word1, style = MaterialTheme.typography.labelMedium.scaled(), color = chipText)
                 }
                 Text(
                     text  = "+",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = lerp(Color(0xFF90A4AE), Color.White.copy(alpha = 0.60f), progress)
                 )
                 Box(
@@ -338,12 +338,12 @@ private fun CTLWordCard(
                         .padding(horizontal = Dimens6, vertical = Dimens2),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = word.word2, style = MaterialTheme.typography.labelSmall.scaled(), color = chipText)
+                    Text(text = word.word2, style = MaterialTheme.typography.labelMedium.scaled(), color = chipText)
                 }
             }
             Text(
                 text  = "↓",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = lerp(Color(0xFF90A4AE), Color.White.copy(alpha = 0.70f), progress)
             )
             Text(
@@ -370,7 +370,7 @@ private fun CTLWordCard(
             ) {
                 Text(
                     text  = if (word.isIrregular) "⚠️ irregular form!" else "removes '${word.dropped}' → adds '",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = Color(0xFFFFD54F),
                     fontWeight = FontWeight.Bold
                 )

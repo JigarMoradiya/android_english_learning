@@ -193,7 +193,7 @@ private fun DiphthongGroupCard(
             )
             Text(
                 text = "${group.words.size} words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(0.60f) else Color(0xFF90A4AE)
             )
         }
@@ -376,7 +376,7 @@ private fun DiphthongSpellingColumn(
             }
             Text(
                 text = "${words.size} words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF90A4AE)
             )
         }

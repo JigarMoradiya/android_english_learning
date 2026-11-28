@@ -204,7 +204,7 @@ private fun SilentInstructionCard() {
             )
             Text(
                 text  = "Tap the SILENT (ghost) letter in the word!",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }
@@ -336,7 +336,7 @@ private fun SilentLetterTile(
             ) {
                 Text(
                     text  = "👻",
-                    style = MaterialTheme.typography.labelSmall.scaled()
+                    style = MaterialTheme.typography.labelMedium.scaled()
                 )
             }
         }

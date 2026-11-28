@@ -187,7 +187,7 @@ private fun ListenHeaderRow(
         ) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF78909C)
             )
             Text(

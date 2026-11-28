@@ -206,7 +206,7 @@ private fun SoftCGInstructionCard() {
             )
             Text(
                 text  = "Listen to the word and choose the sound!",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }

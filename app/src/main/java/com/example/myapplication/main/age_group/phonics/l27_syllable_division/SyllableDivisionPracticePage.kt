@@ -194,7 +194,7 @@ private fun SDQuestionCard(question: SDPracticeQuestion, uiState: SDPracticeUiSt
         )
         Text(
             text       = "Where do we chop? ✂️",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             color      = Color(0xFF78909C),
             textAlign  = TextAlign.Center
         )
@@ -235,7 +235,7 @@ private fun SDQuestionCard(question: SDPracticeQuestion, uiState: SDPracticeUiSt
                     fontWeight = FontWeight.ExtraBold,
                     color      = textColor
                 )
-                Text(text = "✂️", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "✂️", style = MaterialTheme.typography.labelMedium.scaled())
                 Text(
                     text       = parts.lastOrNull() ?: "",
                     style      = MaterialTheme.typography.titleSmall.scaled(),
@@ -260,11 +260,11 @@ private fun SDScoreView(score: Int, currentIndex: Int) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$score", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-            Text(text = "Correct", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Correct", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
             Text(text = "$wrong", style = MaterialTheme.typography.titleLarge.scaled(), fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-            Text(text = "Wrong", style = MaterialTheme.typography.labelSmall.scaled(), color = Color(0xFF546E7A))
+            Text(text = "Wrong", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
         }
     }
 }

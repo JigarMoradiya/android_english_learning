@@ -150,6 +150,6 @@ private fun WEBulletRow(icon: ImageVector, color: Color, text: String) {
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = color,
             modifier = Modifier.size(14.dp).padding(top = Dimens2))
-        Text(text = text, style = MaterialTheme.typography.labelSmall.scaled(), color = weGreen)
+        Text(text = text, style = MaterialTheme.typography.labelMedium.scaled(), color = weGreen)
     }
 }

@@ -198,7 +198,7 @@ private fun BlendInstructionCard() {
             )
             Text(
                 text  = "Which 3-letter blend starts this word?",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }
@@ -331,7 +331,7 @@ private fun BlendOptionTile(
         if (!answered) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(3) {
-                    Text("⭐", style = MaterialTheme.typography.labelSmall.scaled(),
+                    Text("⭐", style = MaterialTheme.typography.labelMedium.scaled(),
                         color = groupColor.copy(alpha = 0.25f))
                 }
             }

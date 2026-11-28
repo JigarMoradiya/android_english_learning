@@ -191,7 +191,7 @@ private fun MagicEGroupCard(
                     )
                     Text(
                         text = "→",
-                        style = MaterialTheme.typography.bodySmall.scaled(),
+                        style = MaterialTheme.typography.bodyMedium.scaled(),
                         color = if (isSelected) Color.White.copy(0.65f) else Color(0xFF90A4AE)
                     )
                     Text(
@@ -226,7 +226,7 @@ private fun MagicEGroupCard(
                     )
                     Text(
                         text = "→",
-                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        style = MaterialTheme.typography.labelMedium.scaled(),
                         color = if (isSelected) Color.White.copy(0.50f) else Color(0xFFB0BEC5)
                     )
                     // Magic word with gold E
@@ -248,7 +248,7 @@ private fun MagicEGroupCard(
 
             Text(
                 text = "${group.words.size} word pairs",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(0.60f) else Color(0xFF90A4AE)
             )
         }
@@ -310,7 +310,7 @@ private fun MagicERuleBanner(group: MagicEGroup) {
             InlineWordChip(word = example, group = group, showMagic = false)
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = "✨", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "✨", style = MaterialTheme.typography.labelMedium.scaled())
                 Icon(
                     imageVector = Icons.Default.ArrowForward,
                     contentDescription = null,
@@ -388,7 +388,7 @@ private fun InlineWordChip(word: MagicEWord, group: MagicEGroup, showMagic: Bool
         )
         Text(
             text = if (showMagic) "long ${group.longLabel}" else "short ${group.vowel}",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = if (showMagic) group.accentColor.copy(0.75f) else shortVowelColor.copy(0.75f)
         )
     }
@@ -523,7 +523,7 @@ private fun MagicEWordPairCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens2)
             ) {
-                Text(text = "✨", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "✨", style = MaterialTheme.typography.labelMedium.scaled())
                 Icon(
                     imageVector = Icons.Default.ArrowForward,
                     contentDescription = null,

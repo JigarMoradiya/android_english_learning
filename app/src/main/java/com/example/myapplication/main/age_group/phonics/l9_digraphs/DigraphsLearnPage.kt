@@ -165,7 +165,7 @@ fun DigraphsLearnPage(
                                     )
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens2)) {
                                         Text(entry.phonetic, style = MaterialTheme.typography.labelMedium.scaled(), color = if (isSelected) Color.White.copy(0.90f) else Color(0xFF546E7A))
-                                        Text("${entry.words.size} words", style = MaterialTheme.typography.labelSmall.scaled(), color = if (isSelected) Color.White.copy(0.70f) else Color(0xFF90A4AE))
+                                        Text("${entry.words.size} words", style = MaterialTheme.typography.labelMedium.scaled(), color = if (isSelected) Color.White.copy(0.70f) else Color(0xFF90A4AE))
                                     }
                                     if (isSelected) {
                                         Icon(Icons.Default.ArrowForward, null, tint = Color.White.copy(0.80f), modifier = Modifier.size(Dimens14))
@@ -386,7 +386,7 @@ private fun DigraphWordsSection(
                         if (word.note.isNotEmpty()) {
                             Text(
                                 text = word.note,
-                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                style = MaterialTheme.typography.labelMedium.scaled(),
                                 color = if (isHighlighted) Color.White.copy(0.75f) else accent.copy(0.65f)
                             )
                         }

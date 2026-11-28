@@ -106,7 +106,7 @@ fun CompoundWordsIntroPage(navController: NavController) {
                             Text(text = "🔗", style = MaterialTheme.typography.bodyMedium.scaled())
                             Text(
                                 text  = "Both parts keep their meaning when joined together!",
-                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                style = MaterialTheme.typography.labelMedium.scaled(),
                                 color = cwAccent
                             )
                         }
@@ -170,6 +170,6 @@ private fun CWBulletRow(icon: ImageVector, color: Color, text: String) {
             tint               = color,
             modifier           = Modifier.size(14.dp).padding(top = Dimens2)
         )
-        Text(text = text, style = MaterialTheme.typography.labelSmall.scaled(), color = cwAccent)
+        Text(text = text, style = MaterialTheme.typography.labelMedium.scaled(), color = cwAccent)
     }
 }

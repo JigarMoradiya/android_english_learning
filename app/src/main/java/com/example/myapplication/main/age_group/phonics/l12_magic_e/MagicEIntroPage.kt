@@ -127,7 +127,7 @@ fun MagicEIntroPage(navController: NavController) {
                                     )
                                     Text(
                                         text = "↓",
-                                        style = MaterialTheme.typography.labelSmall.scaled(),
+                                        style = MaterialTheme.typography.labelMedium.scaled(),
                                         color = color.copy(alpha = 0.6f)
                                     )
                                     // magic word with gold E

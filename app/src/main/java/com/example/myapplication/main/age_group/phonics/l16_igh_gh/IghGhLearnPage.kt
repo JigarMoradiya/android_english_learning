@@ -185,7 +185,7 @@ private fun LanternCard(group: IghGhGroup, isSelected: Boolean, onClick: () -> U
         )
         Text(
             text  = group.sound,
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
         )
     }
@@ -253,7 +253,7 @@ private fun RuleBanner(group: IghGhGroup) {
             }
             Text(
                 text  = group.rule,
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -372,7 +372,7 @@ private fun WordCard(
                 }
             }
             if (isActive) {
-                Text(text = "⭐", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "⭐", style = MaterialTheme.typography.labelMedium.scaled())
             }
         }
     }

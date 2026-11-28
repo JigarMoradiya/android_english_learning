@@ -181,7 +181,7 @@ private fun BlendTab(group: ThreeLetterBlendsGroup, isSelected: Boolean, onClick
             )
             Text(
                 text  = "${group.words.size} words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C)
             )
         }
@@ -255,7 +255,7 @@ private fun BlendRuleBanner(group: ThreeLetterBlendsGroup) {
             }
             Text(
                 text  = group.rule,
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -378,7 +378,7 @@ private fun BlendWordCard(
                 }
             }
             if (isActive) {
-                Text(text = "⭐", style = MaterialTheme.typography.labelSmall.scaled())
+                Text(text = "⭐", style = MaterialTheme.typography.labelMedium.scaled())
             }
         }
     }

@@ -162,7 +162,7 @@ private fun CLELGroupButton(group: CLEGroup, isSelected: Boolean, onClick: () ->
             )
             Text(
                 text     = group.rule,
-                style    = MaterialTheme.typography.labelSmall.scaled(),
+                style    = MaterialTheme.typography.labelMedium.scaled(),
                 color    = if (isSelected) Color.White.copy(alpha = 0.80f) else Color(0xFF78909C),
                 maxLines = 2
             )
@@ -181,13 +181,13 @@ private fun CLELSilentELegend() {
     ) {
         Text(
             text       = "Remember!",
-            style      = MaterialTheme.typography.labelSmall.scaled(),
+            style      = MaterialTheme.typography.labelMedium.scaled(),
             fontWeight = FontWeight.ExtraBold,
             color      = cleAccent
         )
         Text(
             text  = "The final -e is silent.\nOnly the consonant + /l/ sound!",
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelMedium.scaled(),
             color = Color(0xFF455A64)
         )
         Text(
@@ -205,7 +205,7 @@ private fun CLELSilentELegend() {
                 append(" = apple")
                 pop()
             },
-            style = MaterialTheme.typography.labelSmall.scaled()
+            style = MaterialTheme.typography.labelMedium.scaled()
         )
     }
 }
@@ -249,7 +249,7 @@ private fun CLELGroupHeader(group: CLEGroup) {
             )
             Text(
                 text  = "Tap a card to hear the word 👆",
-                style = MaterialTheme.typography.bodySmall.scaled(),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
                 color = Color(0xFF455A64)
             )
         }
@@ -338,11 +338,11 @@ private fun CLELWordCard(
                         .padding(horizontal = Dimens6, vertical = Dimens2),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = word.first, style = MaterialTheme.typography.labelSmall.scaled(), color = chipText)
+                    Text(text = word.first, style = MaterialTheme.typography.labelMedium.scaled(), color = chipText)
                 }
                 Text(
                     text  = "•",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     color = lerp(Color(0xFF90A4AE), Color.White.copy(alpha = 0.60f), progress)
                 )
                 Box(
@@ -351,13 +351,13 @@ private fun CLELWordCard(
                         .padding(horizontal = Dimens6, vertical = Dimens2),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = word.ending, style = MaterialTheme.typography.labelSmall.scaled(),
+                    Text(text = word.ending, style = MaterialTheme.typography.labelMedium.scaled(),
                         color = lerp(group.accentColor, Color(0xFFFFD54F), progress))
                 }
             }
             Text(
                 text  = "↓",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = lerp(Color(0xFF90A4AE), Color.White.copy(alpha = 0.70f), progress)
             )
             // Full word: first part + ending highlighted
@@ -387,7 +387,7 @@ private fun CLELWordCard(
             ) {
                 Text(
                     text       = "🔇 e is silent · ${group.rule}",
-                    style      = MaterialTheme.typography.labelSmall.scaled(),
+                    style      = MaterialTheme.typography.labelMedium.scaled(),
                     color      = Color(0xFFFFD54F),
                     fontWeight = FontWeight.Bold
                 )

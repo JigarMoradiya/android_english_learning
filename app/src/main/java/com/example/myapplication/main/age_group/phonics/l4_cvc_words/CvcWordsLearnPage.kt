@@ -242,7 +242,7 @@ private fun WordRow(word: CvcWordModel, isSelected: Boolean, onClick: () -> Unit
                 ) {
                     Text(
                         text = seg.letter,
-                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        style = MaterialTheme.typography.labelMedium.scaled(),
                         fontWeight = FontWeight.Bold,
                         color = fgColor
                     )
@@ -754,7 +754,7 @@ private fun CvcMergedTile(word: CvcWordModel, size: androidx.compose.ui.unit.Dp)
         )
         Text(
             text = "✨",
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.offset(x = sparkleXOff, y = sparkleYOff)
         )
     }

@@ -226,7 +226,7 @@ private fun VowelTeamGroupCard(
             }
             Text(
                 text = teamSound(group),
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = if (isSelected) Color.White.copy(0.80f) else Color(0xFF78909C),
                 maxLines = 1
             )

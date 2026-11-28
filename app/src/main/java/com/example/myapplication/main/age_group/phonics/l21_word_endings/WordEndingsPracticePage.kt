@@ -185,7 +185,7 @@ private fun WEPInstructionCard() {
             )
             Text(
                 text  = "Choose the correct spelling!",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelMedium.scaled(),
                 color = Color(0xFF546E7A)
             )
         }
