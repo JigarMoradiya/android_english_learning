@@ -1,6 +1,15 @@
 package com.example.myapplication.main.age_group.from_6_to_8.fill_the_missing_word
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryQuestionCard
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +85,7 @@ fun FillTheMissingWordPage(
     }
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.dots)
+        PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
             Row(
@@ -90,7 +99,11 @@ fun FillTheMissingWordPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",)
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                )
             }
 
 
@@ -117,47 +130,43 @@ fun FillTheMissingWordPage(
                         } else{
                             Modifier.aspectRatio(1f) // perfect square
                         }
-                        Image(
-                            painter = painterResource(resId),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = modifier
-                                .clip(RoundedCornerShape(Dimens16))
-                        )
+                        StoryPhotoFrame(modifier = modifier, tilt = 1.2f) {
+                            Image(
+                                painter = painterResource(resId),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
 
                     if (!uiState.showResult) {
-                        Column(modifier = Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(Dimens16)) {
+                        Column(modifier = Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             uiState.currentQuestion?.let{ currentQuestion ->
 
-                                Text(
-                                    text = uiState.displaySentence,
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens2),
-                                    style = MaterialTheme.typography.headlineLarge.scaled(),
-                                    color = Color.Black,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                StoryQuestionCard(text = uiState.displaySentence, tint = Color(0xFFFF6F91), icon = "Aa")
 
                                 // Split list into rows of 2
-                                uiState.options.chunked(2).forEach { rowItems ->
+                                uiState.options.chunked(2).forEachIndexed { rowIdx, rowItems ->
 
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(Dimens8),
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        rowItems.forEach { word ->
-
-                                            KidsOptionButton(
+                                        rowItems.forEachIndexed { colIdx, word ->
+                                            val state = when {
+                                                uiState.selectedAnswer == null -> StoryOptionState.Idle
+                                                viewModel.backgroundType(word) == ButtonType.GREEN -> StoryOptionState.Right
+                                                viewModel.backgroundType(word) == ButtonType.RED -> StoryOptionState.Wrong
+                                                else -> StoryOptionState.Dim
+                                            }
+                                            StoryOptionTile(
                                                 text = word.replaceFirstChar { it.uppercase() },
-                                                type = viewModel.backgroundType(word),
-                                                fontSize = listenAndAnswerOptionsHeight.value.sp * 0.45,
-                                                onClick = {
-                                                    viewModel.selectAnswer(word)
-                                                },
+                                                state = state,
+                                                index = rowIdx * 2 + colIdx,
                                                 enabled = uiState.selectedAnswer == null,
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .height(listenAndAnswerOptionsHeight)
+                                                onClick = { viewModel.selectAnswer(word) },
+                                                modifier = Modifier.weight(1f)
                                             )
                                         }
 
@@ -170,16 +179,10 @@ fun FillTheMissingWordPage(
 
                                 Row {
                                     Spacer(Modifier.weight(1f))
-                                    KidsActionButton(
+                                    StoryNextButton(
                                         text = stringResource(R.string.next),
-                                        icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                        type = if (uiState.selectedAnswer == null) ButtonType.DISABLE else ButtonType.ORANGE,
-                                        isIconStart = false,
-                                        onClick = {
-                                            if (uiState.selectedAnswer != null){
-                                                viewModel.nextQuestion()
-                                            }
-                                        }
+                                        enabled = uiState.selectedAnswer != null,
+                                        onClick = { viewModel.nextQuestion() }
                                     )
                                 }
                             }

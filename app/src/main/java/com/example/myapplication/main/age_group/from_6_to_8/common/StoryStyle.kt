@@ -156,7 +156,7 @@ fun StoryProgressPill(current: Int, total: Int, modifier: Modifier = Modifier) {
 
 /** The question: a white card with a coloured lip and a "?" medal. */
 @Composable
-fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color = Color(0xFF17B8A6)) {
+fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color = Color(0xFF17B8A6), icon: String = "?") {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -173,7 +173,7 @@ fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color =
                 .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.75f), tint)), CircleShape)
                 .border(3.dp, Color.White, CircleShape)
         ) {
-            Text("?", color = Color.White, style = MaterialTheme.typography.titleLarge.scaled().baloo())
+            Text(icon, color = Color.White, style = MaterialTheme.typography.titleLarge.scaled().baloo())
         }
         Text(text, color = PlayPalette.Ink, style = MaterialTheme.typography.titleLarge.scaled().baloo(), modifier = Modifier.weight(1f, fill = false))
     }
