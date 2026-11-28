@@ -71,6 +71,7 @@ fun PhonicsIntroRightPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(screenHeight * 0.28f)
+                    .playBob()
             )
 
             Column(

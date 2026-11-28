@@ -2,6 +2,9 @@ package com.example.myapplication.main.common
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -29,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate as rotateScope
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,5 +99,20 @@ fun PlayReactionLayer(isCorrect: Boolean?, token: String, modifier: Modifier = M
             Text(if (good) "⭐" else "💪", fontSize = 24.sp)
             Text(if (good) "Great!" else "Try again!", color = Color.White.copy(alpha = fade), style = MaterialTheme.typography.titleMedium.scaled().baloo())
         }
+    }
+}
+
+/** A gentle up-and-down bob with a tiny sway, so a mascot never sits dead still. Same as iOS playBob(). */
+@Composable
+fun Modifier.playBob(amplitude: androidx.compose.ui.unit.Dp = 6.dp, periodMs: Int = 2800): Modifier {
+    val t = rememberInfiniteTransition(label = "bob")
+    val phase by t.animateFloat(
+        0f, (2 * Math.PI).toFloat(),
+        androidx.compose.animation.core.infiniteRepeatable(tween(periodMs, easing = LinearEasing)),
+        label = "bobPhase"
+    )
+    return this.graphicsLayer {
+        translationY = sin(phase.toDouble()).toFloat() * amplitude.toPx()
+        rotationZ = sin(phase.toDouble() * 0.5).toFloat() * 2.2f
     }
 }
