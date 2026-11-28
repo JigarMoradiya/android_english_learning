@@ -79,7 +79,7 @@ fun StickerBookPage(navController: NavController) {
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = DeviceInfo.screenHorizontalPadding() + 8.dp)
-                    .padding(bottom = 16.dp)
+                    .padding(top = 28.dp, bottom = 16.dp) // space below the header
             ) {
                 StickerBook.all.chunked(PER_SHELF).forEachIndexed { shelf, row ->
                     Column {
