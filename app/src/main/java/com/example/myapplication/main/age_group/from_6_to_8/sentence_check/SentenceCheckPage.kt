@@ -1,6 +1,17 @@
 package com.example.myapplication.main.age_group.from_6_to_8.sentence_check
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryQuestionCard
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +90,7 @@ fun SentenceCheckPage(
     }
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.diamonds)
+        PlayWallBackdrop(top = Color(0xFFFFF6CC), bottom = Color(0xFFFFE49C))
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
             Row(
@@ -91,7 +102,11 @@ fun SentenceCheckPage(
                     modifier = Modifier.weight(1f),
                     onBackClick = { navController.popBackStack() }
                 )
-                KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}")
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                )
             }
 
             Box(
@@ -117,12 +132,14 @@ fun SentenceCheckPage(
                         } else {
                             Modifier.aspectRatio(1f)
                         }
-                        Image(
-                            painter = painterResource(resId),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = modifier.clip(RoundedCornerShape(Dimens16))
-                        )
+                        StoryPhotoFrame(modifier = modifier) {
+                            Image(
+                                painter = painterResource(resId),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
 
                     if (!uiState.showResult) {
@@ -132,34 +149,27 @@ fun SentenceCheckPage(
                         ) {
                             uiState.currentQuestion?.let { currentQuestion ->
 
-                                Text(
-                                    text = currentQuestion.statement,
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens2),
-                                    style = MaterialTheme.typography.headlineLarge.scaled(),
-                                    color = Color.Black,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                StoryQuestionCard(text = currentQuestion.statement, tint = Color(0xFF2FA3E6))
 
-                                uiState.options.chunked(2).forEach { rowItems ->
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(Dimens8),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        rowItems.forEach { word ->
-                                            KidsOptionButton(
-                                                text = word.uppercase(),
-                                                type = viewModel.backgroundType(word),
-                                                fontSize = listenAndAnswerOptionsHeight.value.sp * 0.45,
-                                                onClick = { viewModel.selectAnswer(word) },
-                                                enabled = uiState.selectedAnswer == null,
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .height(listenAndAnswerOptionsHeight)
-                                            )
+                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    uiState.options.forEachIndexed { i, word ->
+                                        val state = when {
+                                            uiState.selectedAnswer == null -> StoryOptionState.Idle
+                                            viewModel.backgroundType(word) == ButtonType.GREEN -> StoryOptionState.Right
+                                            viewModel.backgroundType(word) == ButtonType.RED -> StoryOptionState.Wrong
+                                            else -> StoryOptionState.Dim
                                         }
-                                        if (rowItems.size == 1) {
-                                            Spacer(modifier = Modifier.weight(1f))
-                                        }
+                                        val isTrue = word.lowercase().startsWith("t")
+                                        StoryOptionTile(
+                                            text = word.uppercase(),
+                                            state = state,
+                                            index = i,
+                                            enabled = uiState.selectedAnswer == null,
+                                            lipColor = if (isTrue) Color(0xFF3CCF6E) else Color(0xFFE5484D),
+                                            idleIcon = if (isTrue) "✓" else "✕",
+                                            onClick = { viewModel.selectAnswer(word) },
+                                            modifier = Modifier.weight(1f)
+                                        )
                                     }
                                 }
 
@@ -180,41 +190,35 @@ fun SentenceCheckPage(
                                             buildAnnotatedString { withStyle(SpanStyle(color = Color.Black)) { append(explanation) } }
                                         }
                                         val isCorrect = uiState.selectedAnswer.equals(uiState.correctAnswer, ignoreCase = true)
-                                        Column(
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .clip(RoundedCornerShape(Dimens16))
-                                                .background(Color.White.copy(alpha = 0.85f))
-                                                .padding(Dimens16),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(Dimens12)
+                                                .padding(bottom = 5.dp)
+                                                .flashCard(if (isCorrect) Color(0xFF3CCF6E) else Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+                                                .padding(horizontal = 16.dp, vertical = 12.dp)
                                         ) {
-                                            Text(
-                                                text = if (isCorrect) "🎉 Correct!" else "🤔 Not quite.",
-                                                style = MaterialTheme.typography.titleMedium.scaled(),
-                                                color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFD32F2F),
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                            Text(
-                                                text = styled,
-                                                style = MaterialTheme.typography.bodyLarge.scaled(),
-                                                textAlign = TextAlign.Center
-                                            )
+                                            Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
+                                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(
+                                                    text = if (isCorrect) "Correct!" else "Not quite.",
+                                                    style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                                                    color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFC23B3B)
+                                                )
+                                                Text(
+                                                    text = styled,
+                                                    style = MaterialTheme.typography.bodyLarge.scaled()
+                                                )
+                                            }
                                         }
                                     }
 
                                 Row {
                                     Spacer(Modifier.weight(1f))
-                                    KidsActionButton(
+                                    StoryNextButton(
                                         text = stringResource(R.string.next),
-                                        icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                        type = if (uiState.selectedAnswer == null) ButtonType.DISABLE else ButtonType.ORANGE,
-                                        isIconStart = false,
-                                        onClick = {
-                                            if (uiState.selectedAnswer != null) {
-                                                viewModel.next()
-                                            }
-                                        }
+                                        enabled = uiState.selectedAnswer != null,
+                                        onClick = { viewModel.next() }
                                     )
                                 }
                             }

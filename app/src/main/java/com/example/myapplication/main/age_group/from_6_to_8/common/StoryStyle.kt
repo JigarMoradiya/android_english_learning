@@ -70,11 +70,20 @@ private val OptionLips = listOf(Color(0xFFFF6F91), Color(0xFFFF8A3D), Color(0xFF
 
 /** A big candy answer tile. Idle = white with a coloured lip; right = green with a tick; wrong = red with a cross. */
 @Composable
-fun StoryOptionTile(text: String, state: StoryOptionState, index: Int, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun StoryOptionTile(
+    text: String,
+    state: StoryOptionState,
+    index: Int,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    lipColor: Color? = null,      // overrides the cycling lip colour while idle
+    idleIcon: String? = null,     // a mark shown before an answer is picked
+    onClick: () -> Unit
+) {
     val lip = when (state) {
         StoryOptionState.Right -> Color(0xFF2E9E5B)
         StoryOptionState.Wrong -> Color(0xFFC23B3B)
-        else -> lerp(OptionLips[index % OptionLips.size], Color.Black, 0.1f)
+        else -> lerp(lipColor ?: OptionLips[index % OptionLips.size], Color.Black, 0.1f)
     }
     val face = when (state) {
         StoryOptionState.Right -> Brush.verticalGradient(listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E)))
@@ -98,6 +107,9 @@ fun StoryOptionTile(text: String, state: StoryOptionState, index: Int, enabled: 
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 12.dp)
     ) {
+        if (idleIcon != null && (state == StoryOptionState.Idle || state == StoryOptionState.Dim)) {
+            Text(idleIcon, color = lipColor ?: PlayPalette.Ink, fontSize = 20.sp)
+        }
         Text(
             text = text,
             style = MaterialTheme.typography.titleLarge.scaled().baloo(),
