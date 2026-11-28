@@ -15,8 +15,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -89,87 +110,106 @@ fun SentenceLessonPage(
                 onBackClick = { navController.popBackStack() }
             )
 
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier
-                    .padding(horizontal = Dimens16)
+                    .padding(horizontal = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
                     .padding(bottom = Dimens8)
                     .weight(1f)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(Dimens12)
+                contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-
-                items(uiState.lessons) { item ->
+                itemsIndexed(uiState.lessons) { index, item ->
                     val isCompleted = viewModel.isCompleted(item.id)
-
-                    var rowHeight by remember { mutableStateOf(0) }
-
-                    StyledRow(unlocked = true, modifier = Modifier, padding = 0.dp) {
-
-                        // Image
-                        getImageResForSentence(item.imageName)?.let { resId ->
-                            if (rowHeight > 0) {
-                                Image(
-                                    painter = painterResource(resId),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .height(with(LocalDensity.current) { rowHeight.toDp() })
-                                        .aspectRatio(1f) // square
-                                        .clip(RoundedCornerShape(Dimens8,0.dp,0.dp,Dimens8))
-                                )
+                    LessonCard(
+                        index = index,
+                        title = item.title,
+                        imageRes = getImageResForSentence(item.imageName),
+                        completed = isCompleted,
+                        onPlay = {
+                            if (screenType == UnitSelectionScreen.READ_AND_LISTEN_SENTENCE){
+                                navController.navigate(RouteNavigation.ReadAndListen.readAndListen(screenType.name, Gson().toJson(item)))
+                            }else if (screenType == UnitSelectionScreen.ONE_WORD_ANSWER){
+                                navController.navigate(RouteNavigation.OneWordAnswer.oneWordAnswer(screenType.name, Gson().toJson(item), level.name))
+                            }else if (screenType == UnitSelectionScreen.FILL_THE_MISSING_WORD){
+                                navController.navigate(RouteNavigation.FillTheMissingWord.fillTheMissingWord(screenType.name, Gson().toJson(item), level.name))
                             }
                         }
-
-                        // Inner Row (wrap height)
-                        Row(
-                            modifier = Modifier
-                                .onSizeChanged {
-                                    rowHeight = it.height // 👈 capture height
-                                }
-                                .padding(Dimens16),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-
-                            Text(
-                                modifier = Modifier.weight(1f),
-                                text = item.title,
-                                color = Color.Black,
-                                style = MaterialTheme.typography.titleSmall.scaled().copy(
-                                    fontWeight = FontWeight.Bold
-                                )
-                            )
-
-                            if (isCompleted){
-                                KidsActionButton(
-                                    text = "Completed",
-                                    icon = Icons.Filled.CheckCircle,
-                                    type = ButtonType.GREEN,
-                                    onClick = {},
-                                    isSmall = true,
-                                    modifier = Modifier.padding(end = Dimens8)
-                                )
-                            }
-
-                            KidsActionButton(
-                                text = if (isCompleted) stringResource(R.string.practice_again) else stringResource(R.string.do_practice),
-                                icon = if (isCompleted) Icons.Filled.Replay else Icons.Filled.PlayArrow,
-                                type = ButtonType.BLUE,
-                                onClick = {
-                                    if (screenType == UnitSelectionScreen.READ_AND_LISTEN_SENTENCE){
-                                        navController.navigate(RouteNavigation.ReadAndListen.readAndListen(screenType.name, Gson().toJson(item)))
-                                    }else if (screenType == UnitSelectionScreen.ONE_WORD_ANSWER){
-                                        navController.navigate(RouteNavigation.OneWordAnswer.oneWordAnswer(screenType.name, Gson().toJson(item), level.name))
-                                    }else if (screenType == UnitSelectionScreen.FILL_THE_MISSING_WORD){
-                                        navController.navigate(RouteNavigation.FillTheMissingWord.fillTheMissingWord(screenType.name, Gson().toJson(item), level.name))
-                                    }
-                                },
-                                isSmall = true
-                            )
-                        }
-                    }
+                    )
                 }
             }
 
+        }
+    }
+}
+
+private val LessonTints = listOf(
+    Color(0xFFFF6F91), Color(0xFFFF8A3D), Color(0xFF3CCF6E),
+    Color(0xFF2FA3E6), Color(0xFF9C5BD6), Color(0xFFFFB020)
+)
+
+/** A lesson picture card: the lesson's picture in a tilted frame, its title, and a Play / Again button. */
+@Composable
+private fun LessonCard(index: Int, title: String, imageRes: Int?, completed: Boolean, onPlay: () -> Unit) {
+    val tint = LessonTints[index % LessonTints.size]
+    val tilt = if (index % 2 == 0) -2.5f else 2.5f
+    Box(Modifier.padding(bottom = 6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .flashCard(tint, corner = 20.dp)
+                .clickable { onPlay() }
+                .padding(horizontal = 14.dp, vertical = 14.dp)
+        ) {
+            Box {
+                Box(
+                    Modifier
+                        .rotate(tilt)
+                        .size(102.dp)
+                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .padding(5.dp)
+                ) {
+                    if (imageRes != null) {
+                        Image(
+                            painter = painterResource(imageRes),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))
+                        )
+                    }
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .offset(x = (-8).dp, y = (-8).dp)
+                        .size(30.dp)
+                        .background(if (completed) Color(0xFF3CCF6E) else tint, CircleShape)
+                        .border(2.5.dp, Color.White, CircleShape)
+                ) {
+                    Text(if (completed) "✓" else "${index + 1}", color = Color.White, fontSize = 13.sp, style = MaterialTheme.typography.labelMedium.baloo())
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                Text(title, color = PlayPalette.Ink, maxLines = 2, style = MaterialTheme.typography.titleSmall.scaled().baloo())
+                val lip = if (completed) Color(0xFF2582B3) else Color(0xFF2E9E5B)
+                val face = if (completed) Color(0xFF2FA3E6) else Color(0xFF3CCF6E)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .padding(bottom = 3.dp)
+                        .drawBehind { drawRoundRect(lip, Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                        .background(face, CircleShape)
+                        .padding(horizontal = 18.dp, vertical = 7.dp)
+                ) {
+                    Text(if (completed) "↺" else "▶", color = Color.White, fontSize = 12.sp)
+                    Text(if (completed) "Again" else "Play", color = Color.White, style = MaterialTheme.typography.labelLarge.scaled().baloo())
+                }
+            }
         }
     }
 }
