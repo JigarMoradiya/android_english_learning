@@ -368,7 +368,6 @@ private fun optionButton(
         modifier = modifier
             .shadow(if (selected) 6.dp else 2.dp, RoundedCornerShape(Dimens12))
             .background(bgColor, RoundedCornerShape(Dimens12))
-            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
             .then(if (!answered) Modifier.clickable { viewModel.onAnswerTap(option) } else Modifier)
             .padding(vertical = Dimens16),
         contentAlignment = Alignment.Center

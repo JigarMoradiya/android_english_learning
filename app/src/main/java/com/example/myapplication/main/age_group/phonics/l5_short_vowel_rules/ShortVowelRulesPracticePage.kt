@@ -215,7 +215,7 @@ private fun ProgressBar(currentIndex: Int, total: Int) {
                     .fillMaxWidth(progress)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(Dimens4))
-                    .background(Brush.linearGradient(listOf(Color(0xFF42A5F5), Color(0xFF1565C0))))
+                    .background(Brush.linearGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))))
             )
         }
     }
@@ -339,7 +339,7 @@ private fun RightAnswerPanel(
                     modifier = Modifier
                         .size(Dimens100)
                         .clip(CircleShape)
-                        .background(Color(0xFF1565C0))
+                        .background(Color(0xFFFF8A3D))
                         .clickable { onReplay() }
                 ) {
                     Icon(
@@ -419,7 +419,6 @@ private fun EndingOptionButton(
                 strokeColor = if (answered) borderColor else Color(0xFF1A237E).copy(alpha = 0.4f)
             )
             .background(fillColor, RoundedCornerShape(Dimens12))
-            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
             .then(if (!answered) Modifier.clickable { onTap() } else Modifier)
             .padding(vertical = Dimens10, horizontal = Dimens8)
     ) {

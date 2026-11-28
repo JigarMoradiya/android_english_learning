@@ -368,11 +368,6 @@ private fun WEPSpellingTile(
             .scale(if (selected) 1.04f else 1.0f)
             .background(fillColor, RoundedCornerShape(12.dp))
             .kidsGlassCard(cornerRadius = 12.dp, strokeColor = borderColor)
-            .border(
-                width = if (selected || (isCorrect && answered)) 2.5.dp else 1.5.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(12.dp)
-            )
             .clickable(enabled = !answered, interactionSource = interactionSource, indication = null) { onClick() }
             .padding(Dimens8)
     ) {

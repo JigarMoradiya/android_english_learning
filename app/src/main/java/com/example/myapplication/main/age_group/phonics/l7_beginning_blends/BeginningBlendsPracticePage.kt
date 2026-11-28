@@ -216,7 +216,7 @@ private fun ProgressBar(currentIndex: Int, total: Int) {
                     .clip(RoundedCornerShape(Dimens4))
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFF42A5F5), Color(0xFF1565C0))
+                            listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))
                         )
                     )
             )
@@ -410,7 +410,6 @@ private fun BlendOptionButton(
                 strokeColor = if (answered) borderColor else Color(0xFF1A237E).copy(alpha = 0.4f)
             )
             .background(fillColor, RoundedCornerShape(Dimens12))
-            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
             .then(if (!answered) Modifier.clickable { onTap() } else Modifier)
             .padding(vertical = Dimens16, horizontal = Dimens8)
     ) {

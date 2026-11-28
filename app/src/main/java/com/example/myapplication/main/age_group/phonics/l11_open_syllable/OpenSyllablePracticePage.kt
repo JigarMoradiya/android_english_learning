@@ -396,7 +396,6 @@ private fun VowelOptionButton(
             .scale(if (selected) 1.03f else 1.0f)
             .kidsGlassCard(cornerRadius = Dimens12, strokeColor = borderColor)
             .background(fillColor, RoundedCornerShape(Dimens12))
-            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
             .then(if (!answered) Modifier.clickable { onTap() } else Modifier)
             .padding(vertical = Dimens16, horizontal = Dimens8)
     ) {

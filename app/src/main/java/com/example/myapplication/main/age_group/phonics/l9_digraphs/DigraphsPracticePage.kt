@@ -168,7 +168,6 @@ fun DigraphsPracticePage(
                                         modifier = Modifier.weight(1f).scale(if (selected) 1.03f else 1.0f)
                                             .kidsGlassCard(cornerRadius = Dimens12, strokeColor = if (answered) borderColor else accentColor.copy(0.4f))
                                             .background(fillColor, RoundedCornerShape(Dimens12))
-                                            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
                                             .then(if (!answered) Modifier.clickable { viewModel.onAnswerTap(option) } else Modifier)
                                             .padding(vertical = Dimens16, horizontal = Dimens8)
                                     ) {

@@ -122,7 +122,7 @@ fun EndingBlendsPracticePage(
                                 Column(verticalArrangement = Arrangement.spacedBy(Dimens4)) {
                                     Text("Question ${uiState.currentIndex + 1} of ${viewModel.totalQuestions}", style = MaterialTheme.typography.labelMedium.scaled(), color = Color(0xFF546E7A))
                                     Box(modifier = Modifier.fillMaxWidth().height(Dimens8).clip(RoundedCornerShape(Dimens4)).background(Color.White.copy(0.4f))) {
-                                        Box(modifier = Modifier.fillMaxWidth((uiState.currentIndex + 1).toFloat() / viewModel.totalQuestions).fillMaxHeight().clip(RoundedCornerShape(Dimens4)).background(Brush.linearGradient(listOf(Color(0xFF42A5F5), Color(0xFF1565C0)))))
+                                        Box(modifier = Modifier.fillMaxWidth((uiState.currentIndex + 1).toFloat() / viewModel.totalQuestions).fillMaxHeight().clip(RoundedCornerShape(Dimens4)).background(Brush.linearGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D)))))
                                     }
                                 }
                                 // Instruction
@@ -191,7 +191,6 @@ fun EndingBlendsPracticePage(
                                         modifier = Modifier.weight(1f).scale(if (selected) 1.03f else 1.0f)
                                             .kidsGlassCard(cornerRadius = Dimens12, strokeColor = if (answered) borderColor else Color(0xFF1A237E).copy(0.4f))
                                             .background(fillColor, RoundedCornerShape(Dimens12))
-                                            .border(2.dp, borderColor, RoundedCornerShape(Dimens12))
                                             .then(if (!answered) Modifier.clickable { viewModel.onAnswerTap(option) } else Modifier)
                                             .padding(vertical = Dimens16, horizontal = Dimens8)
                                     ) {

@@ -338,11 +338,6 @@ private fun SoftCGSoundButton(
             .scale(if (selected) 1.03f else 1.0f)
             .background(fillColor, RoundedCornerShape(12.dp))
             .kidsGlassCard(cornerRadius = 12.dp, strokeColor = borderColor)
-            .border(
-                width = if (selected || (isCorrect && answered)) 2.5.dp else 1.5.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(12.dp)
-            )
             .then(if (!answered) Modifier.clickable(
                 interactionSource = interactionSource, indication = null) { onClick() } else Modifier)
             .padding(Dimens16)
