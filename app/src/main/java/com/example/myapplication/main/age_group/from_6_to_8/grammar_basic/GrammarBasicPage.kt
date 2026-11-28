@@ -1,6 +1,13 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +85,7 @@ fun GrammarBasicPage(
     val scope = rememberCoroutineScope()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.mintLime, shape = KidsFloatingShape.musicNotes)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         Column(
             modifier = Modifier
@@ -117,11 +124,17 @@ fun GrammarBasicPage(
                         horizontalArrangement = Arrangement.spacedBy(Dimens16)
                     ) {
                         items(activities_age_6_8_grammar_basics) { activity ->
+                            val tint = when (activity.titleRes) {
+                                R.string.nouns -> Color(0xFF3CCF6E)
+                                R.string.verbs -> Color(0xFFFF6F91)
+                                R.string.adjectives -> Color(0xFFFF8A3D)
+                                else -> Color(0xFF2FA3E6)
+                            }
                             Column(
                                 modifier = Modifier
                                     .width(itemWidth)
-                                    .clip(RoundedCornerShape(Dimens16))
-                                    .background(activity.txtColor.copy(alpha = 0.15f))
+                                    .padding(bottom = 8.dp)
+                                    .flashCard(tint, corner = 24.dp, lipSize = 7.dp)
                                     .clickable {
                                         AudioPlayerManager.playSoundMenuClick()
                                         scope.launch {
@@ -132,26 +145,27 @@ fun GrammarBasicPage(
                                         }
                                     }
                                     .padding(vertical = Dimens16),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Image(
                                     painter = painterResource(activity.img),
                                     contentDescription = null,
                                     contentScale = ContentScale.Fit,
-                                    modifier = Modifier.size(itemWidth * 0.8f)
+                                    modifier = Modifier.size(itemWidth * 0.78f)
                                 )
-
-                                Spacer(modifier = Modifier.height(Dimens8))
 
                                 Text(
                                     text = stringResource(activity.titleRes),
-                                    color = Color.Black,
+                                    color = Color.White,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = MaterialTheme.typography
-                                        .headlineMedium
-                                        .scaled()
-                                        .copy(fontWeight = FontWeight.Bold)
+                                    maxLines = 1,
+                                    style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp)
+                                        .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), CircleShape)
+                                        .padding(vertical = 6.dp)
                                 )
                             }
                         }
@@ -178,74 +192,50 @@ fun GrammarBasicPage(
 fun GrammarChallengeCard(
     navController: NavController
 ) {
-    Button(
-        onClick = {
-            AudioPlayerManager.playSoundMenuClick()
-            navController.navigate(RouteNavigation.MixedGrammarChallenge.route)
-        },
-        contentPadding = PaddingValues(0.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent
-        ),
+    Row(
         modifier = Modifier
-            .shadow(
-                elevation = Dimens8,
-                shape = RoundedCornerShape(Dimens20)
-            )
-    ) {
-        Row(
-            modifier = Modifier
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            Color(0xFF5C6BC0),
-                            Color(0xFF8E44AD)
-                        )
-                    ),
-                    shape = RoundedCornerShape(Dimens20)
-                )
-                .padding(
-                    horizontal = Dimens20,
-                    vertical = Dimens10
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens16)
-        ) {
-
-            // Left icon
-            Icon(
-                imageVector = Icons.Default.Star,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(Dimens40)
-            )
-
-            Column(
-                modifier = Modifier.wrapContentWidth(),
-                verticalArrangement = Arrangement.spacedBy(Dimens2)
-            ) {
-                Text(
-                    text = stringResource(R.string.grammar_challenge),
-                    style = MaterialTheme.typography.titleMedium.scaled(),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1
-                )
-
-                Text(
-                    text = stringResource(R.string.beginner_medium_advanced),
-                    style = MaterialTheme.typography.bodySmall.scaled(),
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White.copy(alpha = 0.85f),
-                    maxLines = 1
-                )
+            .padding(bottom = 5.dp)
+            .drawBehind { drawRoundRect(Color(0xFFB0701A), Offset(0f, 5.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))), CircleShape)
+            .clip(CircleShape)
+            .clickable {
+                AudioPlayerManager.playSoundMenuClick()
+                navController.navigate(RouteNavigation.MixedGrammarChallenge.route)
             }
+            .padding(horizontal = Dimens20, vertical = Dimens10),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens16)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Star,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(Dimens40)
+        )
 
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.8f)
+        Column(
+            modifier = Modifier.wrapContentWidth(),
+            verticalArrangement = Arrangement.spacedBy(Dimens2)
+        ) {
+            Text(
+                text = stringResource(R.string.grammar_challenge),
+                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                color = Color.White,
+                maxLines = 1
+            )
+            Text(
+                text = stringResource(R.string.beginner_medium_advanced),
+                style = MaterialTheme.typography.bodySmall.scaled(),
+                fontWeight = FontWeight.Medium,
+                color = Color.White.copy(alpha = 0.9f),
+                maxLines = 1
             )
         }
+
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.9f)
+        )
     }
 }

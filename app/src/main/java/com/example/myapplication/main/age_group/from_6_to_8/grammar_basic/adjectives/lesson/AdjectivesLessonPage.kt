@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.adjectives.lesson
 
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,7 +47,7 @@ fun AdjectivesLessonPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.purpleBlue, shape = KidsFloatingShape.stars)
+        PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
         Column(
             modifier = Modifier
@@ -54,6 +57,7 @@ fun AdjectivesLessonPage(
 
             // Header
             GrammarLessonHeader(
+                themed = true,
                 title = stringResource(R.string.adjective_title),
                 onBackClick = {
                     navController.popBackStack()
@@ -66,19 +70,22 @@ fun AdjectivesLessonPage(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(Dimens16),
-                contentPadding = PaddingValues(start = Dimens16, end = Dimens16, bottom = Dimens16, top = Dimens8)
+                contentPadding = PaddingValues(start = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, bottom = Dimens16, top = Dimens8)
             ) {
 
                 // Explanation 1
                 item {
-                    GrammarExplanationSection(explanationText = uiState.explanationText1)
+                    GrammarExplanationSection(
+                        themed = true, tone = 0,
+                        explanationText = uiState.explanationText1)
                 }
 
                 // Examples
                 item {
                     GrammarExamplesSection(
+                        themed = true,
                         examples = uiState.examples,
-                        cardColor = Color(0xFFFF9D00),
+                        cardColor = Color(0xFFFF8A3D),
                         size =  nounLessonImagesDimension * 0.8f,
                         padding = Dimens8 * 0.8f,
                         onExampleClick = {
@@ -89,7 +96,9 @@ fun AdjectivesLessonPage(
 
                 // Explanation 2
                 item {
-                    GrammarExplanationSection(explanationText = uiState.explanationText2)
+                    GrammarExplanationSection(
+                        themed = true, tone = 1,
+                        explanationText = uiState.explanationText2)
                 }
 
                 // Explanation 3 and 4
@@ -99,12 +108,14 @@ fun AdjectivesLessonPage(
                         horizontalArrangement = Arrangement.spacedBy(Dimens16)
                     ) {
                         GrammarExplanationSection(
-                            explanationText = uiState.explanationText3,
+                        themed = true, tone = 2,
+                        explanationText = uiState.explanationText3,
                             modifier = Modifier.weight(1f)
                         )
 
                         GrammarExplanationSection(
-                            explanationText = uiState.explanationText4,
+                        themed = true, tone = 3,
+                        explanationText = uiState.explanationText4,
                             modifier = Modifier.weight(1f)
                         )
                     }

@@ -1,5 +1,13 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.noun.practice
 
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +48,7 @@ fun NounPracticePage(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        KidsGradientBackground(gradient = KidsGradient.peachCoral, shape = KidsFloatingShape.diamonds)
+        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
         Column(
             modifier = Modifier
@@ -61,33 +69,18 @@ fun NounPracticePage(
                     modifier = Modifier.weight(1f)
                 )
 
-                KidsLabel(
-                    txt = "Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",
-                    type = ButtonType.PURPLE,
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
 
-                KidsActionButton(
-                        text = if (uiState.selectedAnswer == null) {
-                            stringResource(R.string.next_noun)
-                        } else if (viewModel.isLastIndex) {
-                            stringResource(R.string.check_result)
-                        } else {
-                            stringResource(R.string.next_noun)
-                        },
-                        type = if (uiState.selectedAnswer == null) {
-                            ButtonType.DISABLE
-                        } else if (viewModel.isLastIndex) {
-                            ButtonType.POSITIVE
-                        } else {
-                            ButtonType.ORANGE
-                        },
-                        onClick = {
-                            viewModel.moveToNextQuestion()
-                        },
-                        isSmall = true,
-                        disable = uiState.selectedAnswer == null,
-                        modifier = Modifier.padding(end = Dimens16)
-                    )
+                StoryNextButton(
+                    text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_noun),
+                    enabled = uiState.selectedAnswer != null,
+                    onClick = { viewModel.moveToNextQuestion() }
+                )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             uiState.currentQuestion?.let { question ->

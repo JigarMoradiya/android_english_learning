@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.pronouns.lesson
 
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +49,7 @@ fun PronounLessonPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.rosePink, shape = KidsFloatingShape.hearts)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         Column(
             modifier = Modifier
@@ -57,6 +59,7 @@ fun PronounLessonPage(
 
             // Header
             GrammarLessonHeader(
+                themed = true,
                 title = stringResource(R.string.pronoun_title),
                 onBackClick = {
                     navController.popBackStack()
@@ -69,19 +72,22 @@ fun PronounLessonPage(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(Dimens16),
-                contentPadding = PaddingValues(start = Dimens16, end = Dimens16, bottom = Dimens16, top = Dimens8)
+                contentPadding = PaddingValues(start = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, bottom = Dimens16, top = Dimens8)
             ) {
 
                 // Explanation 1
                 item {
-                    GrammarExplanationSection(explanationText = uiState.explanationText1)
+                    GrammarExplanationSection(
+                        themed = true, tone = 0,
+                        explanationText = uiState.explanationText1)
                 }
 
                 // Examples
                 item {
                     GrammarExamplesSection(
+                        themed = true,
                         examples = uiState.examples,
-                        cardColor = Color(0xFFD62828),
+                        cardColor = Color(0xFF2FA3E6),
                         size =  nounLessonImagesDimensionNoPadding * 0.8f,
                         padding = Dimens8,
                         onExampleClick = {
@@ -92,7 +98,9 @@ fun PronounLessonPage(
 
                 // Explanation 2
                 item {
-                    GrammarExplanationSection(explanationText = uiState.explanationText2)
+                    GrammarExplanationSection(
+                        themed = true, tone = 1,
+                        explanationText = uiState.explanationText2)
                 }
 
                 // Explanation 3 and 4
@@ -102,12 +110,14 @@ fun PronounLessonPage(
                         horizontalArrangement = Arrangement.spacedBy(Dimens16)
                     ) {
                         GrammarExplanationSection(
-                            explanationText = uiState.explanationText3,
+                        themed = true, tone = 2,
+                        explanationText = uiState.explanationText3,
                             modifier = Modifier.weight(1f)
                         )
 
                         GrammarExplanationSection(
-                            explanationText = uiState.explanationText4,
+                        themed = true, tone = 3,
+                        explanationText = uiState.explanationText4,
                             modifier = Modifier.weight(1f)
                         )
                     }

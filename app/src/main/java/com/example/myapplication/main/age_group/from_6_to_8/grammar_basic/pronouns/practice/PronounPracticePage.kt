@@ -1,5 +1,13 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.pronouns.practice
 
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.data.model.DeviceInfo
+import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,7 +68,7 @@ fun PronounPracticePage(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        KidsGradientBackground(gradient = KidsGradient.creamMint, shape = KidsFloatingShape.mixShapes)
+        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
         Column(
             modifier = Modifier
@@ -81,33 +89,18 @@ fun PronounPracticePage(
                     modifier = Modifier.weight(1f)
                 )
 
-                KidsLabel(
-                    txt = "Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",
-                    type = ButtonType.PURPLE,
+                StoryProgressPill(
+                    current = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    modifier = Modifier.padding(end = 12.dp)
                 )
 
-                KidsActionButton(
-                        text = if (uiState.selectedAnswer == null) {
-                            stringResource(R.string.next_sentence)
-                        } else if (viewModel.isLastIndex) {
-                            stringResource(R.string.check_result)
-                        } else {
-                            stringResource(R.string.next_sentence)
-                        },
-                        type = if (uiState.selectedAnswer == null) {
-                            ButtonType.DISABLE
-                        } else if (viewModel.isLastIndex) {
-                            ButtonType.POSITIVE
-                        } else {
-                            ButtonType.ORANGE
-                        },
-                        onClick = {
-                            viewModel.moveToNextQuestion()
-                        },
-                        isSmall = true,
-                        disable = uiState.selectedAnswer == null,
-                        modifier = Modifier.padding(end = Dimens16)
-                    )
+                StoryNextButton(
+                    text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_sentence),
+                    enabled = uiState.selectedAnswer != null,
+                    onClick = { viewModel.moveToNextQuestion() }
+                )
+                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
             }
 
             Box(
@@ -127,36 +120,44 @@ fun PronounPracticePage(
                                 selectedAnswer = uiState.selectedAnswer,
                                 isAnswerCorrect = uiState.isAnswerCorrect,
                                 options = question.options,
-                                modifier = Modifier.padding(horizontal = Dimens16)
+                                modifier = Modifier
+                                    .padding(horizontal = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
+                                    .fillMaxWidth()
+                                    .padding(bottom = 6.dp)
+                                    .flashCard(Color(0xFF2FA3E6), corner = 22.dp)
+                                    .padding(horizontal = 24.dp, vertical = 12.dp)
                             )
                         }
 
                         Spacer(modifier = Modifier.height(Dimens8))
 
-                        uiState.shuffledOptions.chunked(2).forEach { rowItems ->
+                        val correctWord = uiState.currentQuestion?.correctAnswer
+                        uiState.shuffledOptions.chunked(2).forEachIndexed { rowIdx, rowItems ->
 
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(Dimens8),
-                                verticalAlignment = Alignment.CenterVertically
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth(0.7f)
                             ) {
-                                rowItems.forEach { word ->
-
-                                    KidsOptionButton(
+                                rowItems.forEachIndexed { colIdx, word ->
+                                    val state = when {
+                                        uiState.selectedAnswer == null -> StoryOptionState.Idle
+                                        word == correctWord -> StoryOptionState.Right
+                                        word == uiState.selectedAnswer -> StoryOptionState.Wrong
+                                        else -> StoryOptionState.Dim
+                                    }
+                                    StoryOptionTile(
                                         text = word,
-                                        type = ButtonType.OPTIONS,
-                                        fontSize = grammarBasicOptionsHeight.value.sp * 0.5,
-                                        onClick = {
-                                            viewModel.selectAnswer(word)
-                                        },
+                                        state = state,
+                                        index = rowIdx * 2 + colIdx,
                                         enabled = !uiState.showNext,
-                                        modifier = Modifier
-                                            .width(grammarBasicPronounOptionsWidth)
-                                            .height(grammarBasicOptionsHeight)
+                                        onClick = { viewModel.selectAnswer(word) },
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
 
                                 if (rowItems.size == 1) {
-                                    Spacer(modifier = Modifier.width(grammarBasicPronounOptionsWidth))
+                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }

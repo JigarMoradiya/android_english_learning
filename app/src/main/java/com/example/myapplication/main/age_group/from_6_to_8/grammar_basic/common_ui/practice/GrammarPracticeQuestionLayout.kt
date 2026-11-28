@@ -1,5 +1,14 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.common_ui.practice
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -85,22 +94,28 @@ private fun LeftSection(
     ) {
         Spacer(modifier = Modifier.weight(1f))
 
-        Image(
-            painter = painterResource(id = imageRes),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxHeight(0.7f)
-                .clip(RoundedCornerShape(Dimens12))
-        )
+        // The picture in a taped photo frame
+        StoryPhotoFrame(modifier = Modifier.fillMaxHeight(0.64f).aspectRatio(1f)) {
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
-        Spacer(modifier = Modifier.height(Dimens8))
+        Spacer(modifier = Modifier.height(12.dp))
 
+        // The word / sentence in a card
         Text(
             text = question,
-            style = MaterialTheme.typography.titleMedium.scaled(),
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+            color = PlayPalette.Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .flashCard(Color(0xFFFF8A3D), corner = 16.dp, lipSize = 4.dp)
+                .padding(horizontal = 18.dp, vertical = 6.dp)
         )
 
         Spacer(modifier = Modifier.weight(1f))
@@ -137,22 +152,23 @@ private fun RightSection(
 
         Spacer(modifier = Modifier.height(Dimens8))
 
-        options.forEach { option ->
-
-            KidsOptionButton(
+        val answered = options.any { optionTypeProvider(it).let { t -> t == ButtonType.GREEN || t == ButtonType.RED } }
+        options.forEachIndexed { i, option ->
+            val type = optionTypeProvider(option)
+            val state = when {
+                type == ButtonType.GREEN -> StoryOptionState.Right
+                type == ButtonType.RED -> StoryOptionState.Wrong
+                answered -> StoryOptionState.Dim
+                else -> StoryOptionState.Idle
+            }
+            StoryOptionTile(
                 text = option.replaceFirstChar { it.uppercase() },
-                type = optionTypeProvider(option),
-                fontSize = grammarBasicOptionsHeight.value.sp * 0.45f,
-                onClick = {
-                    onOptionTap(option)
-                },
+                state = state,
+                index = i,
                 enabled = !isOptionDisabled,
-                modifier = Modifier
-                    .fillMaxWidth(0.7f)
-                    .height(grammarBasicOptionsHeight)
+                onClick = { onOptionTap(option) },
+                modifier = Modifier.fillMaxWidth(0.7f)
             )
-
-            Spacer(modifier = Modifier.height(Dimens8))
         }
 
         Spacer(modifier = Modifier.weight(1f))
