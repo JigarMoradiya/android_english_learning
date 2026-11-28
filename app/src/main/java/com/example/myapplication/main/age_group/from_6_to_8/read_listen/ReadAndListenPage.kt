@@ -1,6 +1,22 @@
 package com.example.myapplication.main.age_group.from_6_to_8.read_listen
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import com.example.myapplication.utils.extensions.scaled
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.PlayWallBackdrop
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,7 +89,7 @@ fun ReadAndListenPage(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        KidsGradientBackground(gradient = KidsGradient.pinkPeach, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFFFF6DF), bottom = Color(0xFFFFE7C4))
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -133,26 +149,11 @@ fun ReadAndListenPage(
                         .padding(horizontal = Dimens16)
                 ) {
 
-                    // ⬅️ LEFT BUTTON
-                    KidsActionButton(
-                        text = stringResource(R.string.previous),
-                        icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                        type = if (viewModel.isAtFirst) ButtonType.DISABLE else ButtonType.ORANGE,
-                        isSmall = true,
-                        onClick = { viewModel.previousSentence() }
-                    )
+                    StoryArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, enabled = !viewModel.isAtFirst) { viewModel.previousSentence() }
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    // ➡️ RIGHT BUTTON
-                    KidsActionButton(
-                        text = stringResource(R.string.next),
-                        icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        type = if (viewModel.isAtLast) ButtonType.DISABLE else ButtonType.ORANGE,
-                        isIconStart = false,
-                        isSmall = true,
-                        onClick = { viewModel.nextSentence() }
-                    )
+                    StoryArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, enabled = !viewModel.isAtLast) { viewModel.nextSentence() }
                 }
 
                 Row(
@@ -175,13 +176,29 @@ fun ReadAndListenPage(
 
                     // 🟩 CENTER IMAGE
                     getImageResForSentence(uiState.lessonData?.imageName)?.let { resId ->
-                        Image(
-                            painter = painterResource(resId),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
+                        // Tilted photo frame with a strip of tape
+                        Box(
                             modifier = modifier
-                                .clip(RoundedCornerShape(Dimens16))
-                        )
+                                .rotate(-1.2f)
+                                .contactShadow()
+                                .background(Color.White, RoundedCornerShape(16.dp))
+                                .padding(8.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(resId),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                            )
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .offset(y = (-17).dp)
+                                    .rotate(-3f)
+                                    .size(64.dp, 18.dp)
+                                    .background(Color(0xBFFFC233))
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
@@ -209,13 +226,33 @@ fun ReadAndListenPage(
             Text(
                 text = stringResource(R.string.your_turn_say_it),
                 color = Color.White,
+                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = Dimens16)
-                    .clip(RoundedCornerShape(Dimens16))
-                    .background(Color(0xFF6A5AE0))
-                    .padding(Dimens16)
+                    .drawBehind { drawRoundRect(Color(0xFFC94A68), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                    .background(Brush.verticalGradient(listOf(Color(0xFFFF8FA8), Color(0xFFFF6F91))), CircleShape)
+                    .padding(horizontal = 22.dp, vertical = 12.dp)
             )
         }
+    }
+}
+
+/** A round candy arrow button for moving between sentences. */
+@Composable
+private fun StoryArrow(icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
+    val lip = if (enabled) Color(0xFFCC6A1F) else Color(0xFF9A96A8)
+    val face = if (enabled) listOf(Color(0xFFFFB020), Color(0xFFFF8A3D)) else listOf(Color(0xFFCFCBDA), Color(0xFFB9B4C8))
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .padding(bottom = 4.dp)
+            .size(58.dp)
+            .drawBehind { drawCircle(lip, size.minDimension / 2f, Offset(size.width / 2f, size.height / 2f + 4.dp.toPx())) }
+            .background(Brush.verticalGradient(face), CircleShape)
+            .border(3.dp, Color.White, CircleShape)
+            .clickable(enabled = enabled, onClick = onClick)
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
     }
 }
