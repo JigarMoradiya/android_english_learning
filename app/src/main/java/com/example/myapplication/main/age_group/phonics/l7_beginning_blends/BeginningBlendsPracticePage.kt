@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l7_beginning_blends
 
+import com.example.myapplication.main.common.playBob
 import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
@@ -453,7 +454,7 @@ private fun FinishedView(score: Int, total: Int, onRestart: () -> Unit) {
                 painter = painterResource(R.drawable._mascot_),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.height(160.dp)
+                modifier = Modifier.playBob().height(160.dp)
             )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

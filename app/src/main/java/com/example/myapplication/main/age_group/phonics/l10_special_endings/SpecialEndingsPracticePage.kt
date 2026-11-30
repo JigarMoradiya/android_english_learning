@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l10_special_endings
 
+import com.example.myapplication.main.common.playBob
 import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
@@ -97,7 +98,7 @@ fun SpecialEndingsPracticePage(
                     verticalArrangement = Arrangement.spacedBy(Dimens24),
                     modifier = Modifier.kidsGlassCard(cornerRadius = Dimens20, strokeColor = accentColor).padding(Dimens32)
                 ) {
-                    Image(painterResource(R.drawable._mascot_), null, contentScale = ContentScale.Fit, modifier = Modifier.height(160.dp))
+                    Image(painterResource(R.drawable._mascot_), null, contentScale = ContentScale.Fit, modifier = Modifier.height(160.dp).playBob())
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens8)) {
                         Text(if (uiState.score >= viewModel.totalQuestions / 2) "Well done! 🎉" else "Good try! 💪", style = MaterialTheme.typography.displaySmall.scaled(), fontWeight = FontWeight.Bold, color = accentColor)
                         Text("You got ${uiState.score} out of ${viewModel.totalQuestions}", style = MaterialTheme.typography.titleMedium.scaled(), color = Color(0xFF546E7A))
