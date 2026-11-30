@@ -118,6 +118,12 @@ class WordFamiliesPracticeViewModel @Inject constructor(
 
     fun stop() { audioManager.stop() }
 
+    /** Say the whole word when the child taps the picture. */
+    fun hearWord(word: String) {
+        audioManager.stop()
+        audioManager.playPhonicsSound("phonics_word/$word")
+    }
+
     override fun onCleared() { super.onCleared(); stop() }
 
     private fun advance() {
