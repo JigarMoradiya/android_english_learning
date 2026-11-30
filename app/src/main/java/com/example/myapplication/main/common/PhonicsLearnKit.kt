@@ -85,7 +85,9 @@ class PhonicsLearnTopic(
     val words: List<PhonicsLearnWord>,
     val extra: String? = null,
     val parts: List<String> = emptyList(),
-    val soundFile: String? = null
+    val soundFile: String? = null,
+    /** a colour for just this sound (levels whose sounds each have their own colour use one group of many topics) */
+    val color: Color? = null
 )
 
 class PhonicsLearnGroup(val title: String, val emoji: String, val color: Color, val topics: List<PhonicsLearnTopic>)
@@ -116,7 +118,7 @@ fun PhonicsLearnBoard(
 
     val group = groups[minOf(g, groups.size - 1)]
     val topic = group.topics[minOf(t, group.topics.size - 1)]
-    val accent = group.color
+    val accent = topic.color ?: group.color
     fun key(tp: PhonicsLearnTopic, w: PhonicsLearnWord) = "${group.title}|${tp.title}|${w.text}"
     fun heardCount(tp: PhonicsLearnTopic) = tp.words.count { heard[key(tp, it)] == true }
     val totalWords = groups.sumOf { gr -> gr.topics.sumOf { it.words.size } }
@@ -159,12 +161,12 @@ fun PhonicsLearnBoard(
                 // left rail: pick a sound
                 LazyColumn(modifier = Modifier.width(138.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     itemsIndexed(group.topics) { i, tp ->
-                        RailTile(tp, i == t, heardCount(tp) == tp.words.size, accent) { audio.stop(); t = i }
+                        RailTile(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color) { audio.stop(); t = i }
                     }
                 }
 
                 Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    HeroCard(topic, accent, onSound = { topic.soundFile?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
+                    HeroCard(topic, accent, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
 
                     // words
                     val done = heardCount(topic) == topic.words.size
