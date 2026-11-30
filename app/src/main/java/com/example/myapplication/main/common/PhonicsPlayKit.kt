@@ -117,7 +117,12 @@ fun PhonicsPickGame(
     onBack: () -> Unit,
     imageName: String? = null,
     lead: String = "",
-    tail: String = ""
+    tail: String = "",
+    /** false drops the picture card (whole-word spelling games): the word card and tiles use the full width */
+    showPicture: Boolean = true,
+    /** size of the word and the answer in the slot; smaller for spelling games with long words */
+    wordSize: Int = 62,
+    optionSize: Int = 44
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
@@ -160,13 +165,13 @@ fun PhonicsPickGame(
                         horizontalArrangement = Arrangement.spacedBy(28.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PictureCard(imageName, accent, fit, onHear)
+                        if (showPicture) PictureCard(imageName, accent, fit, onHear)
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(18.dp * fit)
                         ) {
-                            WordCard(lead, tail, prompt, accent, selected, isCorrect, shake, fit)
-                            OptionRow(options, correct, selected, fit, onPick)
+                            WordCard(lead, tail, prompt, accent, selected, isCorrect, shake, fit, wordSize)
+                            OptionRow(options, correct, selected, fit, optionSize, onPick)
                         }
                     }
                 }
@@ -224,7 +229,7 @@ private fun PictureCard(imageName: String?, accent: Color, fit: Float, onClick: 
 // ── The word with its blank ───────────────────────────────────────────────────
 
 @Composable
-private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Float) {
+private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Float, wordSize: Int) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp * fit),
@@ -238,9 +243,9 @@ private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, 
             .padding(horizontal = 24.dp, vertical = 16.dp * fit)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (lead.isNotEmpty()) WordText(lead, fit)
-            Slot(selected, isCorrect, shake, fit)
-            if (tail.isNotEmpty()) WordText(tail, fit)
+            if (lead.isNotEmpty()) WordText(lead, fit, wordSize)
+            Slot(selected, isCorrect, shake, fit, wordSize)
+            if (tail.isNotEmpty()) WordText(tail, fit, wordSize)
         }
         Text(
             prompt,
@@ -253,12 +258,12 @@ private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, 
 }
 
 @Composable
-private fun WordText(s: String, fit: Float) {
-    Text(s, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (62 * fit).sp, color = PlayPalette.Ink, maxLines = 1)
+private fun WordText(s: String, fit: Float, wordSize: Int) {
+    Text(s, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (wordSize * fit).sp, color = PlayPalette.Ink, maxLines = 1)
 }
 
 @Composable
-private fun Slot(selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Float) {
+private fun Slot(selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Float, wordSize: Int) {
     val answered = selected != null
     val fill = when (isCorrect) { true -> Color(0xFF3CCF6E); false -> Color(0xFFFF6B5E); null -> Color(0xFFF1EEF9) }
     val lip = when (isCorrect) { true -> Color(0xFF2E9E5B); false -> Color(0xFFD84A3F); null -> Color(0xFFD9D3EC) }
@@ -290,7 +295,7 @@ private fun Slot(selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Fl
         Text(
             selected ?: "?",
             style = MaterialTheme.typography.displaySmall.baloo(),
-            fontSize = (62 * fit).sp,
+            fontSize = (wordSize * fit).sp,
             color = if (answered) Color.White else Color(0xFFB9B2D3),
             maxLines = 1
         )
@@ -300,19 +305,19 @@ private fun Slot(selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Fl
 // ── Answer tiles ──────────────────────────────────────────────────────────────
 
 @Composable
-private fun OptionRow(options: List<String>, correct: String, selected: String?, fit: Float, onPick: (String) -> Unit) {
+private fun OptionRow(options: List<String>, correct: String, selected: String?, fit: Float, optionSize: Int, onPick: (String) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         options.forEachIndexed { i, option ->
-            OptionTile(option, PhonicsPlayPalette[i % PhonicsPlayPalette.size], correct, selected, fit, onPick, Modifier.weight(1f))
+            OptionTile(option, PhonicsPlayPalette[i % PhonicsPlayPalette.size], correct, selected, fit, optionSize, onPick, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun OptionTile(option: String, tint: Color, correct: String, selected: String?, fit: Float, onPick: (String) -> Unit, modifier: Modifier) {
+private fun OptionTile(option: String, tint: Color, correct: String, selected: String?, fit: Float, optionSize: Int, onPick: (String) -> Unit, modifier: Modifier) {
     val answered = selected != null
     val isPicked = selected == option
     val isRight = option == correct
@@ -342,7 +347,7 @@ private fun OptionTile(option: String, tint: Color, correct: String, selected: S
             Text(
                 option,
                 style = MaterialTheme.typography.displaySmall.baloo(),
-                fontSize = (44 * fit).sp,
+                fontSize = (optionSize * fit).sp,
                 color = if (showGreen || showCoral) Color.White else darker(tint),
                 maxLines = 1
             )
@@ -419,3 +424,12 @@ fun PhonicsFinishedCard(
         }
     }
 }
+
+/** Splits a word around the first occurrence of [part]: "coin" around "oi" -> ("c", "n"). Falls back to the whole word. */
+fun phonicsSplit(word: String, part: String): Pair<String, String> {
+    val i = word.indexOf(part)
+    return if (i < 0) word to "" else word.substring(0, i) to word.substring(i + part.length)
+}
+
+/** "-ing" -> "ing" for the little equations in the spelling games. */
+fun phonicsNoDash(s: String): String = s.replace("-", "")

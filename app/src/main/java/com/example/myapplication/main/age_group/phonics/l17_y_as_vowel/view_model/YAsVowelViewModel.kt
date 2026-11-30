@@ -168,6 +168,12 @@ class YAsVowelPracticeViewModel @Inject constructor(
     val totalQuestions: Int get() = questions.size
     val currentQuestion: YAsVowelPracticeQuestion? get() = questions.getOrNull(uiState.currentIndex)
 
+    /** Say the whole word when the child taps the picture. */
+    fun hearWord(word: String) {
+        audioManager.stop()
+        audioManager.playPhonicsSound("phonics_word/$word")
+    }
+
     fun onAnswerTap(answer: String) {
         if (uiState.selectedAnswer != null) return
         val q = currentQuestion ?: return

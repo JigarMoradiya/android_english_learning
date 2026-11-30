@@ -177,6 +177,12 @@ class OpenSyllablePracticeViewModel @Inject constructor(
 
     private var shakeJob: Job? = null
 
+    /** Say the whole word when the child taps the picture. */
+    fun hearWord(word: String) {
+        audioManager.stop()
+        audioManager.playPhonicsSound("phonics_word/$word")
+    }
+
     fun onAnswerTap(answer: String) {
         val q = currentQuestion ?: return
         if (uiState.selectedAnswer != null) return
