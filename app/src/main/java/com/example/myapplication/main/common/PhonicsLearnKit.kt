@@ -74,8 +74,17 @@ import javax.inject.Inject
 // tap the big sound card to hear it, then tap candy word tiles to hear each word. Every word you tap hops, says
 // itself and gets a check; hear them all and the sound celebrates. Same as iOS PhonicsLearnKit.
 
-class PhonicsLearnWord(val lead: String, val mark: String, val tail: String) {
+class PhonicsLearnWord(
+    val lead: String,
+    val mark: String,
+    val tail: String,
+    /** what is said when tapped, when it differs from the text shown ("help + ful =" says "helpful") */
+    val audio: String? = null,
+    /** a little picture emoji in front of the word */
+    val emoji: String? = null
+) {
     val text: String get() = lead + mark + tail
+    val speak: String get() = audio ?: text
 }
 
 class PhonicsLearnTopic(
@@ -87,15 +96,20 @@ class PhonicsLearnTopic(
     val parts: List<String> = emptyList(),
     val soundFile: String? = null,
     /** a colour for just this sound (levels whose sounds each have their own colour use one group of many topics) */
-    val color: Color? = null
-)
+    val color: Color? = null,
+    /** word-building tiles ("un + happy = unhappy") are wider than plain word tiles */
+    val wide: Boolean = false
+) {
+    /** minimum tile width: word-building tiles are widest, tiles with a picture emoji or a long word are in between */
+    val tileDp: Int get() = if (wide) 210 else if (words.any { it.emoji != null || it.text.length > 7 }) 150 else 104
+}
 
 class PhonicsLearnGroup(val title: String, val emoji: String, val color: Color, val topics: List<PhonicsLearnTopic>)
 
 /** Plays the lesson's sounds, words and letters for the Learn board. */
 @HiltViewModel
 class PhonicsLearnAudioViewModel @Inject constructor(private val audio: AudioPhonicsManager) : ViewModel() {
-    fun playWord(name: String) { audio.stop(); audio.playPhonicsSound("phonics_word/$name") }
+    fun playWord(name: String) { audio.stop(); audio.playPhonicsSound(if ("/" in name) name else "phonics_word/$name") }
     fun playLetter(letter: String) { audio.stop(); audio.playPhonicsSound("phonics_letter/sound_${letter.lowercase()}") }
     fun stop() { audio.stop() }
     override fun onCleared() { super.onCleared(); stop() }
@@ -191,15 +205,15 @@ fun PhonicsLearnBoard(
                             Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
                         }
                         LazyVerticalGrid(
-                            columns = GridCells.Adaptive(104.dp),
+                            columns = GridCells.Adaptive(topic.tileDp.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->
                                 val k = key(topic, w)
-                                WordTile(w, accent, heard[k] == true, active == k) {
-                                    audio.playWord(w.text)
+                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide) {
+                                    audio.playWord(w.speak)
                                     active = k
                                     if (heard[k] != true) {
                                         heard[k] = true
@@ -258,7 +272,7 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(tp.title, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 24.sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1)
+                Text(tp.title, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = fitFont(tp.title, 96f, 24f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
                 Text(tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.85f) else darker(accent, 0.12f), maxLines = 1)
             }
             if (done) Text("⭐", fontSize = 16.sp)
@@ -292,7 +306,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
                     .background(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))))
                     .padding(horizontal = 16.dp)
             ) {
-                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = 46.sp, color = Color.White, maxLines = 1)
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = fitFont(topic.title, 250f, 46f).sp, color = Color.White, maxLines = 1, softWrap = false)
             }
             Box(
                 modifier = Modifier.align(Alignment.BottomEnd).offset(8.dp, 10.dp).size(28.dp).background(Color.White, CircleShape),
@@ -320,7 +334,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
 }
 
 @Composable
-private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, onClick: () -> Unit) {
+private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (on) 1.1f else 1f, spring(0.55f, 600f), label = "word")
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
     val face = if (on) accent.copy(alpha = 0.22f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
@@ -338,14 +352,17 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .background(face)
                 .padding(horizontal = 8.dp)
         ) {
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.lead) }
-                    withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
-                    withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
-                },
-                style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 22.sp, maxLines = 1
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                w.emoji?.let { Text(it, fontSize = 20.sp) }
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.lead) }
+                        withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
+                        withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
+                    },
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = tileFont(w, tileDp, wide).sp, maxLines = 1, softWrap = false
+                )
+            }
         }
         if (isHeard) {
             Box(
@@ -355,3 +372,14 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
         }
     }
 }
+
+/** Compose has no auto-shrink, so the text size is worked out from the tile width and how long the text is. */
+private fun tileFont(w: PhonicsLearnWord, tileDp: Int, wide: Boolean): Float {
+    val avail = tileDp - 28 - (if (w.emoji != null) 26 else 0)
+    val size = avail / (maxOf(1, w.text.length) * 0.62f)
+    return size.coerceIn(12f, if (wide) 19f else 22f)
+}
+
+/** A font size (sp) that keeps [text] inside [widthDp], never larger than [max]. Compose has no auto-shrink. */
+private fun fitFont(text: String, widthDp: Float, max: Float): Float =
+    (widthDp / (maxOf(1, text.length) * 0.62f)).coerceIn(13f, max)
