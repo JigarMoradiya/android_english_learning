@@ -2,11 +2,11 @@ package com.example.myapplication.main.common
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.example.myapplication.R
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens2
@@ -51,16 +52,19 @@ fun PhonicsIntroRightPanel(
     listenButton: PhonicsIntroBtnConfig? = null,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens20)
+            .padding(horizontal = Dimens20, vertical = 12.dp)
     ) {
+        // The card never grows taller than the space it has: when the title or description wraps to extra lines
+        // the mascot gives way first, so the Learn / Practice / Listen buttons are never pushed off the bottom.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens20),
             modifier = Modifier
+                .heightIn(max = maxHeight)
                 .kidsGlassCard(cornerRadius = Dimens20, strokeColor = strokeColor)
                 .padding(Dimens24)
         ) {
@@ -70,7 +74,8 @@ fun PhonicsIntroRightPanel(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(screenHeight * 0.28f)
+                    .weight(1f, fill = false)
+                    .heightIn(max = screenHeight * 0.28f)
                     .playBob()
             )
 
