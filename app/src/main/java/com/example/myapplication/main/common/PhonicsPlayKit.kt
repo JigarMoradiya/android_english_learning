@@ -79,12 +79,12 @@ import kotlinx.coroutines.delay
 /** One colour per answer tile, same palette as Listen's sound tiles. */
 val PhonicsPlayPalette = listOf(Color(0xFFFF6F91), Color(0xFF2FA3E6), Color(0xFF3CCF6E), Color(0xFFFFB020), Color(0xFF9C6BFF), Color(0xFFFF8A3D))
 
-private fun darker(c: Color, f: Float = 0.12f) = lerp(c, Color.Black, f)
-private fun lipOf(c: Color) = lerp(c, Color.White, 0.1f)
+internal fun darker(c: Color, f: Float = 0.12f) = lerp(c, Color.Black, f)
+internal fun lipOf(c: Color) = lerp(c, Color.White, 0.1f)
 
 /** A springy press: squishes a little under the finger and pops back. */
 @Composable
-private fun Modifier.phonicsPressBounce(enabled: Boolean = true, onClick: () -> Unit): Modifier {
+internal fun Modifier.phonicsPressBounce(enabled: Boolean = true, onClick: () -> Unit): Modifier {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed) 0.94f else 1f, spring(dampingRatio = 0.5f, stiffness = 900f), label = "press")

@@ -1,0 +1,355 @@
+package com.example.myapplication.main.common
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import com.example.myapplication.ui.theme.AppDimens.Dimens16
+import com.example.myapplication.ui.theme.AppDimens.Dimens24
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utilities.AudioPhonicsManager
+import com.example.myapplication.utils.extensions.scaled
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import javax.inject.Inject
+
+// Shared playable board for the phonics Learn screens, in the same candy look as Listen: pick a sound on the left,
+// tap the big sound card to hear it, then tap candy word tiles to hear each word. Every word you tap hops, says
+// itself and gets a check; hear them all and the sound celebrates. Same as iOS PhonicsLearnKit.
+
+class PhonicsLearnWord(val lead: String, val mark: String, val tail: String) {
+    val text: String get() = lead + mark + tail
+}
+
+class PhonicsLearnTopic(
+    val title: String,
+    val phonetic: String,
+    val hint: String,
+    val words: List<PhonicsLearnWord>,
+    val extra: String? = null,
+    val parts: List<String> = emptyList(),
+    val soundFile: String? = null
+)
+
+class PhonicsLearnGroup(val title: String, val emoji: String, val color: Color, val topics: List<PhonicsLearnTopic>)
+
+/** Plays the lesson's sounds, words and letters for the Learn board. */
+@HiltViewModel
+class PhonicsLearnAudioViewModel @Inject constructor(private val audio: AudioPhonicsManager) : ViewModel() {
+    fun playWord(name: String) { audio.stop(); audio.playPhonicsSound("phonics_word/$name") }
+    fun playLetter(letter: String) { audio.stop(); audio.playPhonicsSound("phonics_letter/sound_${letter.lowercase()}") }
+    fun stop() { audio.stop() }
+    override fun onCleared() { super.onCleared(); stop() }
+}
+
+@Composable
+fun PhonicsLearnBoard(
+    title: String,
+    backdropTop: Color,
+    backdropBottom: Color,
+    groups: List<PhonicsLearnGroup>,
+    onBack: () -> Unit,
+    audio: PhonicsLearnAudioViewModel = hiltViewModel()
+) {
+    var g by remember { mutableIntStateOf(0) }
+    var t by remember { mutableIntStateOf(0) }
+    val heard = remember { mutableStateMapOf<String, Boolean>() }
+    var active by remember { mutableStateOf<String?>(null) }
+    var celebrate by remember { mutableIntStateOf(0) }
+
+    val group = groups[minOf(g, groups.size - 1)]
+    val topic = group.topics[minOf(t, group.topics.size - 1)]
+    val accent = group.color
+    fun key(tp: PhonicsLearnTopic, w: PhonicsLearnWord) = "${group.title}|${tp.title}|${w.text}"
+    fun heardCount(tp: PhonicsLearnTopic) = tp.words.count { heard[key(tp, it)] == true }
+    val totalWords = groups.sumOf { gr -> gr.topics.sumOf { it.words.size } }
+
+    DisposableEffect(Unit) { onDispose { audio.stop() } }
+    LaunchedEffect(active) { if (active != null) { delay(500); active = null } }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
+
+        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
+            // header: back, group tabs, heard counter
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
+                Spacer(Modifier.weight(1f))
+                if (groups.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = Dimens16)) {
+                        groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, groups.size <= 3) { audio.stop(); g = i; t = 0 } }
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .padding(top = Dimens16, end = Dimens16)
+                        .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text("🎧", style = MaterialTheme.typography.labelLarge)
+                    Text("${heard.size} / $totalWords", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
+                    Text("⭐", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                // left rail: pick a sound
+                LazyColumn(modifier = Modifier.width(138.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    itemsIndexed(group.topics) { i, tp ->
+                        RailTile(tp, i == t, heardCount(tp) == tp.words.size, accent) { audio.stop(); t = i }
+                    }
+                }
+
+                Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    HeroCard(topic, accent, onSound = { topic.soundFile?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
+
+                    // words
+                    val done = heardCount(topic) == topic.words.size
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp)
+                            .contactShadow()
+                            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(Color.White.copy(alpha = 0.8f))
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(
+                                if (done) "You heard them all! ⭐" else "Tap a word to hear it",
+                                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                                color = if (done) Color(0xFF2E9E5B) else Color(0xFF6B7A8C)
+                            )
+                            Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
+                        }
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(104.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(topic.words, key = { it.text }) { w ->
+                                val k = key(topic, w)
+                                WordTile(w, accent, heard[k] == true, active == k) {
+                                    audio.playWord(w.text)
+                                    active = k
+                                    if (heard[k] != true) {
+                                        heard[k] = true
+                                        if (heardCount(topic) == topic.words.size) celebrate += 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        key(g, t) {
+            PlayReactionLayer(isCorrect = if (celebrate == 0) null else true, token = "$g-$t-$celebrate", badgeTop = 14.dp)
+        }
+    }
+}
+
+@Composable
+private fun GroupTab(gr: PhonicsLearnGroup, on: Boolean, showTitle: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .padding(bottom = 4.dp)
+            .phonicsPressBounce(onClick = onClick)
+            .drawBehind { drawRoundRect(if (on) darker(gr.color, 0.3f) else lipOf(gr.color), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+            .background(
+                if (on) Brush.verticalGradient(listOf(gr.color, darker(gr.color, 0.2f))) else Brush.verticalGradient(listOf(Color.White, Color.White)),
+                RoundedCornerShape(50)
+            )
+            .padding(horizontal = 14.dp, vertical = 7.dp)
+    ) {
+        Text(gr.emoji, fontSize = 16.sp)
+        // with many tabs only the picked one spells its name out, the rest stay a compact emoji
+        if (on || showTitle) {
+            Text(gr.title, style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = if (on) Color.White else darker(gr.color, 0.1f), maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: Color, onClick: () -> Unit) {
+    val scale by animateFloatAsState(if (on) 1.04f else 1f, spring(0.6f, 600f), label = "rail")
+    Box(modifier = Modifier.padding(bottom = 5.dp, top = 2.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .phonicsPressBounce(onClick = onClick)
+                .fillMaxWidth()
+                .drawBehind { drawRoundRect(if (on) darker(accent, 0.3f) else lipOf(accent), Offset(0f, 5.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
+                .clip(RoundedCornerShape(18.dp))
+                .background(if (on) Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))) else Brush.verticalGradient(listOf(Color.White, Color.White)))
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(tp.title, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 24.sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1)
+                Text(tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.85f) else darker(accent, 0.12f), maxLines = 1)
+            }
+            if (done) Text("⭐", fontSize = 16.sp)
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Unit, onLetter: (String) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
+            .clip(RoundedCornerShape(26.dp))
+            .background(Color.White.copy(alpha = 0.94f))
+            .padding(horizontal = 18.dp, vertical = 12.dp)
+    ) {
+        Box(modifier = Modifier.padding(bottom = 5.dp).playBob(3.dp, 3400)) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .phonicsPressBounce(onClick = onSound)
+                    .widthIn(min = 104.dp)
+                    .heightIn(min = 80.dp)
+                    .drawBehind { drawRoundRect(darker(accent, 0.3f), Offset(0f, 5.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))))
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = 46.sp, color = Color.White, maxLines = 1)
+            }
+            Box(
+                modifier = Modifier.align(Alignment.BottomEnd).offset(8.dp, 10.dp).size(28.dp).background(Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = accent, modifier = Modifier.size(16.dp)) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 22.sp, color = darker(accent, 0.1f))
+                topic.parts.forEachIndexed { i, p ->
+                    if (i > 0) Text("+", style = MaterialTheme.typography.labelSmall.baloo(), color = Color(0xFF9AA6B2))
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .phonicsPressBounce { onLetter(p) }
+                            .size(28.dp)
+                            .background(accent.copy(alpha = 0.16f), CircleShape)
+                    ) { Text(p.uppercase(), style = MaterialTheme.typography.labelSmall.baloo(), color = darker(accent, 0.1f)) }
+                }
+            }
+            Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B), maxLines = 2)
+            topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f), maxLines = 2) }
+        }
+    }
+}
+
+@Composable
+private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, onClick: () -> Unit) {
+    val scale by animateFloatAsState(if (on) 1.1f else 1f, spring(0.55f, 600f), label = "word")
+    val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
+    val face = if (on) accent.copy(alpha = 0.22f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
+    Box(modifier = Modifier.padding(bottom = 4.dp, top = 4.dp, end = 4.dp)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .graphicsLayer { scaleX = scale; scaleY = scale; translationY = lift.dp.toPx() }
+                .phonicsPressBounce(onClick = onClick)
+                .fillMaxWidth()
+                .height(50.dp)
+                .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.White)
+                .background(face)
+                .padding(horizontal = 8.dp)
+        ) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.lead) }
+                    withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
+                    withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
+                },
+                style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 22.sp, maxLines = 1
+            )
+        }
+        if (isHeard) {
+            Box(
+                modifier = Modifier.align(Alignment.TopEnd).offset(5.dp, (-1).dp).size(18.dp).background(Color(0xFF3CCF6E), CircleShape),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(11.dp)) }
+        }
+    }
+}
