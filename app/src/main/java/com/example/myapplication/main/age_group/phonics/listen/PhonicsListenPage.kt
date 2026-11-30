@@ -158,8 +158,9 @@ fun PhonicsListenPage(
                 onBack = { navController.popBackStack() }
             )
 
-            Spacer(modifier = Modifier.weight(1f))
-
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            // ~70dp of the stage (chips, hint, lip) never shrinks, the other ~220dp scales to what is left
+            val fit = ((maxHeight - 70.dp) / 220.dp).coerceIn(0.5f, 1f)
             AnimatedContent(
                 targetState = viewModel.wordIndex,
                 modifier = Modifier.fillMaxWidth().clipToBounds(),
@@ -179,12 +180,12 @@ fun PhonicsListenPage(
                     accent = accent,
                     shadow = shadow,
                     useFallback = viewModel.currentWordUsesFallback,
+                    fit = fit,
                     onSegmentTap = { i -> if (!uiState.isPlaying) viewModel.onSegmentTap(i) },
                     onHearWord = { viewModel.hearWord() }
                 )
             }
-
-            Spacer(modifier = Modifier.weight(1f))
+            }
 
             ListenControls(
                 uiState = uiState,
@@ -243,6 +244,7 @@ private fun ListenStage(
     accent: Color,
     shadow: Color,
     useFallback: Boolean,
+    fit: Float,
     onSegmentTap: (Int) -> Unit,
     onHearWord: () -> Unit
 ) {
@@ -251,14 +253,14 @@ private fun ListenStage(
         horizontalArrangement = Arrangement.spacedBy(28.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HeroCard(word.word, uiState.isPlaying, accent, shadow, onHearWord)
-        WordCard(word, uiState, accent, useFallback, onSegmentTap, Modifier.weight(1f))
+        HeroCard(word.word, uiState.isPlaying, accent, shadow, fit, onHearWord)
+        WordCard(word, uiState, accent, useFallback, fit, onSegmentTap, Modifier.weight(1f))
     }
 }
 
 /** The picture (or, with no picture, a sound orb): tap it to hear the whole word. */
 @Composable
-private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, onClick: () -> Unit) {
+private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val imgId = remember(word) { ctx.resources.getIdentifier(word, "drawable", ctx.packageName) }
     val hasPicture = imgId != 0 || PhonicsStandIn.has(word)
@@ -270,7 +272,7 @@ private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Colo
     ) {
         Box(
             modifier = Modifier
-                .size(170.dp)
+                .size(170.dp * fit)
                 .contactShadow()
                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
                 .clip(RoundedCornerShape(28.dp))
@@ -279,8 +281,8 @@ private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Colo
         ) {
             when {
                 imgId != 0 -> Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
-                hasPicture -> Text(PhonicsStandIn.of(word), fontSize = 84.sp)
-                else -> SoundOrb(playing, accent, shadow)
+                hasPicture -> Text(PhonicsStandIn.of(word), fontSize = (84 * fit).sp)
+                else -> SoundOrb(playing, accent, shadow, fit)
             }
         }
         Box(
@@ -296,18 +298,18 @@ private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Colo
 }
 
 @Composable
-private fun SoundOrb(playing: Boolean, accent: Color, shadow: Color) {
+private fun SoundOrb(playing: Boolean, accent: Color, shadow: Color, fit: Float) {
     val t = rememberInfiniteTransition(label = "orb")
     val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "orbPhase")
     val pulse by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(800, easing = LinearEasing)), label = "orbPulse")
     Box(contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(160.dp)) {
+        Canvas(Modifier.size(160.dp * fit)) {
             for (k in 0 until 3) {
                 val p = (phase + k / 3f) % 1f
-                drawCircle(accent.copy(alpha = (0.45f * (1 - p)) * (if (playing) 1f else 0.4f)), (35.dp.toPx() + 40.dp.toPx() * p), style = Stroke(5.dp.toPx()))
+                drawCircle(accent.copy(alpha = (0.45f * (1 - p)) * (if (playing) 1f else 0.4f)), ((35.dp.toPx() + 40.dp.toPx() * p) * fit), style = Stroke(5.dp.toPx()))
             }
             val s = 1f + if (playing) 0.06f * sin(pulse) else 0f
-            drawCircle(Brush.verticalGradient(listOf(accent, shadow)), 42.dp.toPx() * s)
+            drawCircle(Brush.verticalGradient(listOf(accent, shadow)), 42.dp.toPx() * fit * s)
         }
         Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = Color.White, modifier = Modifier.size(40.dp))
     }
@@ -321,6 +323,7 @@ private fun WordCard(
     st: PhonicsListenUiState,
     accent: Color,
     useFallback: Boolean,
+    fit: Float,
     onSegmentTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -330,18 +333,18 @@ private fun WordCard(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp * fit),
         modifier = modifier
             .padding(bottom = 8.dp)
             .contactShadow()
             .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
             .clip(RoundedCornerShape(28.dp))
             .background(Color.White.copy(alpha = 0.92f))
-            .padding(horizontal = 28.dp, vertical = 20.dp)
+            .padding(horizontal = 28.dp, vertical = 20.dp * fit)
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(140.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(140.dp * fit)) {
             val gap = 8.dp
-            val size = minOf(86.dp, (maxWidth - gap * (n - 1)) / n)
+            val size = minOf(86.dp * fit, (maxWidth - gap * (n - 1)) / n)
             val tileH = size * 1.12f + 6.dp
             val rowW = size * n + gap * (n - 1)
             if (arcSeg != null) {
@@ -352,7 +355,7 @@ private fun WordCard(
                     val top = this.size.height - tileH.toPx() - 4.dp.toPx()
                     val path = Path().apply {
                         moveTo(cx(arcSeg.indices.min()), top)
-                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, top - 52.dp.toPx(), cx(arcSeg.indices.max()), top)
+                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, top - 52.dp.toPx() * fit, cx(arcSeg.indices.max()), top)
                     }
                     drawPath(path, arcColor, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
                 }
