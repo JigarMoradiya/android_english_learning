@@ -265,52 +265,62 @@ private fun DrawScope.drawOcean(theme: AgeWorldTheme, t: Float) {
     }
 }
 
-/** A parachute: a panelled dome with scalloped edge, lines and a little crate, swaying from the top. */
-private fun DrawScope.parachute(x: Float, y: Float, r: Float, a: Color, b: Color, sway: Float) {
-    val n = 6; val domeH = r * 0.9f
+/** A round parachute from the front: gored dome, scalloped skirt, bowed lines and a little skydiver swinging below. */
+private fun DrawScope.parachute(x: Float, y: Float, r: Float, a: Color, b: Color, sway: Float, t: Float) {
+    val n = 6; val domeH = r * 0.88f
+    val riderY = r * 1.7f
+    fun bx(i: Int) = -r + 2f * r * i / n
     withTransform({ translate(x, y); rotate(sway, Offset.Zero) }) {
-        val riderY = r * 1.75f
         val lines = Path().apply {
-            for (i in 0..n) {
-                val bx = -r + 2f * r * i / n
-                moveTo(bx, 0f); lineTo(bx * 0.16f, riderY)
-            }
+            for (i in 0..n) { moveTo(bx(i), 0f); quadraticBezierTo(bx(i) * 0.62f, riderY * 0.5f, bx(i) * 0.1f, riderY) }
         }
-        drawPath(lines, Color(0xFF5C4630).copy(alpha = 0.75f), style = Stroke(1.1.dp.toPx()))
-        drawRoundRect(Color(0xFFB9772F), Offset(-r * 0.2f, riderY), Size(r * 0.4f, r * 0.34f), CornerRadius(3.dp.toPx()))
-        drawRect(Color(0xFF8A5620), Offset(-r * 0.2f, riderY + r * 0.1f), Size(r * 0.4f, r * 0.05f))
-        drawRect(Color(0xFFFFE27A), Offset(-r * 0.025f, riderY), Size(r * 0.05f, r * 0.34f))
+        drawPath(lines, Color(0xFF4A3A28).copy(alpha = 0.7f), style = Stroke(1.dp.toPx()))
+
+        val u = r * 0.1f
+        val skin = Color(0xFFFFC9A0)
+        withTransform({ translate(0f, riderY); rotate(sin(t * 2.2f) * 0.18f * 57.2958f, Offset.Zero) }) {
+            for (dx in listOf(-0.9f, 0.9f)) {
+                drawRoundRect(Color(0xFF2F4A8A), Offset(dx * u - u * 0.55f, u * 3.6f), Size(u * 1.1f, u * 2.6f), CornerRadius(u * 0.5f))
+                drawOval(Color.White, Offset(dx * u - u * 0.75f, u * 5.8f), Size(u * 1.5f, u * 0.9f))
+            }
+            for (dx in listOf(-1f, 1f)) {
+                drawLine(skin, Offset(dx * u * 1.5f, u * 1.4f), Offset(dx * u, -u * 0.2f), u * 0.8f, StrokeCap.Round)
+            }
+            drawRoundRect(a, Offset(-u * 1.7f, u * 0.9f), Size(u * 3.4f, u * 3.1f), CornerRadius(u * 1.1f))
+            drawOval(skin, Offset(-u * 1.25f, -u * 0.8f), Size(u * 2.5f, u * 2.5f))
+            drawArc(if (b == Color.White) Color(0xFFFFC233) else b, 180f, 180f, true, Offset(-u * 1.35f, u * 0.45f - u * 1.35f), Size(u * 2.7f, u * 2.7f))
+            drawCircle(Color(0xFF1F2A44), u * 0.15f, Offset(-u * 0.47f, u * 0.5f))
+            drawCircle(Color(0xFF1F2A44), u * 0.15f, Offset(u * 0.49f, u * 0.5f))
+        }
+
         for (i in 0 until n) {
-            val t0 = PI.toFloat() * i / n; val t1 = PI.toFloat() * (i + 1) / n
-            val x0 = -r * cos(t0); val x1 = -r * cos(t1)
             val p = Path().apply {
-                moveTo(x0, 0f)
-                for (k in 0..8) {
-                    val th = t0 + (t1 - t0) * k / 8f
-                    lineTo(-r * cos(th), -domeH * sin(th))
-                }
-                quadraticBezierTo((x0 + x1) / 2f, -r * 0.2f, x0, 0f)
+                moveTo(bx(i), 0f)
+                for (k in 0..10) { val sa = PI.toFloat() / 2f * k / 10f; lineTo(bx(i) * cos(sa), -domeH * sin(sa)) }
+                for (k in 10 downTo 0) { val sa = PI.toFloat() / 2f * k / 10f; lineTo(bx(i + 1) * cos(sa), -domeH * sin(sa)) }
+                quadraticBezierTo((bx(i) + bx(i + 1)) / 2f, -r * 0.2f, bx(i), 0f)
             }
             drawPath(p, if (i % 2 == 0) a else b)
+            drawPath(p, Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.White.copy(alpha = 0.18f), Color.Black.copy(alpha = 0.2f)), bx(i), bx(i + 1)))
+            drawPath(p, Color.Black.copy(alpha = 0.22f), style = Stroke(0.8.dp.toPx()))
         }
-        val dome = Path().apply {
+        drawOval(Color.White.copy(alpha = 0.35f), Offset(-r * 0.55f, -domeH * 0.82f), Size(r * 0.5f, r * 0.22f))
+        val rim = Path().apply {
             moveTo(-r, 0f)
-            var th = 0f
-            while (th <= PI.toFloat()) { lineTo(-r * cos(th), -domeH * sin(th)); th += PI.toFloat() / 40f }
+            for (i in 0 until n) quadraticBezierTo((bx(i) + bx(i + 1)) / 2f, -r * 0.2f, bx(i + 1), 0f)
         }
-        drawPath(dome, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent, Color.Black.copy(alpha = 0.16f)), Offset(-r, -domeH), Offset(r, 0f)))
-        drawPath(dome, Color.Black.copy(alpha = 0.12f), style = Stroke(1.dp.toPx()))
+        drawPath(rim, Color.Black.copy(alpha = 0.3f), style = Stroke(1.6.dp.toPx()))
     }
 }
 
 private fun DrawScope.drawSkyWorld(t: Float) {
     val w = size.width; val h = size.height
     val pairs = listOf(Color(0xFFFF5C7A) to Color.White, Color(0xFFFFC233) to Color(0xFFFF7A3D), Color(0xFF3CC26E) to Color.White, Color(0xFFFF8A3D) to Color(0xFFFFD54A))
-    val xs = listOf(0.30f, 0.52f, 0.75f, 0.93f); val ys = listOf(0.21f, 0.13f, 0.23f, 0.14f)
+    val xs = listOf(0.30f, 0.52f, 0.75f, 0.93f); val ys = listOf(0.15f, 0.13f, 0.20f, 0.14f)
     for (k in 0 until 4) {
         val x = w * xs[k] + sin(t * 0.35f + k * 1.3f) * 14f
         val y = h * ys[k] + sin(t * 0.8f + k * 1.9f) * h * 0.015f
-        parachute(x, y, h * (0.06f - 0.005f * (k % 2)), pairs[k].first, pairs[k].second, sin(t * 0.9f + k) * 0.09f * 57.2958f)
+        parachute(x, y, h * (0.07f - 0.006f * (k % 2)), pairs[k].first, pairs[k].second, sin(t * 0.9f + k) * 0.09f * 57.2958f, t + k)
     }
     for (layer in 0 until 3) {
         val base = h * (0.86f + 0.045f * layer)
