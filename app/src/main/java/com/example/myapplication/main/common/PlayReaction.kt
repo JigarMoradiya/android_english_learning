@@ -49,7 +49,7 @@ import kotlin.math.sin
  * Same as iOS PlayReaction.swift.
  */
 @Composable
-fun PlayReactionLayer(isCorrect: Boolean?, token: String, modifier: Modifier = Modifier) {
+fun PlayReactionLayer(isCorrect: Boolean?, token: String, modifier: Modifier = Modifier, badgeTop: androidx.compose.ui.unit.Dp = 70.dp) {
     val progress = remember { Animatable(1f) }
     var good by remember { mutableStateOf(true) }
     var first by remember { mutableStateOf(true) }
@@ -89,7 +89,7 @@ fun PlayReactionLayer(isCorrect: Boolean?, token: String, modifier: Modifier = M
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 70.dp)
+                .padding(top = badgeTop)
                 .scale(0.4f + 0.6f * pop + (if (good) 0.06f * sin(p * 18f) else 0f))
                 .rotate(if (good) 0f else sin(p * 40f) * 3f * (1f - p))
                 .drawBehind { drawRoundRect(lip.copy(alpha = fade), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }

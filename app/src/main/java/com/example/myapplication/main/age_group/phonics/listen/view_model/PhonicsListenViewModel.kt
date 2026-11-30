@@ -1152,6 +1152,13 @@ class PhonicsListenViewModel @Inject constructor(
         get() = segments.filter { !it.isSilent }
             .let { it.size == 1 && it[0].audioFileName == "phonics_word/${word}" }
 
+    /** Tap on the picture / sound orb: just say the whole word. It does not count as listened. */
+    fun hearWord() {
+        if (uiState.isPlaying) return
+        audioManager.stop()
+        playWordOrTTS(currentWord)
+    }
+
     fun startAutoPlay() {
         if (uiState.isPlaying) return
         autoPlayJob?.cancel()

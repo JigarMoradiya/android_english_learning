@@ -73,4 +73,7 @@ object PhonicsStandIn {
     )
 
     fun of(imageName: String): String = map[imageName] ?: "⭐"
+
+    /** True when a stand-in emoji exists for this word. */
+    fun has(imageName: String): Boolean = map.containsKey(imageName)
 }

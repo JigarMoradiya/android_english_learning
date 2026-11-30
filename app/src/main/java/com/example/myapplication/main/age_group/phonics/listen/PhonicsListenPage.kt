@@ -1,21 +1,29 @@
 package com.example.myapplication.main.age_group.phonics.listen
 
-import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,32 +40,32 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -65,12 +73,17 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.listen.view_model.ListenSegment
@@ -78,36 +91,54 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.Listen
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenUiState
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenViewModel
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.main.common.kidsGlassCapsule
-import com.example.myapplication.main.common.kidsGlassCard
-import com.example.myapplication.ui.theme.AppDimens.Dimens2
-import com.example.myapplication.ui.theme.AppDimens.Dimens4
-import com.example.myapplication.ui.theme.AppDimens.Dimens6
-import com.example.myapplication.ui.theme.AppDimens.Dimens8
-import com.example.myapplication.ui.theme.AppDimens.Dimens10
-import com.example.myapplication.ui.theme.AppDimens.Dimens12
-import com.example.myapplication.ui.theme.AppDimens.Dimens14
+import com.example.myapplication.main.common.PhonicsStandIn
+import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.playBob
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
-import com.example.myapplication.ui.theme.AppDimens.Dimens20
-import com.example.myapplication.ui.theme.AppDimens.Dimens24
 import com.example.myapplication.ui.theme.AppDimens.Dimens32
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.extensions.scaled
+import kotlin.math.PI
+import kotlin.math.sin
 
+/** One colour per sound, so a blend or digraph reads as one unit. */
+private val SoundPalette = listOf(Color(0xFFFF6F91), Color(0xFF2FA3E6), Color(0xFF3CCF6E), Color(0xFFFFB020), Color(0xFF9C6BFF), Color(0xFFFF8A3D))
+private fun soundTint(seg: Int): Color = SoundPalette[maxOf(0, seg) % SoundPalette.size]
+private fun darker(c: Color, f: Float = 0.1f) = lerp(c, Color.Black, f)
+private fun lipOf(c: Color) = lerp(c, Color.White, 0.1f)
+
+/** A springy press: squishes a little under the finger and pops back. Same as iOS PlayTapBounce. */
+@Composable
+private fun Modifier.pressBounce(enabled: Boolean = true, onClick: () -> Unit): Modifier {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val s by animateFloatAsState(if (pressed) 0.94f else 1f, spring(dampingRatio = 0.5f, stiffness = 900f), label = "press")
+    return this
+        .graphicsLayer { scaleX = s; scaleY = s }
+        .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
+}
+
+/**
+ * Listen screen for every phonics level. The word is the toy: each letter group is a big candy tile, tap it and it
+ * hops, rings and says its sound; once every sound is heard the whole word celebrates. "Hear It!" plays the sounds
+ * in turn, the picture (or sound orb) says the whole word. Same as iOS PhonicsListenView.
+ */
 @Composable
 fun PhonicsListenPage(
     navController: NavController,
     viewModel: PhonicsListenViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
-    val accent  = viewModel.config.accentColor
-    val shadow  = viewModel.config.shadowColor
+    val accent = viewModel.config.accentColor
+    val shadow = viewModel.config.shadowColor
+    var celebrate by remember { mutableIntStateOf(0) }
 
-    DisposableEffect(Unit) {
-        onDispose { viewModel.stop() }
-    }
+    DisposableEffect(Unit) { onDispose { viewModel.stop() } }
+    LaunchedEffect(uiState.wordDone) { if (uiState.wordDone) celebrate += 1 }
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
@@ -119,8 +150,7 @@ fun PhonicsListenPage(
                 .padding(bottom = Dimens16)
         ) {
             ListenHeaderRow(
-                title   = viewModel.config.title,
-                subtitle = viewModel.config.subtitle,
+                title = viewModel.config.title,
                 wordIndex = viewModel.wordIndex,
                 totalWords = viewModel.totalWords,
                 listenedCount = viewModel.listenedCount,
@@ -130,32 +160,50 @@ fun PhonicsListenPage(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            ListenWordCard(
-                words      = viewModel.config.words,
-                uiState    = uiState,
-                accent     = accent,
-                wordIndex  = viewModel.wordIndex,
-                useFallback = viewModel.currentWordUsesFallback,
-                isWordListened = { viewModel.isWordListened(it) },
-                onSegmentTap = { idx -> if (!uiState.isAutoMode) viewModel.onSegmentTap(idx) },
-                onFallbackTap = { if (!uiState.isAutoMode) viewModel.onSegmentTap(0) }
-            )
+            AnimatedContent(
+                targetState = viewModel.wordIndex,
+                modifier = Modifier.fillMaxWidth().clipToBounds(),
+                transitionSpec = {
+                    val slideSpec = spring(dampingRatio = 0.75f, stiffness = 250f, visibilityThreshold = IntOffset.VisibilityThreshold)
+                    val fadeSpec = spring<Float>(dampingRatio = 0.75f, stiffness = 250f)
+                    val exitNow = fadeOut(animationSpec = snap())
+                    if (targetState > initialState) (slideInHorizontally(slideSpec) { it } + fadeIn(fadeSpec)).togetherWith(exitNow)
+                    else (slideInHorizontally(slideSpec) { -it } + fadeIn(fadeSpec)).togetherWith(exitNow)
+                },
+                label = "stage"
+            ) { idx ->
+                val word = viewModel.config.words.getOrNull(idx) ?: return@AnimatedContent
+                ListenStage(
+                    word = word,
+                    uiState = uiState,
+                    accent = accent,
+                    shadow = shadow,
+                    useFallback = viewModel.currentWordUsesFallback,
+                    onSegmentTap = { i -> if (!uiState.isPlaying) viewModel.onSegmentTap(i) },
+                    onHearWord = { viewModel.hearWord() }
+                )
+            }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            ListenBottomControls(
-                uiState   = uiState,
-                wordIndex = viewModel.wordIndex,
-                totalWords = viewModel.totalWords,
-                accent    = accent,
-                shadow    = shadow,
-                onPrev    = { viewModel.prevWord() },
-                onNext    = { viewModel.nextWord() },
-                onToggleMode = { viewModel.toggleMode() },
-                onPlayPause  = {
-                    if (uiState.isPlaying) viewModel.pauseAutoPlay()
-                    else viewModel.startAutoPlay()
-                }
+            ListenControls(
+                uiState = uiState,
+                canPrev = viewModel.wordIndex > 0,
+                canNext = viewModel.wordIndex < viewModel.totalWords - 1,
+                accent = accent,
+                shadow = shadow,
+                onPrev = { viewModel.prevWord() },
+                onNext = { viewModel.nextWord() },
+                onPlayPause = { if (uiState.isPlaying) viewModel.pauseAutoPlay() else viewModel.startAutoPlay() }
+            )
+        }
+
+        // a new key per word: stepping to another word drops any confetti / badge at once
+        key(viewModel.wordIndex) {
+            PlayReactionLayer(
+                isCorrect = if (celebrate == 0) null else true,
+                token = "${viewModel.wordIndex}-$celebrate",
+                badgeTop = 14.dp
             )
         }
     }
@@ -164,516 +212,304 @@ fun PhonicsListenPage(
 // ── Header ────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ListenHeaderRow(
-    title: String,
-    subtitle: String,
-    wordIndex: Int,
-    totalWords: Int,
-    listenedCount: Int,
-    accent: Color,
-    onBack: () -> Unit
-) {
+private fun ListenHeaderRow(title: String, wordIndex: Int, totalWords: Int, listenedCount: Int, accent: Color, onBack: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top
     ) {
         BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
-
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(Dimens4),
-            modifier = Modifier.padding(top = Dimens16, end = Dimens16)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(top = Dimens16, end = Dimens16)
+                .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                color = Color(0xFF78909C)
-            )
-            Text(
-                text = "${wordIndex + 1} of $totalWords · 🎧 $listenedCount",
-                style = MaterialTheme.typography.labelLarge.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = accent,
-                modifier = Modifier
-                    .background(accent.copy(alpha = 0.12f), RoundedCornerShape(50))
-                    .padding(horizontal = Dimens12, vertical = Dimens4)
-            )
+            Text("🎧", style = MaterialTheme.typography.labelLarge)
+            Text("${wordIndex + 1} / $totalWords", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
+            Text("⭐ $listenedCount", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
         }
     }
 }
 
-// ── Word Display Card ─────────────────────────────────────────────────────────
+// ── Stage: picture + word ─────────────────────────────────────────────────────
 
 @Composable
-private fun ListenWordCard(
-    words: List<ListenWord>,
+private fun ListenStage(
+    word: ListenWord,
     uiState: PhonicsListenUiState,
     accent: Color,
-    wordIndex: Int,
+    shadow: Color,
     useFallback: Boolean,
-    isWordListened: (ListenWord) -> Boolean,
     onSegmentTap: (Int) -> Unit,
-    onFallbackTap: () -> Unit
+    onHearWord: () -> Unit
 ) {
-    AnimatedContent(
-        targetState = wordIndex,
-        modifier = Modifier.fillMaxWidth().clipToBounds(),
-        transitionSpec = {
-            // iOS: .spring(response: 0.40, dampingFraction: 0.75) → stiffness = (2π/0.40)² ≈ 250
-            val slideSpec = spring(
-                dampingRatio = 0.75f,
-                stiffness = 250f,
-                visibilityThreshold = IntOffset.VisibilityThreshold
-            )
-            val fadeSpec = spring<Float>(dampingRatio = 0.75f, stiffness = 250f)
-            // iOS: outgoing card disappears immediately; only the incoming card animates
-            val exitNow = fadeOut(animationSpec = snap())
-            if (targetState > initialState) {
-                (slideInHorizontally(slideSpec) { it } + fadeIn(fadeSpec)).togetherWith(exitNow)
-            } else {
-                (slideInHorizontally(slideSpec) { -it } + fadeIn(fadeSpec)).togetherWith(exitNow)
-            }
-        },
-        label = "wordCard"
-    ) { currentWordIndex ->
-        val currentWord = words.getOrNull(currentWordIndex) ?: return@AnimatedContent
-        val arcSeg = currentWord.segments.firstOrNull { seg ->
-            seg.indices.size >= 2 && (seg.indices.max() - seg.indices.min()) > (seg.indices.size - 1)
-        }
-        val showArc  = arcSeg != null
-        val arcSegIdx = if (arcSeg != null) currentWord.segments.indexOf(arcSeg) else -1
-
-        val charLeft    = remember(currentWordIndex) { mutableStateMapOf<Int, Float>() }
-        val charRight   = remember(currentWordIndex) { mutableStateMapOf<Int, Float>() }
-        var canvasRootX by remember(currentWordIndex) { mutableFloatStateOf(0f) }
-
-        // Center the wrap-content card inside the full-width animation frame.
-        // Top padding leaves room for the listened seal hanging off the card corner
-        // (AnimatedContent clips to bounds).
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(modifier = Modifier.padding(top = Dimens8, start = Dimens32, end = Dimens32)) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Dimens20),
-                modifier = Modifier
-                    .kidsGlassCard(cornerRadius = 20.dp, strokeColor = accent)
-                    .padding(horizontal = Dimens32, vertical = Dimens24)
-            ) {
-                // Arc canvas overlaid on character row via a Box — Box size = Row size
-                Box(contentAlignment = Alignment.BottomCenter) {
-                    // Characters drive the Box width; top padding leaves room for arc
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.Bottom,
-                        modifier = Modifier.padding(top = if (showArc) Dimens20 else 0.dp)
-                    ) {
-                        currentWord.word.forEachIndexed { idx, char ->
-                            val (_, isActive, isDone) = segmentStateFor(idx, currentWord, uiState)
-                            CharacterView(
-                                char     = char.toString(),
-                                isActive = isActive,
-                                isDone   = isDone,
-                                wordDone = uiState.wordDone,
-                                accent   = accent,
-                                modifier = Modifier.onGloballyPositioned { coords ->
-                                    val pos = coords.positionInRoot()
-                                    charLeft[idx]  = pos.x
-                                    charRight[idx] = pos.x + coords.size.width
-                                }
-                            )
-                        }
-                    }
-
-                    // Arc canvas matches Box (= character row size)
-                    if (showArc) {
-                        val arcColor = if (uiState.segmentIndex == arcSegIdx || uiState.wordDone)
-                            accent else Color(0xFFD0D0D0)
-                        Canvas(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .onGloballyPositioned { canvasRootX = it.positionInRoot().x }
-                        ) {
-                            val i1    = arcSeg!!.indices.min()
-                            val i2    = arcSeg.indices.max()
-                            val fromX = (((charLeft[i1] ?: return@Canvas) + (charRight[i1] ?: return@Canvas)) / 2f) - canvasRootX
-                            val toX   = (((charLeft[i2] ?: return@Canvas) + (charRight[i2] ?: return@Canvas)) / 2f) - canvasRootX
-                            val midX  = (fromX + toX) / 2f
-                            val arcTop = size.height * 0.15f
-                            val path  = Path().apply {
-                                moveTo(fromX, size.height)
-                                quadraticTo(midX, arcTop, toX, size.height)
-                            }
-                            drawPath(
-                                path, color = arcColor,
-                                style = Stroke(
-                                    width      = 2.dp.toPx(),
-                                    cap        = StrokeCap.Round,
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 5f))
-                                )
-                            )
-                        }
-                    }
-                }
-
-                // Segment dots row (or fallback full-word bar)
-                if (useFallback) {
-                    FullWordBar(
-                        uiState  = uiState,
-                        accent   = accent,
-                        onClick  = onFallbackTap
-                    )
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Dimens24),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        currentWord.segments.forEachIndexed { segIdx, seg ->
-                            SegmentDot(
-                                segIdx   = segIdx,
-                                seg      = seg,
-                                uiState  = uiState,
-                                accent   = accent,
-                                onClick  = { onSegmentTap(segIdx) }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Green ✓ seal on the card corner once this word has been fully heard.
-            if (isWordListened(currentWord)) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = Dimens8, y = -Dimens8)
-                        .size(Dimens24)
-                        .background(Color(0xFF1B5E20), CircleShape)
-                        .border(Dimens2, Color.White, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(Dimens14)
-                    )
-                }
-            }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CharacterView(
-    char: String,
-    isActive: Boolean,
-    isDone: Boolean,
-    wordDone: Boolean,
-    accent: Color,
-    modifier: Modifier = Modifier
-) {
-    val charColor = when {
-        wordDone -> accent
-        isActive -> accent
-        isDone   -> Color(0xFF37474F)
-        else     -> Color(0xFF78909C)
-    }
-    val scale by animateFloatAsState(
-        targetValue = when {
-            isActive && !wordDone -> 1.14f
-            wordDone -> 1.06f
-            else -> 1.0f
-        },
-        animationSpec = spring(stiffness = 350f, dampingRatio = 0.7f),
-        label = "charScale_$char"
-    )
-    val baseStyle = MaterialTheme.typography.displayLarge.scaled()
-    Text(
-        text = char,
-        style = baseStyle.copy(fontSize = baseStyle.fontSize * 1.3f),
-        fontWeight = FontWeight.Bold,
-        color = charColor,
-        modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale }
-    )
-}
-
-@Composable
-private fun SegmentDot(
-    segIdx: Int,
-    seg: ListenSegment,
-    uiState: PhonicsListenUiState,
-    accent: Color,
-    onClick: () -> Unit
-) {
-    val isActive = uiState.segmentIndex == segIdx
-    val isDone   = uiState.playedSegments.contains(segIdx)
-    val isAll    = uiState.wordDone
-
-    val dotScale by animateFloatAsState(
-        targetValue = if (isActive) 1.35f else 1.0f,
-        animationSpec = spring(stiffness = 300f, dampingRatio = 0.6f),
-        label = "dotScale_$segIdx"
-    )
-    val dotColor = when {
-        isActive -> accent
-        isAll    -> accent
-        isDone   -> accent.copy(alpha = 0.35f)
-        else     -> Color(0xFF90A4AE)
-    }
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens6),
-        modifier = Modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            enabled = !uiState.isAutoMode
-        ) { onClick() }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
+        horizontalArrangement = Arrangement.spacedBy(28.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = seg.text.replace("_", ""),
-            style = MaterialTheme.typography.bodyLarge.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = if (seg.isSilent) Color(0xFFB0BEC5) else if (isActive) accent else if (isDone) Color(0xFF546E7A) else Color(0xFF607D8B),
-            textDecoration = if (seg.isSilent) TextDecoration.LineThrough else TextDecoration.None
-        )
-        if (seg.isSilent) {
-            // Silent segment: telegraph "no sound" up front instead of a colored dot.
-            Icon(
-                imageVector = Icons.Filled.VolumeOff,
-                contentDescription = null,
-                tint = Color(0xFFB0BEC5),
-                modifier = Modifier
-                    .size(Dimens16)
-                    .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(Dimens16)
-                    .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
-                    .background(dotColor, CircleShape)
-            )
-        }
+        HeroCard(word.word, uiState.isPlaying, accent, shadow, onHearWord)
+        WordCard(word, uiState, accent, useFallback, onSegmentTap, Modifier.weight(1f))
     }
 }
 
+/** The picture (or, with no picture, a sound orb): tap it to hear the whole word. */
 @Composable
-private fun FullWordBar(
-    uiState: PhonicsListenUiState,
-    accent: Color,
-    onClick: () -> Unit
-) {
-    val isActive = uiState.segmentIndex == 0 && !uiState.wordDone
-    val isDone   = uiState.wordDone
-
-    val barScale by animateFloatAsState(
-        targetValue = if (isActive) 1.3f else 1.0f,
-        animationSpec = spring(stiffness = 300f, dampingRatio = 0.65f),
-        label = "fallbackBarScale"
-    )
-    val barColor = when {
-        isDone   -> accent
-        isActive -> accent.copy(alpha = 0.65f)
-        else     -> Color(0xFF90A4AE)
-    }
-    val iconTint = if (isDone || isActive) accent else Color(0xFF607D8B)
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens6),
-        modifier = Modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            enabled = !uiState.isAutoMode
-        ) { onClick() }
+private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, onClick: () -> Unit) {
+    val ctx = LocalContext.current
+    val imgId = remember(word) { ctx.resources.getIdentifier(word, "drawable", ctx.packageName) }
+    val hasPicture = imgId != 0 || PhonicsStandIn.has(word)
+    Box(
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .playBob(4.dp, 3400)
+            .pressBounce(onClick = onClick)
     ) {
-        Icon(
-            imageVector = if (isDone) Icons.Default.PlayCircle else Icons.Default.VolumeUp,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(Dimens16)
-        )
         Box(
             modifier = Modifier
-                .width(56.dp)
-                .height(Dimens8)
-                .graphicsLayer { scaleY = barScale }
-                .background(barColor, RoundedCornerShape(50))
+                .size(170.dp)
+                .contactShadow()
+                .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                .clip(RoundedCornerShape(28.dp))
+                .background(Color.White),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                imgId != 0 -> Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
+                hasPicture -> Text(PhonicsStandIn.of(word), fontSize = 84.sp)
+                else -> SoundOrb(playing, accent, shadow)
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(10.dp, 10.dp)
+                .size(38.dp)
+                .background(accent, CircleShape)
+                .border(3.dp, Color.White, CircleShape),
+            contentAlignment = Alignment.Center
+        ) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+    }
+}
+
+@Composable
+private fun SoundOrb(playing: Boolean, accent: Color, shadow: Color) {
+    val t = rememberInfiniteTransition(label = "orb")
+    val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "orbPhase")
+    val pulse by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(800, easing = LinearEasing)), label = "orbPulse")
+    Box(contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(160.dp)) {
+            for (k in 0 until 3) {
+                val p = (phase + k / 3f) % 1f
+                drawCircle(accent.copy(alpha = (0.45f * (1 - p)) * (if (playing) 1f else 0.4f)), (35.dp.toPx() + 40.dp.toPx() * p), style = Stroke(5.dp.toPx()))
+            }
+            val s = 1f + if (playing) 0.06f * sin(pulse) else 0f
+            drawCircle(Brush.verticalGradient(listOf(accent, shadow)), 42.dp.toPx() * s)
+        }
+        Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = Color.White, modifier = Modifier.size(40.dp))
+    }
+}
+
+// ── The word ──────────────────────────────────────────────────────────────────
+
+@Composable
+private fun WordCard(
+    word: ListenWord,
+    st: PhonicsListenUiState,
+    accent: Color,
+    useFallback: Boolean,
+    onSegmentTap: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val arcSeg = word.segments.firstOrNull { it.indices.size >= 2 && (it.indices.max() - it.indices.min()) > (it.indices.size - 1) }
+    val arcIdx = if (arcSeg != null) word.segments.indexOf(arcSeg) else -1
+    val n = maxOf(1, word.word.length)
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier
+            .padding(bottom = 8.dp)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color.White.copy(alpha = 0.92f))
+            .padding(horizontal = 28.dp, vertical = 20.dp)
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(140.dp)) {
+            val gap = 8.dp
+            val size = minOf(86.dp, (maxWidth - gap * (n - 1)) / n)
+            val tileH = size * 1.12f + 6.dp
+            val rowW = size * n + gap * (n - 1)
+            if (arcSeg != null) {
+                val arcColor = soundTint(arcIdx).copy(alpha = if (st.segmentIndex == arcIdx || st.wordDone) 1f else 0.55f)
+                Canvas(Modifier.fillMaxSize()) {
+                    val startX = (this.size.width - rowW.toPx()) / 2f
+                    fun cx(i: Int) = startX + i * (size.toPx() + gap.toPx()) + size.toPx() / 2f
+                    val top = this.size.height - tileH.toPx() - 4.dp.toPx()
+                    val path = Path().apply {
+                        moveTo(cx(arcSeg.indices.min()), top)
+                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, top - 52.dp.toPx(), cx(arcSeg.indices.max()), top)
+                    }
+                    drawPath(path, arcColor, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
+                }
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                word.word.forEachIndexed { idx, ch ->
+                    LetterTile(ch.toString(), idx, size, word, st) { segIdx -> onSegmentTap(segIdx) }
+                }
+            }
+        }
+
+        if (!useFallback) SoundRow(word, st, onSegmentTap)
+
+        Text(
+            text = if (st.wordDone) "You heard it! Tap Next ➜" else if (st.isPlaying) "Listen…" else "Tap a letter to hear its sound",
+            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+            color = if (st.wordDone) Color(0xFF2E9E5B) else Color(0xFF6B7A8C)
         )
     }
 }
 
-// ── Bottom Controls ───────────────────────────────────────────────────────────
+@Composable
+private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: PhonicsListenUiState, onTap: (Int) -> Unit) {
+    val segIdx = word.segments.indexOfFirst { idx in it.indices }
+    val seg = word.segments.getOrNull(segIdx)
+    val silent = seg?.isSilent ?: false
+    val color = if (silent) Color(0xFFB0BEC5) else soundTint(maxOf(0, segIdx))
+    val active = segIdx >= 0 && st.segmentIndex == segIdx
+    val heard = segIdx >= 0 && segIdx in st.playedSegments
+    val lit = active || st.wordDone
+    val scale by animateFloatAsState(if (active) 1.12f else 1f, spring(0.55f, 600f), label = "tileScale")
+    val lift by animateFloatAsState(if (active) -10f else if (st.wordDone) -6f else 0f, spring(0.5f, 500f), label = "tileLift")
+    val ring = rememberInfiniteTransition(label = "ring")
+    val rp by ring.animateFloat(0f, 1f, infiniteRepeatable(tween(660, easing = LinearEasing)), label = "ringP")
+    val corner = size * 0.26f
+
+    Box(
+        modifier = Modifier
+            .padding(bottom = 6.dp)
+            .graphicsLayer { translationY = lift.dp.toPx(); scaleX = scale; scaleY = scale }
+            .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
+            .size(size, size * 1.12f)
+            .drawBehind {
+                drawRoundRect(lipOf(color).copy(alpha = if (silent) 0.6f else 1f), Offset(0f, 6.dp.toPx()), this.size, CornerRadius(corner.toPx()))
+                if (active) {
+                    val sc = 1f + 0.4f * rp
+                    drawRoundRect(
+                        color.copy(alpha = 0.65f * (1 - rp)),
+                        Offset(-(this.size.width * (sc - 1f)) / 2f, -(this.size.height * (sc - 1f)) / 2f),
+                        Size(this.size.width * sc, this.size.height * sc), CornerRadius(corner.toPx() * sc), style = Stroke(4.dp.toPx())
+                    )
+                }
+            }
+            .clip(RoundedCornerShape(corner))
+            .background(if (lit) Brush.verticalGradient(listOf(color.copy(alpha = 0.85f), color)) else Brush.verticalGradient(listOf(if (heard) color.copy(alpha = 0.18f) else Color.White, if (heard) color.copy(alpha = 0.18f) else Color.White))),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = ch,
+            style = MaterialTheme.typography.displaySmall.baloo(),
+            fontSize = (size.value * 0.66f).sp,
+            color = if (silent) Color(0xFF9AA9B0) else if (lit) Color.White else darker(color),
+            textDecoration = if (silent) TextDecoration.LineThrough else null
+        )
+    }
+}
+
+/** The sounds as little chips - blends and digraphs show up as one unit. */
+@Composable
+private fun SoundRow(word: ListenWord, st: PhonicsListenUiState, onTap: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        word.segments.forEachIndexed { i, seg ->
+            val active = st.segmentIndex == i
+            val heard = i in st.playedSegments || st.wordDone
+            val c = if (seg.isSilent) Color(0xFFB0BEC5) else soundTint(i)
+            val sc by animateFloatAsState(if (active) 1.1f else 1f, spring(0.6f, 600f), label = "chip")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .graphicsLayer { scaleX = sc; scaleY = sc }
+                    .pressBounce { onTap(i) }
+                    .background(if (active) c else c.copy(alpha = if (heard) 0.22f else 0.1f), RoundedCornerShape(50))
+                    .border(2.dp, c.copy(alpha = 0.7f), RoundedCornerShape(50))
+                    .padding(horizontal = 14.dp, vertical = 7.dp)
+            ) {
+                Icon(
+                    if (seg.isSilent) Icons.AutoMirrored.Filled.VolumeOff else if (heard) Icons.Filled.Check else Icons.AutoMirrored.Filled.VolumeUp,
+                    null, tint = if (active) Color.White else darker(c), modifier = Modifier.size(15.dp)
+                )
+                Text(seg.text.replace("_", ""), style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = if (active) Color.White else darker(c), maxLines = 1)
+            }
+        }
+    }
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ListenBottomControls(
+private fun ListenControls(
     uiState: PhonicsListenUiState,
-    wordIndex: Int,
-    totalWords: Int,
+    canPrev: Boolean,
+    canNext: Boolean,
     accent: Color,
     shadow: Color,
     onPrev: () -> Unit,
     onNext: () -> Unit,
-    onToggleMode: () -> Unit,
     onPlayPause: () -> Unit
 ) {
+    val playing = uiState.isPlaying
+    val ready = uiState.wordDone && canNext
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens32),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Prev button
-        val prevEnabled = wordIndex > 0
+        RoundArrow(false, canPrev, false, accent, shadow, onPrev)
+
         Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens6),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier
-                .kidsGlassCapsule(strokeColor = if (prevEnabled) accent else Color(0xFFB0BEC5))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    enabled = prevEnabled
-                ) { onPrev() }
-                .padding(horizontal = Dimens20, vertical = Dimens10)
+                .padding(bottom = 5.dp)
+                .pressBounce(onClick = onPlayPause)
+                .drawBehind { drawRoundRect(shadow, Offset(0f, 5.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                .background(Brush.verticalGradient(listOf(accent, shadow)), RoundedCornerShape(50))
+                .padding(horizontal = 34.dp, vertical = 12.dp)
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Prev",
-                tint = if (prevEnabled) accent else Color(0xFFB0BEC5), modifier = Modifier.size(Dimens16))
-            Text("Prev",
-                style = MaterialTheme.typography.labelLarge.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = if (prevEnabled) accent else Color(0xFFB0BEC5))
+            Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(26.dp))
+            Text(if (playing) "Pause" else "Hear It!", style = MaterialTheme.typography.titleLarge.scaled().baloo(), color = Color.White)
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Mode toggle
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens8),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .kidsGlassCapsule(strokeColor = accent)
-                .padding(horizontal = Dimens12)
-        ) {
-            Icon(
-                imageVector = if (uiState.isAutoMode) Icons.Default.PlayCircle else Icons.Default.TouchApp,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(Dimens16)
-            )
-            Text(
-                text = if (uiState.isAutoMode) "Auto" else "Manual",
-                style = MaterialTheme.typography.labelLarge.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFF546E7A)
-            )
-            Switch(
-                checked = uiState.isAutoMode,
-                onCheckedChange = { onToggleMode() },
-                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent),
-                modifier = Modifier.scale(0.75f)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(Dimens12))
-
-        // Auto play / Tap hint
-        if (uiState.isAutoMode) {
-            AutoPlayButton(isPlaying = uiState.isPlaying, accent = accent, shadow = shadow, onClick = onPlayPause)
-        } else {
-            TapHintPill(accent = accent)
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Next button
-        val nextEnabled = wordIndex < totalWords - 1
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens6),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .kidsGlassCapsule(strokeColor = if (nextEnabled) accent else Color(0xFFB0BEC5))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    enabled = nextEnabled
-                ) { onNext() }
-                .padding(horizontal = Dimens20, vertical = Dimens10)
-        ) {
-            Text("Next",
-                style = MaterialTheme.typography.labelLarge.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = if (nextEnabled) accent else Color(0xFFB0BEC5))
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Next",
-                tint = if (nextEnabled) accent else Color(0xFFB0BEC5), modifier = Modifier.size(Dimens16))
-        }
+        RoundArrow(true, canNext, ready, accent, shadow, onNext)
     }
 }
 
 @Composable
-private fun AutoPlayButton(isPlaying: Boolean, accent: Color, shadow: Color, onClick: () -> Unit) {
-    val scale by animateFloatAsState(
-        targetValue = if (isPlaying) 0.96f else 1.0f,
-        animationSpec = spring(stiffness = 300f, dampingRatio = 0.65f),
-        label = "playBtnScale"
-    )
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        verticalAlignment = Alignment.CenterVertically,
+private fun RoundArrow(forward: Boolean, enabled: Boolean, pulse: Boolean, accent: Color, shadow: Color, onClick: () -> Unit) {
+    val t = rememberInfiniteTransition(label = "pulse")
+    val ph by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "pulseP")
+    val s = if (pulse) 1f + 0.08f * sin(ph) else 1f
+    val face = if (!enabled) Color(0xFFE3E8EB) else if (pulse) Color(0xFF3CCF6E) else accent
+    val lip = if (!enabled) Color(0xFFCFD6DA) else if (pulse) Color(0xFF2E9E5B) else shadow
+    Box(
         modifier = Modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(
-                Brush.linearGradient(listOf(accent, shadow)),
-                RoundedCornerShape(50)
-            )
-            .clip(RoundedCornerShape(50))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClick() }
-            .padding(horizontal = Dimens20, vertical = Dimens10)
+            .padding(bottom = 5.dp)
+            .graphicsLayer { scaleX = s; scaleY = s }
+            .pressBounce(enabled = enabled, onClick = onClick)
+            .size(58.dp)
+            .drawBehind { drawCircle(lip, size.minDimension / 2f, Offset(size.width / 2f, size.height / 2f + 5.dp.toPx())) }
+            .background(face, CircleShape),
+        contentAlignment = Alignment.Center
     ) {
-        Icon(
-            imageVector = if (isPlaying) Icons.Default.PauseCircle else Icons.Default.VolumeUp,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(Dimens20)
-        )
-        Text(
-            text = if (isPlaying) "Pause" else "Hear It!",
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
+        Icon(if (forward) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowLeft, null, tint = if (enabled) Color.White else Color(0xFFB0BEC5), modifier = Modifier.size(34.dp))
     }
-}
-
-@Composable
-private fun TapHintPill(accent: Color) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens6),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .kidsGlassCapsule(strokeColor = accent)
-            .padding(horizontal = Dimens16, vertical = Dimens10)
-    ) {
-        Icon(Icons.Default.TouchApp, contentDescription = null, tint = accent, modifier = Modifier.size(Dimens16))
-        Text("Tap a sound",
-            style = MaterialTheme.typography.labelLarge.scaled(),
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF546E7A))
-    }
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-private fun segmentStateFor(
-    charIdx: Int,
-    word: ListenWord,
-    state: PhonicsListenUiState
-): Triple<Int, Boolean, Boolean> {
-    val segIdx = word.segments.indexOfFirst { it.indices.contains(charIdx) }
-    if (segIdx == -1) return Triple(-1, false, false)
-    return Triple(segIdx, state.segmentIndex == segIdx, state.playedSegments.contains(segIdx))
 }
