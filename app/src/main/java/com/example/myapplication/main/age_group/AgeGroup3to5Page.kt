@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group
 
+import com.example.myapplication.main.common.AgeWorldTheme
+import com.example.myapplication.main.common.AgeWorldMap
+import com.example.myapplication.main.common.AgeWorldBackground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -105,7 +108,7 @@ fun AgeGroup3to5Page(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AgeGroup35Background()
+        AgeWorldBackground(AgeWorldTheme.Explorers)
 
         Column(
             modifier = Modifier
@@ -118,106 +121,20 @@ fun AgeGroup3to5Page(
                 modifier = Modifier
             )
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                // ── Left mascot panel (22%) ───────────────────────────────────
-                MascotPanel(
-                    message = "Let's learn\nletters! 🌈",
-                    textColor = Color(0xFFC2530A),
-                    borderColor = Color(0xFFFDBA74),
-                    scrollOffset = { mascotScrollOffset },
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(0.22f)
-                )
-
-                // ── Right activity grid (78%) ─────────────────────────────────
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(0.78f)
-                ) {
-                    val gridW = maxWidth
-                    val hPad  = DeviceInfo.screenHorizontalPadding()
-
-                    if (DeviceInfo.isTablet) {
-                        // Tablet: vertical scroll, 3 columns, tile size from width
-                        val tileSizeDp = (gridW - hPad * 2 - Dimens12 * 2) / 3
-
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(3),
-                            contentPadding = PaddingValues(
-                                start = hPad,
-                                end = hPad,
-                                bottom = Dimens16
-                            ),
-                            horizontalArrangement = Arrangement.spacedBy(Dimens12),
-                            verticalArrangement = Arrangement.spacedBy(Dimens12),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(mascotScrollConnection)
-                        ) {
-                            itemsIndexed(activities_age_3_5) { index, activity ->
-                                ActivityTileCard(
-                                    index = index,
-                                    activity = activity,
-                                    tileHeight = tileSizeDp,
-                                    showCard = true,
-                                    onClick = {
-                                        AudioPlayerManager.playSoundMenuClick()
-                                        scope.launch {
-                                            val allowed = if (activity.moduleId.isNotEmpty())
-                                                accessVM.checkAccess(activity.moduleId)
-                                            else true
-                                            if (allowed) {
-                                                if (activity.moduleId == ModuleID.ARRANGE_LETTER_SEQUENCE) {
-                                                    showArrangeSheet = true
-                                                } else {
-                                                    navController.navigate(activity.destination)
-                                                }
-                                            }
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    } else {
-                        // Phone: horizontal scroll, 2 rows, tile size from height
-                        LazyHorizontalGrid(
-                            rows = GridCells.Fixed(2),
-                            contentPadding = PaddingValues(
-                                start = hPad,
-                                end = hPad,
-                                bottom = Dimens16
-                            ),
-                            horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
-                            verticalArrangement = Arrangement.spacedBy(Dimens12),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(mascotScrollConnection)
-                        ) {
-                            itemsIndexed(activities_age_3_5) { index, activity ->
-                                ActivityTileCard(
-                                    index = index,
-                                    activity = activity,
-                                    tileHeight = tileHeight,
-                                    showCard = true,
-                                    onClick = {
-                                        AudioPlayerManager.playSoundMenuClick()
-                                        scope.launch {
-                                            val allowed = if (activity.moduleId.isNotEmpty())
-                                                accessVM.checkAccess(activity.moduleId)
-                                            else true
-                                            if (allowed) {
-                                                if (activity.moduleId == ModuleID.ARRANGE_LETTER_SEQUENCE) {
-                                                    showArrangeSheet = true
-                                                } else {
-                                                    navController.navigate(activity.destination)
-                                                }
-                                            }
-                                        }
-                                    }
-                                )
-                            }
+            AgeWorldMap(
+                activities = activities_age_3_5,
+                theme = AgeWorldTheme.Explorers
+            ) { activity ->
+                AudioPlayerManager.playSoundMenuClick()
+                scope.launch {
+                    val allowed = if (activity.moduleId.isNotEmpty())
+                        accessVM.checkAccess(activity.moduleId)
+                    else true
+                    if (allowed) {
+                        if (activity.moduleId == ModuleID.ARRANGE_LETTER_SEQUENCE) {
+                            showArrangeSheet = true
+                        } else {
+                            navController.navigate(activity.destination)
                         }
                     }
                 }

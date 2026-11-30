@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group
 
+import com.example.myapplication.main.common.AgeWorldTheme
+import com.example.myapplication.main.common.AgeWorldMap
+import com.example.myapplication.main.common.AgeWorldBackground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -79,7 +82,7 @@ fun AgeGroup6to8Page(navController: NavController) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AgeGroup68Background()
+        AgeWorldBackground(AgeWorldTheme.Sentences)
 
         Column(
             modifier = Modifier
@@ -107,85 +110,16 @@ fun AgeGroup6to8Page(navController: NavController) {
                 )
             }
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                // ── Left mascot panel (22%) ───────────────────────────────────
-                MascotPanel(
-                    message = "Sentences\nstart here! ✍️",
-                    textColor = Color(0xFF15803D),
-                    borderColor = Color(0xFF86EFAC),
-                    scrollOffset = { mascotScrollOffset },
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(0.22f)
-                )
-
-                // ── Right activity grid (78%) ─────────────────────────────────
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(0.78f)
-                ) {
-                    val gridW = maxWidth
-                    val hPad  = DeviceInfo.screenHorizontalPadding()
-
-                    if (DeviceInfo.isTablet) {
-                        val tileSizeDp = (gridW - hPad * 2 - Dimens12 * 2) / 3
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(3),
-                            contentPadding = PaddingValues(start = hPad, end = hPad, top = Dimens8, bottom = Dimens16),
-                            horizontalArrangement = Arrangement.spacedBy(Dimens12),
-                            verticalArrangement = Arrangement.spacedBy(Dimens12),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(mascotScrollConnection)
-                        ) {
-                            itemsIndexed(activities_age_6_8) { index, activity ->
-                                ActivityTileCard(
-                                    index = index,
-                                    activity = activity,
-                                    tileHeight = tileSizeDp,
-                                    showCard = true,
-                                    onClick = {
-                                        AudioPlayerManager.playSoundMenuClick()
-                                        scope.launch {
-                                            val allowed = if (activity.moduleId.isNotEmpty())
-                                                accessVM.checkAccess(activity.moduleId)
-                                            else true
-                                            if (allowed) navController.navigate(activity.destination)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    } else {
-                        LazyHorizontalGrid(
-                            rows = GridCells.Fixed(2),
-                            contentPadding = PaddingValues(start = hPad, end = hPad, bottom = Dimens16),
-                            horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
-                            verticalArrangement = Arrangement.spacedBy(Dimens12),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(mascotScrollConnection)
-                        ) {
-                            itemsIndexed(activities_age_6_8) { index, activity ->
-                                ActivityTileCard(
-                                    index = index,
-                                    activity = activity,
-                                    tileHeight = tileHeight,
-                                    showCard = true,
-                                    onClick = {
-                                        AudioPlayerManager.playSoundMenuClick()
-                                        scope.launch {
-                                            val allowed = if (activity.moduleId.isNotEmpty())
-                                                accessVM.checkAccess(activity.moduleId)
-                                            else true
-                                            if (allowed) navController.navigate(activity.destination)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    }
+            AgeWorldMap(
+                activities = activities_age_6_8,
+                theme = AgeWorldTheme.Sentences
+            ) { activity ->
+                AudioPlayerManager.playSoundMenuClick()
+                scope.launch {
+                    val allowed = if (activity.moduleId.isNotEmpty())
+                        accessVM.checkAccess(activity.moduleId)
+                    else true
+                    if (allowed) navController.navigate(activity.destination)
                 }
             }
         }
