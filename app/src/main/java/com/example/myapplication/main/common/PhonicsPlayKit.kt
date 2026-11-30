@@ -116,6 +116,8 @@ fun PhonicsPickGame(
     onHear: () -> Unit,
     onBack: () -> Unit,
     imageName: String? = null,
+    /** an emoji shown big on the picture card when there is no picture asset */
+    emoji: String? = null,
     lead: String = "",
     tail: String = "",
     /** false drops the picture card (whole-word spelling games): the word card and tiles use the full width */
@@ -165,7 +167,7 @@ fun PhonicsPickGame(
                         horizontalArrangement = Arrangement.spacedBy(28.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (showPicture) PictureCard(imageName, accent, fit, onHear)
+                        if (showPicture) PictureCard(imageName, emoji, accent, fit, onHear)
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(18.dp * fit)
@@ -187,7 +189,7 @@ fun PhonicsPickGame(
 
 /** The picture (or a sound orb): tap it to hear the whole word. */
 @Composable
-private fun PictureCard(imageName: String?, accent: Color, fit: Float, onClick: () -> Unit) {
+private fun PictureCard(imageName: String?, emoji: String?, accent: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val imgId = remember(imageName) { if (imageName == null) 0 else ctx.resources.getIdentifier(imageName, "drawable", ctx.packageName) }
     val hasPicture = imageName != null && (imgId != 0 || PhonicsStandIn.has(imageName))
@@ -207,6 +209,7 @@ private fun PictureCard(imageName: String?, accent: Color, fit: Float, onClick: 
             contentAlignment = Alignment.Center
         ) {
             when {
+                emoji != null -> Text(emoji, fontSize = (84 * fit).sp)
                 hasPicture && imgId != 0 -> Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
                 hasPicture -> Text(PhonicsStandIn.of(imageName!!), fontSize = (84 * fit).sp)
                 else -> Box(Modifier.size(84.dp * fit).background(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))), CircleShape), contentAlignment = Alignment.Center) {
@@ -433,3 +436,146 @@ fun phonicsSplit(word: String, part: String): Pair<String, String> {
 
 /** "-ing" -> "ing" for the little equations in the spelling games. */
 fun phonicsNoDash(s: String): String = s.replace("-", "")
+
+
+/** "Tap the silent letter" game: the word as big candy letter tiles, tap the one you do not hear. Same as iOS. */
+@Composable
+fun PhonicsTapLetterGame(
+    title: String,
+    accent: Color,
+    backdropTop: Color,
+    backdropBottom: Color,
+    index: Int,
+    total: Int,
+    score: Int,
+    word: String,
+    silentIndex: Int,
+    selectedIndex: Int?,
+    isCorrect: Boolean?,
+    shakeIndex: Int?,
+    prompt: String,
+    onTap: (Int) -> Unit,
+    onHear: () -> Unit,
+    onBack: () -> Unit
+) {
+    val answered = selectedIndex != null
+    Box(modifier = Modifier.fillMaxSize()) {
+        PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
+        Column(
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .fillMaxSize()
+                .padding(bottom = Dimens16)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .padding(top = Dimens16, end = Dimens16)
+                        .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text("👻", style = MaterialTheme.typography.labelLarge)
+                    Text("${index + 1} / $total", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
+                    Text("⭐ $score", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
+                }
+            }
+
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val fit = (maxHeight / 250.dp).coerceIn(0.55f, 1f)
+                AnimatedContent(
+                    targetState = index,
+                    modifier = Modifier.fillMaxWidth(),
+                    transitionSpec = {
+                        (slideInHorizontally(spring(dampingRatio = 0.75f, stiffness = 250f)) { it } + fadeIn(spring())).togetherWith(fadeOut(spring()))
+                    },
+                    label = "stage"
+                ) { _ ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
+                        horizontalArrangement = Arrangement.spacedBy(28.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PictureCard(null, null, accent, fit, onHear)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp * fit),
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(bottom = 8.dp)
+                                .contactShadow()
+                                .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(Color.White.copy(alpha = 0.92f))
+                                .padding(horizontal = 24.dp, vertical = 18.dp * fit)
+                        ) {
+                            BoxWithConstraints(Modifier.fillMaxWidth().height(110.dp * fit), contentAlignment = Alignment.Center) {
+                                val n = maxOf(1, word.length)
+                                val gap = 10.dp
+                                val size = minOf(86.dp * fit, (maxWidth - gap * (n - 1)) / n)
+                                Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                                    word.forEachIndexed { i, ch ->
+                                        LetterTile(ch.toString(), i, size, silentIndex, selectedIndex, shakeIndex == i, onTap)
+                                    }
+                                }
+                            }
+                            Text(
+                                if (answered) (if (isCorrect == true) "Yes, that letter is silent!" else "The silent letter is highlighted") else prompt,
+                                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                                color = if (answered && isCorrect == true) Color(0xFF2E9E5B) else Color(0xFF6B7A8C),
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        key(index) {
+            PlayReactionLayer(isCorrect = isCorrect, token = "$index-$selectedIndex-$isCorrect", badgeTop = 14.dp)
+        }
+    }
+}
+
+@Composable
+private fun LetterTile(ch: String, i: Int, size: Dp, silentIndex: Int, selectedIndex: Int?, shake: Boolean, onTap: (Int) -> Unit) {
+    val answered = selectedIndex != null
+    val tint = PhonicsPlayPalette[i % PhonicsPlayPalette.size]
+    val showGreen = answered && i == silentIndex
+    val showCoral = answered && selectedIndex == i && i != silentIndex
+    val lip = if (showGreen) Color(0xFF2E9E5B) else if (showCoral) Color(0xFFD84A3F) else lipOf(tint)
+    val face = when {
+        showGreen -> Brush.verticalGradient(listOf(Color(0xFF57DD8B), Color(0xFF3CCF6E)))
+        showCoral -> Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFFF6B5E)))
+        else -> Brush.verticalGradient(listOf(Color.White, Color.White))
+    }
+    val wiggle = remember { Animatable(0f) }
+    LaunchedEffect(shake) {
+        if (shake) {
+            for (dx in listOf(7f, -7f, 5f, -5f, 0f)) { wiggle.animateTo(dx, spring(stiffness = 900f)); delay(30) }
+        } else wiggle.snapTo(0f)
+    }
+    val corner = size * 0.26f
+    Box(modifier = Modifier.padding(bottom = 6.dp).graphicsLayer { translationX = wiggle.value.dp.toPx() }) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                // answered tiles stay bright, they just stop taking taps
+                .phonicsPressBounce(enabled = !answered) { onTap(i) }
+                .size(size, size * 1.12f)
+                .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), this.size, CornerRadius(corner.toPx())) }
+                .clip(RoundedCornerShape(corner))
+                .background(face)
+        ) {
+            Text(
+                ch,
+                style = MaterialTheme.typography.displaySmall.baloo(),
+                fontSize = (size.value * 0.66f).sp,
+                color = if (showGreen || showCoral) Color.White else darker(tint)
+            )
+        }
+        if (showGreen) Text("👻", fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd).offset(8.dp, (-12).dp))
+    }
+}

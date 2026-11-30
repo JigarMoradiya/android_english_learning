@@ -206,6 +206,16 @@ class SDPracticeViewModel @Inject constructor(
         }
     }
 
+    /** Say a whole word when the child taps the speaker card. */
+    fun hearWord(word: String) {
+        audioManager.stop()
+        audioManager.playPhonicsSound("phonics_word/$word")
+    }
+
+    fun stop() { audioManager.stop() }
+
+    override fun onCleared() { super.onCleared(); stop() }
+
     fun restart() {
         sessionStartMs = System.currentTimeMillis()
         wrongWords.clear()
