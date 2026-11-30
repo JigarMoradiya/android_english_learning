@@ -362,7 +362,7 @@ fun AgeWorldMap(
             }
 
             // the bear
-            val size = tile * 0.8f
+            val size = tile * 1.0f
             val spot = bearSpot(points[min(bearIndex, points.size - 1)])
             val pr = travel.value
             val e = pr * pr * (3f - 2f * pr)
@@ -379,13 +379,13 @@ fun AgeWorldMap(
                         text = theme.greeting,
                         color = PlayPalette.Ink,
                         textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                        style = MaterialTheme.typography.titleSmall.scaled().baloo(),
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .offset(-(tile * 0.05f), -size)
-                            .padding(bottom = 4.dp)
-                            .flashCard(Color(0xFFFF8A3D), corner = 16.dp, lipSize = 4.dp)
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .offset(-(tile * 0.25f), -size * 0.98f)
+                            .padding(bottom = 5.dp)
+                            .flashCard(Color(0xFFFF8A3D), corner = 20.dp, lipSize = 5.dp)
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
                     )
                 }
             }
