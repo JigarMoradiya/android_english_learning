@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
@@ -167,16 +168,23 @@ private fun DrawScope.drawSky(theme: AgeWorldTheme, t: Float) {
     }
 }
 
-/** A real cumulus: round puffs on a flat base, lit from above with a soft blue underside. */
+/** One round puff, shaded like a ball of cotton: bright upper left, soft blue-grey rim at the bottom. */
+private fun DrawScope.puff(c: Offset, r: Float, alpha: Float) {
+    val brush = Brush.radialGradient(
+        0f to Color.White.copy(alpha = alpha), 0.5f to Color.White.copy(alpha = alpha), 1f to Color(0xFFCFE0F3).copy(alpha = alpha),
+        center = Offset(c.x - r * 0.2f, c.y - r * 0.38f), radius = r * 1.4f
+    )
+    drawCircle(brush, r, c)
+}
+
+/** A proper cumulus: big billows on top, a row of smaller puffs along a flat base, each puff shaded on its own. */
 private fun DrawScope.puffyCloud(cx: Float, base: Float, w: Float, alpha: Float) {
-    val h = w * 0.5f
-    val path = Path().apply {
-        addRoundRect(RoundRect(Rect(cx - w * 0.5f, base - h * 0.28f, cx + w * 0.5f, base - h * 0.28f + h * 0.34f), CornerRadius(h * 0.17f)))
-        for ((dx, dy, r) in listOf(Triple(-0.30f, -0.30f, 0.17f), Triple(-0.12f, -0.56f, 0.24f), Triple(0.10f, -0.66f, 0.27f), Triple(0.31f, -0.40f, 0.2f), Triple(0.43f, -0.2f, 0.12f), Triple(-0.43f, -0.16f, 0.11f))) {
-            addOval(Rect(Offset(cx + dx * w, base + dy * h), r * w))
-        }
+    val top = listOf(Triple(-0.10f, -0.26f, 0.21f), Triple(0.15f, -0.31f, 0.25f), Triple(0.36f, -0.17f, 0.17f), Triple(-0.33f, -0.13f, 0.15f))
+    val row = listOf(Triple(-0.36f, -0.03f, 0.12f), Triple(-0.19f, -0.02f, 0.15f), Triple(0f, -0.01f, 0.17f), Triple(0.2f, -0.02f, 0.16f), Triple(0.38f, -0.02f, 0.13f))
+    clipRect(cx - w, base - w, cx + w, base + w * 0.05f) {
+        for ((dx, dy, r) in top) puff(Offset(cx + dx * w, base + dy * w), r * w, alpha)
+        for ((dx, dy, r) in row) puff(Offset(cx + dx * w, base + dy * w), r * w, alpha)
     }
-    drawPath(path, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFE6F0FB).copy(alpha = alpha), Color(0xFFC4D9EE).copy(alpha = alpha)), base - h, base + h * 0.06f))
 }
 
 private fun DrawScope.wave(base: Float, amp: Float, freq: Float, phase: Float, color: Color) {
@@ -322,19 +330,18 @@ private fun DrawScope.drawSkyWorld(t: Float) {
         val y = h * ys[k] + sin(t * 0.8f + k * 1.9f) * h * 0.015f
         parachute(x, y, h * (0.07f - 0.006f * (k % 2)), pairs[k].first, pairs[k].second, sin(t * 0.9f + k) * 0.09f * 57.2958f, t + k)
     }
+    val fills = listOf(Color(0xFFEAF3FC), Color(0xFFE4EFFA), Color(0xFFDCEAF8))
     for (layer in 0 until 3) {
         val base = h * (0.86f + 0.045f * layer)
-        val alpha = listOf(0.8f, 0.92f, 1f)[layer]
-        val path = Path()
+        val alpha = listOf(0.85f, 0.94f, 1f)[layer]
+        drawRect(fills[layer].copy(alpha = alpha), Offset(0f, base), Size(w, h))
         var x = -30f; var i = layer * 50
         while (x < w + 60f) {
-            val r = h * (0.06f + 0.035f * hash(i))
+            val r = h * (0.055f + 0.035f * hash(i))
             val bob = sin(t * 0.7f + i) * h * 0.008f
-            path.addOval(Rect(x - r, base - r * 0.9f + bob, x + r, base - r * 0.9f + bob + r * 1.8f))
-            x += r * 1.1f; i++
+            puff(Offset(x, base - r * 0.35f + bob), r, alpha)
+            x += r * 1.05f; i++
         }
-        path.addRect(Rect(0f, base, w, h * 2f))
-        drawPath(path, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFEAF3FC).copy(alpha = alpha), Color(0xFFCFE2F4).copy(alpha = alpha)), base - h * 0.1f, base + h * 0.08f))
     }
 }
 
