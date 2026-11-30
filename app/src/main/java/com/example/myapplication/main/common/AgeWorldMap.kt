@@ -258,17 +258,17 @@ fun AgeWorldMap(
         val W = maxWidth
         val tile = min(H.value * 0.34f, 124f).dp
         val step = max(tile.value * 1.9f, W.value * 0.26f).dp
-        val contentW = max(W.value, tile.value * 2.4f + step.value * activities.size + tile.value * 1.4f).dp
+        val contentW = max(W.value, tile.value * 2.6f + step.value * activities.size + tile.value * 1.4f).dp
         val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
         val time by rememberSceneTime()
 
         val points = with(density) {
             activities.indices.map { i ->
-                Offset((tile * 2.1f + step * i).toPx(), (H * 0.46f).toPx() + sin(i * 1.15f) * H.toPx() * 0.10f)
+                Offset((tile * 2.3f + step * i).toPx(), (H * 0.46f).toPx() + sin(i * 1.15f) * H.toPx() * 0.10f)
             }
         }
-        fun bearSpot(p: Offset) = with(density) { Offset(p.x - tile.toPx() * 1.2f, p.y + tile.toPx() * 0.16f) }
+        fun bearSpot(p: Offset) = with(density) { Offset(p.x - tile.toPx() * 1.45f, p.y + tile.toPx() * 0.16f) }
 
         var bearIndex by remember { mutableIntStateOf(0) }
         var traveling by remember { mutableStateOf(false) }
@@ -379,13 +379,13 @@ fun AgeWorldMap(
                         text = theme.greeting,
                         color = PlayPalette.Ink,
                         textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                        style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .offset(-(tile * 0.25f), -size * 0.98f)
+                            .offset(0.dp, -size * 1.1f)
                             .padding(bottom = 5.dp)
-                            .flashCard(Color(0xFFFF8A3D), corner = 20.dp, lipSize = 5.dp)
-                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                            .flashCard(Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+                            .padding(horizontal = 14.dp, vertical = 9.dp)
                     )
                 }
             }
