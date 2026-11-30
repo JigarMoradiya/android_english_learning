@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -73,9 +76,9 @@ import kotlin.math.sin
 
 // The playable home menu for an age group. Same as iOS AgeWorldMap.swift: the activities sit along a winding road
 // through a little world, only the road scrolls, and the bear hops along the road to the stop you tap.
-//   Little Explorers (3-5): a sunny safari   Word Adventure (5-7): a sky with balloons   Sentence Builders (6-8): night over a library shelf
+//   Little Explorers (3-5): under the sea   Word Adventure (5-7): sky with parachutes   Sentence Builders (6-8): night over a library shelf
 
-enum class AgeWorldKind { Safari, Sky, Library }
+enum class AgeWorldKind { Ocean, Sky, Library }
 
 class AgeWorldTheme(
     val kind: AgeWorldKind,
@@ -90,8 +93,8 @@ class AgeWorldTheme(
 ) {
     companion object {
         val Explorers = AgeWorldTheme(
-            AgeWorldKind.Safari, Color(0xFFFFC98A), Color(0xFFFFE3B8), Color(0xFFFFF6E4),
-            Color(0xFFC9D98C), Color(0xFF9CCB6E), Color(0xFFEAC58A), Color(0xFFA9722F), "Let's learn\nletters! 🌈"
+            AgeWorldKind.Ocean, Color(0xFF6FE0F2), Color(0xFF2FB4DC), Color(0xFF1573B5),
+            Color(0xFF1F8DB8), Color(0xFFF3D79E), Color(0xFFFFEFC2), Color(0xFFC99B4E), "Let's learn\nletters! 🌈"
         )
         val Adventure = AgeWorldTheme(
             AgeWorldKind.Sky, Color(0xFF5BB8F5), Color(0xFFA6DBFF), Color(0xFFEAF7FF),
@@ -113,7 +116,7 @@ fun AgeWorldBackground(theme: AgeWorldTheme) {
     Canvas(Modifier.fillMaxSize()) {
         drawSky(theme, time)
         when (theme.kind) {
-            AgeWorldKind.Safari -> drawSafari(theme, time)
+            AgeWorldKind.Ocean -> drawOcean(theme, time)
             AgeWorldKind.Sky -> drawSkyWorld(time)
             AgeWorldKind.Library -> drawLibrary()
         }
@@ -133,21 +136,47 @@ private fun DrawScope.drawSky(theme: AgeWorldTheme, t: Float) {
         drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3C4).copy(alpha = 0.35f), Color.Transparent), mc, mr * 1.8f), mr * 1.8f, mc)
         drawCircle(Color(0xFFFFF3C4), mr, mc)
         drawCircle(theme.skyMid, mr, Offset(mc.x + mr * 0.45f, mc.y - mr * 0.1f))
+    } else if (theme.kind == AgeWorldKind.Ocean) {
+        for (k in 0 until 6) {
+            val x0 = w * (0.05f + 0.18f * k) + sin(t * 0.25f + k * 1.7f) * 26f
+            val wTop = w * 0.05f; val wBot = w * 0.11f
+            val ray = Path().apply {
+                moveTo(x0 - wTop, 0f); lineTo(x0 + wTop, 0f)
+                lineTo(x0 + wBot + w * 0.08f, h * 0.85f); lineTo(x0 - wBot + w * 0.08f, h * 0.85f); close()
+            }
+            drawPath(ray, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0f)), 0f, h * 0.85f))
+        }
+        for (i in 0 until 22) {
+            val speed = 0.04f + 0.05f * hash(i * 3)
+            val phase = (t * speed + hash(i * 5)) % 1f
+            val y = h * (1.02f - phase * 1.1f)
+            val x = w * hash(i * 7 + 1) + sin(t * 0.9f + i) * 8f
+            val r = h * (0.008f + 0.014f * hash(i * 11))
+            drawCircle(Color.White.copy(alpha = 0.18f), r, Offset(x, y))
+            drawCircle(Color.White.copy(alpha = 0.65f), r, Offset(x, y), style = Stroke(1.4.dp.toPx()))
+            drawOval(Color.White.copy(alpha = 0.8f), Offset(x - r * 0.45f, y - r * 0.55f), Size(r * 0.45f, r * 0.35f))
+        }
     } else {
-        val sc = Offset(w * 0.84f, h * 0.2f)
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.75f), Color.Transparent), sc, h * 0.4f), h * 0.4f, sc)
-        if (theme.kind == AgeWorldKind.Safari) drawCircle(Color(0xFFFFF1B0), h * 0.07f, sc)
         for (k in 0 until 5) {
             val speed = 6f + k * 3f
-            val x = ((t * speed + k * 260f) % (w + 260f)) - 130f
-            val y = h * (0.10f + 0.07f * (k % 3))
-            val sz = h * (0.06f + 0.012f * (k % 2))
-            val a = if (theme.kind == AgeWorldKind.Sky) 0.9f else 0.8f
-            for ((dx, dy, r) in listOf(Triple(0f, 0f, 1f), Triple(-0.9f, 0.25f, 0.75f), Triple(0.95f, 0.2f, 0.8f), Triple(0.1f, 0.35f, 0.85f))) {
-                drawOval(Color.White.copy(alpha = a), Offset(x + dx * sz, y + dy * sz), Size(sz * 1.6f * r, sz * 1.1f * r))
-            }
+            val cw = h * (0.22f + 0.05f * (k % 3))
+            val x = ((t * speed + k * 260f) % (w + cw * 2f)) - cw
+            val y = h * (0.20f + 0.06f * (k % 3))
+            puffyCloud(x, y, cw, 1f)
         }
     }
+}
+
+/** A real cumulus: round puffs on a flat base, lit from above with a soft blue underside. */
+private fun DrawScope.puffyCloud(cx: Float, base: Float, w: Float, alpha: Float) {
+    val h = w * 0.5f
+    val path = Path().apply {
+        addRoundRect(RoundRect(Rect(cx - w * 0.5f, base - h * 0.28f, cx + w * 0.5f, base - h * 0.28f + h * 0.34f), CornerRadius(h * 0.17f)))
+        for ((dx, dy, r) in listOf(Triple(-0.30f, -0.30f, 0.17f), Triple(-0.12f, -0.56f, 0.24f), Triple(0.10f, -0.66f, 0.27f), Triple(0.31f, -0.40f, 0.2f), Triple(0.43f, -0.2f, 0.12f), Triple(-0.43f, -0.16f, 0.11f))) {
+            addOval(Rect(Offset(cx + dx * w, base + dy * h), r * w))
+        }
+    }
+    drawPath(path, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFE6F0FB).copy(alpha = alpha), Color(0xFFC4D9EE).copy(alpha = alpha)), base - h, base + h * 0.06f))
 }
 
 private fun DrawScope.wave(base: Float, amp: Float, freq: Float, phase: Float, color: Color) {
@@ -160,63 +189,142 @@ private fun DrawScope.wave(base: Float, amp: Float, freq: Float, phase: Float, c
     drawPath(p, color)
 }
 
-private fun DrawScope.drawSafari(theme: AgeWorldTheme, t: Float) {
+private fun DrawScope.drawOcean(theme: AgeWorldTheme, t: Float) {
     val w = size.width; val h = size.height
-    wave(h * 0.70f, h * 0.045f, 0.0045f, 0.6f, theme.hillBack)
-    for (k in 0 until 7) {
-        val x = w * (0.05f + 0.15f * k) + hash(k) * 30f
-        val ground = h * 0.70f + sin(x * 0.0045f + 0.6f) * h * 0.045f
-        val th = h * (0.13f + 0.05f * hash(k * 3))
-        val trunk = Path().apply { moveTo(x, ground); quadraticBezierTo(x - 6f, ground - th * 0.5f, x + 4f, ground - th) }
-        drawPath(trunk, Color(0xFF7A4B22), style = Stroke(h * 0.012f, cap = StrokeCap.Round))
-        val cw = h * 0.17f
-        drawOval(Color(0xFF5E9B4A), Offset(x + 4f - cw / 2f, ground - th - cw * 0.16f), Size(cw, cw * 0.34f))
-        drawOval(Color(0xFF76B25D), Offset(x + 4f - cw * 0.34f, ground - th - cw * 0.3f), Size(cw * 0.68f, cw * 0.26f))
+    wave(h * 0.76f, h * 0.04f, 0.0042f, 0.8f, theme.hillBack)
+    val fishCols = listOf(
+        Color(0xFFFF8A3D) to Color(0xFFFFC27A), Color(0xFFFFD23F) to Color(0xFFFFF08A), Color(0xFFFF6F91) to Color(0xFFFFB0C4),
+        Color(0xFF9C6BFF) to Color(0xFFC9B0FF), Color(0xFF3CD39F) to Color(0xFF9AF0CE)
+    )
+    for (k in 0 until 5) {
+        val dir = if (k % 2 == 0) 1f else -1f
+        val speed = 14f + k * 5f
+        var x = ((t * speed + k * 190f) % (w + 240f)) - 120f
+        if (dir < 0f) x = w - x
+        val y = h * (0.20f + 0.11f * k) + sin(t * 1.1f + k) * h * 0.012f
+        val len = h * (0.075f + 0.012f * (k % 3))
+        val wag = sin(t * 6f + k) * len * 0.07f
+        withTransform({ translate(x, y); scale(dir, 1f, Offset.Zero) }) {
+            val tail = Path().apply {
+                moveTo(-len * 0.38f, 0f); lineTo(-len * 0.78f, -len * 0.28f + wag); lineTo(-len * 0.78f, len * 0.28f + wag); close()
+            }
+            drawPath(tail, fishCols[k].first)
+            drawOval(Brush.verticalGradient(listOf(fishCols[k].second, fishCols[k].first), -len * 0.3f, len * 0.3f), Offset(-len * 0.52f, -len * 0.3f), Size(len * 1.04f, len * 0.6f))
+            drawOval(Color.White.copy(alpha = 0.4f), Offset(-len * 0.1f, -len * 0.28f), Size(len * 0.1f, len * 0.56f))
+            drawOval(Color.White, Offset(len * 0.22f, -len * 0.1f), Size(len * 0.13f, len * 0.13f))
+            drawOval(Color(0xFF1F2A44), Offset(len * 0.26f, -len * 0.07f), Size(len * 0.07f, len * 0.07f))
+        }
     }
-    wave(h * 0.80f, h * 0.04f, 0.0062f, 2.0f, theme.hillFront)
-    val river = Path().apply {
-        moveTo(0f, h * 0.93f)
-        var x = 0f
-        while (x <= w) { lineTo(x, h * 0.93f + sin(x * 0.01f + t * 0.8f) * h * 0.012f); x += 6f }
-        lineTo(w, h); lineTo(0f, h); close()
+    for (i in 0 until 9) {
+        val bx = w * (0.04f + 0.115f * i) + hash(i * 5) * 18f
+        val by = h * 0.80f + sin(bx * 0.0042f + 0.8f) * h * 0.03f + h * 0.05f
+        val kh = h * (0.2f + 0.14f * hash(i * 3))
+        val kelp = Path().apply {
+            moveTo(bx, by)
+            var y = 0f
+            while (y <= kh) {
+                val u = y / kh
+                lineTo(bx + sin(t * 1.3f + i + u * 3.2f) * (6f + 16f * u), by - y); y += 4f
+            }
+        }
+        drawPath(kelp, Color(if (i % 2 == 0) 0xFF2FA86B else 0xFF45C37F), style = Stroke(h * 0.022f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
-    drawPath(river, Color(0xFF6FC3E8))
-    for (i in 0 until 90) {
-        val gx = i / 90f * w + hash(i) * 12f
-        val gy = h * 0.80f + sin(gx * 0.0062f + 2.0f) * h * 0.04f + h * 0.05f
-        val bh = h * (0.035f + 0.03f * hash(i * 5)); val sway = sin(t * 1.6f + i) * 3f
-        val blade = Path().apply { moveTo(gx, gy); quadraticBezierTo(gx + sway * 0.4f, gy - bh * 0.5f, gx + sway, gy - bh) }
-        drawPath(blade, if (i % 2 == 0) Color(0xFF5E9B4A) else Color(0xFF78B85E), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+    wave(h * 0.86f, h * 0.03f, 0.0058f, 2.1f, theme.hillFront)
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFFE6BE78).copy(alpha = 0.7f)), h * 0.95f, h), Offset(0f, h * 0.95f), Size(w, h))
+    val coralCols = listOf(Color(0xFFFF6F91), Color(0xFFFF8A3D), Color(0xFFB07CFF), Color(0xFFFF5C7A))
+    for (i in 0 until 7) {
+        val cx = w * (0.07f + 0.145f * i) + hash(i * 9) * 20f
+        val cy = h * 0.86f + sin(cx * 0.0058f + 2.1f) * h * 0.03f + h * 0.045f
+        val col = coralCols[i % coralCols.size]
+        val c = Path()
+        for (b in 0 until 4) {
+            val dx = (b - 1.5f) * h * 0.028f
+            c.moveTo(cx, cy)
+            c.quadraticBezierTo(cx + dx * 0.4f, cy - h * 0.03f, cx + dx * 1.5f, cy - h * (0.06f + 0.02f * hash(i * 4 + b)))
+        }
+        drawPath(c, col, style = Stroke(h * 0.016f, cap = StrokeCap.Round))
+        for (b in 0 until 4) {
+            val dx = (b - 1.5f) * h * 0.028f
+            val ty = cy - h * (0.06f + 0.02f * hash(i * 4 + b))
+            drawCircle(col, h * 0.012f, Offset(cx + dx * 1.5f, ty))
+        }
+    }
+    for (i in 0 until 3) {
+        val sx = w * (0.2f + 0.31f * i); val sy = h * 0.935f + sin(sx * 0.0058f + 2.1f) * h * 0.02f
+        val r = h * 0.03f
+        val star = Path()
+        for (p in 0 until 10) {
+            val rad = if (p % 2 == 0) r else r * 0.45f
+            val ang = -PI.toFloat() / 2f + p * PI.toFloat() / 5f
+            val x = sx + cos(ang) * rad; val y = sy + sin(ang) * rad
+            if (p == 0) star.moveTo(x, y) else star.lineTo(x, y)
+        }
+        star.close()
+        drawPath(star, Color(0xFFFF8A5C))
+        drawCircle(Color(0xFFFFC9A8), r * 0.18f, Offset(sx, sy))
+    }
+}
+
+/** A parachute: a panelled dome with scalloped edge, lines and a little crate, swaying from the top. */
+private fun DrawScope.parachute(x: Float, y: Float, r: Float, a: Color, b: Color, sway: Float) {
+    val n = 6; val domeH = r * 0.9f
+    withTransform({ translate(x, y); rotate(sway, Offset.Zero) }) {
+        val riderY = r * 1.75f
+        val lines = Path().apply {
+            for (i in 0..n) {
+                val bx = -r + 2f * r * i / n
+                moveTo(bx, 0f); lineTo(bx * 0.16f, riderY)
+            }
+        }
+        drawPath(lines, Color(0xFF5C4630).copy(alpha = 0.75f), style = Stroke(1.1.dp.toPx()))
+        drawRoundRect(Color(0xFFB9772F), Offset(-r * 0.2f, riderY), Size(r * 0.4f, r * 0.34f), CornerRadius(3.dp.toPx()))
+        drawRect(Color(0xFF8A5620), Offset(-r * 0.2f, riderY + r * 0.1f), Size(r * 0.4f, r * 0.05f))
+        drawRect(Color(0xFFFFE27A), Offset(-r * 0.025f, riderY), Size(r * 0.05f, r * 0.34f))
+        for (i in 0 until n) {
+            val t0 = PI.toFloat() * i / n; val t1 = PI.toFloat() * (i + 1) / n
+            val x0 = -r * cos(t0); val x1 = -r * cos(t1)
+            val p = Path().apply {
+                moveTo(x0, 0f)
+                for (k in 0..8) {
+                    val th = t0 + (t1 - t0) * k / 8f
+                    lineTo(-r * cos(th), -domeH * sin(th))
+                }
+                quadraticBezierTo((x0 + x1) / 2f, -r * 0.2f, x0, 0f)
+            }
+            drawPath(p, if (i % 2 == 0) a else b)
+        }
+        val dome = Path().apply {
+            moveTo(-r, 0f)
+            var th = 0f
+            while (th <= PI.toFloat()) { lineTo(-r * cos(th), -domeH * sin(th)); th += PI.toFloat() / 40f }
+        }
+        drawPath(dome, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent, Color.Black.copy(alpha = 0.16f)), Offset(-r, -domeH), Offset(r, 0f)))
+        drawPath(dome, Color.Black.copy(alpha = 0.12f), style = Stroke(1.dp.toPx()))
     }
 }
 
 private fun DrawScope.drawSkyWorld(t: Float) {
     val w = size.width; val h = size.height
-    val colors = listOf(Color(0xFFFF6F91), Color(0xFFFFC233), Color(0xFF3CCF6E), Color(0xFF9C5BD6), Color(0xFFFF8A3D))
-    for (k in 0 until 5) {
-        val x = w * (0.10f + 0.19f * k) + sin(t * 0.3f + k) * 14f
-        val y = h * (0.66f + 0.04f * (k % 2)) + sin(t * 0.9f + k * 1.7f) * h * 0.02f
-        val r = h * 0.052f
-        val strings = Path().apply {
-            moveTo(x - r * 0.6f, y + r); lineTo(x - r * 0.28f, y + r * 1.75f)
-            moveTo(x + r * 0.6f, y + r); lineTo(x + r * 0.28f, y + r * 1.75f)
-        }
-        drawPath(strings, Color(0xFF7A5C3A), style = Stroke(1.2.dp.toPx()))
-        drawRoundRect(Color(0xFFA9722F), Offset(x - r * 0.32f, y + r * 1.75f), Size(r * 0.64f, r * 0.4f), CornerRadius(3.dp.toPx()))
-        drawOval(colors[k % colors.size], Offset(x - r, y - r * 1.15f), Size(r * 2f, r * 2.3f))
-        drawOval(Color.White.copy(alpha = 0.4f), Offset(x - r * 0.35f, y - r * 1.15f), Size(r * 0.7f, r * 2.3f))
+    val pairs = listOf(Color(0xFFFF5C7A) to Color.White, Color(0xFFFFC233) to Color(0xFFFF7A3D), Color(0xFF3CC26E) to Color.White, Color(0xFFFF8A3D) to Color(0xFFFFD54A))
+    val xs = listOf(0.30f, 0.52f, 0.75f, 0.93f); val ys = listOf(0.21f, 0.13f, 0.23f, 0.14f)
+    for (k in 0 until 4) {
+        val x = w * xs[k] + sin(t * 0.35f + k * 1.3f) * 14f
+        val y = h * ys[k] + sin(t * 0.8f + k * 1.9f) * h * 0.015f
+        parachute(x, y, h * (0.06f - 0.005f * (k % 2)), pairs[k].first, pairs[k].second, sin(t * 0.9f + k) * 0.09f * 57.2958f)
     }
     for (layer in 0 until 3) {
         val base = h * (0.86f + 0.045f * layer)
-        val color = listOf(Color.White.copy(alpha = 0.75f), Color(0xFFEAF5FF), Color.White)[layer]
-        var x = -20f; var i = layer * 50
-        while (x < w + 40f) {
+        val alpha = listOf(0.8f, 0.92f, 1f)[layer]
+        val path = Path()
+        var x = -30f; var i = layer * 50
+        while (x < w + 60f) {
             val r = h * (0.06f + 0.035f * hash(i))
             val bob = sin(t * 0.7f + i) * h * 0.008f
-            drawOval(color, Offset(x - r, base - r * 0.7f + bob), Size(r * 2f, r * 1.5f))
-            x += r * 1.15f; i++
+            path.addOval(Rect(x - r, base - r * 0.9f + bob, x + r, base - r * 0.9f + bob + r * 1.8f))
+            x += r * 1.1f; i++
         }
-        drawRect(color, Offset(0f, base + h * 0.04f), Size(w, h))
+        path.addRect(Rect(0f, base, w, h * 2f))
+        drawPath(path, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFEAF3FC).copy(alpha = alpha), Color(0xFFCFE2F4).copy(alpha = alpha)), base - h * 0.1f, base + h * 0.08f))
     }
 }
 
@@ -382,7 +490,7 @@ fun AgeWorldMap(
                         style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .offset(0.dp, -size * 1.1f)
+                            .offset(tile * 0.1f, -size * 1.1f)
                             .padding(bottom = 5.dp)
                             .flashCard(Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
                             .padding(horizontal = 14.dp, vertical = 9.dp)
