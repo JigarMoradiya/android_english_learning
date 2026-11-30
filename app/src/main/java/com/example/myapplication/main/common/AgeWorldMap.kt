@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
@@ -158,12 +157,11 @@ private fun DrawScope.drawSky(theme: AgeWorldTheme, t: Float) {
             drawOval(Color.White.copy(alpha = 0.8f), Offset(x - r * 0.45f, y - r * 0.55f), Size(r * 0.45f, r * 0.35f))
         }
     } else {
-        for (k in 0 until 5) {
-            val speed = 6f + k * 3f
-            val cw = h * (0.22f + 0.05f * (k % 3))
-            val x = ((t * speed + k * 260f) % (w + cw * 2f)) - cw
-            val y = h * (0.20f + 0.06f * (k % 3))
-            puffyCloud(x, y, cw, 1f)
+        // a few clouds parked in the gaps between the parachutes and clear of the header and the bear
+        val spots = listOf(Triple(0.20f, 0.24f, 0.20f), Triple(0.42f, 0.33f, 0.26f), Triple(0.635f, 0.25f, 0.22f), Triple(0.835f, 0.31f, 0.24f))
+        spots.forEachIndexed { k, sp ->
+            val dx = sin(t * 0.25f + k * 1.7f) * 8f
+            puffyCloud(w * sp.first + dx, h * sp.second, h * sp.third, 1f)
         }
     }
 }
@@ -177,14 +175,15 @@ private fun DrawScope.puff(c: Offset, r: Float, alpha: Float) {
     drawCircle(brush, r, c)
 }
 
-/** A proper cumulus: big billows on top, a row of smaller puffs along a flat base, each puff shaded on its own. */
+/** A proper cumulus: a low, wide cloud - soft rounded underside with a few shaded billows on top. */
 private fun DrawScope.puffyCloud(cx: Float, base: Float, w: Float, alpha: Float) {
-    val top = listOf(Triple(-0.10f, -0.26f, 0.21f), Triple(0.15f, -0.31f, 0.25f), Triple(0.36f, -0.17f, 0.17f), Triple(-0.33f, -0.13f, 0.15f))
-    val row = listOf(Triple(-0.36f, -0.03f, 0.12f), Triple(-0.19f, -0.02f, 0.15f), Triple(0f, -0.01f, 0.17f), Triple(0.2f, -0.02f, 0.16f), Triple(0.38f, -0.02f, 0.13f))
-    clipRect(cx - w, base - w, cx + w, base + w * 0.05f) {
-        for ((dx, dy, r) in top) puff(Offset(cx + dx * w, base + dy * w), r * w, alpha)
-        for ((dx, dy, r) in row) puff(Offset(cx + dx * w, base + dy * w), r * w, alpha)
-    }
+    val bh = w * 0.15f
+    val top = listOf(Triple(-0.27f, -0.13f, 0.12f), Triple(-0.09f, -0.19f, 0.165f), Triple(0.12f, -0.21f, 0.15f), Triple(0.31f, -0.12f, 0.11f))
+    for ((dx, dy, r) in top) puff(Offset(cx + dx * w, base + dy * w), r * w, alpha)
+    drawRoundRect(
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFD6E5F5).copy(alpha = alpha)), base - bh, base),
+        Offset(cx - w * 0.47f, base - bh), Size(w * 0.94f, bh), CornerRadius(bh / 2f)
+    )
 }
 
 private fun DrawScope.wave(base: Float, amp: Float, freq: Float, phase: Float, color: Color) {
