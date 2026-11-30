@@ -98,7 +98,7 @@ class AgeWorldTheme(
             Color.White, Color(0xFFE3F1FF), Color.White, Color(0xFF6EB7F2), "Let's build\nwords! ⭐"
         )
         val Sentences = AgeWorldTheme(
-            AgeWorldKind.Library, Color(0xFF1D1A4F), Color(0xFF4B3A8C), Color(0xFFE59BC0),
+            AgeWorldKind.Library, Color(0xFF4A4596), Color(0xFF8C78CC), Color(0xFFF7BDD6),
             Color(0xFF3A2C73), Color(0xFF2B2160), Color(0xFFFFD36E), Color(0xFF8B5A12), "Sentences\nstart here! ✍️"
         )
     }
@@ -222,11 +222,11 @@ private fun DrawScope.drawSkyWorld(t: Float) {
 
 private fun DrawScope.drawLibrary() {
     val w = size.width; val h = size.height
-    val palette = listOf(Color(0xFFE5484D), Color(0xFFFFC233), Color(0xFF2FA3E6), Color(0xFF3CCF6E), Color(0xFFFF6F91), Color(0xFF9C5BD6), Color(0xFFFF8A3D))
-    val shelfY = h * 0.93f
+    val palette = listOf(Color(0xFFF4A6A8), Color(0xFFF7D68A), Color(0xFF9CCBF0), Color(0xFF9EDDB0), Color(0xFFF6A9C6), Color(0xFFC5A8EC), Color(0xFFF8BE95))
+    val shelfY = h * 0.955f
     var x = 4f; var i = 0
     while (x < w) {
-        val bw = h * (0.035f + 0.03f * hash(i)); val bh = h * (0.09f + 0.1f * hash(i * 5))
+        val bw = h * (0.03f + 0.025f * hash(i)); val bh = h * (0.04f + 0.06f * hash(i * 5))
         val lean = i % 11 == 0
         val c = palette[(hash(i * 3) * 100).toInt() % palette.size]
         if (lean) {
@@ -235,13 +235,12 @@ private fun DrawScope.drawLibrary() {
             }
         } else {
             drawRoundRect(c, Offset(x, shelfY - bh), Size(bw, bh), CornerRadius(3.dp.toPx()))
-            drawRect(Color.White.copy(alpha = 0.7f), Offset(x + bw * 0.18f, shelfY - bh * 0.78f), Size(bw * 0.64f, 2.5.dp.toPx()))
-            drawRect(Color.White.copy(alpha = 0.5f), Offset(x + bw * 0.18f, shelfY - bh * 0.30f), Size(bw * 0.64f, 2.5.dp.toPx()))
+            drawRect(Color.White.copy(alpha = 0.7f), Offset(x + bw * 0.18f, shelfY - bh * 0.62f), Size(bw * 0.64f, 2.dp.toPx()))
         }
         x += bw + 2f; i++
     }
-    drawRect(Brush.verticalGradient(listOf(Color(0xFF8A5A2E), Color(0xFF5E3A1C)), shelfY, h), Offset(0f, shelfY), Size(w, h - shelfY))
-    drawRect(Color(0xFFC48A4A), Offset(0f, shelfY), Size(w, 3.dp.toPx()))
+    drawRect(Brush.verticalGradient(listOf(Color(0xFFC99560), Color(0xFF9C6A3A)), shelfY, h), Offset(0f, shelfY), Size(w, h - shelfY))
+    drawRect(Color(0xFFE3B882), Offset(0f, shelfY), Size(w, 3.dp.toPx()))
 }
 
 // ── The playable road (only this scrolls) ─────────────────────────────────────
