@@ -74,6 +74,7 @@ fun SettingsScreen(
     val musicVolume = viewModel.musicVolume
     val showParentalGate by viewModel.showParentalGate.collectAsState()
     val subscriptionInfo by viewModel.subscriptionInfo.collectAsState()
+    val isTrialEligible by viewModel.isTrialEligible.collectAsState()
     val isRestoring by viewModel.isRestoring.collectAsState()
     val restoreMessage by viewModel.restoreMessage.collectAsState()
     val navigateToParentProgress by viewModel.navigateToParentProgress.collectAsState()
@@ -115,6 +116,7 @@ fun SettingsScreen(
                 UserStatusHeroCard(
                     state = userState,
                     subscriptionInfo = subscriptionInfo,
+                    isTrialEligible = isTrialEligible,
                     onUpgrade = {
                         sheetViewModel.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_settings"))
                     }
@@ -227,6 +229,7 @@ private fun SectionHeader(emoji: String, title: String) {
 private fun UserStatusHeroCard(
     state: UserAccessState,
     subscriptionInfo: SubscriptionInfo?,
+    isTrialEligible: Boolean,
     onUpgrade: () -> Unit
 ) {
     val (icon, name, type, desc) = when {
@@ -350,7 +353,7 @@ private fun UserStatusHeroCard(
                                 modifier = Modifier.size(Dimens16)
                             )
                             Text(
-                                text = "Upgrade to Premium",
+                                text = if (isTrialEligible) "Try Free" else "Upgrade to Premium",
                                 style = MaterialTheme.typography.titleSmall.scaled(),
                                 fontWeight = FontWeight.Bold,
                                 color = colors.base

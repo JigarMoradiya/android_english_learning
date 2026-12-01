@@ -53,10 +53,19 @@ class SettingsViewModel @Inject constructor(
     private val _subscriptionInfo = MutableStateFlow<SubscriptionInfo?>(null)
     val subscriptionInfo: StateFlow<SubscriptionInfo?> = _subscriptionInfo.asStateFlow()
 
+    // True when the store has a free trial on offer → the Settings pill says "Try Free".
+    private val _isTrialEligible = MutableStateFlow(false)
+    val isTrialEligible: StateFlow<Boolean> = _isTrialEligible.asStateFlow()
+
     init {
         viewModelScope.launch {
             accessManager.userState.collect { state ->
-                if (state.isPremium) loadSubscriptionInfo() else _subscriptionInfo.value = null
+                if (state.isPremium) {
+                    loadSubscriptionInfo()
+                } else {
+                    _subscriptionInfo.value = null
+                    _isTrialEligible.value = revenueCatManager.isEligibleForIntroOffer()
+                }
             }
         }
     }
