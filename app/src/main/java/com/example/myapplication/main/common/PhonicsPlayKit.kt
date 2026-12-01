@@ -191,7 +191,7 @@ fun PhonicsPickGame(
 @Composable
 private fun PictureCard(imageName: String?, emoji: String?, accent: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
-    val imgId = remember(imageName) { if (imageName == null) 0 else ctx.resources.getIdentifier(imageName, "drawable", ctx.packageName) }
+    val imgId = remember(imageName) { if (imageName == null) 0 else ctx.resources.getIdentifier(PhonicsStandIn.drawableName(imageName), "drawable", ctx.packageName) }
     val hasPicture = imageName != null && (imgId != 0 || PhonicsStandIn.has(imageName))
     Box(
         modifier = Modifier

@@ -72,6 +72,12 @@ object PhonicsStandIn {
         "win" to "🥇"
     )
 
+    /** Words that cannot be an Android drawable name (reserved Java keyword) get a `_pic` suffix. */
+    private val reservedDrawableNames = setOf("catch")
+
+    /** The drawable resource name for a word's picture, e.g. "catch" -> "catch_pic". */
+    fun drawableName(word: String): String = if (word in reservedDrawableNames) "${word}_pic" else word
+
     fun of(imageName: String): String = map[imageName] ?: "⭐"
 
     /** True when a stand-in emoji exists for this word. */

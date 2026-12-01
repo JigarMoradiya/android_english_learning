@@ -262,7 +262,7 @@ private fun ListenStage(
 @Composable
 private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
-    val imgId = remember(word) { ctx.resources.getIdentifier(word, "drawable", ctx.packageName) }
+    val imgId = remember(word) { ctx.resources.getIdentifier(com.example.myapplication.main.common.PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
     val hasPicture = imgId != 0 || PhonicsStandIn.has(word)
     Box(
         modifier = Modifier
