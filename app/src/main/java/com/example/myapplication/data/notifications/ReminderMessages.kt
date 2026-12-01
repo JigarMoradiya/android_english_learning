@@ -17,7 +17,7 @@ object ReminderMessages {
     private data class Activity(val phrase: String, val emoji: String)
 
     private val activities = listOf(
-        Activity("today's phonics sounds", "🔤"),   // 🔤
+        Activity("some phonics sounds", "🔤"),   // 🔤
         Activity("some letter practice", "✏️"),      // ✏️
         Activity("a new reading story", "📖"),       // 📖
         Activity("building new words", "🧩"),        // 🧩
