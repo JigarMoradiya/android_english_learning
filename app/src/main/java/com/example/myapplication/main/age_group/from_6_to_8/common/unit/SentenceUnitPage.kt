@@ -219,7 +219,7 @@ private fun ChapterCard(
     // (the coloured medal, lip and bubble still carry the colour)
     val warm = index % ChapterTints.size == 1 || index % ChapterTints.size == 5
     val wash = if (warm) 0.03f else 0.10f
-    val bubble = if (warm) 0.22f else 0.14f
+    val bubble = if (warm) 0.45f else 0.14f
     Box(modifier.padding(bottom = 6.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
