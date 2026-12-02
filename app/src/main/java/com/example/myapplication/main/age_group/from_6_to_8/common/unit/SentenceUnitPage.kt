@@ -41,6 +41,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -217,6 +222,19 @@ private fun ChapterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .flashCard(tint, corner = 18.dp)
+                // A wash of the chapter colour and a big soft bubble in the corner, so cards aren't plain white
+                .drawBehind {
+                    val r = 18.dp.toPx()
+                    val shape = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
+                    clipPath(shape) {
+                        drawRect(tint.copy(alpha = 0.10f))
+                        drawCircle(
+                            tint.copy(alpha = 0.14f),
+                            radius = 45.dp.toPx(),
+                            center = Offset(size.width - 17.dp.toPx(), 11.dp.toPx())
+                        )
+                    }
+                }
                 .padding(horizontal = 14.dp, vertical = 14.dp)
         ) {
             Box(
