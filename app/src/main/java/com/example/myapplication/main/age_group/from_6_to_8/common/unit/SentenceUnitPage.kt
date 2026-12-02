@@ -215,6 +215,11 @@ private fun ChapterCard(
 ) {
     val tint = ChapterTints[index % ChapterTints.size]
     val fraction = if (total > 0) completed / total.toFloat() else 0f
+    // Orange and yellow washes look just like the peach page, so those cards stay whiter
+    // (the coloured medal, lip and bubble still carry the colour)
+    val warm = index % ChapterTints.size == 1 || index % ChapterTints.size == 5
+    val wash = if (warm) 0.03f else 0.10f
+    val bubble = if (warm) 0.22f else 0.14f
     Box(modifier.padding(bottom = 6.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -227,9 +232,9 @@ private fun ChapterCard(
                     val r = 18.dp.toPx()
                     val shape = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
                     clipPath(shape) {
-                        drawRect(tint.copy(alpha = 0.10f))
+                        drawRect(tint.copy(alpha = wash))
                         drawCircle(
-                            tint.copy(alpha = 0.14f),
+                            tint.copy(alpha = bubble),
                             radius = 45.dp.toPx(),
                             center = Offset(size.width - 17.dp.toPx(), 11.dp.toPx())
                         )
