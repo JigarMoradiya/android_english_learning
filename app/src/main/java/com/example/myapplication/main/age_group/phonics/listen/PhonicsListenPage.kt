@@ -160,7 +160,7 @@ fun PhonicsListenPage(
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             // ~70dp of the stage (chips, hint, lip) never shrinks, the other ~220dp scales to what is left
-            val fit = ((maxHeight - 70.dp) / 220.dp).coerceIn(0.5f, 1f)
+            val fit = ((maxHeight - 70.dp) / 240.dp).coerceIn(0.5f, 1f)
             AnimatedContent(
                 targetState = viewModel.wordIndex,
                 modifier = Modifier.fillMaxWidth().clipToBounds(),
@@ -342,9 +342,9 @@ private fun WordCard(
             .background(Color.White.copy(alpha = 0.92f))
             .padding(horizontal = 28.dp, vertical = 20.dp * fit)
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(140.dp * fit)) {
-            val gap = 8.dp
-            val size = minOf(86.dp * fit, (maxWidth - gap * (n - 1)) / n)
+        BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit)) {
+            val gap = 10.dp
+            val size = minOf(106.dp * fit, (maxWidth - gap * (n - 1)) / n)
             val tileH = size * 1.12f + 6.dp
             val rowW = size * n + gap * (n - 1)
             if (arcSeg != null) {
@@ -396,34 +396,53 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
     val rp by ring.animateFloat(0f, 1f, infiniteRepeatable(tween(660, easing = LinearEasing)), label = "ringP")
     val corner = size * 0.26f
 
-    Box(
-        modifier = Modifier
-            .padding(bottom = 6.dp)
-            .graphicsLayer { translationY = lift.dp.toPx(); scaleX = scale; scaleY = scale }
-            .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
-            .size(size, size * 1.12f)
-            .drawBehind {
-                drawRoundRect(lipOf(color).copy(alpha = if (silent) 0.6f else 1f), Offset(0f, 6.dp.toPx()), this.size, CornerRadius(corner.toPx()))
-                if (active) {
-                    val sc = 1f + 0.4f * rp
-                    drawRoundRect(
-                        color.copy(alpha = 0.65f * (1 - rp)),
-                        Offset(-(this.size.width * (sc - 1f)) / 2f, -(this.size.height * (sc - 1f)) / 2f),
-                        Size(this.size.width * sc, this.size.height * sc), CornerRadius(corner.toPx() * sc), style = Stroke(4.dp.toPx())
-                    )
+    // 👆 shows over the first sound that has not been heard yet, until the kid taps something
+    val firstUnheard = word.segments.indices.firstOrNull { it !in st.playedSegments && !word.segments[it].isSilent }
+    val hint = !st.isPlaying && !st.wordDone && segIdx >= 0 && segIdx == firstUnheard && idx == seg?.indices?.minOrNull()
+    val hop = rememberInfiniteTransition(label = "hint")
+    val hy by hop.animateFloat(0f, 1f, infiniteRepeatable(tween(650, easing = LinearEasing), RepeatMode.Reverse), label = "hintY")
+
+    Box(contentAlignment = Alignment.TopCenter) {
+        Box(
+            modifier = Modifier
+                .padding(bottom = 6.dp)
+                .graphicsLayer { translationY = lift.dp.toPx(); scaleX = scale; scaleY = scale }
+                .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
+                .size(size, size * 1.12f)
+                .drawBehind {
+                    drawRoundRect(darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, 6.dp.toPx()), this.size, CornerRadius(corner.toPx()))
+                    if (active) {
+                        val sc = 1f + 0.4f * rp
+                        drawRoundRect(
+                            color.copy(alpha = 0.65f * (1 - rp)),
+                            Offset(-(this.size.width * (sc - 1f)) / 2f, -(this.size.height * (sc - 1f)) / 2f),
+                            Size(this.size.width * sc, this.size.height * sc), CornerRadius(corner.toPx() * sc), style = Stroke(4.dp.toPx())
+                        )
+                    }
                 }
+                .clip(RoundedCornerShape(corner))
+                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, if (lit) 0.1f else 0.18f), color))),
+            contentAlignment = Alignment.Center
+        ) {
+            // a glossy highlight so the tile reads as a candy block
+            Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).fillMaxWidth(0.62f).height(size * 0.1f).background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(50)))
+            Text(
+                text = ch,
+                style = MaterialTheme.typography.displaySmall.baloo(),
+                fontSize = (size.value * 0.66f).sp,
+                color = Color.White,
+                textDecoration = if (silent) TextDecoration.LineThrough else null
+            )
+            if (heard && !active && !silent) {
+                Box(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(size * 0.26f).background(Color.White, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Text("⭐", fontSize = (size.value * 0.16f).sp) }
             }
-            .clip(RoundedCornerShape(corner))
-            .background(if (lit) Brush.verticalGradient(listOf(color.copy(alpha = 0.85f), color)) else Brush.verticalGradient(listOf(if (heard) color.copy(alpha = 0.18f) else Color.White, if (heard) color.copy(alpha = 0.18f) else Color.White))),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = ch,
-            style = MaterialTheme.typography.displaySmall.baloo(),
-            fontSize = (size.value * 0.66f).sp,
-            color = if (silent) Color(0xFF9AA9B0) else if (lit) Color.White else darker(color),
-            textDecoration = if (silent) TextDecoration.LineThrough else null
-        )
+        }
+        if (hint) {
+            Text("👆", fontSize = (size.value * 0.34f).sp, modifier = Modifier.offset(y = (-(size.value * 0.34f) - 4 + 8 * hy).dp))
+        }
     }
 }
 
