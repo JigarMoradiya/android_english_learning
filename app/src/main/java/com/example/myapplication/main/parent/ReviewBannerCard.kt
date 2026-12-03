@@ -28,6 +28,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.phonicsPressBounce
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.ui.theme.AppDimens.Dimens4
 import com.example.myapplication.ui.theme.AppDimens.Dimens6
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
@@ -53,13 +61,11 @@ fun ReviewBannerCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(Color(0xFF7C3AED), Color(0xFF4F46E5))
-                ),
-                shape = RoundedCornerShape(Dimens16)
-            )
-            .padding(Dimens12)
+            .padding(bottom = 6.dp)
+            .drawBehind { drawRoundRect(Color(0xFF3B1FA3), Offset(0f, 6.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF9C7CFF), Color(0xFF5532D2))))
+            .padding(horizontal = Dimens16, vertical = Dimens12)
     ) {
 
         // ── Decorative stars (top-right) ──────────────────────────────
@@ -85,8 +91,7 @@ fun ReviewBannerCard(
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium.scaled(),
-                fontWeight = FontWeight.Black,
+                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
                 color = Color.White
             )
 
@@ -101,19 +106,16 @@ fun ReviewBannerCard(
                 // "Yes, Love it!" — white pill button
                 Box(
                     modifier = Modifier
-                        .background(Color.White, RoundedCornerShape(100))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onLoveIt
-                        )
-                        .padding(horizontal = Dimens12, vertical = Dimens6),
+                        .phonicsPressBounce(onClick = onLoveIt)
+                        .padding(bottom = 4.dp)
+                        .drawBehind { drawRoundRect(Color(0xFFC9B8FF), Offset(0f, 4.dp.toPx()), size, CornerRadius(50.dp.toPx())) }
+                        .background(Color.White, RoundedCornerShape(50))
+                        .padding(horizontal = Dimens16, vertical = Dimens6),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "😍 Yes, Love it!",
-                        style = MaterialTheme.typography.bodyMedium.scaled(),
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
                         color = Color(0xFF4F46E5)
                     )
                 }
@@ -132,8 +134,7 @@ fun ReviewBannerCard(
                 ) {
                     Text(
                         text = "😕 Not really",
-                        style = MaterialTheme.typography.bodyMedium.scaled(),
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
                         color = Color.White.copy(alpha = 0.85f)
                     )
                 }

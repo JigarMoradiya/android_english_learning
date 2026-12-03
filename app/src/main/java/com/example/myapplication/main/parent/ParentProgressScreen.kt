@@ -47,6 +47,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
@@ -88,7 +90,29 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens24
 import com.example.myapplication.ui.theme.AppDimens.Dimens28
 import com.example.myapplication.ui.theme.AppDimens.Dimens30
 import com.example.myapplication.ui.theme.ButtonType
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.phonicsPressBounce
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.example.myapplication.utils.extensions.scaled
+
+/** A candy card: a face with a coloured lip underneath (same look as the games). The lip height is included in the layout. */
+private fun Modifier.candyCard(
+    lip: Color,
+    face: Color = Color.White,
+    corner: Dp = 16.dp,
+    lipSize: Dp = 4.dp,
+): Modifier = this
+    .padding(bottom = lipSize)
+    .drawBehind { drawRoundRect(lip, Offset(0f, lipSize.toPx()), size, CornerRadius(corner.toPx())) }
+    .clip(RoundedCornerShape(corner))
+    .background(face)
 
 @Composable
 fun ParentProgressScreen(
@@ -102,7 +126,7 @@ fun ParentProgressScreen(
     val scope = rememberCoroutineScope()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.dots)
+        PlayWallBackdrop(top = Color(0xFFEAF0FF), bottom = Color(0xFFD3DCFB))
 
         Row(
             modifier = Modifier
@@ -183,18 +207,16 @@ private fun StreakCard(vm: ParentProgressViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = Dimens16)
-            .shadow(Dimens8, RoundedCornerShape(Dimens16))
-            .background(
-                Brush.linearGradient(listOf(Color(0xFF9374EF), Color(0xFF5532D2))),
-                RoundedCornerShape(Dimens16)
-            )
+            .padding(bottom = 6.dp)
+            .drawBehind { drawRoundRect(Color(0xFF3B1FA3), Offset(0f, 6.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF9C7CFF), Color(0xFF5532D2))))
             .padding(Dimens16)
     ) {
         Text("🔥", style = MaterialTheme.typography.displaySmall.scaled())
         Text(
             text = "${vm.currentStreak}",
-            style = MaterialTheme.typography.displayMedium.scaled(),
-            fontWeight = FontWeight.Black,
+            style = MaterialTheme.typography.displayMedium.scaled().baloo(),
             color = Color.White
         )
         Text(
@@ -228,8 +250,7 @@ private fun WeekDotsCard(vm: ParentProgressViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = Dimens16)
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-            .background(Color.White, RoundedCornerShape(Dimens12))
+            .candyCard(Color(0xFFC9B8FF), corner = 22.dp, lipSize = 5.dp)
             .padding(Dimens12)
     ) {
         Row(
@@ -359,8 +380,7 @@ private fun StatCard(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-            .background(Color.White, RoundedCornerShape(Dimens12))
+            .candyCard(lerp(color, Color.White, 0.45f), corner = 20.dp, lipSize = 5.dp)
             .padding(horizontal = Dimens12, vertical = Dimens8)
     ) {
         Icon(
@@ -373,8 +393,7 @@ private fun StatCard(
         Column {
             Text(
                 value,
-                style = MaterialTheme.typography.titleMedium.scaled(),
-                fontWeight = FontWeight.Black,
+                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
                 color = color
             )
             Text(
@@ -400,9 +419,8 @@ private fun ActivitySection(vm: ParentProgressViewModel, navController: NavContr
         ) {
             Text(
                 "Activity Breakdown",
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color.Black.copy(alpha = 0.75f)
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                color = PlayPalette.Ink
             )
             Spacer(Modifier.weight(1f))
 //            if (vm.selectedAgeFilter == "Age 6-8") {
@@ -428,28 +446,18 @@ private fun ActivitySection(vm: ParentProgressViewModel, navController: NavContr
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            if (isSelected) Color(0xFF5532D2) else Color.Transparent,
-                            RoundedCornerShape(50)
+                        .phonicsPressBounce { vm.selectAgeFilter(filter) }
+                        .candyCard(
+                            lip = if (isSelected) Color(0xFF3B1FA3) else Color(0xFFD5CBF7),
+                            face = if (isSelected) Color(0xFF5532D2) else Color.White,
+                            corner = 50.dp, lipSize = 3.dp
                         )
-                        .then(
-                            if (!isSelected)
-                                Modifier.border(
-                                    0.5.dp,
-                                    Color.Gray.copy(alpha = 0.3f),
-                                    RoundedCornerShape(50)
-                                )
-                            else Modifier
-                        )
-                        .clickable { vm.selectAgeFilter(filter) }
-                        .padding(horizontal = Dimens8, vertical = Dimens4)
+                        .padding(horizontal = Dimens12, vertical = Dimens4)
                 ) {
                     Text(
                         text = filter,
-                        style = MaterialTheme.typography.labelSmall.scaled(),
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) Color.White else Color.Gray
+                        style = MaterialTheme.typography.labelMedium.scaled().baloo(),
+                        color = if (isSelected) Color.White else Color(0xFF6B5FA8)
                     )
                 }
             }
@@ -504,8 +512,7 @@ private fun PhonicsJourneySummaryCard(vm: ParentProgressViewModel) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(2.dp, RoundedCornerShape(Dimens8))
-            .background(Color.White, RoundedCornerShape(Dimens8))
+            .candyCard(Color(0xFFC9B8FF), corner = 18.dp, lipSize = 4.dp)
             .padding(Dimens12),
         verticalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
@@ -580,8 +587,7 @@ private fun PhonicsWeakWordsCard(wordsByLevel: List<Pair<String, List<String>>>)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(2.dp, RoundedCornerShape(Dimens8))
-            .background(Color.White, RoundedCornerShape(Dimens8))
+            .candyCard(Color(0xFFC9B8FF), corner = 18.dp, lipSize = 4.dp)
             .padding(Dimens12),
         verticalArrangement = Arrangement.spacedBy(Dimens8)
     ) {
@@ -624,8 +630,7 @@ private fun PhonicsWeakWordsCard(wordsByLevel: List<Pair<String, List<String>>>)
 private fun ModuleRowItem(row: ModuleProgressRow, navController: NavController, viewModel: ParentProgressViewModel) {
     val baseModifier = Modifier
         .fillMaxWidth()
-        .shadow(2.dp, RoundedCornerShape(Dimens8))
-        .background(Color.White, RoundedCornerShape(Dimens8))
+        .candyCard(Color(0xFFD5CBF7), corner = 16.dp, lipSize = 3.dp)
         .padding(vertical = Dimens6)
         .padding(start = Dimens12, end = Dimens8)
 
@@ -783,8 +788,7 @@ private fun WeakLettersCard(rows: List<WeakLetterEntry>, arrangeRows: List<WeakA
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-            .background(Color.White, RoundedCornerShape(Dimens12))
+            .candyCard(Color(0xFFFFC9A0), corner = 18.dp, lipSize = 4.dp)
             .padding(Dimens12),
         verticalArrangement = Arrangement.spacedBy(Dimens8)
     ) {
@@ -979,8 +983,7 @@ private fun MasteredCard(rows: List<WeakLetterEntry>, arrangeRows: List<WeakArra
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-            .background(Color(0xFFE8F5E9), RoundedCornerShape(Dimens12))
+            .candyCard(Color(0xFFA8DDB5), face = Color(0xFFE8F5E9), corner = 18.dp, lipSize = 4.dp)
             .padding(Dimens12),
         verticalArrangement = Arrangement.spacedBy(Dimens8)
     ) {
@@ -1137,8 +1140,7 @@ private fun EmptyState() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-            .background(Color.White, RoundedCornerShape(Dimens12))
+            .candyCard(Color(0xFFFFC9A0), corner = 18.dp, lipSize = 4.dp)
             .padding(Dimens20)
     ) {
         Text("📚", style = MaterialTheme.typography.displaySmall.scaled())
@@ -1172,9 +1174,8 @@ private fun ChapterDetailSheet(
             modifier = Modifier
                 .fillMaxHeight(if (isTablet) 0.80f else 0.85f)
                 .fillMaxWidth(0.75f)
-                .shadow(Dimens24, RoundedCornerShape(Dimens16))
-                .background(Color.White, RoundedCornerShape(Dimens16))
-                .clickable { /* consume clicks so backdrop doesn't fire */ }
+                .candyCard(Color(0xFF3B1FA3), corner = 28.dp, lipSize = 8.dp)
+                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { /* consume clicks so backdrop doesn't fire */ }
         ) {
             // Header
             Box(
@@ -1184,7 +1185,7 @@ private fun ChapterDetailSheet(
                         Brush.horizontalGradient(
                             listOf(Color(0xFF9374EF), Color(0xFF5532D2))
                         ),
-                        RoundedCornerShape(topStart = Dimens16, topEnd = Dimens16)
+                        RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                     )
                     .padding(vertical = Dimens12, horizontal = Dimens16),
                 contentAlignment = Alignment.Center
@@ -1217,8 +1218,7 @@ private fun ChapterDetailSheet(
                     }
                     Text(
                         text = detail.chapterTitle,
-                        style = MaterialTheme.typography.titleMedium.scaled(),
-                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.titleMedium.scaled().baloo(),
                         color = Color.White
                     )
                 }
@@ -1274,8 +1274,7 @@ private fun ChapterDetailSheet(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .shadow(Dimens2, RoundedCornerShape(Dimens8))
-                                        .background(Color(0xFFF8F5FF), RoundedCornerShape(Dimens8))
+                                        .candyCard(Color(0xFFDDD2FF), face = Color(0xFFF8F5FF), corner = 14.dp, lipSize = 3.dp)
                                 ) {
                                     ChapterSessionRow(session)
                                     SessionLearnedLettersRow(session, selectedAgeFilter)
