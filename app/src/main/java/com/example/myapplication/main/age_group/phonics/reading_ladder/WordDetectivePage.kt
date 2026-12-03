@@ -47,6 +47,27 @@ import com.example.myapplication.data.progress.PhonicsSessionRecorder
 import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.ActivityRecapItem
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.phonicsPressBounce
+import com.example.myapplication.main.common.playBob
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextAlign
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -220,6 +241,8 @@ class WordDetectiveViewModel @Inject constructor(
         }
     }
 
+    fun hearCurrent() { currentWord?.let { playWord(it) } }
+
     /** Recap chips: real words have recordings, alien words go through TTS. */
     fun playRecapWord(text: String) {
         val match = roundWords.firstOrNull { it.word == text }
@@ -282,6 +305,8 @@ class WordDetectiveViewModel @Inject constructor(
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
+private val DetectiveAccent = Color(0xFF9C6BFF)
+
 @Composable
 fun WordDetectivePage(
     navController: NavController,
@@ -296,6 +321,12 @@ fun WordDetectivePage(
         }
     }
 
+    val reaction: Boolean? = when {
+        uiState.solvedRung != null -> true
+        uiState.disabledRungs.isNotEmpty() -> false
+        else -> null
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFF1DE), bottom = Color(0xFFFFD9B0))
 
@@ -303,33 +334,63 @@ fun WordDetectivePage(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
+                .padding(bottom = 14.dp)
         ) {
-            BackButtonWithText(
-                title = "Word Detective",
-                onBackClick = { navController.popBackStack() }
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                BackButtonWithText(
+                    title = "Word Detective",
+                    expandWidth = false,
+                    onBackClick = { navController.popBackStack() },
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .padding(top = 16.dp, end = 16.dp)
+                        .flashCard(DetectiveAccent, corner = 20.dp, lipSize = 4.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text("👾", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "${(uiState.currentIndex + 1).coerceAtMost(viewModel.totalQuestions)} / ${viewModel.totalQuestions}",
+                        style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                        color = PlayPalette.Ink,
+                    )
+                    Text("⭐ ${uiState.score}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
+                }
+            }
 
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = Dimens20)
-                    .padding(bottom = Dimens12),
-                horizontalArrangement = Arrangement.spacedBy(Dimens16),
+                    .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    WordPanel(viewModel = viewModel)
-                }
+                WordPanel(viewModel = viewModel, modifier = Modifier.weight(1f))
                 Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Dimens8),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
                 ) {
                     detectiveRungs.forEach { rung ->
-                        RungButton(rung = rung, uiState = uiState, onTap = { viewModel.answer(rung.id) })
+                        RungButton(
+                            rung = rung,
+                            uiState = uiState,
+                            onTap = { viewModel.answer(rung.id) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
+        }
+
+        key(uiState.currentIndex) {
+            PlayReactionLayer(isCorrect = reaction, token = "${uiState.currentIndex}-${uiState.disabledRungs.size}-${uiState.solvedRung}", badgeTop = 14.dp)
         }
 
         if (uiState.isFinished) {
@@ -353,89 +414,88 @@ fun WordDetectivePage(
 // ── Word panel (left) ────────────────────────────────────────────────────────
 
 @Composable
-private fun WordPanel(viewModel: WordDetectiveViewModel) {
+private fun WordPanel(viewModel: WordDetectiveViewModel, modifier: Modifier = Modifier) {
     val uiState = viewModel.uiState
     val word = viewModel.currentWord
 
-    // Wrong-answer shake, mirroring the comparison quiz.
-    val shakeProgress by animateFloatAsState(
-        targetValue = if (uiState.shakeWrong) 1f else 0f,
-        animationSpec = spring(stiffness = 300f),
-        label = "detectiveShake",
-    )
+    val wiggle = remember { Animatable(0f) }
+    LaunchedEffect(uiState.shakeWrong) {
+        if (uiState.shakeWrong) {
+            for (dx in listOf(8f, -8f, 5f, -5f, 0f)) { wiggle.animateTo(dx, spring(stiffness = 900f)); delay(30) }
+        } else wiggle.snapTo(0f)
+    }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFF1A237E))
-            .padding(Dimens16),
+        modifier = modifier
+            .padding(bottom = 7.dp)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lerp(DetectiveAccent, Color.White, 0.1f), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color.White)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens10),
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
     ) {
         if (word != null) {
-            val badgeColor = if (word.isAlien) Color(0xFF5532D2) else Color(0xFF2E7D32)
+            val badgeColor = if (word.isAlien) Color(0xFF5532D2) else Color(0xFF2E9E5B)
             Text(
                 text = if (word.isAlien) "👾 Alien word!" else "🌍 Real word",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                 color = badgeColor,
                 modifier = Modifier
                     .background(badgeColor.copy(alpha = 0.12f), RoundedCornerShape(50))
-                    .padding(horizontal = Dimens10, vertical = Dimens4),
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
             )
 
-            // The word — pattern letters light up when solved
             val solved = uiState.solvedRung != null
             val rungColor = detectiveRungs[word.rung].color
-            val baseStyle = MaterialTheme.typography.displayMedium.scaled()
-            Text(
-                text = buildAnnotatedString {
-                    word.word.forEachIndexed { idx, char ->
-                        val color = if (solved && idx in word.highlight) rungColor else Color(0xFF263238)
-                        withStyle(SpanStyle(color = color)) { append(char) }
-                    }
-                },
-                style = baseStyle,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.graphicsLayer {
-                    translationX = sin(shakeProgress * Math.PI.toFloat() * 3f) * 7f
-                },
-            )
+            val fill = if (solved) Color(0xFFF1FBF4) else Color(0xFFF1EEF9)
+            val lip = if (solved) Color(0xFFBFE8CD) else Color(0xFFD9D3EC)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .graphicsLayer { translationX = wiggle.value.dp.toPx() }
+                    .padding(bottom = 6.dp)
+                    .widthIn(min = 150.dp)
+                    .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(fill)
+                    .padding(horizontal = 22.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = buildAnnotatedString {
+                        word.word.forEachIndexed { idx, char ->
+                            val color = if (solved && idx in word.highlight) rungColor else Color(0xFF3B3560)
+                            withStyle(SpanStyle(color = color)) { append(char) }
+                        }
+                    },
+                    style = MaterialTheme.typography.displaySmall.baloo(),
+                    fontSize = 68.sp,
+                    maxLines = 1,
+                )
+            }
 
             Text(
                 text = if (solved)
                     "✓ ${detectiveRungs[word.rung].emoji} ${detectiveRungs[word.rung].title}!"
                 else
                     "Which rule unlocks this word?",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                color = if (solved) rungColor else Color(0xFF546E7A),
+                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                color = if (solved) rungColor else Color(0xFF6B7A8C),
+                textAlign = TextAlign.Center,
             )
-        }
 
-        // Progress dots + score
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens4 / 2)) {
-                repeat(viewModel.totalQuestions) { i ->
-                    Box(
-                        modifier = Modifier
-                            .size(Dimens6)
-                            .background(
-                                if (i <= uiState.currentIndex) Color(0xFF5532D2)
-                                else Color(0xFF5532D2).copy(alpha = 0.2f),
-                                CircleShape,
-                            ),
-                    )
-                }
+            Row(
+                modifier = Modifier
+                    .phonicsPressBounce(onClick = { viewModel.hearCurrent() })
+                    .background(Brush.verticalGradient(listOf(lerp(DetectiveAccent, Color.White, 0.12f), DetectiveAccent)), RoundedCornerShape(50))
+                    .padding(horizontal = 16.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text("🔊", fontSize = 16.sp)
+                Text("Hear it", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color.White)
             }
-            Text(
-                text = "✔${uiState.score}  ✘${uiState.wrongCount}",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF546E7A),
-            )
         }
     }
 }
@@ -447,52 +507,40 @@ private fun RungButton(
     rung: DetectiveRung,
     uiState: WordDetectiveUiState,
     onTap: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val isCorrect = uiState.solvedRung == rung.id
     val isDisabled = rung.id in uiState.disabledRungs
     val solved = uiState.solvedRung != null
 
-    val scale by animateFloatAsState(
-        targetValue = if (isCorrect) 1.04f else 1.0f,
-        animationSpec = spring(stiffness = 300f, dampingRatio = 0.6f),
-        label = "rungScale_${rung.id}",
-    )
-    val bgColor = when {
-        isCorrect  -> Color(0xFF2E7D32)
-        isDisabled -> rung.color.copy(alpha = 0.30f)
-        else       -> rung.color
+    val face = when {
+        isCorrect -> Color(0xFF3CCF6E)
+        else -> rung.color
     }
+    val lip = lerp(face, Color.Black, 0.3f)
+    val dim = if (isDisabled) 0.35f else if (solved && !isCorrect) 0.6f else 1f
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        modifier = Modifier
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(bgColor, RoundedCornerShape(Dimens12))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                enabled = !solved && !isDisabled,
-                onClick = onTap,
-            )
-            .padding(horizontal = Dimens14, vertical = Dimens10),
+            .graphicsLayer { alpha = dim }
+            .phonicsPressBounce(enabled = !solved && !isDisabled, onClick = onTap)
+            .padding(bottom = 5.dp)
+            .drawBehind { drawRoundRect(lip, Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.verticalGradient(listOf(lerp(face, Color.White, 0.14f), face)))
+            .padding(horizontal = 14.dp),
     ) {
-        Text(text = rung.emoji, style = MaterialTheme.typography.titleSmall.scaled())
+        Text(rung.emoji, fontSize = 24.sp)
         Text(
             text = rung.title,
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium.scaled().baloo(),
             color = Color.White,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
         )
-        Spacer(modifier = Modifier.weight(1f))
-        if (isCorrect) {
-            Icon(
-                imageVector = Icons.Default.CheckCircle,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(Dimens16),
-            )
-        }
+        if (isCorrect) Text("✓", fontSize = 22.sp, color = Color.White)
     }
 }
