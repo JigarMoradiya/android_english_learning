@@ -29,7 +29,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import com.example.myapplication.main.common.PhonicsPlayPalette
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.phonicsPressBounce
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -90,96 +99,108 @@ fun ParentalGateDialog(
         }
     }
 
-    // Scrim + centered card
+    // Scrim + centered candy card (landscape: question on the left, answer tiles on the right)
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f)),
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { },
         contentAlignment = Alignment.Center
     ) {
-        // Card
-        Column(
+        Row(
             modifier = Modifier
-                .widthIn(max = 380.dp)
+                .widthIn(max = 640.dp)
                 .padding(horizontal = Dimens24)
-                .shadow(elevation = 16.dp, shape = RoundedCornerShape(24.dp))
-                .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
-                .padding(Dimens24),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens12)
+                .padding(bottom = 8.dp)
+                .flashCard(PlayPalette.Purple, corner = 28.dp, lipSize = 8.dp)
+                .padding(horizontal = 24.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Lock icon
-            Box(
-                modifier = Modifier
-                    .size(SheetIconCircle)
-                    .clip(CircleShape)
-                    .background(Color(0xFFEFF6FF)),
-                contentAlignment = Alignment.Center
+            // Left: lock, title, the question
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(text = "🔒", fontSize = SheetIconSizeLg)
-            }
-
-            Text(
-                text = "For Parents",
-                style = MaterialTheme.typography.titleLarge.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1C1C1C)
-            )
-
-            Text(
-                text = "Solve this to continue",
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                color = Color(0xFF666666)
-            )
-
-            // Question with shake
-            Text(
-                text = "$num1 + $num2 = ?",
-                style = MaterialTheme.typography.headlineMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF0074D5),
-                modifier = Modifier.graphicsLayer { translationX = shakeOffset.value }
-            )
-
-            // Answer options
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens12)
-            ) {
-                options.forEach { option ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
                         modifier = Modifier
-                            .size(52.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFEFF6FF))
-                            .clickable(
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() }
-                            ) { handleAnswer(option) },
+                            .size(44.dp)
+                            .background(Brush.verticalGradient(listOf(Color(0xFFB794FF), PlayPalette.Purple)), CircleShape),
                         contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "$option",
-                            style = MaterialTheme.typography.titleMedium.scaled(),
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0074D5)
-                        )
-                    }
+                    ) { Text("🔒", fontSize = 22.sp) }
+                    Text(
+                        "For Parents",
+                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                        color = PlayPalette.Ink
+                    )
+                }
+                Text(
+                    "Solve this to continue",
+                    style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
+                    color = Color(0xFF6B7A8C)
+                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .graphicsLayer { translationX = shakeOffset.value }
+                        .padding(top = 6.dp, bottom = 6.dp)
+                        .drawBehind { drawRoundRect(Color(0xFFD9D3EC), Offset(0f, 6.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color(0xFFF1EEF9))
+                        .padding(horizontal = 22.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        "$num1 + $num2 = ?",
+                        style = MaterialTheme.typography.headlineMedium.scaled().baloo(),
+                        fontSize = 40.sp,
+                        color = Color(0xFF3B3560),
+                        maxLines = 1
+                    )
                 }
             }
 
-            // Cancel
-            Text(
-                text = "Cancel",
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                color = Color(0xFF999999),
-                modifier = Modifier
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) { onCancelled() }
-                    .padding(Dimens8)
-            )
+            // Right: three candy answer tiles + cancel
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    options.forEachIndexed { i, option ->
+                        val tint = PhonicsPlayPalette[i % PhonicsPlayPalette.size]
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .phonicsPressBounce { handleAnswer(option) }
+                                .padding(bottom = 5.dp)
+                                .drawBehind { drawRoundRect(lerp(tint, Color.Black, 0.25f), Offset(0f, 5.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Brush.verticalGradient(listOf(lerp(tint, Color.White, 0.16f), tint)))
+                                .size(width = 64.dp, height = 60.dp)
+                        ) {
+                            Text(
+                                "$option",
+                                style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = "Cancel",
+                    style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                    color = Color(0xFF8A94A6),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFF1EEF9))
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) { onCancelled() }
+                        .padding(horizontal = 20.dp, vertical = 6.dp)
+                )
+            }
         }
     }
 }
