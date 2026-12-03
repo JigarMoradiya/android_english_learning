@@ -271,26 +271,26 @@ private fun PlayDetectiveButton(onTap: () -> Unit, modifier: Modifier = Modifier
             .padding(bottom = 5.dp)
             .drawBehind { drawRoundRect(Color(0xFF2E9E5B), Offset(0f, 5.dp.toPx()), size, CornerRadius(50.dp.toPx())) }
             .background(Brush.verticalGradient(listOf(Color(0xFF5BDB8A), LadderGreen)), RoundedCornerShape(50))
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("👾", fontSize = 24.sp, modifier = Modifier.playBob(3.dp, 1800))
+        Text("👾", fontSize = 19.sp, modifier = Modifier.playBob(3.dp, 1800))
         Column {
             Text(
                 "Play Word Detective!",
-                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                style = MaterialTheme.typography.titleSmall.scaled().baloo().copy(fontSize = 12.sp),
                 color = Color.White,
                 maxLines = 1,
             )
             Text(
                 "Solve alien words",
-                style = MaterialTheme.typography.labelSmall.scaled(),
+                style = MaterialTheme.typography.labelSmall.scaled().copy(fontSize = 9.sp),
                 color = Color.White.copy(alpha = 0.9f),
                 maxLines = 1,
             )
         }
-        Icon(Icons.Default.PlayCircle, null, tint = Color.White, modifier = Modifier.size(26.dp))
+        Icon(Icons.Default.PlayCircle, null, tint = Color.White, modifier = Modifier.size(21.dp))
     }
 }
 
