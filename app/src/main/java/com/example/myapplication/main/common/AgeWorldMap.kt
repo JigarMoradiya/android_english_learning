@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -506,7 +507,12 @@ fun AgeWorldMap(
                         style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .offset(tile * 0.1f, -size * 1.1f)
+                            // Sits right on the bear's head: its bottom edge is 6dp below the top of the bear box,
+                            // whatever height the text wraps to, so it never drifts up into the header
+                            .layout { m, c ->
+                                val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
+                                layout(p.width, 0) { p.place((tile.toPx() * 0.1f).roundToInt(), -p.height + 6.dp.roundToPx()) }
+                            }
                             .padding(bottom = 5.dp)
                             .flashCard(Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
                             .padding(horizontal = 14.dp, vertical = 9.dp)
