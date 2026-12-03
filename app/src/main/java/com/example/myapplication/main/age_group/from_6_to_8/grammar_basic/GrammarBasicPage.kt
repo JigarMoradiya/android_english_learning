@@ -7,6 +7,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.shape.CircleShape
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.candyBox
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavController
 import com.example.myapplication.R
@@ -114,6 +116,7 @@ fun GrammarBasicPage(
                         DeviceInfo.screenHorizontalPadding() + Dimens16
 
                     val itemWidth = (maxWidth - horizontalPadding - totalSpacing) / 4
+                    val imgCap = (maxHeight - 108.dp).coerceAtLeast(60.dp)
 
                     LazyRow(
                         contentPadding = PaddingValues(
@@ -152,7 +155,7 @@ fun GrammarBasicPage(
                                     painter = painterResource(activity.img),
                                     contentDescription = null,
                                     contentScale = ContentScale.Fit,
-                                    modifier = Modifier.size(itemWidth * 0.78f)
+                                    modifier = Modifier.size(minOf(itemWidth * 0.78f, imgCap))
                                 )
 
                                 Text(
@@ -192,50 +195,75 @@ fun GrammarBasicPage(
 fun GrammarChallengeCard(
     navController: NavController
 ) {
+    val lip = Color(0xFFB0701A)
     Row(
         modifier = Modifier
-            .padding(bottom = 5.dp)
-            .drawBehind { drawRoundRect(Color(0xFFB0701A), Offset(0f, 5.dp.toPx()), size, CornerRadius(size.height / 2f)) }
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))), CircleShape)
-            .clip(CircleShape)
+            .fillMaxWidth()
+            .padding(start = DeviceInfo.screenHorizontalPadding(), end = Dimens16)
+            .candyBox(
+                lip,
+                Brush.verticalGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))),
+                corner = 26.dp,
+                lipSize = 6.dp
+            )
             .clickable {
                 AudioPlayerManager.playSoundMenuClick()
                 navController.navigate(RouteNavigation.MixedGrammarChallenge.route)
             }
-            .padding(horizontal = Dimens20, vertical = Dimens10),
+            .padding(horizontal = Dimens16, vertical = Dimens10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens16)
     ) {
-        Icon(
-            imageVector = Icons.Default.Star,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(Dimens40)
-        )
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .background(Color.White, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("\u2B50", fontSize = 28.sp)
+        }
 
         Column(
-            modifier = Modifier.wrapContentWidth(),
-            verticalArrangement = Arrangement.spacedBy(Dimens2)
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = stringResource(R.string.grammar_challenge),
-                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                 color = Color.White,
                 maxLines = 1
             )
-            Text(
-                text = stringResource(R.string.beginner_medium_advanced),
-                style = MaterialTheme.typography.bodySmall.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.9f),
-                maxLines = 1
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                stringResource(R.string.beginner_medium_advanced)
+                    .split("·", "\u00B7")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .forEach { level ->
+                        Text(
+                            text = level,
+                            color = Color(0xFFB45309),
+                            style = MaterialTheme.typography.labelMedium.scaled().baloo(),
+                            maxLines = 1,
+                            modifier = Modifier
+                                .background(Color.White.copy(alpha = 0.92f), CircleShape)
+                                .padding(horizontal = 10.dp, vertical = 2.dp)
+                        )
+                    }
+            }
         }
 
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.9f)
-        )
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .background(Color.White, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Color(0xFFFF8A3D),
+                modifier = Modifier.size(32.dp)
+            )
+        }
     }
 }

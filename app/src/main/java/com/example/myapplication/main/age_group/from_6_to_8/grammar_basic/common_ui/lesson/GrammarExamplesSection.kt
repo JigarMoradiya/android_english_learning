@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,7 +82,7 @@ fun GrammarExamplesSection(
                     Spacer(modifier = Modifier.height(Dimens8))
 
                     Text(
-                        text = example.name, style = if (isSmallText)MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.titleMedium.scaled(), fontWeight = FontWeight.Bold
+                        text = example.name, style = (if (isSmallText) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.titleMedium.scaled()).baloo()
                     )
                 }
 
@@ -94,13 +95,13 @@ fun GrammarExamplesSection(
                                 Alignment.TopEnd
                             }
                         )
-                        .padding(Dimens8)
+                        .padding(6.dp)
                         .clip(CircleShape)
                         .background(if (themed) cardColor else Color.White.copy(alpha = 0.8f))
-                        .padding(Dimens6)
+                        .padding(3.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = if (themed) Color.White else Color.Black, modifier = Modifier.size(Dimens16)
+                        imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = if (themed) Color.White else Color.Black, modifier = Modifier.size(12.dp)
                     )
                 }
 
