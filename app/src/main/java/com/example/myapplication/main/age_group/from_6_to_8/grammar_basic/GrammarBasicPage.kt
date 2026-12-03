@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.common.candyBox
+import com.example.myapplication.main.common.candyCard
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -195,29 +196,23 @@ fun GrammarBasicPage(
 fun GrammarChallengeCard(
     navController: NavController
 ) {
-    val lip = Color(0xFFB0701A)
+    val orange = Color(0xFFFF8A3D)
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = DeviceInfo.screenHorizontalPadding(), end = Dimens16)
-            .candyBox(
-                lip,
-                Brush.verticalGradient(listOf(Color(0xFFFFC233), Color(0xFFFF8A3D))),
-                corner = 26.dp,
-                lipSize = 6.dp
-            )
+            .fillMaxWidth(0.62f)
+            .candyCard(Color(0xFFE0782A), face = Color.White, corner = 26.dp, lipSize = 7.dp)
             .clickable {
                 AudioPlayerManager.playSoundMenuClick()
                 navController.navigate(RouteNavigation.MixedGrammarChallenge.route)
             }
-            .padding(horizontal = Dimens16, vertical = Dimens10),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens16)
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .background(Color.White, CircleShape),
+                .size(56.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFFFFC233), orange)), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text("\u2B50", fontSize = 28.sp)
@@ -230,7 +225,7 @@ fun GrammarChallengeCard(
             Text(
                 text = stringResource(R.string.grammar_challenge),
                 style = MaterialTheme.typography.titleLarge.scaled().baloo(),
-                color = Color.White,
+                color = Color(0xFF2A1B6B),
                 maxLines = 1
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -245,7 +240,7 @@ fun GrammarChallengeCard(
                             style = MaterialTheme.typography.labelMedium.scaled().baloo(),
                             maxLines = 1,
                             modifier = Modifier
-                                .background(Color.White.copy(alpha = 0.92f), CircleShape)
+                                .background(Color(0xFFFFEBD2), CircleShape)
                                 .padding(horizontal = 10.dp, vertical = 2.dp)
                         )
                     }
@@ -255,13 +250,13 @@ fun GrammarChallengeCard(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .background(Color.White, CircleShape),
+                .background(orange, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = Color(0xFFFF8A3D),
+                tint = Color.White,
                 modifier = Modifier.size(32.dp)
             )
         }
