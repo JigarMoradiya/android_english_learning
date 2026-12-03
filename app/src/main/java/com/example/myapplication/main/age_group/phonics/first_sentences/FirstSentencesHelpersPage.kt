@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -232,9 +233,11 @@ private fun HelperCard(
         label = "helperScale"
     )
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens6, Alignment.CenterHorizontally),
+    // Word above, speaker below: eight equal-width cards leave no room beside the word, so a
+    // side-by-side speaker was squeezed out of "has" / "can" / "and" and clipped on "the".
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = modifier
             .scale(scale)
             .kidsShadow(
@@ -253,7 +256,7 @@ private fun HelperCard(
             )
             .clip(RoundedCornerShape(Dimens16))
             .then(if (hasAudio) Modifier.clickable { onTap() } else Modifier)
-            .padding(horizontal = Dimens20, vertical = Dimens12)
+            .padding(horizontal = Dimens8, vertical = Dimens12)
     ) {
         Text(
             text = helper.word,
