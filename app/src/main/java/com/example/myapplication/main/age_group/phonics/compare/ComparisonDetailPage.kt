@@ -664,11 +664,11 @@ private fun ComparisonWordCapsule(
 
     Text(
         text = styledWord,
-        style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
+        style = MaterialTheme.typography.headlineSmall.scaled().baloo(),
         modifier = Modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .background(Color.White, RoundedCornerShape(50))
-            .border(1.5.dp, teamColor.copy(alpha = 0.5f), RoundedCornerShape(50))
+            .border(2.dp, teamColor.copy(alpha = 0.55f), RoundedCornerShape(50))
             .clip(RoundedCornerShape(50))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -678,6 +678,6 @@ private fun ComparisonWordCapsule(
                 bounce = true
                 scope.launch { delay(350); bounce = false }
             }
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 18.dp, vertical = 8.dp),
     )
 }

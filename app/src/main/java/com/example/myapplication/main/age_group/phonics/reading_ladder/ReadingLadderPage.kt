@@ -61,6 +61,21 @@ import com.example.myapplication.data.progress.PhonicsSessionRecorder
 import com.example.myapplication.main.age_group.from_3_to_5.phonics_reading.FREE_PHONICS_LEVELS
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.phonicsPressBounce
+import com.example.myapplication.main.common.playBob
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -154,7 +169,10 @@ class ReadingLadderViewModel @Inject constructor(
     }
 }
 
+
 // ── Page ─────────────────────────────────────────────────────────────────────
+
+private val LadderGreen = Color(0xFF3CCF6E)
 
 @Composable
 fun ReadingLadderPage(
@@ -175,37 +193,47 @@ fun ReadingLadderPage(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
+                .padding(bottom = 14.dp)
         ) {
-            BackButtonWithText(
-                title = "Reading Ladder",
-                onBackClick = { navController.popBackStack() }
-            )
-
-            HeaderCard(modifier = Modifier.padding(horizontal = Dimens16))
-
-            PlayDetectiveButton(
-                onTap = {
-                    AudioPlayerManager.playSoundMenuClick()
-                    // Word Detective is a game — gated by the daily-activity limit (like Super Quiz).
-                    scope.launch {
-                        if (accessVM.checkAccess(ModuleID.PHONICS_READING)) {
-                            navController.navigate(RouteNavigation.WordDetective.route)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                BackButtonWithText(
+                    title = "Reading Ladder",
+                    expandWidth = false,
+                    onBackClick = { navController.popBackStack() },
+                )
+                PlayDetectiveButton(
+                    onTap = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        // Word Detective is a game — gated by the daily-activity limit (like Super Quiz).
+                        scope.launch {
+                            if (accessVM.checkAccess(ModuleID.PHONICS_READING)) {
+                                navController.navigate(RouteNavigation.WordDetective.route)
+                            }
                         }
-                    }
-                },
-                modifier = Modifier
-                    .padding(horizontal = Dimens16)
-                    .padding(top = Dimens8),
+                    },
+                    modifier = Modifier.padding(top = 12.dp, end = 16.dp),
+                )
+            }
+
+            Text(
+                text = styled("You meet a **NEW word**… try the rules in **this order** 👉", Color(0xFFE5518A)),
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                color = PlayPalette.Ink,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
             )
 
-            Column(
+            Row(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens16)
-                    .padding(top = Dimens8, bottom = Dimens16),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Dimens2),
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 ladderRungs.forEachIndexed { index, rung ->
                     RungCard(
@@ -222,14 +250,10 @@ fun ReadingLadderPage(
                                 navController.navigate(rung.route)
                             }
                         },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     if (index < ladderRungs.lastIndex) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDownward,
-                            contentDescription = null,
-                            tint = Color(0xFF5532D2).copy(alpha = 0.5f),
-                            modifier = Modifier.size(Dimens14),
-                        )
+                        Text("➜", fontSize = 16.sp, color = Color(0xFFE5518A))
                     }
                 }
             }
@@ -243,69 +267,30 @@ fun ReadingLadderPage(
 private fun PlayDetectiveButton(onTap: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens12), spotColor = Color(0xFF5532D2))
-            .background(
-                Brush.horizontalGradient(listOf(Color(0xFF7C4DFF), Color(0xFF512DA8))),
-                RoundedCornerShape(Dimens12),
-            )
-            .border(Dimens1, Color.White.copy(alpha = 0.25f), RoundedCornerShape(Dimens12))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTap,
-            )
-            .padding(horizontal = Dimens14, vertical = Dimens10),
+            .phonicsPressBounce(onClick = onTap)
+            .padding(bottom = 5.dp)
+            .drawBehind { drawRoundRect(Color(0xFF2E9E5B), Offset(0f, 5.dp.toPx()), size, CornerRadius(50.dp.toPx())) }
+            .background(Brush.verticalGradient(listOf(Color(0xFF5BDB8A), LadderGreen)), RoundedCornerShape(50))
+            .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens8),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(text = "👾", style = MaterialTheme.typography.titleSmall.scaled())
-        Text(
-            text = "Play Word Detective!",
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            maxLines = 1,
-        )
-        Text(
-            text = "Solve alien words with your ladder",
-            style = MaterialTheme.typography.labelMedium.scaled(),
-            color = Color.White.copy(alpha = 0.85f),
-            maxLines = 1,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            imageVector = Icons.Default.PlayCircle,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(Dimens20),
-        )
-    }
-}
-
-// ── Header ───────────────────────────────────────────────────────────────────
-
-@Composable
-private fun HeaderCard(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFF1A237E))
-            .padding(horizontal = Dimens14, vertical = Dimens8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens10),
-    ) {
-        Text(text = "👀", style = MaterialTheme.typography.titleLarge.scaled())
-        Text(
-            text = styled(
-                "You meet a **NEW word**… Try the rules in **this order** — top to bottom!",
-                Color(0xFF5532D2)
-            ),
-            style = MaterialTheme.typography.bodyMedium.scaled(),
-            color = Color(0xFF263238),
-            modifier = Modifier.weight(1f),
-        )
-        Text(text = "🪜", style = MaterialTheme.typography.titleLarge.scaled())
+        Text("👾", fontSize = 24.sp, modifier = Modifier.playBob(3.dp, 1800))
+        Column {
+            Text(
+                "Play Word Detective!",
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                color = Color.White,
+                maxLines = 1,
+            )
+            Text(
+                "Solve alien words",
+                style = MaterialTheme.typography.labelSmall.scaled(),
+                color = Color.White.copy(alpha = 0.9f),
+                maxLines = 1,
+            )
+        }
+        Icon(Icons.Default.PlayCircle, null, tint = Color.White, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -316,130 +301,101 @@ private fun RungCard(
     rung: LadderRung,
     onWordTap: (String) -> Unit,
     onLevelTap: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = rung.color)
-            .padding(horizontal = Dimens14, vertical = Dimens8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens10),
+    val face = Brush.verticalGradient(listOf(lerp(rung.color, Color.White, 0.12f), rung.color))
+    Column(
+        modifier = modifier
+            .padding(bottom = 7.dp)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lerp(rung.color, Color.Black, 0.3f), Offset(0f, 7.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White),
     ) {
-        // Step badge — number on the rung's color + big emoji
-        Box(modifier = Modifier.size(Dimens40)) {
-            Text(
-                text = rung.emoji,
-                style = MaterialTheme.typography.headlineMedium.scaled(),
-                modifier = Modifier.align(Alignment.Center),
-            )
+        // Coloured top: step number + emoji
+        Row(
+            modifier = Modifier.fillMaxWidth().background(face).padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .offset(x = -Dimens4, y = -Dimens4)
-                    .size(Dimens16)
-                    .background(rung.color, CircleShape),
+                modifier = Modifier.size(28.dp).background(Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "${rung.step}",
-                    style = centeredGlyph(MaterialTheme.typography.labelMedium.scaled()),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                )
+                Text("${rung.step}", style = MaterialTheme.typography.titleSmall.baloo(), color = rung.color)
             }
+            Text(rung.emoji, fontSize = 28.sp)
         }
 
-        // Question + hint
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
             Text(
                 text = styled(rung.question, rung.color),
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFF263238),
+                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                color = PlayPalette.Ink,
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = styled(rung.hint, rung.color),
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                color = Color(0xFF546E7A),
+                style = MaterialTheme.typography.labelSmall.scaled(),
+                color = Color(0xFF6B7A8C),
+                textAlign = TextAlign.Center,
             )
         }
 
-        // Example word chips — tap to hear
-        rung.examples.forEach { word ->
-            LadderWordChip(word = word, color = rung.color, onTap = { onWordTap(word) })
-        }
-
-        // Level link — jump into the full lesson (premium gate for L4+)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens4),
-            modifier = Modifier
-                .background(rung.color.copy(alpha = 0.12f), RoundedCornerShape(50))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onLevelTap,
-                )
-                .padding(horizontal = Dimens10, vertical = Dimens4),
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(
-                text = "📖 ${rung.levelLabel}",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = rung.color,
-                maxLines = 1,
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = rung.color,
-                modifier = Modifier.size(Dimens12),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                rung.examples.forEach { word ->
+                    LadderWordChip(word = word, color = rung.color, compact = rung.examples.size > 1, onTap = { onWordTap(word) })
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .background(rung.color.copy(alpha = 0.12f), RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(50))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onLevelTap,
+                    )
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    text = "📖 Level ${rung.levelNumber}",
+                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = rung.color,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
 
-// ── Example word chip — audio + bounce ───────────────────────────────────────
+// ── Example word chip — candy button, plays the word ─────────────────────────
 
 @Composable
-private fun LadderWordChip(word: String, color: Color, onTap: () -> Unit) {
-    var bounce by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val scale by animateFloatAsState(
-        targetValue = if (bounce) 1.15f else 1.0f,
-        animationSpec = spring(stiffness = 300f, dampingRatio = 0.5f),
-        label = "chipBounce_$word",
-    )
-
+private fun LadderWordChip(word: String, color: Color, compact: Boolean = false, onTap: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens4),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .shadow(if (bounce) Dimens4 else Dimens1, RoundedCornerShape(50), spotColor = color)
-            .background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(50))
-            .border(Dimens1, color.copy(alpha = 0.4f), RoundedCornerShape(50))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                onTap()
-                bounce = true
-                scope.launch {
-                    delay(350)
-                    bounce = false
-                }
-            }
-            .padding(horizontal = Dimens10, vertical = Dimens4),
+            .phonicsPressBounce(onClick = onTap)
+            .padding(bottom = 3.dp)
+            .drawBehind { drawRoundRect(lerp(color, Color.Black, 0.3f), Offset(0f, 3.dp.toPx()), size, CornerRadius(50.dp.toPx())) }
+            .background(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.12f), color)), RoundedCornerShape(50))
+            .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = 5.dp),
     ) {
-        Text(
-            text = word,
-            style = MaterialTheme.typography.bodyLarge.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF263238),
-        )
-        Text(text = "🔊", style = MaterialTheme.typography.labelMedium.scaled())
+        if (!compact) Text("🔊", fontSize = 14.sp)
+        Text(word, style = MaterialTheme.typography.titleSmall.scaled().baloo(), color = Color.White, maxLines = 1)
     }
 }
 
