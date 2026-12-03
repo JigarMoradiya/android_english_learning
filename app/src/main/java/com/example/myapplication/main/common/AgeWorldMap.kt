@@ -475,8 +475,9 @@ fun AgeWorldMap(
                         text = stringResource(activity.titleRes),
                         color = Color.White,
                         textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                        // a long title ("Letter Recognition", "Arrange in Sequence") wraps to a second line instead of being cut
+                        maxLines = 2,
+                        style = MaterialTheme.typography.labelLarge.scaled().baloo().copy(lineHeight = 17.sp),
                         modifier = Modifier
                             .width(boxW)
                             .drawBehind { drawRoundRect(lerp(tint, Color.Black, 0.2f), Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f)) }
