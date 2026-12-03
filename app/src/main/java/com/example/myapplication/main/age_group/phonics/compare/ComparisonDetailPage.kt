@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.compare
 
-import com.example.myapplication.main.common.PlayWallBackdrop
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -14,17 +15,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,21 +35,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -59,19 +69,14 @@ import com.example.myapplication.data.progress.PhonicsSessionRecorder
 import com.example.myapplication.main.age_group.from_3_to_5.phonics_reading.FREE_PHONICS_LEVELS
 import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsGradientBackground
-import com.example.myapplication.main.common.kidsGlassCard
+import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.phonicsPressBounce
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
-import com.example.myapplication.ui.theme.AppDimens.Dimens1
-import com.example.myapplication.ui.theme.AppDimens.Dimens2
-import com.example.myapplication.ui.theme.AppDimens.Dimens3
-import com.example.myapplication.ui.theme.AppDimens.Dimens4
-import com.example.myapplication.ui.theme.AppDimens.Dimens6
-import com.example.myapplication.ui.theme.AppDimens.Dimens8
-import com.example.myapplication.ui.theme.AppDimens.Dimens10
-import com.example.myapplication.ui.theme.AppDimens.Dimens12
-import com.example.myapplication.ui.theme.AppDimens.Dimens14
-import com.example.myapplication.ui.theme.AppDimens.Dimens16
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utilities.AudioPhonicsManager
 import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.extensions.scaled
@@ -79,9 +84,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import androidx.compose.ui.draw.clip
 
 // ComparisonDetailPage.kt
 // Reusable "Compare & Choose" detail — detective rule card + level link,
@@ -196,6 +198,9 @@ class ComparisonDetailViewModel @Inject constructor(
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
+private val CmpAccent = Color(0xFFE5518A)
+private fun cmpDark(c: Color, f: Float = 0.22f) = lerp(c, Color.Black, f)
+
 @Composable
 fun ComparisonDetailPage(
     navController: NavController,
@@ -203,12 +208,17 @@ fun ComparisonDetailPage(
 ) {
     val comparison = viewModel.comparison
     val uiState = viewModel.uiState
+    val item = viewModel.currentItem
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
+    var showWhy by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         onDispose { viewModel.recordLearnTimeIfNeeded() }
     }
+
+    val answered = uiState.answeredTeam
+    val isCorrect: Boolean? = if (answered != null && item != null) answered == item.answerTeam else null
 
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFFFEAF0), bottom = Color(0xFFFFD3E0))
@@ -217,22 +227,64 @@ fun ComparisonDetailPage(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
+                .padding(bottom = 14.dp)
         ) {
-            BackButtonWithText(
-                title = comparison.shortTitle,
-                onBackClick = { navController.popBackStack() }
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                BackButtonWithText(
+                    title = comparison.shortTitle,
+                    expandWidth = false,
+                    onBackClick = { navController.popBackStack() },
+                )
+                Row(
+                    modifier = Modifier.padding(top = 16.dp, end = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .phonicsPressBounce { showWhy = !showWhy }
+                            .flashCard(Color(0xFF9C6BFF), corner = 20.dp, lipSize = 4.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (showWhy) "💡 Hide" else "💡 Why?",
+                            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                            color = Color(0xFF5532D2),
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .flashCard(CmpAccent, corner = 20.dp, lipSize = 4.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text("🕵️", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "${(uiState.currentIndex + 1).coerceAtMost(viewModel.totalQuestions)} / ${viewModel.totalQuestions}",
+                            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                            color = PlayPalette.Ink,
+                        )
+                        Text("⭐ ${uiState.score}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
+                    }
+                }
+            }
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = Dimens16)
-                    .padding(bottom = Dimens10),
-                verticalArrangement = Arrangement.spacedBy(Dimens8),
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                RuleCard(
+                RuleStrip(
                     comparison = comparison,
-                    modifier = Modifier.padding(top = Dimens10),
+                    showWhy = showWhy,
                     onLevelTap = {
                         AudioPlayerManager.playSoundMenuClick()
                         if (comparison.linkedLevelNumber > FREE_PHONICS_LEVELS) {
@@ -246,25 +298,49 @@ fun ComparisonDetailPage(
                     },
                 )
 
-                // Team zones — the learn area
                 Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens10),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    comparison.teams.forEachIndexed { index, team ->
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                            TeamZone(
+                    WordStage(
+                        item = item,
+                        answered = answered,
+                        isCorrect = isCorrect,
+                        shake = uiState.shakeWrong,
+                        teamColor = item?.let { comparison.teams.getOrNull(it.answerTeam)?.let { t -> Color(t.colorHex) } },
+                        onHear = { item?.let { viewModel.playWord(it.word) } },
+                        modifier = Modifier.weight(0.8f),
+                    )
+                    Row(
+                        modifier = Modifier.weight(1.7f).fillMaxHeight(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        comparison.teams.forEachIndexed { index, team ->
+                            TeamBin(
+                                comparison = comparison,
                                 team = team,
                                 solvedWords = uiState.solvedWords.getOrElse(index) { emptyList() },
+                                state = when {
+                                    answered == null -> BinState.Waiting
+                                    item?.answerTeam == index -> BinState.Right
+                                    answered == index -> BinState.Wrong
+                                    else -> BinState.Dim
+                                },
+                                shake = uiState.shakeWrong && answered == index,
+                                onPick = { viewModel.answer(index) },
                                 onWordTap = { viewModel.playWord(it) },
                                 onMarkerTap = { viewModel.playWord(it) },
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
                     }
                 }
-
-                QuizBar(viewModel = viewModel)
             }
+        }
+
+        key(uiState.currentIndex) {
+            PlayReactionLayer(isCorrect = isCorrect, token = "${uiState.currentIndex}-$answered", badgeTop = 14.dp)
         }
 
         if (uiState.isFinished) {
@@ -283,40 +359,33 @@ fun ComparisonDetailPage(
     }
 }
 
-// ── Rule card + level link ───────────────────────────────────────────────────
+// ── Detective rule strip (+ "Why?" explanation) ──────────────────────────────
 
 @Composable
-private fun RuleCard(
+private fun RuleStrip(
     comparison: PhonicsComparison,
+    showWhy: Boolean,
     onLevelTap: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFF1A237E))
-            .padding(horizontal = Dimens14, vertical = Dimens8),
-        verticalArrangement = Arrangement.spacedBy(Dimens4),
+            .flashCard(Color(0xFF3949AB), corner = 20.dp, lipSize = 4.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // Title row — level chip centers against the title only
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens10),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = "🕵️",
-                style = MaterialTheme.typography.titleLarge.scaled(),
-            )
+            Text("🕵️", style = MaterialTheme.typography.titleLarge.scaled())
             Text(
                 text = "“${comparison.rule}”",
-                style = MaterialTheme.typography.titleSmall.scaled(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
                 color = Color(0xFF1A237E),
                 modifier = Modifier.weight(1f),
             )
-
-            // Level link — jump into the full lesson (premium gate for L4+)
             Row(
                 modifier = Modifier
                     .background(Color(0xFF5532D2).copy(alpha = 0.12f), RoundedCornerShape(50))
@@ -326,12 +395,12 @@ private fun RuleCard(
                         indication = null,
                         onClick = onLevelTap,
                     )
-                    .padding(horizontal = Dimens10, vertical = Dimens4),
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens4),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "📖 From ${comparison.linkedLevelLabel}",
+                    text = "📖 ${comparison.linkedLevelLabel}",
                     style = MaterialTheme.typography.labelSmall.scaled(),
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF5532D2),
@@ -340,18 +409,18 @@ private fun RuleCard(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
                     tint = Color(0xFF5532D2),
-                    modifier = Modifier.size(Dimens12),
+                    modifier = Modifier.size(14.dp),
                 )
             }
         }
-
-        // Description — full card width
-        Text(
-            text = highlightedExplanation(comparison.explanation),
-            style = MaterialTheme.typography.labelMedium.scaled(),
-            color = Color(0xFF455A64),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        AnimatedVisibility(visible = showWhy) {
+            Text(
+                text = highlightedExplanation(comparison.explanation),
+                style = MaterialTheme.typography.labelMedium.scaled(),
+                color = Color(0xFF455A64),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -359,118 +428,212 @@ private fun RuleCard(
 private fun highlightedExplanation(text: String) = buildAnnotatedString {
     text.split("**").forEachIndexed { index, part ->
         if (index % 2 == 1) {
-            withStyle(SpanStyle(color = Color(0xFF5532D2), fontWeight = FontWeight.Bold)) {
-                append(part)
-            }
-        } else {
-            append(part)
+            withStyle(SpanStyle(color = Color(0xFF5532D2), fontWeight = FontWeight.Bold)) { append(part) }
+        } else append(part)
+    }
+}
+
+// ── The word to sort ─────────────────────────────────────────────────────────
+
+@Composable
+private fun WordStage(
+    item: ComparisonQuizItem?,
+    answered: Int?,
+    isCorrect: Boolean?,
+    shake: Boolean,
+    teamColor: Color?,
+    onHear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fill = when (isCorrect) { true -> Color(0xFF3CCF6E); false -> Color(0xFFFF6B5E); null -> Color(0xFFF1EEF9) }
+    val lip = when (isCorrect) { true -> Color(0xFF2E9E5B); false -> Color(0xFFD84A3F); null -> Color(0xFFD9D3EC) }
+
+    val wiggle = remember { Animatable(0f) }
+    LaunchedEffect(shake) {
+        if (shake) {
+            for (dx in listOf(7f, -7f, 5f, -5f, 0f)) { wiggle.animateTo(dx, spring(stiffness = 900f)); delay(30) }
+        } else wiggle.snapTo(0f)
+    }
+
+    Column(
+        modifier = modifier
+            .padding(bottom = 6.dp)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lerp(CmpAccent, Color.White, 0.1f), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color.White)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            "Which team?",
+            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+            color = Color(0xFF6B7A8C),
+        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .graphicsLayer { translationX = wiggle.value.dp.toPx() }
+                .padding(bottom = 6.dp)
+                .widthIn(min = 120.dp)
+                .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+                .clip(RoundedCornerShape(22.dp))
+                .background(fill)
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+        ) {
+            Text(
+                text = when {
+                    item == null -> ""
+                    answered != null -> item.word
+                    else -> item.blanked
+                },
+                style = MaterialTheme.typography.displaySmall.baloo(),
+                fontSize = 46.sp,
+                color = if (answered != null) Color.White else Color(0xFF3B3560),
+                maxLines = 1,
+            )
+        }
+        Row(
+            modifier = Modifier
+                .phonicsPressBounce(enabled = item != null, onClick = onHear)
+                .background(Brush.verticalGradient(listOf(lerp(CmpAccent, Color.White, 0.12f), CmpAccent)), RoundedCornerShape(50))
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text("🔊", fontSize = 18.sp)
+            Text("Hear it", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color.White)
         }
     }
 }
 
-// ── Team zones (learn) ───────────────────────────────────────────────────────
+// ── Team bins (tap one to sort the word) ─────────────────────────────────────
+
+private enum class BinState { Waiting, Right, Wrong, Dim }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TeamZone(
+private fun TeamBin(
+    comparison: PhonicsComparison,
     team: ComparisonTeam,
     solvedWords: List<ComparisonWord>,
+    state: BinState,
+    shake: Boolean,
+    onPick: () -> Unit,
     onWordTap: (String) -> Unit,
     onMarkerTap: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val teamColor = Color(team.colorHex)
-    // Zones start EMPTY — words fly in only when the kid sorts them right.
+    val face = when (state) {
+        BinState.Right -> Color(0xFF3CCF6E)
+        BinState.Wrong -> Color(0xFFFF6B5E)
+        else -> teamColor
+    }
+    val lip = cmpDark(face, 0.25f)
+    val dim by animateFloatAsState(if (state == BinState.Dim) 0.55f else 1f, label = "binDim")
+    val scale by animateFloatAsState(
+        targetValue = if (state == BinState.Right) 1.03f else 1f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow),
+        label = "binScale",
+    )
+    val wiggle = remember { Animatable(0f) }
+    LaunchedEffect(shake) {
+        if (shake) {
+            for (dx in listOf(8f, -8f, 5f, -5f, 0f)) { wiggle.animateTo(dx, spring(stiffness = 900f)); delay(30) }
+        } else wiggle.snapTo(0f)
+    }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(teamColor.copy(alpha = 0.08f), RoundedCornerShape(Dimens12))
-            .border(Dimens1 + Dimens1 / 2, teamColor.copy(alpha = 0.35f), RoundedCornerShape(Dimens12))
-            .padding(Dimens6),
-        verticalArrangement = Arrangement.spacedBy(Dimens6),
+        modifier = modifier
+            .padding(bottom = 8.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale; alpha = dim; translationX = wiggle.value.dp.toPx() }
+            .contactShadow()
+            .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
+            .clip(RoundedCornerShape(26.dp))
+            .background(Brush.verticalGradient(listOf(lerp(face, Color.White, 0.14f), face)))
+            .phonicsPressBounce(enabled = state == BinState.Waiting, onClick = onPick)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Zone header — tap to hear the blend's own sound (ai, ay, ck…)
+        // Header: emoji + big marker + 🔊 (hears the blend's own sound)
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.horizontalGradient(listOf(teamColor, teamColor.copy(alpha = 0.75f))),
-                    RoundedCornerShape(Dimens8),
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = { team.markerAudio?.let(onMarkerTap) },
-                )
-                .padding(horizontal = Dimens10, vertical = Dimens4),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens4, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = team.zoneEmoji,
-                style = MaterialTheme.typography.titleSmall.scaled(),
-            )
-            Text(
-                text = team.marker,
-                style = MaterialTheme.typography.titleLarge.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-            )
-            Text(
-                text = team.zoneHint,
-                style = MaterialTheme.typography.labelSmall.scaled(),
-                color = Color.White.copy(alpha = 0.9f),
-            )
-            if (team.markerAudio != null) {
+            Text(team.zoneEmoji, fontSize = 26.sp)
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "🔊",
-                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    team.marker,
+                    style = MaterialTheme.typography.headlineMedium.baloo(),
+                    color = Color.White,
+                    maxLines = 1,
                 )
+                Text(
+                    team.zoneHint,
+                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    color = Color.White.copy(alpha = 0.9f),
+                    maxLines = 1,
+                )
+            }
+            if (team.markerAudio != null) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(Color.White.copy(alpha = 0.28f), CircleShape)
+                        .clip(CircleShape)
+                        .clickable { onMarkerTap(team.markerAudio) },
+                    contentAlignment = Alignment.Center,
+                ) { Text("🔊", fontSize = 16.sp) }
             }
         }
 
-        if (solvedWords.isEmpty()) {
-            // Faint watermark until the first word lands here.
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { alpha = 0.30f },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Dimens4, Alignment.CenterVertically),
-            ) {
-                Text(
-                    text = team.zoneEmoji,
-                    style = MaterialTheme.typography.headlineLarge.scaled(),
-                )
-                Text(
-                    text = "Sort words here!",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
-                    color = teamColor,
-                )
-            }
-        } else {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Dimens6),
-                horizontalArrangement = Arrangement.spacedBy(Dimens6, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(Dimens6),
-            ) {
-                solvedWords.forEach { word ->
-                    ComparisonWordCapsule(
-                        word = word,
-                        marker = team.highlightText,
-                        teamColor = teamColor,
-                        onTap = { onWordTap(word.audio) },
+        // Landing zone for the sorted words
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color.White.copy(alpha = 0.88f), RoundedCornerShape(18.dp))
+                .padding(6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (solvedWords.isEmpty()) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                    modifier = Modifier.graphicsLayer { alpha = 0.55f },
+                ) {
+                    Text("👆", fontSize = 26.sp)
+                    Text(
+                        "Tap to sort here",
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        color = teamColor,
+                        textAlign = TextAlign.Center,
                     )
+                }
+            } else {
+                FlowRow(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                ) {
+                    solvedWords.forEach { word ->
+                        ComparisonWordCapsule(
+                            word = word,
+                            marker = team.highlightText,
+                            teamColor = teamColor,
+                            onTap = { onWordTap(word.audio) },
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-// ── Word capsule (learn) — audio + bounce + marker glow ─────────────────────
+// ── Sorted word capsule — audio + bounce + marker glow ───────────────────────
 
 @Composable
 private fun ComparisonWordCapsule(
@@ -487,33 +650,25 @@ private fun ComparisonWordCapsule(
         label = "capsuleBounce",
     )
 
-    // Word text with the team's letters highlighted in team color.
+    val ink = Color(0xFF263238)
     val styledWord = buildAnnotatedString {
         val start = word.display.indexOf(marker)
         if (start < 0) {
-            withStyle(SpanStyle(color = Color(0xFF263238), fontWeight = FontWeight.Bold)) {
-                append(word.display)
-            }
+            withStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold)) { append(word.display) }
         } else {
-            withStyle(SpanStyle(color = Color(0xFF263238), fontWeight = FontWeight.Bold)) {
-                append(word.display.substring(0, start))
-            }
-            withStyle(SpanStyle(color = teamColor, fontWeight = FontWeight.Bold)) {
-                append(word.display.substring(start, start + marker.length))
-            }
-            withStyle(SpanStyle(color = Color(0xFF263238), fontWeight = FontWeight.Bold)) {
-                append(word.display.substring(start + marker.length))
-            }
+            withStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold)) { append(word.display.substring(0, start)) }
+            withStyle(SpanStyle(color = teamColor, fontWeight = FontWeight.Bold)) { append(word.display.substring(start, start + marker.length)) }
+            withStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold)) { append(word.display.substring(start + marker.length)) }
         }
     }
 
     Text(
         text = styledWord,
-        style = MaterialTheme.typography.bodyMedium.scaled(),
+        style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
         modifier = Modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(50))
-            .border(Dimens1, teamColor.copy(alpha = 0.4f), RoundedCornerShape(50))
+            .background(Color.White, RoundedCornerShape(50))
+            .border(1.5.dp, teamColor.copy(alpha = 0.5f), RoundedCornerShape(50))
             .clip(RoundedCornerShape(50))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -521,151 +676,8 @@ private fun ComparisonWordCapsule(
             ) {
                 onTap()
                 bounce = true
-                scope.launch {
-                    delay(350)
-                    bounce = false
-                }
+                scope.launch { delay(350); bounce = false }
             }
-            .padding(horizontal = Dimens10, vertical = Dimens4),
-    )
-}
-
-// ── Sort-It quiz bar ─────────────────────────────────────────────────────────
-
-@Composable
-private fun QuizBar(viewModel: ComparisonDetailViewModel) {
-    val comparison = viewModel.comparison
-    val uiState = viewModel.uiState
-    val item = viewModel.currentItem
-
-    val answered = uiState.answeredTeam
-    val isCorrect = answered != null && item != null && answered == item.answerTeam
-
-    val blankedText = when {
-        item == null -> ""
-        answered != null -> item.word
-        else -> item.blanked
-    }
-    val blankedColor = when {
-        answered == null -> Color(0xFF263238)
-        isCorrect -> Color(0xFF2E7D32)
-        else -> Color(0xFFC62828)
-    }
-    val blankedBackground = when {
-        answered == null -> Color(0xFFECEFF1)
-        isCorrect -> Color(0xFFC8E6C9)
-        else -> Color(0xFFFFCDD2)
-    }
-    val shakeOffset = if (uiState.shakeWrong) (sin(System.currentTimeMillis() / 50.0) * 7).roundToInt() else 0
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFF1A237E))
-            .padding(horizontal = Dimens14, vertical = Dimens8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens12),
-    ) {
-        Text(
-            text = "🎮 Sort it!",
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1A237E),
-        )
-
-        // Blanked word (shakes on wrong) — the answer plays the word's sound
-        Text(
-            text = blankedText,
-            style = MaterialTheme.typography.headlineSmall.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = blankedColor,
-            modifier = Modifier
-                .offset { IntOffset(shakeOffset, 0) }
-                .background(blankedBackground, RoundedCornerShape(Dimens8))
-                .padding(horizontal = Dimens12, vertical = Dimens4),
-        )
-
-        // Team answer buttons
-        comparison.teams.forEachIndexed { index, team ->
-            TeamAnswerButton(
-                comparison = comparison,
-                team = team,
-                index = index,
-                answeredTeam = answered,
-                correctTeam = item?.answerTeam,
-                onTap = { viewModel.answer(index) },
-            )
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Progress dots + score
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Dimens2)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens3)) {
-                repeat(viewModel.totalQuestions) { i ->
-                    Box(
-                        modifier = Modifier
-                            .size(Dimens6)
-                            .background(
-                                if (i <= uiState.currentIndex) Color(0xFF5532D2)
-                                else Color(0xFF5532D2).copy(alpha = 0.2f),
-                                RoundedCornerShape(50),
-                            ),
-                    )
-                }
-            }
-            Text(
-                text = "✔${uiState.score}  ✘${uiState.wrongCount}",
-                style = MaterialTheme.typography.labelSmall.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF546E7A),
-            )
-        }
-    }
-}
-
-@Composable
-private fun TeamAnswerButton(
-    comparison: PhonicsComparison,
-    team: ComparisonTeam,
-    index: Int,
-    answeredTeam: Int?,
-    correctTeam: Int?,
-    onTap: () -> Unit,
-) {
-    val teamColor = Color(team.colorHex)
-    val answered = answeredTeam != null
-    val isCorrectTeam = correctTeam == index
-    val isSelected = answeredTeam == index
-
-    val background = when {
-        !answered -> teamColor
-        isCorrectTeam -> Color(0xFF2E7D32)
-        isSelected -> Color(0xFFC62828)
-        else -> teamColor.copy(alpha = 0.35f)
-    }
-    val scale by animateFloatAsState(
-        targetValue = if (answered && isCorrectTeam) 1.08f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow),
-        label = "answerScale",
-    )
-
-    Text(
-        // Sound battles share the same letters — the zone emoji tells teams apart
-        text = if (comparison.group == ComparisonGroup.sound) "${team.zoneEmoji} ${team.marker}" else team.marker,
-        style = MaterialTheme.typography.titleLarge.scaled(),
-        fontWeight = FontWeight.Bold,
-        color = Color.White,
-        modifier = Modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(background, RoundedCornerShape(50))
-            .clip(RoundedCornerShape(50))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                enabled = !answered,
-                onClick = onTap,
-            )
-            .padding(horizontal = Dimens16, vertical = Dimens6),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
