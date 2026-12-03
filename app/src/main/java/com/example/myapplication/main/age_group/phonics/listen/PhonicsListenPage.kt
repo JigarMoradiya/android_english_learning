@@ -441,7 +441,8 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
             }
         }
         if (hint) {
-            Text("👆", fontSize = (size.value * 0.34f).sp, modifier = Modifier.offset(y = (-(size.value * 0.34f) - 4 + 8 * hy).dp))
+            // below the tile, fingertip pointing UP at it (👆 points up, so above the tile it pointed away)
+            Text("👆", fontSize = (size.value * 0.34f).sp, modifier = Modifier.align(Alignment.BottomCenter).offset(y = (size.value * 0.12f - 6 * hy).dp))
         }
     }
 }
