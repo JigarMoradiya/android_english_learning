@@ -1,5 +1,10 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.theme.baloo
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -209,45 +214,56 @@ private fun Stage(viewModel: FirstSentencesBuildViewModel, modifier: Modifier) {
 
         WordRow(viewModel)
 
-        if (uiState.showImage) {
-            val pop by animateFloatAsState(
-                targetValue = if (uiState.showImage) 1f else 0.7f,
-                animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
-                label = "picturePop"
-            )
-            FirstSentencePicture(
-                sentence = viewModel.sentence,
-                height = Dimens100,
-                // the glyph is sized FROM the slot, so it can never draw past it
-                emojiSize = (Dimens100.value * 0.62f).sp,
-                modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop }
-            )
+        // picture and button share ONE row: stacked, they were taller than a landscape phone's
+        // stage and squeezed the button to a blank pill once the picture appeared
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens20, Alignment.CenterHorizontally),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (uiState.showImage) {
+                val pop by animateFloatAsState(
+                    targetValue = if (uiState.showImage) 1f else 0.7f,
+                    animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+                    label = "picturePop"
+                )
+                FirstSentencePicture(
+                    sentence = viewModel.sentence,
+                    height = 84.dp,
+                    // the glyph is sized FROM the slot, so it can never draw past it
+                    emojiSize = (84f * 0.62f).sp,
+                    modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop }
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens8),
+                modifier = Modifier
+                    .padding(bottom = 5.dp)
+                    .drawBehind {
+                        drawRoundRect(Color(0xFFB23C00), Offset(0f, 5.dp.toPx()), size, CornerRadius(size.height / 2f))
+                    }
+                    .background(buildAccent, RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(50))
+                    .clickable { viewModel.play() }
+                    .padding(horizontal = Dimens24, vertical = Dimens12)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayCircle,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(Dimens20)
+                )
+                Text(
+                    text = if (uiState.phase == FirstSentenceBuildPhase.idle) "Read it" else "Again",
+                    style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
+                    color = Color.White
+                )
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens8),
-            modifier = Modifier
-                .background(buildAccent, RoundedCornerShape(50))
-                .clip(RoundedCornerShape(50))
-                .clickable { viewModel.play() }
-                .padding(horizontal = Dimens24, vertical = Dimens12)
-        ) {
-            Icon(
-                imageVector = Icons.Default.PlayCircle,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(Dimens20)
-            )
-            Text(
-                text = if (uiState.phase == FirstSentenceBuildPhase.idle) "Read it" else "Again",
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-        }
     }
 }
 
