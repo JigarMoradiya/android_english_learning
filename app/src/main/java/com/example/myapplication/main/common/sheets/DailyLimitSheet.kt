@@ -1,5 +1,7 @@
 package com.example.myapplication.main.common.sheets
 
+import androidx.compose.ui.graphics.Brush
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,26 +55,7 @@ fun DailyLimitSheet(
     Box(modifier = Modifier.fillMaxSize()) {
 
         // ── Close button ─────────────────────────────────────────────
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(Dimens12)
-                .size(Dimens32)
-                .clip(CircleShape)
-                .background(Color(0xFFF0F0F0))
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) { onDismiss() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = "Close",
-                tint = Color(0xFF666666),
-                modifier = Modifier.size(Dimens18)
-            )
-        }
+        SheetCloseButton(onDismiss = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(Dimens12))
 
         // ── Main content — landscape: left icon + divider + right text ─
         Row(
@@ -93,7 +76,7 @@ fun DailyLimitSheet(
                     modifier = Modifier
                         .size(SheetIconCircle)
                         .clip(CircleShape)
-                        .background(Color(0xFFFFF3E0)),
+                        .background(Brush.verticalGradient(listOf(Color(0xFFFFE9C2), Color(0xFFFFC970)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "⏰", fontSize = SheetIconSizeLg)
@@ -107,7 +90,7 @@ fun DailyLimitSheet(
                 modifier = Modifier
                     .width(SheetDividerWidth)
                     .height(SheetDividerHeight)
-                    .background(Color(0xFFEEEEEE))
+                    .background(Color(0xFFE6DFFF))
             )
 
             // ── Right: text + single CTA ────────────────────────────
@@ -122,8 +105,7 @@ fun DailyLimitSheet(
                     Text(
                         text = "Daily Limit Reached!",
                         color = Color.Black.copy(alpha = 0.2f),
-                        style = MaterialTheme.typography.headlineSmall.scaled(),
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall.scaled().baloo(),
                         modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                     )
                     Text(
@@ -138,9 +120,8 @@ fun DailyLimitSheet(
 
                 Text(
                     text = "You've used all your attempts for today.\nGo Premium for unlimited access!",
-                    color = Color(0xFF555555),
-                    style = MaterialTheme.typography.bodyMedium.scaled(),
-                    fontWeight = FontWeight.Normal
+                    color = Color(0xFF6B5FA8),
+                    style = MaterialTheme.typography.bodyMedium.scaled()
                 )
 
                 Spacer(modifier = Modifier.height(Dimens12))

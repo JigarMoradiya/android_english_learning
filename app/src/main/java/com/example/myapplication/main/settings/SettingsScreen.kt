@@ -25,7 +25,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.shadow
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.candyBox
+import com.example.myapplication.main.common.candyCard
+import com.example.myapplication.main.common.phonicsPressBounce
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Brush
@@ -93,7 +100,7 @@ fun SettingsScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.dots)
+        PlayWallBackdrop(top = Color(0xFFEAF0FF), bottom = Color(0xFFD3DCFB))
 
         Column(
             modifier = Modifier
@@ -216,9 +223,8 @@ private fun SectionHeader(emoji: String, title: String) {
         Text(text = emoji, style = MaterialTheme.typography.bodySmall.scaled())
         Text(
             text = title,
-            style = MaterialTheme.typography.labelSmall.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color.Black.copy(alpha = 0.45f)
+            style = MaterialTheme.typography.labelMedium.scaled().baloo(),
+            color = Color(0xFF6B5FA8)
         )
     }
 }
@@ -242,9 +248,7 @@ private fun UserStatusHeroCard(
         modifier = Modifier
             .padding(top = Dimens4)
             .fillMaxWidth()
-            .shadow(elevation = Dimens8, shape = RoundedCornerShape(Dimens16))
-            .clip(RoundedCornerShape(Dimens16))
-            .background(brush = colors.gradient)
+            .candyBox(colors.base, colors.gradient, corner = 26.dp, lipSize = 7.dp)
     ) {
         // Decorative circles — Canvas matches iOS GeometryReader proportions exactly
         // iOS uses offset(x,y) for top-left corner, so center = (x + radius, y + radius)
@@ -302,8 +306,7 @@ private fun UserStatusHeroCard(
                 ) {
                     Text(
                         text = name,
-                        style = MaterialTheme.typography.titleLarge.scaled(),
-                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                         color = Color.White
                     )
                     if (state.isPremium && subscriptionInfo != null) {
@@ -332,13 +335,11 @@ private fun UserStatusHeroCard(
                 if (!state.isPremium) {
                     Box(
                         modifier = Modifier
-                            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-                            .clip(RoundedCornerShape(Dimens12))
-                            .background(Color.White)
-                            .clickable {
+                            .phonicsPressBounce {
                                 AudioPlayerManager.playSoundMenuClick()
                                 onUpgrade()
                             }
+                            .candyCard(Color(0xFFC9B8FF), corner = 50.dp, lipSize = 4.dp)
                             .padding(horizontal = Dimens16, vertical = Dimens10),
                         contentAlignment = Alignment.Center
                     ) {
@@ -354,8 +355,7 @@ private fun UserStatusHeroCard(
                             )
                             Text(
                                 text = if (isTrialEligible) "Try Free" else "Upgrade to Premium",
-                                style = MaterialTheme.typography.titleSmall.scaled(),
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
                                 color = colors.base
                             )
                         }
@@ -378,9 +378,7 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
-            .clip(RoundedCornerShape(Dimens12))
-            .background(Color.White.copy(alpha = 0.92f))
+            .candyCard(Color(0xFFC9B8FF), corner = 22.dp, lipSize = 5.dp)
             .padding(Dimens12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens12)
@@ -405,9 +403,8 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
         // Title
         Text(
             text = "Background Music",
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
+            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+            color = PlayPalette.Ink
         )
 
         // Slider
@@ -440,8 +437,7 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
         // Percentage
         Text(
             text = "${(volume * 100).toInt()}%",
-            style = MaterialTheme.typography.titleSmall.scaled(),
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
             color = purpleDark.copy(alpha = 0.85f),
             modifier = Modifier.widthIn(min = AppDimens.Dimens40)
         )
@@ -507,18 +503,11 @@ private fun QuickActionCard(
 ) {
     Box(
         modifier = modifier
-            .shadow(
-                elevation = Dimens8,
-                shape = RoundedCornerShape(Dimens16),
-                ambientColor = shadowColor.copy(alpha = 0.4f),
-                spotColor = shadowColor.copy(alpha = 0.4f)
-            )
-            .clip(RoundedCornerShape(Dimens16))
-            .background(gradient)
-            .clickable {
+            .phonicsPressBounce {
                 AudioPlayerManager.playSoundMenuClick()
                 onClick()
             }
+            .candyBox(androidx.compose.ui.graphics.lerp(shadowColor, Color.Black, 0.35f), gradient, corner = 24.dp, lipSize = 6.dp)
     ) {
         // Decorative circle top-right
         Box(
@@ -549,8 +538,7 @@ private fun QuickActionCard(
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyMedium.scaled().baloo(),
                 color = Color.White,
                 textAlign = TextAlign.Center
             )
@@ -569,9 +557,7 @@ private fun AccountCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens16))
-            .clip(RoundedCornerShape(Dimens16))
-            .background(Color.White.copy(alpha = 0.92f))
+            .candyCard(Color(0xFFC9B8FF), corner = 22.dp, lipSize = 5.dp)
     ) {
         Column {
             AccountRow(
@@ -620,7 +606,7 @@ private fun AccountRow(
         }
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall.scaled(), color = Color.Black)
+            Text(title, style = MaterialTheme.typography.titleSmall.scaled().baloo(), color = PlayPalette.Ink)
             Text(subtitle, style = MaterialTheme.typography.bodySmall.scaled(), color = Color.Gray)
         }
 
@@ -676,9 +662,8 @@ private fun RateAppSheetContent(
         ) {
             Text(
                 text = "How are we doing?",
-                style = MaterialTheme.typography.headlineMedium.scaled(),
-                fontWeight = FontWeight.Black,
-                color = Color.Black,
+                style = MaterialTheme.typography.headlineMedium.scaled().baloo(),
+                color = PlayPalette.Ink,
                 textAlign = TextAlign.Center
             )
             Text(

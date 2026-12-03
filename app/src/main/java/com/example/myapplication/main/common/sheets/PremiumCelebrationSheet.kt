@@ -1,5 +1,7 @@
 package com.example.myapplication.main.common.sheets
 
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -101,15 +103,14 @@ fun PremiumCelebrationSheet(
         ) {
             Text(
                 text = stringResource(R.string.welcome_to_premium),
-                style = MaterialTheme.typography.headlineMedium.scaled(),
-                fontWeight = FontWeight.Black,
-                color = Color.Black,
+                style = MaterialTheme.typography.headlineMedium.scaled().baloo(),
+                color = PlayPalette.Ink,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = stringResource(R.string.you_re_amazing_mind_leaving_us_review),
                 style = MaterialTheme.typography.bodyMedium.scaled(),
-                color = Color.Gray,
+                color = Color(0xFF6B5FA8),
                 textAlign = TextAlign.Center
             )
         }

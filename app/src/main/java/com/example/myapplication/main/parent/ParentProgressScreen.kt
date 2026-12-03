@@ -91,6 +91,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens28
 import com.example.myapplication.ui.theme.AppDimens.Dimens30
 import com.example.myapplication.ui.theme.ButtonType
 import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.candyCard
 import com.example.myapplication.main.common.phonicsPressBounce
 import com.example.myapplication.ui.theme.PlayPalette
 import com.example.myapplication.ui.theme.baloo
@@ -101,18 +102,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.utils.extensions.scaled
-
-/** A candy card: a face with a coloured lip underneath (same look as the games). The lip height is included in the layout. */
-private fun Modifier.candyCard(
-    lip: Color,
-    face: Color = Color.White,
-    corner: Dp = 16.dp,
-    lipSize: Dp = 4.dp,
-): Modifier = this
-    .padding(bottom = lipSize)
-    .drawBehind { drawRoundRect(lip, Offset(0f, lipSize.toPx()), size, CornerRadius(corner.toPx())) }
-    .clip(RoundedCornerShape(corner))
-    .background(face)
 
 @Composable
 fun ParentProgressScreen(

@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common.sheets
 
+import com.example.myapplication.main.common.candyBox
+import com.example.myapplication.main.common.candyCard
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -101,27 +105,7 @@ fun PaywallSheet(
         ) {
             Spacer(modifier = Modifier.weight(1f))
 
-            Box(
-                modifier = Modifier
-                    .padding(end = Dimens12)
-                    .size(Dimens32)
-                    .clip(CircleShape)
-                    .background(Color(0xFFF0F0F0))
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) {
-                        onDismiss()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
-                    tint = Color(0xFF666666),
-                    modifier = Modifier.size(Dimens18)
-                )
-            }
+            SheetCloseButton(onDismiss = onDismiss, modifier = Modifier.padding(end = Dimens12))
         }
 
         // ── Main landscape layout ────────────────────────────────────
@@ -143,7 +127,7 @@ fun PaywallSheet(
                     modifier = Modifier
                         .size(SheetIconCircle)
                         .clip(CircleShape)
-                        .background(Color(0xFFFFF8F0)),
+                        .background(Brush.verticalGradient(listOf(Color(0xFFFFE9C2), Color(0xFFFFC970)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "👑", fontSize = SheetIconSizeLg)
@@ -155,16 +139,14 @@ fun PaywallSheet(
                     Text(
                         text = if (trialLabel != null) "Try Free!" else "Go Premium!",
                         color = Color.Black.copy(alpha = 0.2f),
-                        style = MaterialTheme.typography.titleLarge.scaled(),
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                     )
                     Text(
                         text = if (trialLabel != null) "Try Free!" else "Go Premium!",
                         color = Color(0xFFE65100),
-                        style = MaterialTheme.typography.titleLarge.scaled(),
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -176,7 +158,7 @@ fun PaywallSheet(
                         "Free trial, then\nunlimited access!"
                     else
                         "Unlock ALL activities\nNo daily limits\nLearn without limits!",
-                    color = Color(0xFF666666),
+                    color = Color(0xFF6B5FA8),
                     style = MaterialTheme.typography.bodySmall.scaled(),
                     textAlign = TextAlign.Center
                 )
@@ -187,7 +169,7 @@ fun PaywallSheet(
                 modifier = Modifier
                     .width(SheetDividerWidth)
                     .height(SheetDividerHeight)
-                    .background(Color(0xFFEEEEEE))
+                    .background(Color(0xFFE6DFFF))
             )
 
             // ── Right: plan rows + restore ───────────────────────────
@@ -198,7 +180,7 @@ fun PaywallSheet(
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
-                        color = Color(0xFF0074D5),
+                        color = Color(0xFF5532D2),
                         modifier = Modifier.size(Dimens40)
                     )
                 } else {
@@ -243,9 +225,8 @@ fun PaywallSheet(
 
                     Text(
                         text = stringResource(R.string.restore_purchases),
-                        color = Color(0xFF0074D5),
-                        style = MaterialTheme.typography.bodySmall.scaled(),
-                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF5532D2),
+                        style = MaterialTheme.typography.bodySmall.scaled().baloo(),
                         modifier = Modifier
                             .clickable(
                                 indication = null,
@@ -273,20 +254,14 @@ private fun PlanRowCard(
     pkg: Package?,
     onPurchase: (Package) -> Unit
 ) {
-    val borderColor = if (isHighlighted) Color(0xFFFF8400) else Color(0xFFDDDDDD)
-    val bgColor     = if (isHighlighted) Color(0xFFFFF8F0) else Color(0xFFFAFAFA)
+    val lipColor = if (isHighlighted) Color(0xFFFFB259) else Color(0xFFC9B8FF)
+    val bgColor  = if (isHighlighted) Color(0xFFFFF8F0) else Color(0xFFF8F5FF)
 
     Box {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(bgColor)
-                .border(
-                    width = if (isHighlighted) 2.dp else 1.dp,
-                    color = borderColor,
-                    shape = RoundedCornerShape(16.dp)
-                )
+                .candyCard(lipColor, face = bgColor, corner = 22.dp, lipSize = 5.dp)
                 .padding(horizontal = Dimens12, vertical = Dimens10),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens8)
@@ -296,16 +271,14 @@ private fun PlanRowCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = if (isHighlighted) Color(0xFFE65100) else Color(0xFF333333),
-                    style = MaterialTheme.typography.titleSmall.scaled(),
-                    fontWeight = FontWeight.Bold
+                    color = if (isHighlighted) Color(0xFFE65100) else PlayPalette.Ink,
+                    style = MaterialTheme.typography.titleSmall.scaled().baloo()
                 )
                 if (trialLabel != null) {
                     Text(
                         text = trialLabel,
                         color = Color(0xFF2E7D32),
-                        style = MaterialTheme.typography.bodyMedium.scaled(),
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.bodyMedium.scaled().baloo()
                     )
                     Text(
                         text = "then $price $period",
@@ -316,9 +289,8 @@ private fun PlanRowCard(
                 } else {
                     Text(
                         text = price + " " + period,
-                        color = Color(0xFF0074D5),
-                        style = MaterialTheme.typography.bodyMedium.scaled(),
-                        fontWeight = FontWeight.Bold
+                        color = Color(0xFF5532D2),
+                        style = MaterialTheme.typography.bodyMedium.scaled().baloo()
                     )
                 }
             }
@@ -338,20 +310,14 @@ private fun PlanRowCard(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = (-8).dp, y = (-10).dp)
-                    .clip(RoundedCornerShape(100f))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color(0xFF22A927), Color(0xFF049D06))
-                        )
-                    )
+                    .candyBox(Color(0xFF23984C), Brush.verticalGradient(listOf(Color(0xFF66DE8F), Color(0xFF3CCF6E))), corner = 50.dp, lipSize = 3.dp)
                     .padding(horizontal = Dimens8, vertical = 3.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = badge,
                     color = Color.White,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelSmall.scaled().baloo()
                 )
             }
         }

@@ -1,5 +1,13 @@
 package com.example.myapplication.main.common.sheets
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -89,7 +97,10 @@ fun KidsBottomSheet(
                             if (wrapContent) Modifier.wrapContentHeight()
                             else Modifier.fillMaxHeight(heightFraction)
                         )
-                        .clip(RoundedCornerShape(topStart = Dimens24, topEnd = Dimens24))
+                        .drawBehind {
+                            drawRoundRect(Color(0xFFC9B8FF), Offset(0f, -6.dp.toPx()), size, CornerRadius(32.dp.toPx()))
+                        }
+                        .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
                         .background(Color.White)
                         .clickable(
                             indication = null,
@@ -107,7 +118,7 @@ fun KidsBottomSheet(
                                 .width(DragHandleWidth)
                                 .height(DragHandleHeight)
                                 .clip(RoundedCornerShape(100f))
-                                .background(Color(0xFFDDDDDD))
+                                .background(Color(0xFFD5CBF7))
                         )
                         Spacer(modifier = Modifier.height(Dimens4))
 
@@ -117,5 +128,26 @@ fun KidsBottomSheet(
                 }
             }
         }
+    }
+}
+
+/** Round candy close button used by the access sheets. */
+@Composable
+fun SheetCloseButton(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(34.dp)
+            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onDismiss() }
+            .padding(bottom = 3.dp)
+            .drawBehind { drawCircle(Color(0xFFC9B8FF), radius = size.minDimension / 2f, center = Offset(size.width / 2f, size.height / 2f + 3.dp.toPx())) }
+            .background(Color.White, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = "Close",
+            tint = Color(0xFF5532D2),
+            modifier = Modifier.size(18.dp)
+        )
     }
 }

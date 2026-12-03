@@ -2,6 +2,7 @@ package com.example.myapplication.main.common
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -57,6 +58,20 @@ fun Modifier.stickyNote(color: Color, tilt: Float = 0f, corner: Dp = 10.dp): Mod
     }
     .clip(RoundedCornerShape(corner))
     .background(color)
+
+/** A candy surface: a [face] with a flat [lip] colour showing underneath. The lip height is added to the layout. */
+fun Modifier.candyCard(lip: Color, face: Color = Color.White, corner: Dp = 16.dp, lipSize: Dp = 4.dp): Modifier = this
+    .padding(bottom = lipSize)
+    .drawBehind { drawRoundRect(lip, Offset(0f, lipSize.toPx()), size, CornerRadius(corner.toPx())) }
+    .clip(RoundedCornerShape(corner))
+    .background(face)
+
+/** Same as [candyCard] but the face is a gradient [brush]. */
+fun Modifier.candyBox(lip: Color, brush: androidx.compose.ui.graphics.Brush, corner: Dp = 16.dp, lipSize: Dp = 4.dp): Modifier = this
+    .padding(bottom = lipSize)
+    .drawBehind { drawRoundRect(lip, Offset(0f, lipSize.toPx()), size, CornerRadius(corner.toPx())) }
+    .clip(RoundedCornerShape(corner))
+    .background(brush)
 
 /** A flash card: white with a [lip] in the card colour underneath and a soft shadow. */
 fun Modifier.flashCard(lip: Color, corner: Dp = 16.dp, lipSize: Dp = 6.dp): Modifier = this

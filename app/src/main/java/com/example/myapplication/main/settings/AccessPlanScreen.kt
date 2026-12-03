@@ -76,6 +76,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.PlayWallBackdrop
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -179,7 +186,7 @@ private val planSections = listOf(
 @Composable
 fun AccessPlanScreen(navController: NavController) {
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.grayBlue, shape = KidsFloatingShape.dots)
+        PlayWallBackdrop(top = Color(0xFFEAF0FF), bottom = Color(0xFFD3DCFB))
 
         Column(
             modifier = Modifier
@@ -220,16 +227,17 @@ private fun SectionBlock(section: PlanSection) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(Dimens4, RoundedCornerShape(Dimens12))
+            .padding(bottom = 6.dp)
+            .drawBehind { drawRoundRect(colors.base, Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+            .clip(RoundedCornerShape(22.dp))
     ) {
         // Header — title left, tier labels right
         // padding(horizontal = Dimens12) so tier labels align with badges below
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = Dimens12, topEnd = Dimens12))
                 .background(brush = colors.gradient)
-                .padding(horizontal = Dimens12, vertical = Dimens4),
+                .padding(horizontal = Dimens12, vertical = Dimens6),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -242,8 +250,7 @@ private fun SectionBlock(section: PlanSection) {
             Text(
                 text = section.title,
                 color = Color.White,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.labelLarge.scaled(),
+                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -259,8 +266,7 @@ private fun SectionBlock(section: PlanSection) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(bottomStart = Dimens12, bottomEnd = Dimens12))
-                .background(Color.White.copy(alpha = 0.92f))
+                .background(Color.White)
         ) {
             section.rows.forEachIndexed { idx, row ->
                 PlanRowItem(row, isEven = idx % 2 == 0, tierColWidth = tierColWidth)
@@ -279,8 +285,8 @@ private fun TierLabel(icon: ImageVector, text: String, subtitle: String, colWidt
     Column(
         modifier = Modifier
             .width(colWidth)
-            .clip(RoundedCornerShape(Dimens8))
-            .background(Color.White.copy(alpha = 0.18f))
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.22f))
             .padding(top = Dimens3, bottom = Dimens3, start = Dimens4, end = Dimens4),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens1)
@@ -294,8 +300,7 @@ private fun TierLabel(icon: ImageVector, text: String, subtitle: String, colWidt
         Text(
             text = text,
             color = Color.White,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = MaterialTheme.typography.labelSmall.scaled().baloo(),
             textAlign = TextAlign.Center,
             maxLines = 1
         )
@@ -317,7 +322,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isEven) Color.Transparent else Color.Gray.copy(alpha = 0.04f))
+            .background(if (isEven) Color.Transparent else Color(0xFFF6F3FF))
             // Same horizontal = Dimens12 as the header → columns align perfectly
             .padding(horizontal = Dimens12, vertical = Dimens6),
         verticalAlignment = Alignment.CenterVertically
@@ -329,7 +334,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
             Icon(
                 imageVector = row.icon,
                 contentDescription = null,
-                tint = Color.Black.copy(alpha = 0.55f),
+                tint = Color(0xFF8A7FC0),
                 modifier = Modifier.size(Dimens16)
             )
             Spacer(Modifier.width(Dimens6))
@@ -337,7 +342,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
                 text = row.title,
                 style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Medium,
-                color = Color.Black.copy(alpha = 0.85f),
+                color = PlayPalette.Ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -360,7 +365,7 @@ private fun AccessBadge(access: TierAccess, modifier: Modifier = Modifier) {
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens8))
+            .clip(RoundedCornerShape(50))
             .background(bg)
             .padding(horizontal = Dimens4, vertical = Dimens4),
         horizontalArrangement = Arrangement.Center,
@@ -376,8 +381,7 @@ private fun AccessBadge(access: TierAccess, modifier: Modifier = Modifier) {
         Text(
             text = label,
             color = fg,
-            style = MaterialTheme.typography.labelMedium.scaled(),
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelMedium.scaled().baloo(),
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
