@@ -109,11 +109,12 @@ fun StoryOptionTile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         modifier = modifier
+            // alpha sits outside the bottom padding so its layer includes the lip
+            .alpha(if (state == StoryOptionState.Dim) 0.55f else 1f)
             .padding(bottom = 6.dp)
             .scale(scale)
             .playPress(source)
             .rotate(rot)
-            .alpha(if (state == StoryOptionState.Dim) 0.55f else 1f)
             .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
             .background(face, RoundedCornerShape(18.dp))
             .clip(RoundedCornerShape(18.dp))
