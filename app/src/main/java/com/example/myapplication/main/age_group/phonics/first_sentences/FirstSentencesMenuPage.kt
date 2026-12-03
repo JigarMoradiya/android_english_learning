@@ -1,5 +1,10 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.main.common.candyCard
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.foundation.shape.CircleShape
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -131,42 +136,48 @@ private fun MenuCard(item: FirstSentencesMenuItem, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Dimens16),
         modifier = Modifier
             .fillMaxWidth()
-            .kidsShadow(color = item.color, shape = RoundedCornerShape(Dimens20), elevation = Dimens4)
-            .background(
-                Brush.linearGradient(listOf(item.color, item.color.copy(alpha = 0.82f))),
-                RoundedCornerShape(Dimens20)
-            )
-            .clip(RoundedCornerShape(Dimens20))
+            .candyCard(item.color, face = Color.White, corner = 24.dp, lipSize = 6.dp)
             .clickable { onClick() }
-            .padding(horizontal = Dimens20, vertical = Dimens16)
+            .padding(horizontal = Dimens16, vertical = 10.dp)
     ) {
-        Text(text = item.emoji, style = MaterialTheme.typography.displaySmall.scaled())
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .background(item.color.copy(alpha = 0.14f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = item.emoji, style = MaterialTheme.typography.headlineSmall.scaled())
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(Dimens2), modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
+                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                color = Color(0xFF2A1B6B),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = item.subtitle,
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                color = Color.White.copy(alpha = 0.92f),
+                style = MaterialTheme.typography.labelMedium.scaled().baloo(),
+                color = Color(0xFF6B5FA8),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
 
-        Spacer(modifier = Modifier.size(Dimens4))
-
-        Icon(
-            imageVector = Icons.Default.ArrowCircleRight,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(Dimens24)
-        )
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .background(item.color, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }
