@@ -66,6 +66,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import com.example.myapplication.main.common.KidsFloatingShape
@@ -500,7 +501,7 @@ private fun WordPanel(viewModel: WordDetectiveViewModel, modifier: Modifier = Mo
     }
 }
 
-// ── Rung button (right board) ────────────────────────────────────────────────
+// ── Rung button (right board) — an answer card: colour badge, title, empty radio circle ─────
 
 @Composable
 private fun RungButton(
@@ -513,16 +514,24 @@ private fun RungButton(
     val isDisabled = rung.id in uiState.disabledRungs
     val solved = uiState.solvedRung != null
 
+    val green = Color(0xFF3CCF6E)
+    val coral = Color(0xFFFF6B5E)
     val face = when {
-        isCorrect -> Color(0xFF3CCF6E)
-        else -> rung.color
+        isCorrect -> green
+        isDisabled -> Color(0xFFFFE3E0)
+        else -> Color.White
     }
-    val lip = lerp(face, Color.Black, 0.3f)
-    val dim = if (isDisabled) 0.35f else if (solved && !isCorrect) 0.6f else 1f
+    val lip = when {
+        isCorrect -> Color(0xFF2E9E5B)
+        isDisabled -> Color(0xFFF2B8B1)
+        else -> lerp(rung.color, Color.White, 0.45f)
+    }
+    val ink = if (isCorrect) Color.White else PlayPalette.Ink
+    val dim = if (solved && !isCorrect) 0.55f else 1f
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = dim }
@@ -530,17 +539,33 @@ private fun RungButton(
             .padding(bottom = 5.dp)
             .drawBehind { drawRoundRect(lip, Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
             .clip(RoundedCornerShape(20.dp))
-            .background(Brush.verticalGradient(listOf(lerp(face, Color.White, 0.14f), face)))
-            .padding(horizontal = 14.dp),
+            .background(face)
+            .padding(horizontal = 10.dp),
     ) {
-        Text(rung.emoji, fontSize = 24.sp)
+        // coloured badge with the rule's emoji
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .background(if (isCorrect) Color.White.copy(alpha = 0.3f) else rung.color, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Text(rung.emoji, fontSize = 20.sp) }
         Text(
             text = rung.title,
             style = MaterialTheme.typography.titleMedium.scaled().baloo(),
-            color = Color.White,
+            color = ink,
             modifier = Modifier.weight(1f),
             maxLines = 1,
         )
-        if (isCorrect) Text("✓", fontSize = 22.sp, color = Color.White)
+        // empty radio circle → ✓ / ✗
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .background(if (isCorrect) Color.White else Color.Transparent, CircleShape)
+                .border(3.dp, if (isCorrect) Color.White else if (isDisabled) coral else lerp(rung.color, Color.White, 0.35f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isCorrect) Text("✓", fontSize = 16.sp, color = green, fontWeight = FontWeight.Bold)
+            else if (isDisabled) Text("✗", fontSize = 15.sp, color = coral, fontWeight = FontWeight.Bold)
+        }
     }
 }
