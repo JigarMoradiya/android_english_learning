@@ -309,7 +309,7 @@ private fun PlanRowCard(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = (-8).dp, y = (-10).dp)
+                    .offset(x = (-8).dp, y = (-15).dp)
                     .candyBox(Color(0xFF23984C), Brush.verticalGradient(listOf(Color(0xFF66DE8F), Color(0xFF3CCF6E))), corner = 50.dp, lipSize = 3.dp)
                     .padding(horizontal = Dimens8, vertical = 3.dp),
                 contentAlignment = Alignment.Center
