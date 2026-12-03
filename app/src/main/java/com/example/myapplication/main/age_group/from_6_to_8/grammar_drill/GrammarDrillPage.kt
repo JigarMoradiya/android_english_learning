@@ -53,6 +53,8 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.listenAndAnswerOptionsHeight
 import com.example.myapplication.ui.theme.ButtonType
+import com.example.myapplication.main.common.candyCard
+import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.extensions.scaled
 
 @Composable
@@ -89,10 +91,13 @@ fun GrammarDrillPage(
                         uiState.currentQuestion?.let { q ->
                             Text(
                                 text = q.promptWithBlank,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.headlineLarge.scaled(),
-                                color = Color.Black,
-                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .fillMaxWidth(0.7f)
+                                    .candyCard(Color(0xFFC9B8FF), corner = 24.dp, lipSize = 6.dp)
+                                    .padding(horizontal = Dimens16, vertical = Dimens16),
+                                style = MaterialTheme.typography.headlineLarge.scaled().baloo(),
+                                color = Color(0xFF2A1B6B),
                                 textAlign = TextAlign.Center
                             )
 
@@ -121,21 +126,19 @@ fun GrammarDrillPage(
                                 Column(
                                     modifier = Modifier
                                         .align(Alignment.CenterHorizontally)
-                                        .clip(RoundedCornerShape(Dimens16))
-                                        .background(Color.White.copy(alpha = 0.85f))
+                                        .candyCard(Color(0xFFC9B8FF), corner = 20.dp, lipSize = 5.dp)
                                         .padding(Dimens16),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(Dimens12)
                                 ) {
                                     Text(
                                         text = if (isCorrect) "🎉 Correct!" else "🤔 Not quite.",
-                                        style = MaterialTheme.typography.titleMedium.scaled(),
-                                        color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFD32F2F),
-                                        fontWeight = FontWeight.Bold
+                                        style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                                        color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFD32F2F)
                                     )
                                     Text(
                                         text = styledRule(q.explanation, uiState.type),
-                                        style = MaterialTheme.typography.bodyLarge.scaled(),
+                                        style = MaterialTheme.typography.bodyLarge.scaled().baloo(),
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -209,7 +212,7 @@ private fun styledRule(text: String, type: GrammarDrillType): AnnotatedString {
             if (color != null) {
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = color)) { append(token) }
             } else {
-                withStyle(SpanStyle(color = Color.Black)) { append(token) }
+                withStyle(SpanStyle(color = Color(0xFF2A1B6B))) { append(token) }
             }
             if (i < tokens.size - 1) append(" ")
         }
