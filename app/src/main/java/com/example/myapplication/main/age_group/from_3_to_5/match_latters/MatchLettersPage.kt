@@ -141,7 +141,9 @@ fun MatchLettersPage(
                 )
                 val henIndex = ui.currentBatch.indexOf(upper).coerceAtLeast(0)
                 val fromX = slotX(i) + (size - chickSize) / 2
-                val toX = slotX(henIndex) + size * 0.58f
+                // tucks in on the hen's right; the last hen has no room there, so her chick goes on her left
+                val rightX = slotX(henIndex) + size * 0.58f
+                val toX = if (rightX + chickSize <= w) rightX else slotX(henIndex) - chickSize * 0.58f
                 val fromY = chickY
                 val toY = henY + size * 0.55f
                 val hop = if (run in 0.05f..0.95f) (sin(run * Math.PI.toFloat()) * 24f).dp else 0.dp
