@@ -53,6 +53,7 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.phonic
 import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.ActivityRecapItem
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.PhonicsPickGame
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -316,6 +317,9 @@ fun SuperQuizPage(
     viewModel: SuperQuizViewModel = hiltViewModel(),
 ) {
     val uiState = viewModel.uiState
+    val accent = Color(0xFFFF8A3D)
+    val top = Color(0xFFE3F3FF)
+    val bottom = Color(0xFFBFE3FA)
 
     LaunchedEffect(Unit) { viewModel.playCurrentWord() }
     DisposableEffect(Unit) {
@@ -325,66 +329,56 @@ fun SuperQuizPage(
         }
     }
 
+    val q = viewModel.currentQuestion
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
-
-        Column(
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .fillMaxSize()
-        ) {
-            BackButtonWithText(
-                title = "Super Quiz",
-                onBackClick = { navController.popBackStack() }
-            )
-
-            if (viewModel.questions.isEmpty()) {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = "🏆 Play some levels first,\nthen come back for the Super Quiz!",
-                        style = MaterialTheme.typography.titleSmall.scaled(),
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF546E7A),
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            } else {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .padding(horizontal = Dimens20)
-                        .padding(bottom = Dimens12),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens16),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        QuizWordPanel(viewModel = viewModel)
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(Dimens8),
-                    ) {
+        if (q == null) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                PlayWallBackdrop(top = top, bottom = bottom)
+                Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
+                    BackButtonWithText(title = "Super Quiz", onBackClick = { navController.popBackStack() })
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "Which pattern is hiding?",
-                            style = MaterialTheme.typography.labelMedium.scaled(),
+                            text = "🏆 Play some levels first,\nthen come back for the Super Quiz!",
+                            style = MaterialTheme.typography.titleSmall.scaled(),
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF37474F),
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            color = Color(0xFF546E7A),
+                            textAlign = TextAlign.Center,
                         )
-                        viewModel.currentQuestion?.let { q ->
-                            q.options.forEach { option ->
-                                QuizOptionButton(
-                                    option = option,
-                                    question = q,
-                                    uiState = uiState,
-                                    onTap = { viewModel.answer(option) },
-                                )
-                            }
-                        }
                     }
                 }
             }
+        } else {
+            // the word with the hiding pattern replaced by the answer slot: "r__n" -> r [ ? ] n
+            val first = q.blanked.indexOf('_')
+            val last = q.blanked.lastIndexOf('_')
+            val contiguous = first >= 0 && q.blanked.substring(first, last + 1).all { it == '_' }
+            val lead = if (first < 0) q.blanked else if (contiguous) q.blanked.substring(0, first) else q.blanked
+            val tail = if (first >= 0 && contiguous) q.blanked.substring(last + 1) else ""
+            val selected = uiState.selectedOption
+            PhonicsPickGame(
+                title = "Super Quiz",
+                accent = accent,
+                backdropTop = top,
+                backdropBottom = bottom,
+                index = uiState.currentIndex,
+                total = viewModel.totalQuestions,
+                score = uiState.score,
+                lead = lead,
+                tail = tail,
+                imageName = q.word,
+                showPicture = true,
+                wordSize = 62,
+                optionSize = 40,
+                prompt = "Which pattern is hiding?",
+                options = q.options,
+                correct = q.correct,
+                selected = selected,
+                isCorrect = selected?.let { it == q.correct },
+                shake = uiState.shakeWrong,
+                onPick = { viewModel.answer(it) },
+                onHear = { viewModel.playCurrentWord() },
+                onBack = { navController.popBackStack() },
+            )
         }
 
         if (uiState.isFinished) {
@@ -402,154 +396,5 @@ fun SuperQuizPage(
                 onClose = { navController.popBackStack() }
             )
         }
-    }
-}
-
-// ── Word panel (left) ────────────────────────────────────────────────────────
-
-@Composable
-private fun QuizWordPanel(viewModel: SuperQuizViewModel) {
-    val uiState = viewModel.uiState
-    val q = viewModel.currentQuestion
-
-    val shakeProgress by animateFloatAsState(
-        targetValue = if (uiState.shakeWrong) 1f else 0f,
-        animationSpec = spring(stiffness = 300f),
-        label = "quizShake",
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = Color(0xFFEF6C00))
-            .padding(Dimens16),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens10),
-    ) {
-        if (q != null) {
-            Text(
-                text = "👂 Listen, then fill the gap!",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                color = Color(0xFF546E7A),
-            )
-
-            val answered = uiState.selectedOption != null
-            val display = if (answered) q.word else q.blanked
-            val baseStyle = MaterialTheme.typography.displayMedium.scaled()
-            Text(
-                text = buildAnnotatedString {
-                    display.forEachIndexed { idx, char ->
-                        val color = if (answered && idx in q.patternIndices) Color(0xFF2E7D32)
-                        else Color(0xFF263238)
-                        withStyle(SpanStyle(color = color)) { append(char) }
-                    }
-                },
-                style = baseStyle,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.graphicsLayer {
-                    translationX = sin(shakeProgress * Math.PI.toFloat() * 3f) * 7f
-                },
-            )
-
-            // Replay
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens6),
-                modifier = Modifier
-                    .background(Color(0xFFEF6C00), RoundedCornerShape(50))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { viewModel.playCurrentWord() }
-                    .padding(horizontal = Dimens14, vertical = Dimens6),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(Dimens16),
-                )
-                Text(
-                    text = "Hear it again",
-                    style = MaterialTheme.typography.labelMedium.scaled(),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                )
-            }
-        }
-
-        // Progress dots + score
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens4 / 2)) {
-                repeat(viewModel.totalQuestions) { i ->
-                    Box(
-                        modifier = Modifier
-                            .size(Dimens6)
-                            .background(
-                                if (i <= uiState.currentIndex) Color(0xFFEF6C00)
-                                else Color(0xFFEF6C00).copy(alpha = 0.2f),
-                                CircleShape,
-                            ),
-                    )
-                }
-            }
-            Text(
-                text = "✔${uiState.score}  ✘${uiState.wrongCount}",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF546E7A),
-            )
-        }
-    }
-}
-
-// ── Option button (right) ────────────────────────────────────────────────────
-
-@Composable
-private fun QuizOptionButton(
-    option: String,
-    question: SuperQuizQuestion,
-    uiState: SuperQuizUiState,
-    onTap: () -> Unit,
-) {
-    val answered = uiState.selectedOption != null
-    val isCorrectOption = option == question.correct
-    val isSelected = uiState.selectedOption == option
-
-    val bgColor = when {
-        !answered       -> Color(0xFFEF6C00)
-        isCorrectOption -> Color(0xFF2E7D32)
-        isSelected      -> Color(0xFFC62828)
-        else            -> Color(0xFFEF6C00).copy(alpha = 0.35f)
-    }
-    val scale by animateFloatAsState(
-        targetValue = if (answered && isCorrectOption) 1.05f else 1.0f,
-        animationSpec = spring(stiffness = 300f, dampingRatio = 0.6f),
-        label = "optionScale_$option",
-    )
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(bgColor, RoundedCornerShape(Dimens12))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                enabled = !answered,
-                onClick = onTap,
-            )
-            .padding(vertical = Dimens8),
-    ) {
-        Text(
-            text = option,
-            style = MaterialTheme.typography.titleMedium.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-        )
     }
 }
