@@ -511,7 +511,7 @@ fun AgeWorldMap(
                             // whatever height the text wraps to, so it never drifts up into the header
                             .layout { m, c ->
                                 val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
-                                layout(p.width, 0) { p.place((tile.toPx() * 0.1f).roundToInt(), -p.height + 6.dp.roundToPx()) }
+                                layout(p.width, 0) { p.place((tile.toPx() * 0.1f).roundToInt(), -p.height - 10.dp.roundToPx()) }
                             }
                             .padding(bottom = 5.dp)
                             .flashCard(Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
