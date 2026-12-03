@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,9 +33,11 @@ import com.example.myapplication.R
 import com.example.myapplication.data.generation.loader.SentenceProgressSummary
 import com.example.myapplication.main.age_group.from_6_to_8.progress.view_model.SentenceProgressViewModel
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.KidsFloatingShape
-import com.example.myapplication.main.common.KidsGradient
-import com.example.myapplication.main.common.KidsGradientBackground
+import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.candyCard
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.extensions.scaled
+import androidx.compose.material3.MaterialTheme
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -50,11 +51,13 @@ fun SentenceProgressPage(
     viewModel: SentenceProgressViewModel = hiltViewModel()
 ) {
     val summary: SentenceProgressSummary = viewModel.summary
-    val cardBg = Color.White.copy(alpha = 0.9f)
-    val accent = Color(0xFF6A5AE0)
+    val accent = Color(0xFF5532D2)
+    val ink = Color(0xFF2A1B6B)
+    val soft = Color(0xFF6B5FA8)
+    val lip = Color(0xFFC9B8FF)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.sparkles)
+        PlayWallBackdrop(top = Color(0xFFEAF0FF), bottom = Color(0xFFD3DCFB))
 
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
 
@@ -85,22 +88,23 @@ fun SentenceProgressPage(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Dimens16))
-                        .background(accent.copy(alpha = 0.15f))
-                        .padding(horizontal = Dimens16, vertical = Dimens8),
+                        .candyCard(Color(0xFF3B1FA3), face = accent, corner = 22.dp, lipSize = 5.dp)
+                        .padding(horizontal = Dimens16, vertical = Dimens12),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("🏅", fontSize = 34.sp)
+                    Text("🏅", fontSize = 38.sp)
                     Spacer(Modifier.width(Dimens12))
                     Column {
                         Text(
                             "${summary.totalActivities}",
-                            color = accent,
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = 32.sp
+                            color = Color.White,
+                            style = MaterialTheme.typography.displayMedium.scaled().baloo()
                         )
-                        Text("activities completed", color = Color.Gray, fontSize = 14.sp, lineHeight = 16.sp)
+                        Text(
+                            "activities completed",
+                            color = Color.White.copy(alpha = 0.85f),
+                            style = MaterialTheme.typography.titleSmall.scaled().baloo()
+                        )
                     }
                 }
 
@@ -108,12 +112,11 @@ fun SentenceProgressPage(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Dimens16))
-                        .background(cardBg)
-                        .padding(horizontal = Dimens16, vertical = Dimens8),
+                        .candyCard(lip, corner = 22.dp, lipSize = 5.dp)
+                        .padding(horizontal = Dimens16, vertical = Dimens12),
                     verticalArrangement = Arrangement.spacedBy(Dimens8)
                 ) {
-                    Text("Last 7 days", color = Color.Black, fontWeight = FontWeight.SemiBold)
+                    Text("Last 7 days", color = ink, style = MaterialTheme.typography.titleMedium.scaled().baloo())
                     val maxC = (summary.last7DayCounts.maxOrNull() ?: 1).coerceAtLeast(1)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -128,18 +131,17 @@ fun SentenceProgressPage(
                                 verticalArrangement = Arrangement.Bottom
                             ) {
                                 Text("$c",
-                                    color = if (isToday) accent else Color.Gray,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal)
+                                    color = if (isToday) accent else soft,
+                                    style = MaterialTheme.typography.labelMedium.scaled().baloo())
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height((c.toFloat() / maxC * 64f + 4f).dp)
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(if (isToday) accent else accent.copy(alpha = 0.35f))
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(if (isToday) accent else Color(0xFFD5CBF7))
                                 )
                                 Spacer(Modifier.height(4.dp))
-                                Text(dayLabels[i], color = Color.Gray, fontSize = 10.sp)
+                                Text(dayLabels[i], color = soft, style = MaterialTheme.typography.labelSmall.scaled().baloo())
                             }
                         }
                     }
@@ -150,15 +152,14 @@ fun SentenceProgressPage(
                     val pct = (m.bestAccuracy * 100).toInt()
                     val pillColor = when {
                         pct >= 80 -> Color(0xFF2E7D32)
-                        pct >= 50 -> Color(0xFFFF9800)
-                        else -> Color.Gray
+                        pct >= 50 -> Color(0xFFE67E00)
+                        else -> soft
                     }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(Dimens16))
-                            .background(cardBg)
-                            .padding(horizontal = Dimens16, vertical = Dimens8),
+                            .candyCard(lip, corner = 20.dp, lipSize = 4.dp)
+                            .padding(horizontal = Dimens16, vertical = Dimens12),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -170,8 +171,8 @@ fun SentenceProgressPage(
                         )
                         Spacer(Modifier.width(Dimens12))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(m.title, color = Color.Black, fontWeight = FontWeight.SemiBold)
-                            Text("${m.sessions} played", color = Color.Gray, fontSize = 12.sp)
+                            Text(m.title, color = ink, style = MaterialTheme.typography.titleMedium.scaled().baloo())
+                            Text("${m.sessions} played", color = soft, style = MaterialTheme.typography.labelMedium.scaled().baloo())
                         }
                         Spacer(Modifier.width(Dimens12))
                         Box(
@@ -181,7 +182,7 @@ fun SentenceProgressPage(
                                 .padding(horizontal = Dimens12, vertical = Dimens8)
                         ) {
                             Text("Last ${(m.lastAccuracy * 100).toInt()}%", color = accent,
-                                fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                style = MaterialTheme.typography.labelMedium.scaled().baloo())
                         }
                         Spacer(Modifier.width(Dimens8))
                         Box(
@@ -191,7 +192,7 @@ fun SentenceProgressPage(
                                 .padding(horizontal = Dimens12, vertical = Dimens8)
                         ) {
                             Text("Best $pct%", color = pillColor,
-                                fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                style = MaterialTheme.typography.labelMedium.scaled().baloo())
                         }
                     }
                 }
@@ -199,7 +200,8 @@ fun SentenceProgressPage(
                 if (summary.perModule.isEmpty()) {
                     Text(
                         "Play a sentence activity to see your progress here!",
-                        color = Color.Black,
+                        color = ink,
+                        style = MaterialTheme.typography.titleMedium.scaled().baloo(),
                         modifier = Modifier.padding(Dimens16)
                     )
                 }
