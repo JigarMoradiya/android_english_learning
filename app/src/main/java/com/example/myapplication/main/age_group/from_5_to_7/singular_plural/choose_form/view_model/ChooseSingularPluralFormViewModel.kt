@@ -38,9 +38,10 @@ class ChooseSingularPluralFormViewModel @Inject constructor(
 
     fun startNewRound() {
         // Every round includes 1 tricky irregular pair (shown with an emoji)
-        val trickies = singularPluralIrregularWords.filter { trickyPluralEmoji.containsKey(it.singular.lowercase()) }
+        val trickies = singularPluralIrregularWords.filter { !it.singular.equals(it.plural, ignoreCase = true) && trickyPluralEmoji.containsKey(it.singular.lowercase()) }
         val tricky = trickies.shuffled().take(1)
-        val regular = singularPluralWords.shuffled().take(_uiState.value.totalQuestions - tricky.size)
+        // Skip pairs whose singular and plural are the same word (e.g. fish): both buttons would read alike
+        val regular = singularPluralWords.filter { !it.singular.equals(it.plural, ignoreCase = true) }.shuffled().take(_uiState.value.totalQuestions - tricky.size)
         questionSet = (tricky + regular).shuffled()
         sessionCorrect.clear()
         sessionWrong.clear()
