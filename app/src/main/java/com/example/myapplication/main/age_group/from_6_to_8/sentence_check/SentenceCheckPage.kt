@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -145,9 +147,12 @@ fun SentenceCheckPage(
                     }
 
                     if (!uiState.showResult) {
+                        // Tighter gaps + scroll safety net: a two-line explanation used to squash NEXT.
                         Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(Dimens16)
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             uiState.currentQuestion?.let { currentQuestion ->
 
@@ -198,7 +203,7 @@ fun SentenceCheckPage(
                                                 .fillMaxWidth()
                                                 .padding(bottom = 5.dp)
                                                 .flashCard(if (isCorrect) Color(0xFF3CCF6E) else Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
-                                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                                .padding(horizontal = 16.dp, vertical = 8.dp)
                                         ) {
                                             Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
                                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
