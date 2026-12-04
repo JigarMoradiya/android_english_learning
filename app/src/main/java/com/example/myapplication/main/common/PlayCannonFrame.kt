@@ -230,6 +230,8 @@ fun PlayCannonFrame(
                                 val pop = if (pillGreen) 1f + 0.12f * sin(burst.value * PI.toFloat()) else 1f
                                 scaleX = pop; scaleY = pop
                             }
+                            // layer sits outside this padding so the faded lip isn't clipped
+                            .padding(bottom = 4.dp)
                             .drawBehind {
                                 drawRoundRect(pillLip, Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2))
                             }
