@@ -30,6 +30,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,8 +83,9 @@ fun PlayPromptPill(text: String, onClick: (() -> Unit)?, modifier: Modifier = Mo
                 Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
+        // Some prompts are HTML (bold/coloured key words); plain strings pass through unchanged
         Text(
-            text = text,
+            text = AnnotatedString.fromHtml(text),
             style = MaterialTheme.typography.titleSmall.scaled().baloo(),
             color = PlayPalette.Ink
         )
