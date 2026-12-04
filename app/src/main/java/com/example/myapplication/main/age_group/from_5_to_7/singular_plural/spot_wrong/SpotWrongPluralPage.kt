@@ -63,7 +63,7 @@ fun SpotWrongPluralPage(
                     Text(
                         text = stringResource(R.string.spot_wrong_plural_prompt),
                         style = MaterialTheme.typography.titleLarge.baloo(),
-                        fontSize = 26.sp,
+                        fontSize = 20.sp,
                         color = PlayPalette.Ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = 560.dp)
