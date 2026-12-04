@@ -44,6 +44,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -347,12 +349,17 @@ private fun OptionTile(option: String, tint: Color, correct: String, selected: S
                 .clip(RoundedCornerShape(24.dp))
                 .background(face)
         ) {
+            // Long words (flower, because) shrink until they fit the tile instead of being clipped
+            var fontPx by remember(option, optionSize, fit) { mutableStateOf(optionSize * fit) }
             Text(
                 option,
                 style = MaterialTheme.typography.displaySmall.baloo(),
-                fontSize = (optionSize * fit).sp,
+                fontSize = fontPx.sp,
                 color = if (showGreen || showCoral) Color.White else darker(tint),
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(horizontal = 10.dp),
+                onTextLayout = { if (it.didOverflowWidth && fontPx > 12f) fontPx *= 0.9f }
             )
         }
         if (showGreen || showCoral) {

@@ -245,6 +245,8 @@ fun ActivityCompletePopup(
         Column(
             modifier = Modifier
                 .width(cardWidth.dp)
+                // keep 16dp clear above and below (plus the 6dp lip): the body scrolls and the buttons stay in view
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp - 40).dp)
                 .graphicsLayer {
                     scaleX = cardScale
                     scaleY = cardScale
@@ -321,8 +323,16 @@ fun ActivityCompletePopup(
                 verticalArrangement = Arrangement.spacedBy(Dimens8),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
                     .padding(Dimens16)
             ) {
+              Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens8),
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+              ) {
                 // Stars row — drawn stars that pop in one by one
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
                     for (i in 0..2) {
@@ -391,8 +401,9 @@ fun ActivityCompletePopup(
                 if (recapItems.isNotEmpty()) {
                     RecapSection(items = recapItems, onWordTap = onRecapWordTap)
                 }
+              }
 
-                // Buttons
+                // Buttons (outside the scrolling body so they are always visible)
                 Spacer(modifier = Modifier.height(Dimens2))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
                     KidsActionButton(

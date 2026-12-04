@@ -185,7 +185,7 @@ fun PlayChoiceButton(
         animationSpec = tween(200),
         label = "choiceScale"
     )
-    val fontPx = min(height.value * 0.62f, width.value * 0.86f / (text.length.coerceAtLeast(1) * 0.6f))
+    val fontPx = min(height.value * 0.62f, width.value * 0.86f / (text.length.coerceAtLeast(1) * 0.74f))
     Box(
         modifier = modifier
             .size(width, height)
