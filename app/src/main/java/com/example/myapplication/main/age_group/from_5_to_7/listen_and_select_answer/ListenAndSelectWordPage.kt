@@ -76,7 +76,7 @@ fun ListenAndSelectWordPage(
                     Text(
                         text = stringResource(R.string.homophone_hint),
                         style = MaterialTheme.typography.titleLarge.baloo(),
-                        fontSize = 22.sp,
+                        fontSize = 18.sp,
                         color = PlayPalette.Ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = 520.dp)
