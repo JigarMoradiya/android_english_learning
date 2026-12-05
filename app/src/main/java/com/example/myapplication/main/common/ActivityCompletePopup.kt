@@ -540,12 +540,12 @@ private fun PlayStar(filled: Boolean, modifier: Modifier = Modifier) {
 private fun Modifier.drawScrollbar(state: ScrollState): Modifier = drawWithContent {
     drawContent()
     if (state.maxValue > 0) {
-        val w = 5.dp.toPx()
+        val w = 4.dp.toPx()
         val x = size.width - w
-        drawRoundRect(Color(0xFF5532D2).copy(alpha = 0.12f), Offset(x, 0f), Size(w, size.height), CornerRadius(w / 2))
+        drawRoundRect(Color(0xFF5532D2).copy(alpha = 0.05f), Offset(x, 0f), Size(w, size.height), CornerRadius(w / 2))
         val thumbH = (size.height * size.height / (size.height + state.maxValue)).coerceAtLeast(28.dp.toPx())
         val y = (size.height - thumbH) * state.value / state.maxValue
-        drawRoundRect(Color(0xFF5532D2).copy(alpha = 0.55f), Offset(x, y), Size(w, thumbH), CornerRadius(w / 2))
+        drawRoundRect(Color(0xFF5532D2).copy(alpha = 0.25f), Offset(x, y), Size(w, thumbH), CornerRadius(w / 2))
     }
 }
 
