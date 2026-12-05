@@ -269,7 +269,7 @@ class RControlledPracticeViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            delay(1000L)
+            delay(if (correct) 1200L else 1800L)
             advance()
         }
     }
