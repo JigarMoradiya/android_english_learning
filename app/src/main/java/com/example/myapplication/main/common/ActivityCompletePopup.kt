@@ -21,7 +21,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -532,6 +536,19 @@ private fun PlayStar(filled: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
+/** A slim always-visible scroll bar so a child can see there is more to scroll to. */
+private fun Modifier.drawScrollbar(state: ScrollState): Modifier = drawWithContent {
+    drawContent()
+    if (state.maxValue > 0) {
+        val w = 5.dp.toPx()
+        val x = size.width - w
+        drawRoundRect(Color(0xFF5532D2).copy(alpha = 0.12f), Offset(x, 0f), Size(w, size.height), CornerRadius(w / 2))
+        val thumbH = (size.height * size.height / (size.height + state.maxValue)).coerceAtLeast(28.dp.toPx())
+        val y = (size.height - thumbH) * state.value / state.maxValue
+        drawRoundRect(Color(0xFF5532D2).copy(alpha = 0.55f), Offset(x, y), Size(w, thumbH), CornerRadius(w / 2))
+    }
+}
+
 // ── Rule recap (missed words) ─────────────────────────────────────────────────
 
 @Composable
@@ -549,11 +566,14 @@ private fun RecapSection(items: List<ActivityRecapItem>, onWordTap: ((String) ->
             fontWeight = FontWeight.Bold,
             color = Color(0xFF5532D2)
         )
+        val recapScroll = rememberScrollState()
         Column(
             verticalArrangement = Arrangement.spacedBy(Dimens6),
             modifier = Modifier
                 .heightIn(max = 170.dp)
-                .verticalScroll(rememberScrollState())
+                .drawScrollbar(recapScroll)
+                .verticalScroll(recapScroll)
+                .padding(end = 10.dp)
         ) {
             items.forEach { item ->
                 Row(
