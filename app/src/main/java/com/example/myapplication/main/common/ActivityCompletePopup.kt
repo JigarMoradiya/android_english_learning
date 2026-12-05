@@ -333,25 +333,26 @@ fun ActivityCompletePopup(
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
               ) {
-                // Stars row — drawn stars that pop in one by one
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
-                    for (i in 0..2) {
-                        PlayStar(
-                            filled = i < stars,
-                            modifier = Modifier
-                                .size(46.dp.scaled())
-                                .graphicsLayer {
-                                    scaleX = starScales[i]
-                                    scaleY = starScales[i]
-                                    alpha = starScales[i].coerceIn(0f, 1f)
-                                    rotationZ = (1f - starScales[i]) * -40f
-                                }
-                        )
+                // Stars and score. With a recap they share one row so the Remember list gets the height.
+                val compact = recapItems.isNotEmpty()
+                val starsContent: @Composable () -> Unit = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(if (compact) Dimens8 else Dimens16)) {
+                        for (i in 0..2) {
+                            PlayStar(
+                                filled = i < stars,
+                                modifier = Modifier
+                                    .size((if (compact) 34.dp else 46.dp).scaled())
+                                    .graphicsLayer {
+                                        scaleX = starScales[i]
+                                        scaleY = starScales[i]
+                                        alpha = starScales[i].coerceIn(0f, 1f)
+                                        rotationZ = (1f - starScales[i]) * -40f
+                                    }
+                            )
+                        }
                     }
                 }
-
-                // Score row
-                if (total > 0) {
+                val scoreContent: @Composable () -> Unit = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Dimens6)
@@ -372,6 +373,18 @@ fun ActivityCompletePopup(
                             color = PlayPalette.Ink.copy(alpha = 0.6f)
                         )
                     }
+                }
+                if (compact) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens20)
+                    ) {
+                        starsContent()
+                        if (total > 0) scoreContent()
+                    }
+                } else {
+                    starsContent()
+                    if (total > 0) scoreContent()
                 }
 
                 // Subtitle
@@ -539,7 +552,7 @@ private fun RecapSection(items: List<ActivityRecapItem>, onWordTap: ((String) ->
         Column(
             verticalArrangement = Arrangement.spacedBy(Dimens6),
             modifier = Modifier
-                .heightIn(max = 92.dp)
+                .heightIn(max = 170.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             items.forEach { item ->
