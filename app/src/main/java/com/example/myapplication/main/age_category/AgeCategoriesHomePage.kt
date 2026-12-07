@@ -464,7 +464,7 @@ fun MainLearningAgesCategoriesScreen(
                             )
                             Spacer(modifier = Modifier.weight(1f))
                         }
-                        MindMingleBanner(onClick = { showPromoGate = true })
+                        MindMingleBanner(compact = trialAvailable && !userState.isPremium, onClick = { showPromoGate = true })
                     }
                 }
             }
@@ -978,11 +978,11 @@ private fun FreeTrialTile(onClick: () -> Unit) {
                 elevation = Dimens4,
                 shape = RoundedCornerShape(Dimens12),
                 clip = false,
-                ambientColor = Color(0xFFE56A00).copy(alpha = 0.35f),
-                spotColor = Color(0xFFE56A00).copy(alpha = 0.35f)
+                ambientColor = Color(0xFF2E9E5B).copy(alpha = 0.35f),
+                spotColor = Color(0xFF2E9E5B).copy(alpha = 0.35f)
             )
             .background(
-                brush = Brush.horizontalGradient(listOf(Color(0xFFFF9A2E), Color(0xFFFF7A1A))),
+                brush = Brush.horizontalGradient(listOf(Color(0xFF5BDB8A), Color(0xFF2FBF6A))),
                 shape = RoundedCornerShape(Dimens12)
             )
             .drawWithContent {
@@ -1002,15 +1002,12 @@ private fun FreeTrialTile(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
         Text(text = "👑", style = MindMingleTitleStyle.scaled())
-        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
-            Text(text = "Try Premium free", color = Color.White, style = MindMingleTitleStyle.scaled())
-            Text(text = "For grown-ups", color = Color(0xFFFFF1C2), style = MindMingleTaglineStyle.scaled())
-        }
+        Text(text = "Try Premium free", color = Color.White, maxLines = 1, style = MindMingleTitleStyle.scaled())
     }
 }
 
 @Composable
-private fun MindMingleBanner(onClick: () -> Unit) {
+private fun MindMingleBanner(compact: Boolean = false, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -1066,15 +1063,19 @@ private fun MindMingleBanner(onClick: () -> Unit) {
         )
         Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
             Text(
-                text = "Also try: MindMingle! 🧠",
+                text = if (compact) "Also try: MindMingle!" else "Also try: MindMingle! 🧠",
                 color = Color.White,
+                maxLines = 1,
                 style = MindMingleTitleStyle.scaled()
             )
-            Text(
-                text = "Train your brain with math",
-                color = Color(0xFFFFE27A),
-                style = MindMingleTaglineStyle.scaled()
-            )
+            // The trial tile shares the footer; drop the tagline so the banner keeps its height.
+            if (!compact) {
+                Text(
+                    text = "Train your brain with math",
+                    color = Color(0xFFFFE27A),
+                    style = MindMingleTaglineStyle.scaled()
+                )
+            }
         }
         Icon(
             imageVector = Icons.Default.ChevronRight,
