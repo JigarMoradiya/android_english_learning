@@ -193,6 +193,13 @@ class AccessSheetViewModel @Inject constructor(
         }
     }
 
+    /** Asks the store whether a free trial is on offer; the Home trial tile shows only after a yes. */
+    fun refreshTrialEligibility() {
+        viewModelScope.launch {
+            _isTrialEligible.value = revenueCatManager.isEligibleForIntroOffer()
+        }
+    }
+
     // ── Private helpers ───────────────────────────────────────────────
 
     private fun loadOfferings() {

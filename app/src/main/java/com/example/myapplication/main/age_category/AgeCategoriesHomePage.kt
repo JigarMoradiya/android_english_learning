@@ -75,6 +75,7 @@ import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.common.ComingSoonPopup
 import com.example.myapplication.main.common.HomePageBackground
 import com.example.myapplication.main.common.permission.NotificationPermissionHandler
+import com.example.myapplication.main.common.sheets.AccessSheetState
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.main.common.sheets.ParentalGateDialog
 import kotlinx.coroutines.launch
@@ -189,8 +190,12 @@ fun MainLearningAgesCategoriesScreen(
     var showPhonicsComingSoon by remember { mutableStateOf(false) }
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
+    val userState by accessVM.userState.collectAsState()
+    val trialAvailable by accessVM.isTrialEligible.collectAsState()
 
     LaunchedEffect(Unit) { viewModel.refresh() }
+    // Only ask the store while the child is on the free plan.
+    LaunchedEffect(userState) { if (!userState.isPremium) accessVM.refreshTrialEligibility() }
 
     NotificationPermissionHandler()
     OneSignalSubscriptionWatcher()
@@ -450,6 +455,15 @@ fun MainLearningAgesCategoriesScreen(
                             }
                         )
                         Spacer(modifier = Modifier.weight(1f))
+                        if (trialAvailable && !userState.isPremium) {
+                            FreeTrialTile(
+                                onClick = {
+                                    // Goes through the parental gate before the paywall, like Settings.
+                                    accessVM.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_home"))
+                                }
+                            )
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                         MindMingleBanner(onClick = { showPromoGate = true })
                     }
                 }
@@ -947,6 +961,53 @@ private val MindMingleTaglineStyle = TextStyle(
     lineHeight = 14.sp,
     shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 2f), blurRadius = 0f)
 )
+
+@Composable
+private fun FreeTrialTile(onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+        label = "trialScale"
+    )
+    Row(
+        modifier = Modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .shadow(
+                elevation = Dimens4,
+                shape = RoundedCornerShape(Dimens12),
+                clip = false,
+                ambientColor = Color(0xFFE56A00).copy(alpha = 0.35f),
+                spotColor = Color(0xFFE56A00).copy(alpha = 0.35f)
+            )
+            .background(
+                brush = Brush.horizontalGradient(listOf(Color(0xFFFF9A2E), Color(0xFFFF7A1A))),
+                shape = RoundedCornerShape(Dimens12)
+            )
+            .drawWithContent {
+                drawContent()
+                drawRoundRect(
+                    color = Color.White.copy(alpha = 0.22f),
+                    cornerRadius = CornerRadius(Dimens12.toPx()),
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
+            .clickable(interactionSource = interactionSource, indication = null) {
+                AudioPlayerManager.playSoundMenuClick()
+                onClick()
+            }
+            .padding(horizontal = Dimens10, vertical = Dimens6),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens6)
+    ) {
+        Text(text = "👑", style = MindMingleTitleStyle.scaled())
+        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
+            Text(text = "Try Premium free", color = Color.White, style = MindMingleTitleStyle.scaled())
+            Text(text = "For grown-ups", color = Color(0xFFFFF1C2), style = MindMingleTaglineStyle.scaled())
+        }
+    }
+}
 
 @Composable
 private fun MindMingleBanner(onClick: () -> Unit) {
