@@ -111,7 +111,7 @@ fun ChooseTheRightSentencePage(
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(start = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
-                    .padding(top = 10.dp, bottom = 34.dp)
+                    .padding(top = 10.dp, bottom = 14.dp)
             ) {
                 stations.forEachIndexed { i, s ->
                     val activity = activities_age_6_8_right_sentence[i]
@@ -141,7 +141,8 @@ private fun StationCard(station: Station, t: Float, modifier: Modifier, onClick:
     val press = if (pressed) 0.96f else 1f
     val ink = PlayPalette.Ink
 
-    Box(modifier.scale(press).clickable(interactionSource = interaction, indication = null, onClick = onClick)) {
+    // The PLAY pill hangs 18dp below the card; the extra bottom padding keeps it inside the tap target
+    Box(modifier.scale(press).clickable(interactionSource = interaction, indication = null, onClick = onClick).padding(bottom = 20.dp)) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier

@@ -70,6 +70,8 @@ fun ChallengeStationCard(
                 AudioPlayerManager.playSoundMenuClick()
                 onClick()
             }
+            // The PLAY pill hangs 18dp below the card; keep that strip inside the tap target
+            .padding(bottom = 20.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -145,7 +147,7 @@ fun ChallengeStationRow(sidePadding: androidx.compose.ui.unit.Dp = 0.dp, content
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp + sidePadding)
-            .padding(top = 8.dp, bottom = 38.dp),
+            .padding(top = 8.dp, bottom = 18.dp),
         content = content
     )
 }
