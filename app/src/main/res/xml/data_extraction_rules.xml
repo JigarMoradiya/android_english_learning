@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exclude all SharedPreferences from cloud backup and device transfer.
-     Progress data is user-specific and should not survive a fresh install.
+<!-- Cloud backup and device transfer keep ONLY the free-window state (so "today's free activity is
+     used" survives a reinstall). Progress data is user-specific and must not survive a fresh install.
      Note: This file applies to devices running Android 12 and above. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="sharedpref" path="."/>
+        <include domain="sharedpref" path="free_window_v1.xml"/>
     </cloud-backup>
     <device-transfer>
-        <exclude domain="sharedpref" path="."/>
+        <include domain="sharedpref" path="free_window_v1.xml"/>
     </device-transfer>
 </data-extraction-rules>

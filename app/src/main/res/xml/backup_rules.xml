@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exclude all SharedPreferences from Auto Backup.
-     Progress data is user-specific and should not survive a fresh install.
+<!-- Auto Backup keeps ONLY the free-window state (so "today's free activity is used" survives a
+     reinstall when Google backup is on). Progress data is user-specific and must not survive a
+     fresh install, so everything else stays out.
      Note: This file applies to devices running Android 11 and below. -->
 <full-backup-content>
-    <exclude domain="sharedpref" path="."/>
+    <include domain="sharedpref" path="free_window_v1.xml"/>
 </full-backup-content>

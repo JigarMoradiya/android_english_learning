@@ -59,7 +59,18 @@ class FreeWindowManager @Inject constructor(
             synchronized(lock) { current = FreeWindowLogic.merge(current, resolved); _state.value = current }
             persist(resolved)
             loaded.complete(Unit)
+            if (FreeWindowDebug.probe) debugProbe()
         }
+    }
+
+    private suspend fun debugProbe() {
+        FreeWindowDebug.claimModule?.let { claim(it) }
+        val s = synchronized(lock) { current } ?: return
+        val now = nowSec()
+        val decision = check("zz_other")
+        Log.w("FWPROBE", "firstOpenAgo=${now - s.firstOpenAt}s claim=${s.claimModuleId ?: "none"} " +
+            "claimAgo=${s.claimedAt?.let { "${now - it}s" } ?: "-"} freeDayLeft=${freeDayRemaining()}s " +
+            "decisionForOther=$decision nextFree=${secondsUntilNextFree()}s")
     }
 
     // ── Config ────────────────────────────────────────────────────────

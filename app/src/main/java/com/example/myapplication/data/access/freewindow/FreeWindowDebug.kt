@@ -23,6 +23,12 @@ object FreeWindowDebug {
 
     val forceRealRules: Boolean get() = BuildConfig.DEBUG && prefs?.getBoolean("force", false) == true
 
+    /** Prints the stored state + decision for another activity to logcat (tag FWPROBE) at startup. */
+    val probe: Boolean get() = BuildConfig.DEBUG && prefs?.getBoolean("probe", false) == true
+
+    /** Module to claim at startup (probe only). */
+    val claimModule: String? get() = if (BuildConfig.DEBUG) prefs?.getString("claim_module", null) else null
+
     fun secondsOverride(key: String): Long? =
         if (BuildConfig.DEBUG) prefs?.getLong(key, -1)?.takeIf { it > 0 } else null
 }

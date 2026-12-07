@@ -44,9 +44,10 @@ class AccessStateStore(context: Context) {
         val request = RetrieveBytesRequest.Builder().setKeys(listOf(KEY)).build()
         val bytes = Blockstore.getClient(appContext).retrieveBytes(request).await()
             ?.blockstoreDataMap?.get(KEY)?.bytes
+        Log.d(TAG, "Block Store read: ${bytes?.size ?: "nothing stored"} bytes")
         decode(bytes?.toString(Charsets.UTF_8))
     } catch (t: Throwable) {
-        Log.w(TAG, "Block Store read failed: ${t.message}")
+        Log.d(TAG, "Block Store read failed: ${t.message}")
         null
     }
 
@@ -57,7 +58,8 @@ class AccessStateStore(context: Context) {
                 .setBytes(encode(state).toByteArray(Charsets.UTF_8))
                 .setShouldBackupToCloud(false)      // device-local: no cloud copy of child data
                 .build()
-            Blockstore.getClient(appContext).storeBytes(data).await()
+            val written = Blockstore.getClient(appContext).storeBytes(data).await()
+            Log.d(TAG, "Block Store write ok: $written bytes")
         } catch (t: Throwable) {
             Log.w(TAG, "Block Store write failed: ${t.message}")
         }
