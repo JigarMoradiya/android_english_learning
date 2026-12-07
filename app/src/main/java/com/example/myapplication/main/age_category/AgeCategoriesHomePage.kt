@@ -194,6 +194,13 @@ fun MainLearningAgesCategoriesScreen(
     val trialAvailable by accessVM.isTrialEligible.collectAsState()
 
     LaunchedEffect(Unit) { viewModel.refresh() }
+    // Back on Home: an activity that was opened but not really started costs nothing.
+    LaunchedEffect(Unit) { accessVM.cancelArmedFreeWindow() }
+    // Free-day countdown for the tile; re-read every minute.
+    var freeDayLeftSec by remember { mutableStateOf(accessVM.freeDayRemainingSeconds()) }
+    LaunchedEffect(userState) {
+        while (true) { freeDayLeftSec = accessVM.freeDayRemainingSeconds(); kotlinx.coroutines.delay(60_000) }
+    }
     // Only ask the store while the child is on the free plan.
     LaunchedEffect(userState) { if (!userState.isPremium) accessVM.refreshTrialEligibility() }
 
@@ -455,8 +462,13 @@ fun MainLearningAgesCategoriesScreen(
                             }
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        if (trialAvailable && !userState.isPremium) {
+                        if ((trialAvailable || accessVM.usesFreeWindow) && !userState.isPremium) {
                             FreeTrialTile(
+                                label = when {
+                                    accessVM.usesFreeWindow && freeDayLeftSec > 0 -> "Free day · ${(freeDayLeftSec + 3599) / 3600}h left"
+                                    trialAvailable && !accessVM.usesFreeWindow -> "Try Premium free"
+                                    else -> "Go Premium"
+                                },
                                 onClick = {
                                     // Goes through the parental gate before the paywall, like Settings.
                                     com.example.myapplication.data.analytics.Analytics.log(com.example.myapplication.data.analytics.Analytics.Event.TRIAL_TILE_TAP)
@@ -964,7 +976,7 @@ private val MindMingleTaglineStyle = TextStyle(
 )
 
 @Composable
-private fun FreeTrialTile(onClick: () -> Unit) {
+private fun FreeTrialTile(label: String, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -1003,7 +1015,7 @@ private fun FreeTrialTile(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
         Text(text = "👑", style = MindMingleTitleStyle.scaled())
-        Text(text = "Try Premium free", color = Color.White, maxLines = 1, style = MindMingleTitleStyle.scaled())
+        Text(text = label, color = Color.White, maxLines = 1, style = MindMingleTitleStyle.scaled())
     }
 }
 

@@ -257,7 +257,7 @@ private fun SectionBlock(section: PlanSection) {
             )
             Spacer(Modifier.width(Dimens8))
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
-                TierLabel(icon = Icons.Filled.Person,        text = "Free",    subtitle = "${com.example.myapplication.data.access.AppRemoteConfig.dailyActivityLimit} activities/day", colWidth = tierColWidth)
+                TierLabel(icon = Icons.Filled.Person,        text = "Free",    subtitle = if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) "1 activity/day" else "${com.example.myapplication.data.access.AppRemoteConfig.dailyActivityLimit} activities/day", colWidth = tierColWidth)
                 TierLabel(icon = Icons.Filled.Star,          text = "Premium", subtitle = "Unlimited",         colWidth = tierColWidth)
             }
         }
@@ -349,7 +349,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
         }
 
         Spacer(Modifier.width(Dimens4))
-        AccessBadge(row.free,        Modifier.width(tierColWidth))
+        AccessBadge(if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) TierAccess.Full else row.free,        Modifier.width(tierColWidth))
         Spacer(Modifier.width(Dimens4))
         AccessBadge(TierAccess.Full, Modifier.width(tierColWidth))
     }

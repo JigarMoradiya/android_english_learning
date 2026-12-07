@@ -122,6 +122,9 @@ dependencies {
     implementation(libs.revenuecat)
     implementation(libs.revenuecat.ui)
 
+    // Block Store — free-window state that survives uninstall/reinstall
+    implementation(libs.play.blockstore)
+
     // Google Play In-App Review
     implementation(libs.play.review)
 

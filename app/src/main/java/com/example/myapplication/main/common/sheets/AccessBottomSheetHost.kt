@@ -88,7 +88,8 @@ fun AccessBottomSheetHost(
                         viewModel.requestState(AccessSheetState.Paywall(state.moduleId))
                     },
                     onDismiss = { viewModel.dismiss() },
-                    isTrialEligible = isTrialEligible
+                    isTrialEligible = isTrialEligible,
+                    secondsUntilNextFree = if (viewModel.usesFreeWindow) ({ viewModel.secondsUntilNextFree() }) else null
                 )
             }
         }

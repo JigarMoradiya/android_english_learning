@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.example.myapplication.data.access.freewindow.FreeWindowManager
 import javax.inject.Inject
 
 private const val TAG = "AccessSheetVM"
@@ -45,11 +46,19 @@ class AccessSheetViewModel @Inject constructor(
     val userState: StateFlow<UserAccessState> = accessManager.userState
 
     /** Exposed so screens can hide lock badges while DEV_MODE bypasses gating. */
-    val isDevMode: Boolean get() = accessManager.isDevMode
+    val isDevMode: Boolean get() = accessManager.isDevMode || accessManager.usesFreeWindow
+
+    /** True while the new "free day, then one activity a day" model applies to this user. */
+    val usesFreeWindow: Boolean get() = accessManager.usesFreeWindow
+    fun freeDayRemainingSeconds(): Long = accessManager.freeDayRemainingSeconds()
+    fun secondsUntilNextFree(): Long = accessManager.secondsUntilNextFree()
+
+    /** Leaving an activity before it counted (Home / age menu shown): nothing is used up. */
+    fun cancelArmedFreeWindow() = accessManager.cancelArmedFreeWindow()
 
     /** True for activities that need a subscription (shown with a padlock to free users). */
     fun isPremiumModule(moduleId: String): Boolean =
-        moduleId.isNotEmpty() && com.example.myapplication.data.access.AccessConfig.get(moduleId)?.accessLevel ==
+        !accessManager.usesFreeWindow && moduleId.isNotEmpty() && com.example.myapplication.data.access.AccessConfig.get(moduleId)?.accessLevel ==
             com.example.myapplication.data.access.AccessLevel.PREMIUM
 
     // ── Sheet visibility state ────────────────────────────────────────
@@ -132,6 +141,19 @@ class AccessSheetViewModel @Inject constructor(
     suspend fun checkAccess(moduleId: String): Boolean {
         if (accessManager.isDevMode) return true
         Log.d(TAG, "checkAccess → moduleId='$moduleId'")
+
+        // New model: free day, then one activity per window.
+        if (accessManager.usesFreeWindow) {
+            return when (accessManager.checkAccess(moduleId)) {
+                is AccessResult.Allowed -> { accessManager.armFreeWindow(moduleId); true }
+                else -> {
+                    Analytics.log(FreeWindowManager.EVENT_BLOCKED, "module" to moduleId)
+                    Analytics.log(Event.LIMIT_REACHED, "module" to moduleId)
+                    _sheetState.value = AccessSheetState.DailyLimit(moduleId = moduleId)
+                    false
+                }
+            }
+        }
 
         // Empty moduleId = unregistered free activity, still enforce daily limit for non-premium users
         if (moduleId.isEmpty()) {

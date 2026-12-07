@@ -23,7 +23,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,8 +57,15 @@ import com.example.myapplication.utils.extensions.scaled
 fun DailyLimitSheet(
     onPremiumClick: () -> Unit,
     onDismiss: () -> Unit,
-    isTrialEligible: Boolean = false
+    isTrialEligible: Boolean = false,
+    /** New model: seconds until the next free activity, re-read every 30s; null = old daily-limit copy. */
+    secondsUntilNextFree: (() -> Long)? = null,
 ) {
+    val newModel = secondsUntilNextFree != null
+    var nextFree by remember { mutableLongStateOf(secondsUntilNextFree?.invoke() ?: 0L) }
+    LaunchedEffect(newModel) {
+        while (newModel) { nextFree = secondsUntilNextFree?.invoke() ?: 0L; delay(30_000) }
+    }
     Box(modifier = Modifier.fillMaxSize()) {
 
         // ── Close button ─────────────────────────────────────────────
@@ -105,13 +117,13 @@ fun DailyLimitSheet(
                 // Title with shadow
                 Box {
                     Text(
-                        text = "Great job today!",
+                        text = if (newModel) "Today's free activity is done!" else "Great job today!",
                         color = Color.Black.copy(alpha = 0.2f),
                         style = MaterialTheme.typography.headlineSmall.scaled().baloo(),
                         modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                     )
                     Text(
-                        text = "Great job today!",
+                        text = if (newModel) "Today's free activity is done!" else "Great job today!",
                         color = Color(0xFFE65100),
                         style = MaterialTheme.typography.headlineSmall.scaled(),
                         fontWeight = FontWeight.Bold
@@ -121,9 +133,15 @@ fun DailyLimitSheet(
                 Spacer(modifier = Modifier.height(Dimens8))
 
                 Text(
-                    text = "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
-                        "New ones are ready tomorrow!\n" +
-                        if (isTrialEligible) "Grown-ups: try everything free, no limits." else "Grown-ups: unlock everything, no limits.",
+                    text = if (newModel) {
+                        "Your free day is over, and you've used today's 1 free activity.\n" +
+                            "Next free activity in ${countdownText(nextFree)}.\n" +
+                            "Grown-ups: subscribe for unlimited access."
+                    } else {
+                        "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
+                            "New ones are ready tomorrow!\n" +
+                            if (isTrialEligible) "Grown-ups: try everything free, no limits." else "Grown-ups: unlock everything, no limits."
+                    },
                     color = Color(0xFF6B5FA8),
                     style = MaterialTheme.typography.bodyMedium.scaled()
                 )
@@ -132,17 +150,28 @@ fun DailyLimitSheet(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens12), verticalAlignment = Alignment.CenterVertically) {
                     KidsActionButton(
-                        text = if (isTrialEligible) "Grown-ups: Try Free" else "Grown-ups: Unlock",
+                        text = if (newModel) "Grown-ups: Subscribe" else if (isTrialEligible) "Grown-ups: Try Free" else "Grown-ups: Unlock",
                         type = ButtonType.ORANGE,
                         onClick = onPremiumClick
                     )
                     KidsActionButton(
-                        text = "See you tomorrow",
+                        text = if (newModel) "OK" else "See you tomorrow",
                         type = ButtonType.BLUE,
                         onClick = onDismiss
                     )
                 }
             }
         }
+    }
+}
+
+private fun countdownText(seconds: Long): String {
+    val h = seconds / 3600
+    val m = (seconds % 3600 + 59) / 60
+    return when {
+        h > 0 && m < 60 -> "${h}h ${m}m"
+        h > 0 -> "${h + 1}h 0m"
+        m > 0 -> "${m}m"
+        else -> "under a minute"
     }
 }

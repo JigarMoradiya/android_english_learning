@@ -63,6 +63,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun AgeGroup6to8Page(navController: NavController) {
     val accessVM = LocalAccessSheetViewModel.current
+    // Back on an age menu: an activity that was opened but not really started costs nothing.
+    androidx.compose.runtime.LaunchedEffect(Unit) { accessVM.cancelArmedFreeWindow() }
     val accessUserState by accessVM.userState.collectAsState()
     val showLocks = !accessUserState.isPremium && !accessVM.isDevMode
     val scope = rememberCoroutineScope()

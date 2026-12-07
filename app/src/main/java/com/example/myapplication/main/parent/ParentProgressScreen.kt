@@ -213,12 +213,12 @@ private fun UpgradeCard() {
         Text("👑", style = MaterialTheme.typography.headlineSmall.scaled())
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = if (trialEligible) "Try Premium free" else "Unlock everything",
+                text = if (trialEligible && !com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) "Try Premium free" else "Unlock everything",
                 color = Color(0xFFE65100),
                 style = MaterialTheme.typography.titleSmall.scaled().baloo()
             )
             Text(
-                text = "All activities, no daily limit, full progress reports.",
+                text = if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) "Every activity, every day, plus full progress reports." else "All activities, no daily limit, full progress reports.",
                 color = Color(0xFF6B5FA8),
                 style = MaterialTheme.typography.labelMedium.scaled()
             )

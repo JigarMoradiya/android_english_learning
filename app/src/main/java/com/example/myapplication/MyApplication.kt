@@ -46,6 +46,7 @@ class MyApplication : Application(), Configuration.Provider {
     @Inject lateinit var revenueCatManager: RevenueCatManager
     @Inject lateinit var hiltWorkerFactory: HiltWorkerFactory
     @Inject lateinit var streakReminderScheduler: StreakReminderScheduler
+    @Inject lateinit var freeWindowManager: com.example.myapplication.data.access.freewindow.FreeWindowManager
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -55,6 +56,7 @@ class MyApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         AppRemoteConfig.registerDefaults()
+        com.example.myapplication.data.access.freewindow.FreeWindowDebug.init(this)
         com.example.myapplication.data.analytics.Analytics.init(this)
         com.example.myapplication.data.analytics.Analytics.setDailyLimitProperty(AppRemoteConfig.dailyActivityLimit)
         revenueCatManager.initialize()
@@ -67,7 +69,10 @@ class MyApplication : Application(), Configuration.Provider {
             override fun onActivityStarted(activity: Activity) {}
             override fun onActivityResumed(activity: Activity) {}
             override fun onActivityPaused(activity: Activity) {}
-            override fun onActivityStopped(activity: Activity) {}
+            // Leaving the app cancels an unclaimed activity: the child was not really playing.
+            override fun onActivityStopped(activity: Activity) {
+                if (!activity.isChangingConfigurations) freeWindowManager.cancelArmed()
+            }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })

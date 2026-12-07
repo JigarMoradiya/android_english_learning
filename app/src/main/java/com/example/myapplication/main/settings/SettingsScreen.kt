@@ -240,7 +240,7 @@ private fun UserStatusHeroCard(
 ) {
     val (icon, name, type, desc) = when {
         state.isPremium  -> Quad(Icons.Filled.Star,          "Premium Plan ✨", ButtonType.ORANGE, "Full access to all activities")
-        else             -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   "${AppRemoteConfig.dailyActivityLimit} free activities every day")
+        else             -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   if (AppRemoteConfig.newAccessModelEnabled) "1 free activity every day" else "${AppRemoteConfig.dailyActivityLimit} free activities every day")
     }
     val colors = getButtonColors(type)
 
@@ -354,7 +354,7 @@ private fun UserStatusHeroCard(
                                 modifier = Modifier.size(Dimens16)
                             )
                             Text(
-                                text = if (isTrialEligible) "Try Free" else "Upgrade to Premium",
+                                text = if (isTrialEligible && !AppRemoteConfig.newAccessModelEnabled) "Try Free" else "Go Premium",
                                 style = MaterialTheme.typography.titleSmall.scaled().baloo(),
                                 color = colors.base
                             )

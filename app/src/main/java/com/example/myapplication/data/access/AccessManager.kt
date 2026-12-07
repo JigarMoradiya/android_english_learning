@@ -1,6 +1,9 @@
 package com.example.myapplication.data.access
 
 import android.util.Log
+import com.example.myapplication.data.access.freewindow.FreeWindowDebug
+import com.example.myapplication.data.access.freewindow.FreeWindowDecision
+import com.example.myapplication.data.access.freewindow.FreeWindowManager
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +36,8 @@ private val DEV_MODE = com.example.myapplication.BuildConfig.DEBUG
  */
 @Singleton
 class AccessManager @Inject constructor(
-    private val dailyLimitManager: DailyLimitManager
+    private val dailyLimitManager: DailyLimitManager,
+    private val freeWindowManager: FreeWindowManager,
 ) {
 
     // ── User state ────────────────────────────────────────────────────
@@ -41,7 +45,26 @@ class AccessManager @Inject constructor(
     private val _userState = MutableStateFlow<UserAccessState>(UserAccessState.Free)
     val userState: StateFlow<UserAccessState> = _userState.asStateFlow()
 
-    val isDevMode: Boolean get() = DEV_MODE
+    val isDevMode: Boolean get() = DEV_MODE && !FreeWindowDebug.forceRealRules
+
+    /**
+     * True when the "free day, then one activity per window" model decides access for this user
+     * (not premium, not dev-bypassed, and the Remote Config kill switch is on).
+     */
+    val usesFreeWindow: Boolean
+        get() = !isDevMode && !_userState.value.isPremium && freeWindowManager.isEnabled
+
+    /** The gate let [moduleId] in: remember it so it can claim the free slot once really started. */
+    fun armFreeWindow(moduleId: String) = freeWindowManager.arm(moduleId)
+
+    /** Seconds left in the free day (0 when over). */
+    fun freeDayRemainingSeconds(): Long = freeWindowManager.freeDayRemaining()
+
+    /** Seconds until the next free activity (0 when one is available now). */
+    fun secondsUntilNextFree(): Long = freeWindowManager.secondsUntilNextFree()
+
+    /** The child left the activity before it counted (home / age menu / app backgrounded). */
+    fun cancelArmedFreeWindow() = freeWindowManager.cancelArmed()
 
     /** Called by RevenueCatManager whenever the customer's entitlements change. */
     fun updateUserState(state: UserAccessState) {
@@ -58,6 +81,12 @@ class AccessManager @Inject constructor(
      * reading the daily counter from DataStore.
      */
     suspend fun checkAccess(moduleId: String): AccessResult {
+        if (usesFreeWindow) {
+            return when (freeWindowManager.check(moduleId)) {
+                is FreeWindowDecision.Allow -> AccessResult.Allowed
+                is FreeWindowDecision.Blocked -> AccessResult.DailyLimitReached(remaining = 0)
+            }
+        }
         val config = AccessConfig.get(moduleId)
             ?: run {
                 Log.w(TAG, "checkAccess → moduleId='$moduleId' not in AccessConfig, allowing by default")
@@ -68,7 +97,7 @@ class AccessManager @Inject constructor(
         Log.d(TAG, "checkAccess → moduleId='$moduleId' | level=${config.accessLevel} | userState=${Gson().toJson(state)}")
 
         // Developer mode — treat everything as premium
-        if (DEV_MODE) {
+        if (isDevMode) {
             Log.w(TAG, "checkAccess → ALLOWED (DEV_MODE is ON — disable before release!)")
             return AccessResult.Allowed
         }
@@ -106,6 +135,10 @@ class AccessManager @Inject constructor(
     suspend fun recordAttempt(moduleId: String) {
         val state = _userState.value
         if (state.isPremium) return
+        if (usesFreeWindow) {
+            freeWindowManager.claimOnCompletion(moduleId)
+            return
+        }
         val config = AccessConfig.get(moduleId)
         if (config == null) {
             // Unknown / empty moduleId — count for all non-premium users
