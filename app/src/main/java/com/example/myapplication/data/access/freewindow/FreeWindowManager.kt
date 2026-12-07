@@ -105,7 +105,7 @@ class FreeWindowManager @Inject constructor(
             val cfg = config
             val now = FreeWindowLogic.effectiveNow(s, nowSec(), cfg)
             if (FreeWindowLogic.isInFreeDay(s, now, cfg)) return
-            if (FreeWindowLogic.activeClaim(s, now, cfg)?.moduleId == moduleId) return
+            if (FreeWindowLogic.activeClaim(s, now, cfg)?.moduleId == FreeWindowLogic.slot(moduleId)) return
             armedModuleId = moduleId
             armJob?.cancel()
             armJob = scope.launch {

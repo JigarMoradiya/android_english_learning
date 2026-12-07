@@ -64,4 +64,16 @@ class FreeWindowLogicTest {
         assertEquals(old, FreeWindowLogic.merge(old, null))
         assertNull(FreeWindowLogic.merge(null, null))
     }
+
+    @Test fun laterLevelsShareTheActivitySlot() {
+        var s = FreeWindowLogic.fresh(t0)
+        val day2 = t0 + 25 * h
+        s = FreeWindowLogic.claim(s, "phonics_reading", day2, c)
+        assertTrue(allowed(s, "phonics_reading_premium", day2 + h))
+        assertFalse(allowed(s, "grammar_nouns", day2 + h))
+        s = FreeWindowLogic.fresh(t0)
+        s = FreeWindowLogic.claim(s, "phonics_reading_premium", day2, c)
+        assertEquals("phonics_reading", s.claimModuleId)
+        assertTrue(allowed(s, "phonics_reading", day2 + h))
+    }
 }

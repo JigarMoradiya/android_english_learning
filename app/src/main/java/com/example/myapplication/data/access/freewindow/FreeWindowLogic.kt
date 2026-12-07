@@ -34,6 +34,14 @@ data class ActiveClaim(val moduleId: String, val endsAt: Long)
 
 object FreeWindowLogic {
 
+    /** The later levels/units of an activity are the same activity as its free part, so they share one slot. */
+    private val sameActivity = mapOf(
+        "phonics_reading_premium" to "phonics_reading",
+        "read_listen_premium_unit" to "read_listen",
+    )
+
+    fun slot(moduleId: String): String = sameActivity[moduleId] ?: moduleId
+
     fun fresh(now: Long) = FreeWindowState(firstOpenAt = now, lastSeenAt = now)
 
     /** Earliest first open, latest claim, highest last seen. Either side may be missing. */
@@ -67,8 +75,9 @@ object FreeWindowLogic {
     }
 
     /** May [moduleId] be opened now? Also returns the state to persist (lastSeenAt moved forward). */
-    fun decide(s: FreeWindowState, moduleId: String, deviceNow: Long, c: FreeWindowConfig)
+    fun decide(s: FreeWindowState, rawModuleId: String, deviceNow: Long, c: FreeWindowConfig)
             : Pair<FreeWindowDecision, FreeWindowState> {
+        val moduleId = slot(rawModuleId)
         val now = effectiveNow(s, deviceNow, c)
         val next = s.copy(lastSeenAt = now)
         if (isInFreeDay(next, now, c)) return FreeWindowDecision.Allow to next
@@ -78,7 +87,8 @@ object FreeWindowLogic {
     }
 
     /** An activity was really started. Takes the window's free slot unless in the free day or already taken. */
-    fun claim(s: FreeWindowState, moduleId: String, deviceNow: Long, c: FreeWindowConfig): FreeWindowState {
+    fun claim(s: FreeWindowState, rawModuleId: String, deviceNow: Long, c: FreeWindowConfig): FreeWindowState {
+        val moduleId = slot(rawModuleId)
         val now = effectiveNow(s, deviceNow, c)
         val next = s.copy(lastSeenAt = now)
         if (isInFreeDay(next, now, c)) return next
