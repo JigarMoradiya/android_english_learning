@@ -55,6 +55,8 @@ class MyApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         AppRemoteConfig.registerDefaults()
+        com.example.myapplication.data.analytics.Analytics.init(this)
+        com.example.myapplication.data.analytics.Analytics.setDailyLimitProperty(AppRemoteConfig.dailyActivityLimit)
         revenueCatManager.initialize()
         oneSignal()
         streakReminderScheduler.scheduleDaily(this)

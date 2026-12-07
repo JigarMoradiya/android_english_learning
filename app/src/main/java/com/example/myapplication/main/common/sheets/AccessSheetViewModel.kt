@@ -9,6 +9,8 @@ import com.example.myapplication.data.access.AccessResult
 import com.example.myapplication.data.access.DailyLimitManager
 import com.example.myapplication.data.access.ReviewManager
 import com.example.myapplication.data.access.UserAccessState
+import com.example.myapplication.data.analytics.Analytics
+import com.example.myapplication.data.analytics.Analytics.Event
 import com.example.myapplication.data.purchase.PurchaseManager
 import com.example.myapplication.data.purchase.RevenueCatManager
 import com.example.myapplication.utilities.pref.AppPreferencesHelper
@@ -26,6 +28,9 @@ import javax.inject.Inject
 
 private const val TAG = "AccessSheetVM"
 
+/** Optional RevenueCat offering shown to people whose subscription lapsed. Create it in the dashboard to switch winback on. */
+private const val WINBACK_OFFERING_ID = "winback"
+
 @HiltViewModel
 class AccessSheetViewModel @Inject constructor(
     private val accessManager: AccessManager,
@@ -41,6 +46,11 @@ class AccessSheetViewModel @Inject constructor(
 
     /** Exposed so screens can hide lock badges while DEV_MODE bypasses gating. */
     val isDevMode: Boolean get() = accessManager.isDevMode
+
+    /** True for activities that need a subscription (shown with a padlock to free users). */
+    fun isPremiumModule(moduleId: String): Boolean =
+        moduleId.isNotEmpty() && com.example.myapplication.data.access.AccessConfig.get(moduleId)?.accessLevel ==
+            com.example.myapplication.data.access.AccessLevel.PREMIUM
 
     // ── Sheet visibility state ────────────────────────────────────────
 
@@ -72,6 +82,7 @@ class AccessSheetViewModel @Inject constructor(
 
     fun parentalGatePassed() {
         _showParentalGate.value = false
+        Analytics.log(Event.PARENTAL_GATE_PASSED)
         _sheetState.value = pendingStateAfterGate
         if (pendingStateAfterGate is AccessSheetState.Paywall) loadOfferings()
         pendingStateAfterGate = AccessSheetState.Hidden
@@ -96,6 +107,10 @@ class AccessSheetViewModel @Inject constructor(
 
     private val _packages = MutableStateFlow<List<Package>>(emptyList())
     val packages: StateFlow<List<Package>> = _packages.asStateFlow()
+
+    /** True when the paywall is showing the "winback" offering for a lapsed subscriber. */
+    private val _isWinback = MutableStateFlow(false)
+    val isWinback: StateFlow<Boolean> = _isWinback.asStateFlow()
 
     private val _isTrialEligible = MutableStateFlow(false)
     val isTrialEligible: StateFlow<Boolean> = _isTrialEligible.asStateFlow()
@@ -122,6 +137,7 @@ class AccessSheetViewModel @Inject constructor(
             val state = accessManager.userState.value
             if (!state.isPremium) {
                 if (!dailyLimitManager.hasAttemptsLeft()) {
+                    Analytics.log(Event.LIMIT_REACHED, "module" to "unregistered")
                     _sheetState.value = AccessSheetState.DailyLimit(moduleId = moduleId)
                     return false
                 }
@@ -135,10 +151,12 @@ class AccessSheetViewModel @Inject constructor(
         return when (hasAccessResult) {
             is AccessResult.Allowed -> true
             is AccessResult.DailyLimitReached -> {
+                Analytics.log(Event.LIMIT_REACHED, "module" to moduleId)
                 _sheetState.value = AccessSheetState.DailyLimit(moduleId = moduleId)
                 false
             }
             is AccessResult.SubscribeRequired -> {
+                Analytics.log(Event.LOCKED_TAP, "module" to moduleId)
                 requestState(AccessSheetState.Paywall(moduleId))
                 false
             }
@@ -159,10 +177,18 @@ class AccessSheetViewModel @Inject constructor(
         viewModelScope.launch {
             Log.d(TAG, "doPurchase → package=${packageToPurchase.identifier}")
             _isLoading.value = true
+            val plan = packageToPurchase.identifier
+            Analytics.log(Event.PURCHASE_START, "plan" to plan, "winback" to _isWinback.value.toString())
             when (val result = purchaseManager.purchase(activity, packageToPurchase)) {
-                is PurchaseManager.PurchaseResult.Success   -> _sheetState.value = AccessSheetState.PremiumCelebration
-                is PurchaseManager.PurchaseResult.Cancelled -> Unit
-                is PurchaseManager.PurchaseResult.Error     -> _message.emit(result.message)
+                is PurchaseManager.PurchaseResult.Success   -> {
+                    Analytics.log(Event.PURCHASE_SUCCESS, "plan" to plan, "winback" to _isWinback.value.toString())
+                    _sheetState.value = AccessSheetState.PremiumCelebration
+                }
+                is PurchaseManager.PurchaseResult.Cancelled -> Analytics.log(Event.PURCHASE_CANCEL, "plan" to plan)
+                is PurchaseManager.PurchaseResult.Error     -> {
+                    Analytics.log(Event.PURCHASE_ERROR, "plan" to plan)
+                    _message.emit(result.message)
+                }
             }
             _isLoading.value = false
         }
@@ -205,8 +231,15 @@ class AccessSheetViewModel @Inject constructor(
     private fun loadOfferings() {
         viewModelScope.launch {
             val offerings = purchaseManager.getOfferings()
-            _packages.value = offerings?.current?.availablePackages ?: emptyList()
-            _isTrialEligible.value = revenueCatManager.isEligibleForIntroOffer()
+            // A lapsed subscriber sees the "winback" offering when one exists in RevenueCat;
+            // everyone else sees the current offering.
+            val winback = if (revenueCatManager.isLapsedSubscriber()) offerings?.all?.get(WINBACK_OFFERING_ID) else null
+            _isWinback.value = winback != null
+            val shown = winback ?: offerings?.current
+            _packages.value = shown?.availablePackages ?: emptyList()
+            _isTrialEligible.value = winback == null && revenueCatManager.isEligibleForIntroOffer()
+            Analytics.log(Event.PAYWALL_VIEW, "offering" to (shown?.identifier ?: "none"))
+            if (winback != null) Analytics.log(Event.WINBACK_SHOWN)
         }
     }
 

@@ -46,6 +46,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -166,6 +168,7 @@ fun ParentProgressScreen(
                         }
                     )
                 }
+                UpgradeCard()
                 WeekSummaryRow(viewModel)
                 ActivitySection(viewModel, navController)
             }
@@ -184,6 +187,53 @@ fun ParentProgressScreen(
                 selectedAgeFilter = viewModel.selectedAgeFilter
             )
         }
+    }
+}
+
+// ── Upgrade card (free users only, parent-facing screen) ─────────────────────
+
+@Composable
+private fun UpgradeCard() {
+    val accessVM = com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel.current
+    val userState by accessVM.userState.collectAsState()
+    val trialEligible by accessVM.isTrialEligible.collectAsState()
+    if (userState.isPremium || accessVM.isDevMode) return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.horizontalGradient(listOf(Color(0xFFFFF3DC), Color(0xFFFFE3B8))),
+                RoundedCornerShape(18.dp)
+            )
+            .padding(horizontal = Dimens12, vertical = Dimens8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens12)
+    ) {
+        Text("👑", style = MaterialTheme.typography.headlineSmall.scaled())
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (trialEligible) "Try Premium free" else "Unlock everything",
+                color = Color(0xFFE65100),
+                style = MaterialTheme.typography.titleSmall.scaled().baloo()
+            )
+            Text(
+                text = "All activities, no daily limit, full progress reports.",
+                color = Color(0xFF6B5FA8),
+                style = MaterialTheme.typography.labelMedium.scaled()
+            )
+        }
+        KidsActionButton(
+            text = "See plans",
+            type = ButtonType.ORANGE,
+            isSmall = true,
+            onClick = {
+                com.example.myapplication.data.analytics.Analytics.log(
+                    com.example.myapplication.data.analytics.Analytics.Event.UPGRADE_CARD_TAP, "screen" to "parent_report"
+                )
+                accessVM.requestState(com.example.myapplication.main.common.sheets.AccessSheetState.Paywall(""))
+            }
+        )
     }
 }
 

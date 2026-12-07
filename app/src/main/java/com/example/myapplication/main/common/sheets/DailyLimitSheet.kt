@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.data.access.AppRemoteConfig
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -50,7 +51,8 @@ import com.example.myapplication.utils.extensions.scaled
 @Composable
 fun DailyLimitSheet(
     onPremiumClick: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    isTrialEligible: Boolean = false
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -103,13 +105,13 @@ fun DailyLimitSheet(
                 // Title with shadow
                 Box {
                     Text(
-                        text = "Daily Limit Reached!",
+                        text = "Great job today!",
                         color = Color.Black.copy(alpha = 0.2f),
                         style = MaterialTheme.typography.headlineSmall.scaled().baloo(),
                         modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                     )
                     Text(
-                        text = "Daily Limit Reached!",
+                        text = "Great job today!",
                         color = Color(0xFFE65100),
                         style = MaterialTheme.typography.headlineSmall.scaled(),
                         fontWeight = FontWeight.Bold
@@ -119,18 +121,27 @@ fun DailyLimitSheet(
                 Spacer(modifier = Modifier.height(Dimens8))
 
                 Text(
-                    text = "You've used all your attempts for today.\nGo Premium for unlimited access!",
+                    text = "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
+                        "New ones are ready tomorrow!\n" +
+                        if (isTrialEligible) "Grown-ups: try everything free, no limits." else "Grown-ups: unlock everything, no limits.",
                     color = Color(0xFF6B5FA8),
                     style = MaterialTheme.typography.bodyMedium.scaled()
                 )
 
                 Spacer(modifier = Modifier.height(Dimens12))
 
-                KidsActionButton(
-                    text = "Go Premium!",
-                    type = ButtonType.ORANGE,
-                    onClick = onPremiumClick
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens12), verticalAlignment = Alignment.CenterVertically) {
+                    KidsActionButton(
+                        text = if (isTrialEligible) "Grown-ups: Try Free" else "Grown-ups: Unlock",
+                        type = ButtonType.ORANGE,
+                        onClick = onPremiumClick
+                    )
+                    KidsActionButton(
+                        text = "See you tomorrow",
+                        type = ButtonType.BLUE,
+                        onClick = onDismiss
+                    )
+                }
             }
         }
     }

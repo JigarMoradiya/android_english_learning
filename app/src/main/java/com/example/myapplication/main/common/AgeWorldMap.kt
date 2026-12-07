@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -375,6 +378,8 @@ fun AgeWorldMap(
     activities: List<LearningActivityModel>,
     theme: AgeWorldTheme,
     modifier: Modifier = Modifier,
+    /** Premium activities get a small padlock for free users, so the child (and parent) can see there is more. */
+    isLocked: (LearningActivityModel) -> Boolean = { false },
     onSelect: (LearningActivityModel) -> Unit
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -469,6 +474,19 @@ fun AgeWorldMap(
                                 .drawBehind { drawCircle(Color.White, size.minDimension / 2f, style = Stroke(2.5.dp.toPx())) }
                         ) {
                             Text("${i + 1}", color = Color.White, fontSize = (tile.value * 0.15f).sp, style = MaterialTheme.typography.labelLarge.baloo())
+                        }
+                        if (isLocked(activity)) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(tile * 0.08f, -(tile * 0.08f))
+                                    .size(tile * 0.3f)
+                                    .background(Color(0xFF5532D2), CircleShape)
+                                    .drawBehind { drawCircle(Color.White, size.minDimension / 2f, style = Stroke(2.5.dp.toPx())) }
+                            ) {
+                                Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(tile * 0.16f))
+                            }
                         }
                     }
                     Text(

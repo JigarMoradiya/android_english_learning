@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +55,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun AgeGroup5to7Page(navController: NavController) {
     val accessVM = LocalAccessSheetViewModel.current
+    val accessUserState by accessVM.userState.collectAsState()
+    val showLocks = !accessUserState.isPremium && !accessVM.isDevMode
     val scope = rememberCoroutineScope()
 
     val screenHeight = with(LocalDensity.current) {
@@ -89,7 +93,8 @@ fun AgeGroup5to7Page(navController: NavController) {
 
             AgeWorldMap(
                 activities = activities_age_5_7,
-                theme = AgeWorldTheme.Adventure
+                theme = AgeWorldTheme.Adventure,
+                isLocked = { showLocks && accessVM.isPremiumModule(it.moduleId) }
             ) { activity ->
                 AudioPlayerManager.playSoundMenuClick()
                 scope.launch {

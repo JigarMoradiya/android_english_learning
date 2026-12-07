@@ -107,6 +107,12 @@ class RevenueCatManager @Inject constructor(
             )
         }
 
+    /** True when the user once had the premium entitlement and it has since expired (a winback candidate). */
+    suspend fun isLapsedSubscriber(): Boolean {
+        val entitlement = getCustomerInfo()?.entitlements?.all?.get(ENTITLEMENT_ID) ?: return false
+        return !entitlement.isActive
+    }
+
     // ── Intro offer eligibility ───────────────────────────────────────
 
     /**

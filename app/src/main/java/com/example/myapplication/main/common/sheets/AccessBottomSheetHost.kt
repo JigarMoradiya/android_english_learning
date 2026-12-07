@@ -58,6 +58,7 @@ fun AccessBottomSheetHost(
     val isLoading         by viewModel.isLoading.collectAsState()
     val packages          by viewModel.packages.collectAsState()
     val isTrialEligible   by viewModel.isTrialEligible.collectAsState()
+    val isWinback         by viewModel.isWinback.collectAsState()
     val showParentalGate  by viewModel.showParentalGate.collectAsState()
     val scope            = rememberCoroutineScope()
 
@@ -86,7 +87,8 @@ fun AccessBottomSheetHost(
                         // Show paywall for the same module via parental gate
                         viewModel.requestState(AccessSheetState.Paywall(state.moduleId))
                     },
-                    onDismiss = { viewModel.dismiss() }
+                    onDismiss = { viewModel.dismiss() },
+                    isTrialEligible = isTrialEligible
                 )
             }
         }
@@ -101,6 +103,7 @@ fun AccessBottomSheetHost(
                 packages        = packages,
                 isLoading       = isLoading,
                 isTrialEligible = isTrialEligible,
+                isWinback       = isWinback,
                 onPurchase      = { pkg -> activity?.let { viewModel.purchase(it, pkg) } },
                 onRestore       = { viewModel.restorePurchases() },
                 onDismiss       = { viewModel.dismiss() }

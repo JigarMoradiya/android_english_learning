@@ -74,7 +74,7 @@ object AppDimens {
     // ── Bottom sheet constants ───────────────────────────────────────────
     /** Height as a fraction of screen height (same as iOS sheetHeightMultiplier). */
     val SheetHeightFraction = if(isLargeTablet) 0.4f else if (isTablet) 0.45f else 0.58f
-    val PaywallSheetHeightFraction = if(isLargeTablet) 0.4f else if (isTablet) 0.45f else 0.65f
+    val PaywallSheetHeightFraction = if(isLargeTablet) 0.45f else if (isTablet) 0.5f else 0.8f
     /** Max width cap so sheets don't stretch edge-to-edge on tablets. */
 //    val SheetMaxWidth = if(isLargeTablet) 660.dp else if (isTablet) 560.dp else 9999.dp
     val SheetMaxWidth = 9999.dp

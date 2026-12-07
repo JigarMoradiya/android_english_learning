@@ -35,6 +35,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +86,8 @@ fun AgeGroup3to5Page(
     viewModel: AgeGroup3to5ViewModel = hiltViewModel()
 ) {
     val accessVM = LocalAccessSheetViewModel.current
+    val accessUserState by accessVM.userState.collectAsState()
+    val showLocks = !accessUserState.isPremium && !accessVM.isDevMode
     val scope = rememberCoroutineScope()
 
     val screenHeight = with(LocalDensity.current) {
@@ -123,7 +127,8 @@ fun AgeGroup3to5Page(
 
             AgeWorldMap(
                 activities = activities_age_3_5,
-                theme = AgeWorldTheme.Explorers
+                theme = AgeWorldTheme.Explorers,
+                isLocked = { showLocks && accessVM.isPremiumModule(it.moduleId) }
             ) { activity ->
                 AudioPlayerManager.playSoundMenuClick()
                 scope.launch {

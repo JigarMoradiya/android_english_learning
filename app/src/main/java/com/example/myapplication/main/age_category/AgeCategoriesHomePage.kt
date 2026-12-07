@@ -459,6 +459,7 @@ fun MainLearningAgesCategoriesScreen(
                             FreeTrialTile(
                                 onClick = {
                                     // Goes through the parental gate before the paywall, like Settings.
+                                    com.example.myapplication.data.analytics.Analytics.log(com.example.myapplication.data.analytics.Analytics.Event.TRIAL_TILE_TAP)
                                     accessVM.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_home"))
                                 }
                             )
