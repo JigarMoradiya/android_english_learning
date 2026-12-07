@@ -257,7 +257,7 @@ private fun SectionBlock(section: PlanSection) {
             )
             Spacer(Modifier.width(Dimens8))
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
-                TierLabel(icon = Icons.Filled.Person,        text = "Free",    subtitle = "3 activities/day", colWidth = tierColWidth)
+                TierLabel(icon = Icons.Filled.Person,        text = "Free",    subtitle = "${com.example.myapplication.data.access.AppRemoteConfig.dailyActivityLimit} activities/day", colWidth = tierColWidth)
                 TierLabel(icon = Icons.Filled.Star,          text = "Premium", subtitle = "Unlimited",         colWidth = tierColWidth)
             }
         }

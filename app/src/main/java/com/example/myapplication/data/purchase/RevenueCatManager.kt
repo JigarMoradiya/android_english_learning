@@ -46,10 +46,6 @@ class RevenueCatManager @Inject constructor(
 
         // Must match the Entitlement identifier in RevenueCat Dashboard
         const val ENTITLEMENT_ID = "premium"
-
-        // Product IDs — must match what you created in Google Play Console
-        const val PRODUCT_MONTHLY = "english_premium_monthly"
-        const val PRODUCT_YEARLY  = "english_premium_yearly"
     }
 
     // ── Initialization ────────────────────────────────────────────────

@@ -70,7 +70,8 @@ class AccessSheetViewModel @Inject constructor(
      * Intercepts with the parental gate; other states set directly.
      */
     fun requestState(newState: AccessSheetState) {
-        if (accessManager.isDevMode) return
+        // Dev mode skips locks and daily limits, but a parent's explicit "Try free" tap still opens the paywall
+        if (accessManager.isDevMode && newState !is AccessSheetState.Paywall) return
         when (newState) {
             is AccessSheetState.Paywall -> {
                 pendingStateAfterGate = newState
