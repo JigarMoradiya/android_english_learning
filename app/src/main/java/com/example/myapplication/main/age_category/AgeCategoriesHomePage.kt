@@ -464,7 +464,7 @@ fun MainLearningAgesCategoriesScreen(
                             )
                             Spacer(modifier = Modifier.weight(1f))
                         }
-                        MindMingleBanner(compact = trialAvailable && !userState.isPremium, onClick = { showPromoGate = true })
+                        MindMingleBanner(onClick = { showPromoGate = true })
                     }
                 }
             }
@@ -1007,7 +1007,7 @@ private fun FreeTrialTile(onClick: () -> Unit) {
 }
 
 @Composable
-private fun MindMingleBanner(compact: Boolean = false, onClick: () -> Unit) {
+private fun MindMingleBanner(onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -1063,19 +1063,17 @@ private fun MindMingleBanner(compact: Boolean = false, onClick: () -> Unit) {
         )
         Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
             Text(
-                text = if (compact) "Also try: MindMingle!" else "Also try: MindMingle! 🧠",
+                text = "Also try: MindMingle! 🧠",
                 color = Color.White,
                 maxLines = 1,
                 style = MindMingleTitleStyle.scaled()
             )
-            // The trial tile shares the footer; drop the tagline so the banner keeps its height.
-            if (!compact) {
-                Text(
-                    text = "Train your brain with math",
-                    color = Color(0xFFFFE27A),
-                    style = MindMingleTaglineStyle.scaled()
-                )
-            }
+            Text(
+                text = "Train your brain with math",
+                color = Color(0xFFFFE27A),
+                maxLines = 1,
+                style = MindMingleTaglineStyle.scaled()
+            )
         }
         Icon(
             imageVector = Icons.Default.ChevronRight,
