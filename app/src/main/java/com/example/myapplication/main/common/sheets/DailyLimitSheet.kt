@@ -119,7 +119,8 @@ fun DailyLimitSheet(
                     Text(
                         text = if (newModel) "Today's free activity is done!" else "Great job today!",
                         color = Color.Black.copy(alpha = 0.2f),
-                        style = MaterialTheme.typography.headlineSmall.scaled().baloo(),
+                        style = MaterialTheme.typography.headlineSmall.scaled(),
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                     )
                     Text(
