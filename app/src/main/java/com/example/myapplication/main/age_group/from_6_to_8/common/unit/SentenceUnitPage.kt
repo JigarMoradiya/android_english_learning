@@ -178,7 +178,7 @@ fun SentenceUnitPage(
                                 scope.launch {
                                     val moduleId = when {
                                         premiumModuleId != null -> premiumModuleId
-                                        index > 0 -> ModuleID.READ_LISTEN_PREMIUM_UNIT
+                                        index > 0 && !accessVM.usesFreeWindow -> ModuleID.READ_LISTEN_PREMIUM_UNIT
                                         else -> when (screenType) {
                                             UnitSelectionScreen.READ_AND_LISTEN_SENTENCE -> ModuleID.READ_LISTEN
                                             UnitSelectionScreen.ONE_WORD_ANSWER          -> ModuleID.ONE_WORD_ANSWER

@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.from_5_to_7.opposite_words.activities
 
+import com.example.myapplication.data.access.ModuleID
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,6 +42,8 @@ import com.example.myapplication.main.common.LessonNotebookBackdrop
 
 @Composable
 fun OppositeWordActivitiesPage(navController: NavController) {
+    val accessVM = LocalAccessSheetViewModel.current
+    val pickScope = rememberCoroutineScope()
 
     var selectedDifficulty by remember { mutableStateOf(OppositeDifficulty.EASY) }
 
@@ -82,7 +88,11 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                         accentColor = Color(0xFF7B2D8B),
                         candy = true
                     ) {
-                        navController.navigate(RouteNavigation.MatchOpposites.matchOpposites(selectedDifficulty.name))
+                        pickScope.launch {
+                            // This hub is a picker: the tile does not gate, the popup comes here.
+                            if (accessVM.checkPick(ModuleID.OPPOSITES_WORD))
+                                navController.navigate(RouteNavigation.MatchOpposites.matchOpposites(selectedDifficulty.name))
+                        }
                     }
                     Spacer(Modifier.width(spacing))
                     KidsActivityCard(
@@ -92,7 +102,10 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                         accentColor = Color(0xFFD35400),
                         candy = true,
                     ) {
-                        navController.navigate(RouteNavigation.ChooseOpposite.chooseOpposite(selectedDifficulty.name))
+                        pickScope.launch {
+                            if (accessVM.checkPick(ModuleID.OPPOSITES_WORD))
+                                navController.navigate(RouteNavigation.ChooseOpposite.chooseOpposite(selectedDifficulty.name))
+                        }
                     }
                     Spacer(Modifier.weight(1f))
                 }

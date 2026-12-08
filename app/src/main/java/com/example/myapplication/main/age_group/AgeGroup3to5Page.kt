@@ -134,9 +134,7 @@ fun AgeGroup3to5Page(
             ) { activity ->
                 AudioPlayerManager.playSoundMenuClick()
                 scope.launch {
-                    val allowed = if (activity.moduleId.isNotEmpty())
-                        accessVM.checkAccess(activity.moduleId)
-                    else true
+                    val allowed = accessVM.checkTile(activity.moduleId)
                     if (allowed) {
                         if (activity.moduleId == ModuleID.ARRANGE_LETTER_SEQUENCE) {
                             showArrangeSheet = true
@@ -193,11 +191,18 @@ fun AgeGroup3to5Page(
                             selectedMode = arrangeMode,
                             onModeSelected = { arrangeMode = it },
                             onStart = {
-                                viewModel.saveArrangeMode(arrangeMode)
-                                showArrangeSheet = false
-                                navController.navigate(
-                                    RouteNavigation.ArrangeLetterInSequence.createRoute(arrangeMode.name)
-                                )
+                                scope.launch {
+                                    // The tile no longer gates (the child still picks a mode); the popup comes here.
+                                    if (!accessVM.checkPick(ModuleID.ARRANGE_LETTER_SEQUENCE)) {
+                                        showArrangeSheet = false
+                                        return@launch
+                                    }
+                                    viewModel.saveArrangeMode(arrangeMode)
+                                    showArrangeSheet = false
+                                    navController.navigate(
+                                        RouteNavigation.ArrangeLetterInSequence.createRoute(arrangeMode.name)
+                                    )
+                                }
                             }
                         )
                     }

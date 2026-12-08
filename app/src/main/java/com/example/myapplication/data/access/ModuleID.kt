@@ -62,4 +62,17 @@ object ModuleID {
     const val GRAMMAR_CHALLENGE_MEDIUM  = "grammar_challenge_medium"
     const val GRAMMAR_CHALLENGE_ADVANCED = "grammar_challenge_advanced"
     const val FILL_THE_BLANKS           = "fill_the_blanks"
+
+    /**
+     * Age-map tiles that open a page where the child still has to PICK something (a unit, a level, a setup,
+     * a sub-activity). With the "free day, then one activity" model these tiles never block by themselves:
+     * the "free activity used" popup comes at the pick, inside. GRAMMAR_NOUNS is here because both the
+     * Grammar Basics and Grammar Challenge tiles carry it.
+     */
+    val PICKER_TILES = setOf(
+        LETTER_RECOGNITION, FILL_THE_BLANK_LETTER, ARRANGE_LETTER_SEQUENCE,
+        OPPOSITES_WORD, SINGULAR_PLURAL,
+        READ_LISTEN, ONE_WORD_ANSWER, FILL_MISSING_WORD, SENTENCE_CHECK, SENTENCE_BUILDER,
+        GRAMMAR_NOUNS,
+    )
 }

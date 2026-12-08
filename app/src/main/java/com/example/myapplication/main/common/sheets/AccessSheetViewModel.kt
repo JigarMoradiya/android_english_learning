@@ -53,6 +53,20 @@ class AccessSheetViewModel @Inject constructor(
     fun freeDayRemainingSeconds(): Long = accessManager.freeDayRemainingSeconds()
     fun secondsUntilNextFree(): Long = accessManager.secondsUntilNextFree()
 
+    /**
+     * Gate for an age-map tile. Tiles that open a picker page (see ModuleID.PICKER_TILES) are not blocked
+     * here under the new model; the popup comes at the pick, via [checkPick].
+     */
+    suspend fun checkTile(moduleId: String): Boolean = when {
+        moduleId.isEmpty() -> true
+        accessManager.usesFreeWindow && moduleId in com.example.myapplication.data.access.ModuleID.PICKER_TILES -> true
+        else -> checkAccess(moduleId)
+    }
+
+    /** Gate for the pick inside a picker page. Old model: the tile already gated, so nothing to do here. */
+    suspend fun checkPick(moduleId: String): Boolean =
+        if (accessManager.usesFreeWindow) checkAccess(moduleId) else true
+
     /** Leaving an activity before it counted (Home / age menu shown): nothing is used up. */
     fun cancelArmedFreeWindow() = accessManager.cancelArmedFreeWindow()
 

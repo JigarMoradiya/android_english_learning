@@ -37,7 +37,6 @@ object FreeWindowLogic {
     /** The later levels/units of an activity are the same activity as its free part, so they share one slot. */
     private val sameActivity = mapOf(
         "phonics_reading_premium" to "phonics_reading",
-        "read_listen_premium_unit" to "read_listen",
     )
 
     fun slot(moduleId: String): String = sameActivity[moduleId] ?: moduleId

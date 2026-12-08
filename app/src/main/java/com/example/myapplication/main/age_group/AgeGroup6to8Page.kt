@@ -123,9 +123,7 @@ fun AgeGroup6to8Page(navController: NavController) {
             ) { activity ->
                 AudioPlayerManager.playSoundMenuClick()
                 scope.launch {
-                    val allowed = if (activity.moduleId.isNotEmpty())
-                        accessVM.checkAccess(activity.moduleId)
-                    else true
+                    val allowed = accessVM.checkTile(activity.moduleId)
                     if (allowed) navController.navigate(activity.destination)
                 }
             }

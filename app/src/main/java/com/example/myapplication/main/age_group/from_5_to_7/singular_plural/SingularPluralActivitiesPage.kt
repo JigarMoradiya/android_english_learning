@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.from_5_to_7.singular_plural
 
+import com.example.myapplication.data.access.ModuleID
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +37,8 @@ import com.example.myapplication.main.common.LessonNotebookBackdrop
 
 @Composable
 fun SingularPluralActivitiesPage(navController: NavController) {
+    val accessVM = LocalAccessSheetViewModel.current
+    val pickScope = rememberCoroutineScope()
     Box(modifier = Modifier.fillMaxSize()) {
         // A page of a school notebook
         LessonNotebookBackdrop()
@@ -66,7 +72,8 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                         accentColor = Color(0xFF105BAB),
                         candy = true
                     ) {
-                        navController.navigate(RouteNavigation.MatchSingularPlural.route)
+                        // This hub is a picker: the tile does not gate, the popup comes here.
+                        pickScope.launch { if (accessVM.checkPick(ModuleID.SINGULAR_PLURAL)) navController.navigate(RouteNavigation.MatchSingularPlural.route) }
                     }
                     Spacer(Modifier.width(spacing))
                     KidsActivityCard(
@@ -76,7 +83,7 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                         accentColor = Color(0xFFD81B60),
                         candy = true
                     ) {
-                        navController.navigate(RouteNavigation.ChooseSingularPluralForm.route)
+                        pickScope.launch { if (accessVM.checkPick(ModuleID.SINGULAR_PLURAL)) navController.navigate(RouteNavigation.ChooseSingularPluralForm.route) }
                     }
                     Spacer(Modifier.width(spacing))
                     KidsActivityCard(
@@ -86,7 +93,7 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                         accentColor = Color(0xFF1E8449),
                         candy = true
                     ) {
-                        navController.navigate(RouteNavigation.SpotWrongPlural.route)
+                        pickScope.launch { if (accessVM.checkPick(ModuleID.SINGULAR_PLURAL)) navController.navigate(RouteNavigation.SpotWrongPlural.route) }
                     }
                     Spacer(Modifier.weight(1f))
                 }

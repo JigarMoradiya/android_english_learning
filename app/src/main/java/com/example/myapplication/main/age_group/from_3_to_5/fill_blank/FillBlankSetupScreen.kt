@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.from_3_to_5.fill_blank
 
+import com.example.myapplication.data.access.ModuleID
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -75,6 +79,8 @@ import androidx.core.graphics.toColorInt
 
 @Composable
 fun FillBlankSetupScreen(navController: NavController) {
+    val accessVM = LocalAccessSheetViewModel.current
+    val scope = rememberCoroutineScope()
 
     var selectedPosition by rememberSaveable { mutableStateOf(BlankPosition.FIRST) }
     var selectedMode     by rememberSaveable { mutableStateOf(LetterMode.UPPERCASE) }
@@ -154,12 +160,16 @@ fun FillBlankSetupScreen(navController: NavController) {
                     type = ButtonType.ORANGE,
                     isIconStart = false,
                     onClick = {
+                        scope.launch {
+                            // Setup is a picker: the tile does not gate, the popup comes here.
+                            if (!accessVM.checkPick(ModuleID.FILL_THE_BLANK_LETTER)) return@launch
                         navController.navigate(
                             RouteNavigation.FillTheBlankLettersPlay.createRoute(
                                 position = selectedPosition.name,
                                 mode = selectedMode.name
                             )
                         )
+                        }
                     }
                 )
             }

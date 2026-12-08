@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition
 
+import com.example.myapplication.data.access.ModuleID
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -71,6 +73,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 // whistle for the Speed Round train). Same as iOS LetterRecognitionHubView.swift.
 @Composable
 fun LetterRecognitionHubPage(navController: NavController) {
+    val accessVM = LocalAccessSheetViewModel.current
+    val pickScope = rememberCoroutineScope()
     // Shown here, before navigating in, rather than as an overlay on top of an already-loaded
     // Speed Round screen: "Start" is what actually pushes you into the game.
     var showSpeedRoundInstructions by remember { mutableStateOf(false) }
@@ -98,8 +102,13 @@ fun LetterRecognitionHubPage(navController: NavController) {
                 color = Color(0xFF3674B5),
                 art = { ExploreArt() }
             ) {
-                AudioPlayerManager.playThemeSound("party_pop")
-                navController.navigate(RouteNavigation.LetterRecognitionExplore.route)
+                pickScope.launch {
+                    // The hub is a picker: each card is its own activity and gates here, not on the tile.
+                    if (accessVM.checkPick(ModuleID.LETTER_RECOGNITION)) {
+                        AudioPlayerManager.playThemeSound("party_pop")
+                        navController.navigate(RouteNavigation.LetterRecognitionExplore.route)
+                    }
+                }
             }
             HubCard(
                 modifier = Modifier.weight(1f), height = cardH, index = 1,
@@ -108,8 +117,12 @@ fun LetterRecognitionHubPage(navController: NavController) {
                 color = Color(0xFF8E24AA),
                 art = { TwinsArt() }
             ) {
-                AudioPlayerManager.playThemeSound("room_clack")
-                navController.navigate(RouteNavigation.MirrorLettersPicker.route)
+                pickScope.launch {
+                    if (accessVM.checkPick(ModuleID.LETTER_CONFUSION)) {
+                        AudioPlayerManager.playThemeSound("room_clack")
+                        navController.navigate(RouteNavigation.MirrorLettersPicker.route)
+                    }
+                }
             }
             HubCard(
                 modifier = Modifier.weight(1f), height = cardH, index = 2,
@@ -118,8 +131,12 @@ fun LetterRecognitionHubPage(navController: NavController) {
                 color = Color(0xFFE67639),
                 art = { SpeedArt() }
             ) {
-                AudioPlayerManager.playSoundTrainOut() // the game stops it when the first question starts
-                showSpeedRoundInstructions = true
+                pickScope.launch {
+                    if (accessVM.checkPick(ModuleID.LETTER_SPEED_GAME)) {
+                        AudioPlayerManager.playSoundTrainOut() // the game stops it when the first question starts
+                        showSpeedRoundInstructions = true
+                    }
+                }
             }
         }
 
