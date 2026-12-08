@@ -41,7 +41,6 @@ class RevenueCatManager @Inject constructor(
 ) {
 
     companion object {
-        // TODO: Replace with your Android public API key from RevenueCat Dashboard
         private const val REVENUECAT_API_KEY = "goog_DSMibbramxekSjRRSlUGKCoeplf"
 
         // Must match the Entitlement identifier in RevenueCat Dashboard
