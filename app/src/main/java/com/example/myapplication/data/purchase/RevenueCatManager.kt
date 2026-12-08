@@ -24,15 +24,6 @@ import kotlin.coroutines.resume
  *  - Initialize SDK on app start (anonymous RevenueCat ID — there is no sign-in)
  *  - Keep [AccessManager] in sync with the premium entitlement
  *  - Restore purchases
- *
- * ── SETUP REQUIRED ──────────────────────────────────────────────────
- * Replace REVENUECAT_API_KEY with your Android public API key from:
- * RevenueCat Dashboard → Project Settings → API Keys → Android
- * It looks like: goog_xxxxxxxxxxxxxxxxxxxxxxxxxx
- *
- * Replace ENTITLEMENT_ID with the entitlement identifier you created
- * in RevenueCat Dashboard → Entitlements (e.g. "premium")
- * ────────────────────────────────────────────────────────────────────
  */
 @Singleton
 class RevenueCatManager @Inject constructor(
