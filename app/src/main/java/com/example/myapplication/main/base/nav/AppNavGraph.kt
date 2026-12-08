@@ -215,7 +215,7 @@ fun AppNavGraph(
                     PendingNotificationRoute.clear()
                     // Same gate as the home tiles: paywall for premium modules,
                     // daily limit for free ones. Blocked → the sheet shows instead.
-                    val allowed = command.moduleId.isEmpty() || accessVM.checkAccess(command.moduleId)
+                    val allowed = accessVM.checkTile(command.moduleId)   // picker pages are not blocked here; the popup comes at the pick
                     if (allowed) {
                         navController.navigate(command.route) {
                             popUpTo(RouteNavigation.AgeCategories.route) { inclusive = false }
