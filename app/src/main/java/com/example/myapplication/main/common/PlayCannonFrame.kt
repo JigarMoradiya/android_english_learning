@@ -237,7 +237,7 @@ fun PlayCannonFrame(
                             }
                             .clip(RoundedCornerShape(50))
                             .background(pillFace)
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 12.dp), // room for descenders (g, y, p)
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
