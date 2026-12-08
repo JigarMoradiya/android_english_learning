@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.common.lesson
 
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,6 +96,9 @@ fun SentenceLessonPage(
     viewModel: SentenceLessonViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Picker page: an activity armed by the tile that led here does not count while the child just browses.
+    val lessonAccessVM = LocalAccessSheetViewModel.current
+    LaunchedEffect(Unit) { lessonAccessVM.cancelArmedFreeWindow() }
     LaunchedEffect(Unit) {
         viewModel.setScreenTypeAndUnit(screenType,unit,level)
     }

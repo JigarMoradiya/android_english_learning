@@ -38,7 +38,7 @@ class SessionRepository @Inject constructor(
         prune()
         save()
         CoroutineScope(Dispatchers.IO).launch {
-            accessManager.recordAttempt(session.moduleId)
+            accessManager.recordAttempt(session.moduleId, session.durationSeconds)
         }
         streakRepository.onActivityCompleted()
         reviewManager.onActivityCompleted(totalCount = cache.size)

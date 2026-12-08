@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.mirror_letters
 
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -66,6 +67,9 @@ import kotlinx.coroutines.launch
 // matching how the letters really flip). Same as iOS MirrorLettersPickerView.swift.
 @Composable
 fun MirrorLettersPickerPage(navController: NavController) {
+    // Picker page: an activity armed by the tile that led here does not count while the child just browses.
+    val pickAccessVM = LocalAccessSheetViewModel.current
+    LaunchedEffect(Unit) { pickAccessVM.cancelArmedFreeWindow() }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenH = maxHeight
         PlayTableBackdrop(Modifier.fillMaxSize())

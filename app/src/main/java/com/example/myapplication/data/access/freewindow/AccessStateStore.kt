@@ -18,11 +18,11 @@ private const val TAG = "AccessStateStore"
  *
  *  - Block Store (Google Play services) is the copy meant to survive reinstall. If Play services is
  *    missing or the call fails we just carry on with the local copy.
- *  - SharedPreferences is a local mirror. It is excluded from Auto Backup on purpose (see backup rules),
- *    so it never leaves the device.
+ *  - SharedPreferences is a local mirror. Auto Backup keeps ONLY this file (see the backup rules), so it can
+ *    come back after a reinstall on phones with Google backup on; nothing else, and nothing of ours is sent
+ *    to any server.
  *
- * Both copies are signed (HMAC) so hand-edited data is ignored rather than trusted. Nothing is sent to
- * any server of ours.
+ * Both copies are signed (HMAC) so hand-edited data is ignored rather than trusted.
  */
 class AccessStateStore(context: Context) {
 
@@ -39,16 +39,21 @@ class AccessStateStore(context: Context) {
 
     // ── Block Store ───────────────────────────────────────────────────
 
-    /** Null when nothing is stored, or Play services is unavailable. */
-    suspend fun loadBlockStore(): FreeWindowState? = try {
+    /** What a Block Store read found. [Failed] = Play services missing or the call errored. */
+    sealed class BlockStoreRead {
+        data class Ok(val state: FreeWindowState?) : BlockStoreRead()
+        object Failed : BlockStoreRead()
+    }
+
+    suspend fun loadBlockStore(): BlockStoreRead = try {
         val request = RetrieveBytesRequest.Builder().setKeys(listOf(KEY)).build()
         val bytes = Blockstore.getClient(appContext).retrieveBytes(request).await()
             ?.blockstoreDataMap?.get(KEY)?.bytes
         Log.d(TAG, "Block Store read: ${bytes?.size ?: "nothing stored"} bytes")
-        decode(bytes?.toString(Charsets.UTF_8))
+        BlockStoreRead.Ok(decode(bytes?.toString(Charsets.UTF_8)))
     } catch (t: Throwable) {
         Log.d(TAG, "Block Store read failed: ${t.message}")
-        null
+        BlockStoreRead.Failed
     }
 
     suspend fun saveBlockStore(state: FreeWindowState) {

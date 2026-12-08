@@ -40,6 +40,10 @@ class AccessManager @Inject constructor(
     private val freeWindowManager: FreeWindowManager,
 ) {
 
+    init {
+        freeWindowManager.shouldCount = { usesFreeWindow }
+    }
+
     // ── User state ────────────────────────────────────────────────────
 
     private val _userState = MutableStateFlow<UserAccessState>(UserAccessState.Free)
@@ -132,11 +136,11 @@ class AccessManager @Inject constructor(
     }
 
     /** Call this when the user is allowed into any activity. */
-    suspend fun recordAttempt(moduleId: String) {
+    suspend fun recordAttempt(moduleId: String, durationSeconds: Int = Int.MAX_VALUE) {
         val state = _userState.value
         if (state.isPremium) return
         if (usesFreeWindow) {
-            freeWindowManager.claimOnCompletion(moduleId)
+            freeWindowManager.claimOnCompletion(moduleId, durationSeconds)
             return
         }
         val config = AccessConfig.get(moduleId)

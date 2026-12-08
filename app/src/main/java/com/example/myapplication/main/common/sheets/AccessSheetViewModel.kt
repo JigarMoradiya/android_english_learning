@@ -46,7 +46,10 @@ class AccessSheetViewModel @Inject constructor(
     val userState: StateFlow<UserAccessState> = accessManager.userState
 
     /** Exposed so screens can hide lock badges while DEV_MODE bypasses gating. */
-    val isDevMode: Boolean get() = accessManager.isDevMode || accessManager.usesFreeWindow
+    val isDevMode: Boolean get() = accessManager.isDevMode
+
+    /** True when no lock badges should show: dev bypass, or the new model where nothing is locked. */
+    val locksHidden: Boolean get() = accessManager.isDevMode || accessManager.usesFreeWindow
 
     /** True while the new "free day, then one activity a day" model applies to this user. */
     val usesFreeWindow: Boolean get() = accessManager.usesFreeWindow

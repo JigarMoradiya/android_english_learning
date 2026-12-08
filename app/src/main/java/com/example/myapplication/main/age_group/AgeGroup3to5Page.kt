@@ -89,7 +89,7 @@ fun AgeGroup3to5Page(
     // Back on an age menu: an activity that was opened but not really started costs nothing.
     androidx.compose.runtime.LaunchedEffect(Unit) { accessVM.cancelArmedFreeWindow() }
     val accessUserState by accessVM.userState.collectAsState()
-    val showLocks = !accessUserState.isPremium && !accessVM.isDevMode
+    val showLocks = !accessUserState.isPremium && !accessVM.locksHidden
     val scope = rememberCoroutineScope()
 
     val screenHeight = with(LocalDensity.current) {

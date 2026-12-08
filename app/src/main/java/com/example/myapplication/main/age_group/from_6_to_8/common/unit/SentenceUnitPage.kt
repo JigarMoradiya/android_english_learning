@@ -85,6 +85,8 @@ fun SentenceUnitPage(
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Picker page: an activity armed by the tile that led here does not count while the child just browses.
+    LaunchedEffect(Unit) { accessVM.cancelArmedFreeWindow() }
 
     LaunchedEffect(Unit) {
         viewModel.setScreenType(screenType)

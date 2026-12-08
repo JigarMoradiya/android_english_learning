@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,6 +44,12 @@ class FreeWindowManager @Inject constructor(
     /** For the UI; null until the first load finishes. */
     val state: StateFlow<FreeWindowState?> = _state.asStateFlow()
 
+    @Volatile private var blockStoreResolved = false
+    private val persistMutex = Mutex()
+
+    /** Set by AccessManager: false when the new model does not apply right now (premium, kill switch). */
+    @Volatile var shouldCount: () -> Boolean = { true }
+
     private var armedModuleId: String? = null
     private var armJob: Job? = null
 
@@ -51,16 +59,35 @@ class FreeWindowManager @Inject constructor(
         val local = store.loadLocal()
         synchronized(lock) { current = local; _state.value = local }
         scope.launch {
-            val fromBlockStore = withTimeoutOrNull(BLOCK_STORE_TIMEOUT_MS) { store.loadBlockStore() }
+            val read = withTimeoutOrNull(BLOCK_STORE_TIMEOUT_MS) { store.loadBlockStore() }  // null = no answer yet
+            val fromBlockStore = (read as? AccessStateStore.BlockStoreRead.Ok)?.state
             val merged = FreeWindowLogic.merge(local, fromBlockStore)
-            val resolved = merged ?: FreeWindowLogic.fresh(nowSec()).also {
-                Analytics.log(EVENT_STARTED)
-            }
+            val resolved = merged ?: FreeWindowLogic.fresh(nowSec()).also { Analytics.log(EVENT_STARTED) }
             synchronized(lock) { current = FreeWindowLogic.merge(current, resolved); _state.value = current }
-            persist(resolved)
+            // No answer from Block Store: do NOT overwrite its copy with a fresh state. Keep asking.
+            blockStoreResolved = read != null
+            schedulePersist()
             loaded.complete(Unit)
             if (FreeWindowDebug.probe) debugProbe()
+            if (read == null) retryBlockStore()
         }
+    }
+
+    /** Block Store was slow on first read (e.g. just after a reinstall): ask again, merge, then start saving to it. */
+    private suspend fun retryBlockStore() {
+        repeat(RETRY_COUNT) {
+            delay(RETRY_DELAY_MS)
+            val read = withTimeoutOrNull(BLOCK_STORE_TIMEOUT_MS) { store.loadBlockStore() } ?: return@repeat
+            val state = (read as? AccessStateStore.BlockStoreRead.Ok)?.state
+            synchronized(lock) {
+                current = FreeWindowLogic.merge(current, state)
+                _state.value = current
+            }
+            blockStoreResolved = true
+            schedulePersist()
+            return
+        }
+        // Still no answer: carry on with the local copy only; never wipe what Block Store may hold.
     }
 
     private suspend fun debugProbe() {
@@ -110,6 +137,7 @@ class FreeWindowManager @Inject constructor(
             armJob?.cancel()
             armJob = scope.launch {
                 delay(cfg.claimAfterSeconds * 1000)
+                if (!shouldCount()) { cancelArmed(); return@launch }
                 claim(armedModuleId ?: return@launch)
             }
         }
@@ -123,7 +151,9 @@ class FreeWindowManager @Inject constructor(
     }
 
     /** An activity recorded a session: count it now, without waiting for the timer. */
-    fun claimOnCompletion(fallbackModuleId: String) {
+    fun claimOnCompletion(fallbackModuleId: String, durationSeconds: Int = Int.MAX_VALUE) {
+        // A few seconds is an accidental open (phonics records one after 3s), not a start.
+        if (durationSeconds < MIN_SESSION_SECONDS_TO_CLAIM || !shouldCount()) return
         claim(synchronized(lock) { armedModuleId } ?: fallbackModuleId)
     }
 
@@ -143,12 +173,18 @@ class FreeWindowManager @Inject constructor(
         if (next == current) return
         current = next
         _state.value = next
-        scope.launch { persist(next) }
+        schedulePersist()
     }
 
-    private suspend fun persist(s: FreeWindowState) {
-        store.saveLocal(s)
-        store.saveBlockStore(s)
+    /** Always writes the LATEST state, one write at a time, so an older write can never land after a newer one. */
+    private fun schedulePersist() {
+        scope.launch {
+            persistMutex.withLock {
+                val s = synchronized(lock) { current } ?: return@withLock
+                store.saveLocal(s)
+                if (blockStoreResolved) store.saveBlockStore(s)
+            }
+        }
     }
 
     // ── For the UI ────────────────────────────────────────────────────
@@ -175,5 +211,9 @@ class FreeWindowManager @Inject constructor(
         const val EVENT_BLOCKED = "free_blocked"
         private const val BLOCK_STORE_TIMEOUT_MS = 3000L
         private const val LOAD_WAIT_MS = 3500L
+        private const val RETRY_COUNT = 6
+        private const val RETRY_DELAY_MS = 5000L
+        /** Sessions shorter than this never take the slot. */
+        const val MIN_SESSION_SECONDS_TO_CLAIM = 5
     }
 }
