@@ -58,7 +58,7 @@ android {
             dimension = "variant"
             applicationId = "com.vedaavi.english.learning"
             versionCode = 19
-            versionName = "1.0.6"
+            versionName = "1.0.7"
         }
     }
 
