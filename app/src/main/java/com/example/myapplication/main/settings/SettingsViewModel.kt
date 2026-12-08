@@ -75,10 +75,18 @@ class SettingsViewModel @Inject constructor(
         val entitlement = info.entitlements[RevenueCatManager.ENTITLEMENT_ID] ?: return
 
         val productId = entitlement.productIdentifier
-        val planName = if (productId.contains("monthly", ignoreCase = true)) "Monthly Plan" else "Yearly Plan"
+        // A plan granted from the RevenueCat dashboard has ids like rc_promo_premium_monthly, so it reads like a normal purchase.
+        val id = productId.lowercase()
+        val planName = when {
+            "monthly" in id -> "Monthly Plan"
+            "lifetime" in id -> "Lifetime Plan"
+            "yearly" in id || "annual" in id -> "Yearly Plan"
+            else -> "Premium Plan"
+        }
 
         val renewalDate = entitlement.expirationDate?.let {
-            "Renews ${SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(it)}"
+            (if (entitlement.willRenew) "Renews " else "Active until ") +
+                SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(it)
         } ?: "Active"
 
         // Price must come from offerings, not entitlement
@@ -98,6 +106,8 @@ class SettingsViewModel @Inject constructor(
         bgMusicManager.setVolume(volume)
         musicVolume = volume
     }
+
+    fun openSupportEmail(context: Context) = revenueCatManager.openSupportEmail(context)
 
     fun clearTodayActivityCount() {
         viewModelScope.launch { dailyLimitManager.clearTodayCount() }

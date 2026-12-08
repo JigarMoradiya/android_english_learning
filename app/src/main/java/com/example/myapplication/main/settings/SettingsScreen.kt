@@ -149,7 +149,8 @@ fun SettingsScreen(
                             val uri = "https://docs.google.com/document/d/1dfclCk6Hklv-RbiYi5EYbdx5i65g0YPv/".toUri()
                             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
                         }
-                    }
+                    },
+                    onNeedHelp = { pendingOutbound = { viewModel.openSupportEmail(context) } }
                 )
 
                 // ── Account section ───────────────────────────────────────
@@ -451,7 +452,8 @@ private fun QuickActionsRow(
     onParentReport: () -> Unit,
     onAccessPlan: () -> Unit,
     onRateApp: () -> Unit,
-    onPrivacyPolicy: () -> Unit
+    onPrivacyPolicy: () -> Unit,
+    onNeedHelp: () -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -488,6 +490,14 @@ private fun QuickActionsRow(
             shadowColor = Color(0xFF00897B),
             modifier = Modifier.weight(1f),
             onClick = onPrivacyPolicy
+        )
+        QuickActionCard(
+            emoji = "💬",
+            title = "Need Help",
+            gradient = Brush.linearGradient(listOf(Color(0xFF3949AB), Color(0xFF1A237E))),
+            shadowColor = Color(0xFF3949AB),
+            modifier = Modifier.weight(1f),
+            onClick = onNeedHelp
         )
     }
 }

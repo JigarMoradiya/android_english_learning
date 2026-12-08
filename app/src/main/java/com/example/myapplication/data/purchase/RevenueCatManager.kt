@@ -109,6 +109,28 @@ class RevenueCatManager @Inject constructor(
         return !entitlement.isActive
     }
 
+    // ── Support email ─────────────────────────────────────────────────
+
+    /** The anonymous RevenueCat ID of this customer. Support looks it up in the dashboard to grant a plan. */
+    val appUserId: String get() = Purchases.sharedInstance.appUserID
+
+    /** Opens an email to support, pre-filled with the RevenueCat ID. */
+    fun openSupportEmail(activityContext: Context) {
+        val body = "RevenueCat ID: $appUserId\nApp: Android ${com.example.myapplication.BuildConfig.VERSION_NAME}\n\n" +
+            "Please write your message below (keep the lines above):\n\n"
+        fun intent() = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+            data = android.net.Uri.parse("mailto:")
+            putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("vedaavienglish@gmail.com"))
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "Need Help - Vedaavi English")
+            putExtra(android.content.Intent.EXTRA_TEXT, body)
+        }
+        try {
+            activityContext.startActivity(intent().setPackage("com.google.android.gm"))   // Gmail directly, no chooser
+        } catch (_: Exception) {
+            try { activityContext.startActivity(intent()) } catch (_: Exception) { }
+        }
+    }
+
     // ── Intro offer eligibility ───────────────────────────────────────
 
     /**
