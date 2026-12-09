@@ -23,6 +23,8 @@ class AppPreferencesHelper @Inject constructor(
 
         // first-launch onboarding tutorial
         const val KEY_ONBOARDING_SEEN = "onboarding_seen"
+        // one-time "free day" explainer shown on the first Home after onboarding
+        const val KEY_FREE_DAY_WELCOME_SEEN = "free_day_welcome_seen"
 
         // trial offer tracking
         const val KEY_TRIAL_OFFER_SHOWN_FIRST_LAUNCH  = "trial_offer_shown_first_launch"
@@ -74,6 +76,9 @@ class AppPreferencesHelper @Inject constructor(
 
     fun isOnboardingSeen(): Boolean = getCustomParamBoolean(KEY_ONBOARDING_SEEN, false)
     fun setOnboardingSeen(seen: Boolean) = setCustomParamBoolean(KEY_ONBOARDING_SEEN, seen)
+
+    fun isFreeDayWelcomeSeen(): Boolean = getCustomParamBoolean(KEY_FREE_DAY_WELCOME_SEEN, false)
+    fun setFreeDayWelcomeSeen(seen: Boolean) = setCustomParamBoolean(KEY_FREE_DAY_WELCOME_SEEN, seen)
 
     fun isTrialOfferShownOnFirstLaunch(): Boolean = getCustomParamBoolean(KEY_TRIAL_OFFER_SHOWN_FIRST_LAUNCH, false)
     fun setTrialOfferShownOnFirstLaunch(shown: Boolean) = setCustomParamBoolean(KEY_TRIAL_OFFER_SHOWN_FIRST_LAUNCH, shown)

@@ -124,6 +124,7 @@ fun SettingsScreen(
                     state = userState,
                     subscriptionInfo = subscriptionInfo,
                     isTrialEligible = isTrialEligible,
+                    freeDayOpen = sheetViewModel.usesFreeWindow && sheetViewModel.freeDayRemainingSeconds() > 0,
                     onUpgrade = {
                         sheetViewModel.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_settings"))
                     }
@@ -237,10 +238,12 @@ private fun UserStatusHeroCard(
     state: UserAccessState,
     subscriptionInfo: SubscriptionInfo?,
     isTrialEligible: Boolean,
+    freeDayOpen: Boolean,
     onUpgrade: () -> Unit
 ) {
     val (icon, name, type, desc) = when {
         state.isPremium  -> Quad(Icons.Filled.Star,          "Premium Plan ✨", ButtonType.ORANGE, "Full access to all activities")
+        freeDayOpen      -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   "Free day: everything is open")
         else             -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   if (AppRemoteConfig.newAccessModelEnabled) "1 free activity every day" else "${AppRemoteConfig.dailyActivityLimit} free activities every day")
     }
     val colors = getButtonColors(type)

@@ -203,6 +203,25 @@ class AccessSheetViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Shows the one-time "first day is free" explainer. Informational only (no purchase button), so it is
+     * safe for the Families policy. The free-window state loads asynchronously (Block Store), so wait a few
+     * seconds for it; skipped for premium users, when the model is off, and once the free day is over.
+     */
+    suspend fun showFreeDayWelcomeIfNeeded() {
+        if (appPrefs.isFreeDayWelcomeSeen()) return
+        repeat(12) {
+            if (usesFreeWindow && freeDayRemainingSeconds() > 0) {
+                kotlinx.coroutines.delay(800)   // let the home screen settle first
+                if (appPrefs.isFreeDayWelcomeSeen() || _sheetState.value !is AccessSheetState.Hidden) return
+                appPrefs.setFreeDayWelcomeSeen(true)
+                _sheetState.value = AccessSheetState.FreeDayWelcome
+                return
+            }
+            kotlinx.coroutines.delay(500)
+        }
+    }
+
     fun dismiss() {
         _sheetState.value = AccessSheetState.Hidden
     }

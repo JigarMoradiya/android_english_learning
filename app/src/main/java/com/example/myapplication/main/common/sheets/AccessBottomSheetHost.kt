@@ -126,6 +126,16 @@ fun AccessBottomSheetHost(
             )
         }
 
+        // ── Free-day welcome (one time) ───────────────────────────────
+        KidsBottomSheet(
+            visible = sheetState is AccessSheetState.FreeDayWelcome,
+            onDismiss = { viewModel.dismiss() }
+        ) {
+            if (sheetState is AccessSheetState.FreeDayWelcome) {
+                FreeDayWelcomeSheet(onDismiss = { viewModel.dismiss() })
+            }
+        }
+
         // ── Parental Gate — overlays everything ───────────────────────
         AnimatedVisibility(
             visible = showParentalGate,

@@ -18,4 +18,7 @@ sealed class AccessSheetState {
 
     /** Shown immediately after a successful premium purchase. */
     object PremiumCelebration : AccessSheetState()
+
+    /** One-time explainer: first day free, then 1 activity per 24h, or subscribe. Informational only. */
+    object FreeDayWelcome : AccessSheetState()
 }

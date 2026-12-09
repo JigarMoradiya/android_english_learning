@@ -196,6 +196,8 @@ fun MainLearningAgesCategoriesScreen(
     LaunchedEffect(Unit) { viewModel.refresh() }
     // Back on Home: an activity that was opened but not really started costs nothing.
     LaunchedEffect(Unit) { accessVM.cancelArmedFreeWindow() }
+    // First Home after onboarding: explain once that day one is free, then 1 activity per 24h.
+    LaunchedEffect(Unit) { accessVM.showFreeDayWelcomeIfNeeded() }
     // Free-day countdown for the tile; re-read every minute.
     var freeDayLeftSec by remember { mutableStateOf(accessVM.freeDayRemainingSeconds()) }
     LaunchedEffect(userState) {
