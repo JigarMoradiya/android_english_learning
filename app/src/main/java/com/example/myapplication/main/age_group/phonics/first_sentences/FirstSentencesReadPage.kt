@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import androidx.compose.foundation.layout.offset
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -105,7 +106,8 @@ fun FirstSentencesReadPage(navController: NavController) {
                     onBackClick = { navController.popBackStack() }
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                CountView(index = uiState.index, total = viewModel.total)
+                // upright the title pill sits higher than the row's centre (its lip hangs below), so the count rides up to meet it
+                Box(Modifier.offset(y = if (isPortraitNow()) (-9).dp else 0.dp)) { CountView(index = uiState.index, total = viewModel.total) }
                 Spacer(modifier = Modifier.size(Dimens24))
             }
 
@@ -121,7 +123,8 @@ fun FirstSentencesReadPage(navController: NavController) {
                 val pictureHeight: Dp = if (isPortraitNow()) minOf(150.dp, available * 0.3f) else minOf(Dimens80, available * 0.46f)
 
                 Box(
-                    contentAlignment = Alignment.Center,
+                    // upright the card rides a little above the middle
+                    contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.45f) else Alignment.Center,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = Dimens20, vertical = Dimens8)
