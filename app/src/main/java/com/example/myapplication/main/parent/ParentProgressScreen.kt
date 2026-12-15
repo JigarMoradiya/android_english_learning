@@ -459,15 +459,15 @@ private fun StatCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .candyCard(lerp(color, Color.White, 0.45f), corner = 20.dp, lipSize = 5.dp)
-            .padding(horizontal = Dimens12, vertical = Dimens8)
+            .padding(horizontal = if (isPortraitNow()) 8.dp else Dimens12, vertical = Dimens8)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = color,
-            modifier = Modifier.size(Dimens24)
+            modifier = Modifier.size(if (isPortraitNow()) 20.dp else Dimens24)
         )
-        Spacer(Modifier.width(Dimens8))
+        Spacer(Modifier.width(if (isPortraitNow()) 6.dp else Dimens8))
         Column {
             Text(
                 value,
@@ -477,7 +477,8 @@ private fun StatCard(
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium.scaled(),
-                color = Color.Gray
+                color = Color.Gray,
+                maxLines = 1
             )
         }
         Spacer(Modifier.weight(1f))
