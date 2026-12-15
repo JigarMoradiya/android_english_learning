@@ -181,6 +181,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                 // ── RIGHT: start card ─────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFBFE3FA),
                     strokeColor = Color(0xFF0D47A1),
                     title = "Ready to learn the rules?",
                     titleColor = Color(0xFF0D47A1),

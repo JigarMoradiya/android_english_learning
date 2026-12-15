@@ -140,6 +140,7 @@ fun BeginningBlendsIntroPage(navController: NavController) {
                 // ── RIGHT 46% ────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFDDD0F8),
                     strokeColor = Color(0xFF1B5E20),
                     title = "Let's learn blends!",
                     titleColor = Color(0xFF1B5E20),

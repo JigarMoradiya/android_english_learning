@@ -153,6 +153,7 @@ fun WordFamiliesIntroPage(navController: NavController) {
                 // ── RIGHT: start card ─────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD3E0),
                     strokeColor = Color(0xFF2E7D32),
                     title = "Ready to explore?",
                     titleColor = Color(0xFF1B5E20),

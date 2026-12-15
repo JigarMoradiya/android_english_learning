@@ -106,6 +106,7 @@ fun DigraphsIntroPage(navController: NavController) {
 
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFDDD0F8),
                     strokeColor = Color(0xFFBF360C),
                     title = "Let's learn digraphs!",
                     titleColor = Color(0xFFBF360C),

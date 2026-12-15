@@ -150,6 +150,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                 // ── RIGHT: start card ─────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFBFE3FA),
                     strokeColor = Color(0xFF3949AB),
                     title = "Ready to learn?",
                     titleColor = Color(0xFF1A237E),

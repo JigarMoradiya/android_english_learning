@@ -151,6 +151,7 @@ fun DiphthongsIntroPage(navController: NavController) {
                 // ── RIGHT: start card ────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD9B0),
                     strokeColor = diphthongsAccentColor,
                     title = "Two vowels slide\ninto one sound!",
                     titleColor = diphthongsAccentColor,

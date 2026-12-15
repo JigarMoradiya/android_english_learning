@@ -151,6 +151,7 @@ fun BlendingIntroPage(navController: NavController) {
                 // ── RIGHT: start card ─────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFBFE3FA),
                     strokeColor = blueDeep,
                     title = "Ready to blend?",
                     titleColor = blueDeep,

@@ -159,6 +159,7 @@ fun OpenSyllableIntroPage(navController: NavController) {
                 // ── RIGHT: start card ────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD9B0),
                     strokeColor = accentColor,
                     title = "When the vowel is\nat the end — it speaks!",
                     titleColor = accentColor,

@@ -174,6 +174,7 @@ fun VowelTeamsIntroPage(navController: NavController) {
                 // ── RIGHT panel ──────────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD9B0),
                     strokeColor = accentColor,
                     title = "Two vowels team up!",
                     titleColor = accentColor,

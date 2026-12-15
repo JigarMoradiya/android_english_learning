@@ -123,6 +123,7 @@ fun RControlledIntroPage(navController: NavController) {
                 // ── RIGHT: start card ────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD9B0),
                     strokeColor = rControlledAccentColor,
                     title = "R changes how\nvowels sound!",
                     titleColor = rControlledAccentColor,

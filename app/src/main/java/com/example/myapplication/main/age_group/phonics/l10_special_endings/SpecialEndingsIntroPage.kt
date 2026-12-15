@@ -103,6 +103,7 @@ fun SpecialEndingsIntroPage(navController: NavController) {
 
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFDDD0F8),
                     strokeColor = Color(0xFF33691E),
                     title = "Spelling rules unlocked!",
                     titleColor = Color(0xFF33691E),

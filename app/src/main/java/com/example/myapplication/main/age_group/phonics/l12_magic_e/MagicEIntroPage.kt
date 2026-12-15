@@ -161,6 +161,7 @@ fun MagicEIntroPage(navController: NavController) {
                 // ── RIGHT: start card ────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD9B0),
                     strokeColor = magicEAccentColor,
                     title = "Silent E makes the\nvowel say its name!",
                     titleColor = magicEAccentColor,

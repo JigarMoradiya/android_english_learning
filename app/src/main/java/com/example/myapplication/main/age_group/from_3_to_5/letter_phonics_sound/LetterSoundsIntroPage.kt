@@ -170,6 +170,7 @@ fun LetterSoundsIntroPage(navController: NavController) {
                 // ── RIGHT: start card ─────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD6C2),
                     strokeColor = Color(0xFFE65100),
                     title = "Ready to learn?",
                     titleColor = Color(0xFFBF360C),

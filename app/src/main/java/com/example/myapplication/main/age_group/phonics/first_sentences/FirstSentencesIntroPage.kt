@@ -133,6 +133,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                 // ── RIGHT: start card ─────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFE49C),
                     strokeColor = Color(0xFFEF6C00),
                     title = "Ready to read?",
                     titleColor = Color(0xFFE65100),

@@ -139,6 +139,7 @@ fun IghGhIntroPage(navController: NavController) {
                 // ── RIGHT ────────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
                     screenHeight = screenH,
+                    wallColor = Color(0xFFFFD9B0),
                     strokeColor  = ighAccentColor,
                     title        = "g and h love\nhiding together!",
                     titleColor   = ighAccentColor,

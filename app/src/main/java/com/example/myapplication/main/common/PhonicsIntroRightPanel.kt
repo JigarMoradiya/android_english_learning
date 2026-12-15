@@ -55,6 +55,7 @@ data class PhonicsIntroBtnConfig(
 @Composable
 fun PhonicsIntroRightPanel(
     screenHeight: Dp,
+    wallColor: Color = Color(0xFFC4EBCB),
     strokeColor: Color,
     title: String,
     titleColor: Color,
@@ -66,7 +67,7 @@ fun PhonicsIntroRightPanel(
     modifier: Modifier = Modifier
 ) {
     if (isPortraitNow()) {
-        PortraitIntroCard(strokeColor, title, titleColor, descLine1, descLine2, learnButton, practiceButton, listenButton, modifier)
+        PortraitIntroCard(wallColor, strokeColor, title, titleColor, descLine1, descLine2, learnButton, practiceButton, listenButton, modifier)
         return
     }
     BoxWithConstraints(
@@ -184,6 +185,7 @@ fun PhonicsIntroRightPanel(
 /** Upright version of the start card: a short strip pinned under the lesson info (small mascot + words, big buttons). */
 @Composable
 private fun PortraitIntroCard(
+    wallColor: Color,
     strokeColor: Color,
     title: String,
     titleColor: Color,
@@ -203,8 +205,8 @@ private fun PortraitIntroCard(
             verticalArrangement = Arrangement.spacedBy(Dimens12),
             modifier = Modifier
                 .fillMaxWidth()
-                                .drawBehind { drawRoundRect(Color(0xFF9FD3AE), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
-                .background(Color(0xFFEAF8EE), RoundedCornerShape(Dimens20))
+                                .drawBehind { drawRoundRect(lerp(wallColor, Color.Black, 0.16f), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                .background(lerp(wallColor, Color.White, 0.55f), RoundedCornerShape(Dimens20))
                 .border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(Dimens20))
                 .padding(horizontal = Dimens16, vertical = Dimens14)
         ) {
