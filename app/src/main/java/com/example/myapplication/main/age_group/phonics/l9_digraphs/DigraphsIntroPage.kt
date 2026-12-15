@@ -43,6 +43,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l9_digraphs.view_model.DigraphGroup
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -69,8 +70,8 @@ fun DigraphsIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.weight(0.54f).fillMaxHeight()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.panelWeight(0.54f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 9", onBackClick = { navController.popBackStack() })
                     Column(
                         modifier = Modifier
@@ -127,7 +128,7 @@ fun DigraphsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("digraphs")) }
                     ),
-                    modifier = Modifier.weight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
                 )
             }
         }

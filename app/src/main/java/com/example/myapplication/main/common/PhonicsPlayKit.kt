@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import com.example.myapplication.main.common.sheets.AdaptiveRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -154,8 +155,11 @@ fun PhonicsPickGame(
             }
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                // the stage is ~270dp tall at full size; shrink it on short phones so nothing is cut off
-                val fit = (maxHeight / 280.dp).coerceIn(0.55f, 1f)
+                // the stage is ~270dp tall at full size (landscape); upright it is stacked, so it is ~520dp tall
+                // and ~520dp wide. Shrink it on short or narrow phones so nothing is cut off.
+                val portrait = maxHeight > maxWidth
+                val fit = if (portrait) minOf(maxHeight / 540.dp, maxWidth / 520.dp).coerceIn(0.5f, 1f)
+                          else (maxHeight / 280.dp).coerceIn(0.55f, 1f)
                 AnimatedContent(
                     targetState = index,
                     modifier = Modifier.fillMaxWidth(),
@@ -164,7 +168,15 @@ fun PhonicsPickGame(
                     },
                     label = "stage"
                 ) { _ ->
-                    Row(
+                    if (portrait) Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(18.dp * fit)
+                    ) {
+                        if (showPicture) PictureCard(imageName, emoji, accent, fit, onHear)
+                        WordCard(lead, tail, prompt, accent, selected, isCorrect, shake, fit, wordSize)
+                        OptionRow(options, correct, selected, fit, optionSize, onPick)
+                    } else Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
                         horizontalArrangement = Arrangement.spacedBy(28.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -395,17 +407,17 @@ fun PhonicsFinishedCard(
         PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
         Box(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
             BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
-            Row(
+            AdaptiveRow(
+                portrait = isPortraitNow(),
+                spacing = 18.dp,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .contactShadow()
                     .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 8.dp.toPx()), size, CornerRadius(32.dp.toPx())) }
                     .clip(RoundedCornerShape(32.dp))
                     .background(Color.White)
-                    .padding(horizontal = 40.dp, vertical = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(28.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+                    .padding(horizontal = 40.dp, vertical = 24.dp)
+            ) { _ ->
                 Image(painterResource(R.drawable._mascot_), null, contentScale = ContentScale.Fit, modifier = Modifier.height(150.dp).playBob())
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(if (good) "Well done! 🎉" else "Good try! 💪", style = MaterialTheme.typography.headlineMedium.scaled().baloo(), color = PlayPalette.Ink)
@@ -491,7 +503,9 @@ fun PhonicsTapLetterGame(
             }
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                val fit = (maxHeight / 250.dp).coerceIn(0.55f, 1f)
+                val portrait = maxHeight > maxWidth
+                val fit = if (portrait) minOf(maxHeight / 460.dp, maxWidth / 480.dp).coerceIn(0.5f, 1f)
+                          else (maxHeight / 250.dp).coerceIn(0.55f, 1f)
                 AnimatedContent(
                     targetState = index,
                     modifier = Modifier.fillMaxWidth(),
@@ -500,17 +514,12 @@ fun PhonicsTapLetterGame(
                     },
                     label = "stage"
                 ) { _ ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
-                        horizontalArrangement = Arrangement.spacedBy(28.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        PictureCard(null, null, accent, fit, onHear)
+                    val wordPanel: @Composable (Modifier) -> Unit = { cardModifier ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp * fit),
                             modifier = Modifier
-                                .weight(1f)
+                                .then(cardModifier)
                                 .padding(bottom = 8.dp)
                                 .contactShadow()
                                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
@@ -536,6 +545,21 @@ fun PhonicsTapLetterGame(
                                 maxLines = 2
                             )
                         }
+                    }
+                    if (portrait) Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(18.dp * fit)
+                    ) {
+                        PictureCard(null, null, accent, fit, onHear)
+                        wordPanel(Modifier.fillMaxWidth())
+                    } else Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
+                        horizontalArrangement = Arrangement.spacedBy(28.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PictureCard(null, null, accent, fit, onHear)
+                        wordPanel(Modifier.weight(1f))
                     }
                 }
             }

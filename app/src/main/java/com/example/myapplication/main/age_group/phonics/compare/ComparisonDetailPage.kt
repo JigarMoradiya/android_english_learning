@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.compare
 
+import com.example.myapplication.main.common.SplitPanels
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -229,6 +231,22 @@ fun ComparisonDetailPage(
                 .fillMaxSize()
                 .padding(bottom = 14.dp)
         ) {
+            val portrait = isPortraitNow()
+            val whyPill: @Composable () -> Unit = {
+                Row(
+                        modifier = Modifier
+                            .phonicsPressBounce { showWhy = !showWhy }
+                            .flashCard(Color(0xFF9C6BFF), corner = 20.dp, lipSize = 4.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (showWhy) "💡 Hide" else "💡 Why?",
+                            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                            color = Color(0xFF5532D2),
+                        )
+                    }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -244,19 +262,7 @@ fun ComparisonDetailPage(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .phonicsPressBounce { showWhy = !showWhy }
-                            .flashCard(Color(0xFF9C6BFF), corner = 20.dp, lipSize = 4.dp)
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            if (showWhy) "💡 Hide" else "💡 Why?",
-                            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-                            color = Color(0xFF5532D2),
-                        )
-                    }
+                    if (!portrait) whyPill()
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -274,6 +280,11 @@ fun ComparisonDetailPage(
                     }
                 }
             }
+
+            if (portrait) Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.End
+            ) { whyPill() }
 
             Column(
                 modifier = Modifier
@@ -298,10 +309,9 @@ fun ComparisonDetailPage(
                     },
                 )
 
-                Row(
+                SplitPanels(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    spacing = 18.dp,
                 ) {
                     WordStage(
                         item = item,
@@ -310,10 +320,10 @@ fun ComparisonDetailPage(
                         shake = uiState.shakeWrong,
                         teamColor = item?.let { comparison.teams.getOrNull(it.answerTeam)?.let { t -> Color(t.colorHex) } },
                         onHear = { item?.let { viewModel.playWord(it.word) } },
-                        modifier = Modifier.weight(0.8f),
+                        modifier = Modifier.panelWeight(0.8f, 0.7f),
                     )
                     Row(
-                        modifier = Modifier.weight(1.7f).fillMaxHeight(),
+                        modifier = Modifier.panelWeight(1.7f, 1.3f).fillMaxHeight(),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         comparison.teams.forEachIndexed { index, team ->

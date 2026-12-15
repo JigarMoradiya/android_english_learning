@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_phonics_sound
 
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -100,12 +101,113 @@ fun LetterPhonicsSoundPage(
         onDispose { viewModel.stopAudio() }
     }
 
+    @Composable
+    fun LetterCell(item: LetterPhonicsSoundItem, boxSize: androidx.compose.ui.unit.Dp) {
+            val isSelected = uiState.selectedLetter == item.letter
+
+            val scale by animateFloatAsState(
+                targetValue = if (isSelected) 1.15f else 1f,
+                label = "letterScale"
+            )
+
+            Box(
+                modifier = Modifier
+                    .size(boxSize)
+                    .graphicsLayer { scaleX = scale; scaleY = scale },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 5.dp)
+                        .phonicsTile(phonicsCandyFor(item.letter), Dimens12)
+                        .then(if (isSelected) Modifier.border(3.dp, Color.White, RoundedCornerShape(Dimens12)) else Modifier)
+                        .clickable { viewModel.onLetterTap(item) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = item.letter,
+                        style = MaterialTheme.typography.headlineLarge.baloo().copy(
+                            fontSize = (boxSize.value * 0.6).sp,
+                        ),
+                        color = Color.White
+                    )
+                }
+            }
+    }
+
+    @Composable
+    fun DetailArea() {
+        val item = uiState.selectedItem
+        if (item != null) {
+            PhonicsDetailPanel(
+                item = item,
+                animateObjectImage = uiState.animateObjectImage,
+                phonicsAnimationTrigger = uiState.phonicsAnimationTrigger,
+                onAnimationEnd = { viewModel.setAnimateObjectImage(true) },
+            )
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens8),
+                modifier = Modifier.padding(end = Dimens16).phonicsCard(24.dp).padding(horizontal = Dimens24, vertical = Dimens16)
+            ) {
+                Text(
+                    text = stringResource(R.string.tap_a_letter),
+                    style = MaterialTheme.typography.headlineLarge.scaled(),
+                    fontWeight = FontWeight.Medium,
+                    color = Color.DarkGray
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("Every letter has its own ") }
+                        withStyle(SpanStyle(color = Color(0xFF1565C0), fontWeight = FontWeight.Bold)) { append("SOUND") }
+                        withStyle(SpanStyle(color = Color(0xFF546E7A))) { append(" — its name and its sound are ") }
+                        withStyle(SpanStyle(color = Color(0xFFC62828), fontWeight = FontWeight.Bold)) { append("different") }
+                        withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("!") }
+                    },
+                    style = MaterialTheme.typography.labelMedium.scaled()
+                )
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
 
         // The sound stage: an indigo-to-sky scene with sound rings and music notes
         PhonicsSoundBackdrop()
 
-        Row(
+        if (isPortraitNow()) Column(
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .fillMaxSize()
+        ) {
+            BackButtonWithText(
+                title = stringResource(R.string.menu_letter_phonics_sound),
+                onBackClick = { navController.popBackStack() }
+            )
+            // the 26 letters, six to a row, across the top
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16)) {
+                val cols = 6
+                val rows = (uiState.letters.size + cols - 1) / cols
+                val spacing = Dimens8
+                val boxSize = (maxWidth - spacing * (cols - 1)) / cols
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(cols),
+                    verticalArrangement = Arrangement.spacedBy(spacing),
+                    horizontalArrangement = Arrangement.spacedBy(spacing),
+                    userScrollEnabled = false,
+                    modifier = Modifier.fillMaxWidth().height((boxSize + spacing) * rows)
+                ) {
+                    itemsIndexed(uiState.letters) { _, item -> LetterCell(item, boxSize) }
+                }
+            }
+            // the sound card for the picked letter fills the rest
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16, vertical = Dimens8),
+                contentAlignment = Alignment.Center
+            ) { DetailArea() }
+        } else Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
@@ -148,37 +250,7 @@ fun LetterPhonicsSoundPage(
                         ) {
                             itemsIndexed(uiState.letters) { _, item ->
 
-                                val isSelected = uiState.selectedLetter == item.letter
-
-                                val scale by animateFloatAsState(
-                                    targetValue = if (isSelected) 1.15f else 1f,
-                                    label = "letterScale"
-                                )
-
-                                Box(
-                                    modifier = Modifier
-                                        .size(boxSize)
-                                        .graphicsLayer { scaleX = scale; scaleY = scale },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(bottom = 5.dp)
-                                            .phonicsTile(phonicsCandyFor(item.letter), Dimens12)
-                                            .then(if (isSelected) Modifier.border(3.dp, Color.White, RoundedCornerShape(Dimens12)) else Modifier)
-                                            .clickable { viewModel.onLetterTap(item) },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = item.letter,
-                                            style = MaterialTheme.typography.headlineLarge.baloo().copy(
-                                                fontSize = (boxSize.value * 0.6).sp,
-                                            ),
-                                            color = Color.White
-                                        )
-                                    }
-                                }
+                                LetterCell(item, boxSize)
                             }
                         }
                     }
@@ -195,38 +267,7 @@ fun LetterPhonicsSoundPage(
                     .padding(start = Dimens24, end = Dimens16),   // a gap from the grid, and a margin on the right
                 contentAlignment = Alignment.Center
             ) {
-                val item = uiState.selectedItem
-                if (item != null) {
-                    PhonicsDetailPanel(
-                        item = item,
-                        animateObjectImage = uiState.animateObjectImage,
-                        phonicsAnimationTrigger = uiState.phonicsAnimationTrigger,
-                        onAnimationEnd = { viewModel.setAnimateObjectImage(true) },
-                    )
-                } else {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(Dimens8),
-                        modifier = Modifier.padding(end = Dimens16).phonicsCard(24.dp).padding(horizontal = Dimens24, vertical = Dimens16)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.tap_a_letter),
-                            style = MaterialTheme.typography.headlineLarge.scaled(),
-                            fontWeight = FontWeight.Medium,
-                            color = Color.DarkGray
-                        )
-                        Text(
-                            text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("Every letter has its own ") }
-                                withStyle(SpanStyle(color = Color(0xFF1565C0), fontWeight = FontWeight.Bold)) { append("SOUND") }
-                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append(" — its name and its sound are ") }
-                                withStyle(SpanStyle(color = Color(0xFFC62828), fontWeight = FontWeight.Bold)) { append("different") }
-                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("!") }
-                            },
-                            style = MaterialTheme.typography.labelMedium.scaled()
-                        )
-                    }
-                }
+                DetailArea()
             }
         }
     }

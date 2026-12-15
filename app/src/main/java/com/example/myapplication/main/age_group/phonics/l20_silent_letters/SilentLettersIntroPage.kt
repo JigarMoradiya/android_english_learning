@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l20_silent_letters
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,10 +53,10 @@ fun SilentLettersIntroPage(navController: NavController) {
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()
         ) {
             val screenH = maxHeight
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT ─────────────────────────────────────────────────────
-                Column(modifier = Modifier.weight(0.54f).fillMaxHeight()) {
+                Column(modifier = Modifier.panelWeight(0.54f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 20", onBackClick = { navController.popBackStack() })
                     Column(
                         modifier = Modifier
@@ -123,7 +124,7 @@ fun SilentLettersIntroPage(navController: NavController) {
                         type  = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("silentLetters")) }
                     ),
-                    modifier = Modifier.weight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
                 )
             }
         }

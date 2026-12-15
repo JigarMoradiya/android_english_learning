@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -144,14 +145,19 @@ fun PhonicsLearnBoard(
         PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
 
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
-            // header: back, group tabs, heard counter
+            // header: back, group tabs, heard counter. In portrait the tabs get their own row under the back bar.
+            val portrait = isPortraitNow()
+            @Composable
+            fun GroupTabs(modifier: Modifier) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
+                    groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, groups.size <= 3) { audio.stop(); g = i; t = 0 } }
+                }
+            }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
                 Spacer(Modifier.weight(1f))
-                if (groups.size > 1) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = Dimens16)) {
-                        groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, groups.size <= 3) { audio.stop(); g = i; t = 0 } }
-                    }
+                if (groups.size > 1 && !portrait) {
+                    GroupTabs(Modifier.padding(top = Dimens16))
                     Spacer(Modifier.weight(1f))
                 }
                 Row(
@@ -167,21 +173,15 @@ fun PhonicsLearnBoard(
                     Text("⭐", style = MaterialTheme.typography.labelLarge)
                 }
             }
+            if (groups.size > 1 && portrait) {
+                GroupTabs(Modifier.padding(horizontal = Dimens16).padding(top = 4.dp, bottom = 4.dp))
+            }
 
-            Row(
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
-                horizontalArrangement = Arrangement.spacedBy(18.dp)
-            ) {
-                // left rail: pick a sound
-                LazyColumn(modifier = Modifier.width(138.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    itemsIndexed(group.topics) { i, tp ->
-                        RailTile(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color) { audio.stop(); t = i }
-                    }
-                }
-
-                Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            @Composable
+            fun TopicColumn(modifier: Modifier) {
+                Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     HeroCard(topic, accent, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
-
+    
                     // words
                     val done = heardCount(topic) == topic.words.size
                     Column(
@@ -224,6 +224,35 @@ fun PhonicsLearnBoard(
                         }
                     }
                 }
+            }
+
+            if (portrait) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // the sounds are a row of chips across the top
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        itemsIndexed(group.topics) { i, tp ->
+                            Box(modifier = Modifier.width(124.dp)) {
+                                RailTile(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color) { audio.stop(); t = i }
+                            }
+                        }
+                    }
+                    TopicColumn(Modifier.weight(1f).fillMaxWidth())
+                }
+            } else Row(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                // left rail: pick a sound
+                LazyColumn(modifier = Modifier.width(138.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    itemsIndexed(group.topics) { i, tp ->
+                        RailTile(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color) { audio.stop(); t = i }
+                    }
+                }
+
+                TopicColumn(Modifier.weight(1f).fillMaxHeight())
             }
         }
 

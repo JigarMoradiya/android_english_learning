@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l4_cvc_words
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PhonicsHintBubble
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.AnimatedVisibility
@@ -110,7 +111,7 @@ fun CvcWordsLearnPage(
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
-        Row(
+        SplitPanels(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
@@ -119,7 +120,7 @@ fun CvcWordsLearnPage(
             // ── LEFT: group sections + word list (iOS style scroll) ───────────
             Column(
                 modifier = Modifier
-                    .weight(0.38f)
+                    .panelWeight(0.38f, 0.4f)
                     .fillMaxHeight()
             ) {
                 BackButtonWithText(
@@ -172,7 +173,7 @@ fun CvcWordsLearnPage(
             // ── RIGHT: animation panel ────────────────────────────────────────
             Column(
                 modifier = Modifier
-                    .weight(0.62f)
+                    .panelWeight(0.62f, 0.6f)
                     .fillMaxHeight()
             ) {
                 // Content: empty state or animation panel
@@ -330,7 +331,8 @@ private fun CvcAnimationPanel(
     )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val boxSizeDp = minOf(maxHeight * 0.20f, maxWidth * 0.13f)
+        // upright, the panel is as wide as the phone, so the boxes can take a bigger share of it
+        val boxSizeDp = minOf(maxHeight * 0.20f, maxWidth * (if (maxHeight > maxWidth) 0.17f else 0.13f))
         val imageSizeDp = boxSizeDp * 1.8f
         val spreadXDp = boxSizeDp * 1.5f
         val touchXDp  = boxSizeDp * 1.0f

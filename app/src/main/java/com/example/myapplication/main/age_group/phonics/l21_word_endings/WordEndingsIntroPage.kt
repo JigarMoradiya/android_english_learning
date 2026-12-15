@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l21_word_endings
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,12 +55,12 @@ fun WordEndingsIntroPage(navController: NavController) {
         ) {
             val totalW = maxWidth
             val totalH = maxHeight
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT 54% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .width(totalW * 0.54f)
+                        .panelWeight(0.54f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 21", onBackClick = { navController.popBackStack() })
@@ -125,7 +126,7 @@ fun WordEndingsIntroPage(navController: NavController) {
                         type    = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("wordEndings")) }
                     ),
-                    modifier       = Modifier.weight(1f).fillMaxHeight()
+                    modifier       = Modifier.panelWeight(0.46f).fillMaxHeight()
                 )
             }
         }

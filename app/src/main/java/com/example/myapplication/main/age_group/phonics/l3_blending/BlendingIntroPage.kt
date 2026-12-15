@@ -37,6 +37,7 @@ import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -80,12 +81,12 @@ fun BlendingIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.52f)
+                        .panelWeight(0.52f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 3", onBackClick = { navController.popBackStack() })
@@ -172,7 +173,7 @@ fun BlendingIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("blending")) } }
                     ),
-                    modifier = Modifier.weight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
                 )
             }
         }

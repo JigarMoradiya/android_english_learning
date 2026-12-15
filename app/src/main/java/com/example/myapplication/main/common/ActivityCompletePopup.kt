@@ -155,7 +155,7 @@ fun ActivityCompletePopup(
     emoji: String = "🏆",
     onClose: () -> Unit
 ) {
-    val cardWidth = LocalConfiguration.current.screenWidthDp * 0.5f
+    val cardWidth = LocalConfiguration.current.screenWidthDp * (if (isPortraitNow()) 0.88f else 0.5f)
     val isPreview = LocalInspectionMode.current
 
     // Card spring-in

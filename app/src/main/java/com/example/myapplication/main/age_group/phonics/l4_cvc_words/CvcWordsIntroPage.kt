@@ -33,6 +33,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l4_cvc_words.view_model.cvcGroups
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -63,12 +64,12 @@ fun CvcWordsIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.52f)
+                        .panelWeight(0.52f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 4", onBackClick = { navController.popBackStack() })
@@ -171,7 +172,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("cvcWords")) }
                     ),
-                    modifier = Modifier.weight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
                 )
             }
         }

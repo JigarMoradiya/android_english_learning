@@ -90,6 +90,7 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.Phonic
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -495,7 +496,62 @@ fun PhonicsReadingLevelsPage(
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
-        Row(
+        if (isPortraitNow()) {
+            // Portrait: back bar, a compact progress card, the three extras, then the road fills the rest.
+            Column(
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .fillMaxSize()
+            ) {
+                BackButtonWithText(
+                    title = stringResource(R.string.phonics_reading),
+                    onBackClick = { navController.popBackStack() }
+                )
+                ProgressHubPortrait(
+                    doneCount = doneCount,
+                    totalLevels = totalLevels,
+                    totalStars = totalStars,
+                    nextUp = nextUpLevel,
+                    celebrate = celebrate,
+                    ringStart = ringStart,
+                    onContinue = { nextUpLevel?.let(openLevel) },
+                    modifier = Modifier.padding(horizontal = Dimens16),
+                )
+                ExtrasRow(
+                    onLadderTap = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        navController.navigate(RouteNavigation.ReadingLadder.route)
+                    },
+                    onSuperQuizTap = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        scope.launch {
+                            if (accessVM.checkAccess(ModuleID.PHONICS_READING)) {
+                                navController.navigate(RouteNavigation.SuperQuiz.route)
+                            }
+                        }
+                    },
+                    onCompareTap = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        navController.navigate(RouteNavigation.PhonicsComparisons.route)
+                    },
+                    modifier = Modifier
+                        .padding(horizontal = Dimens16)
+                        .padding(top = Dimens8, bottom = Dimens4),
+                )
+                JourneyMap(
+                    nodeProgress = nodeProgress,
+                    nextUpNumber = nextUpLevel?.number,
+                    playIntro = playIntro,
+                    showLocks = showLocks,
+                    onOpen = openLevel,
+                    onOpenMilestone = openMilestone,
+                    milestoneDone = { repo.isDone(it.levelKey) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                )
+            }
+        } else Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
@@ -1197,6 +1253,97 @@ private fun ProgressHub(
             }
         }
 
+        if (celebrate) {
+            CelebrationBurst(modifier = Modifier.align(Alignment.Center))
+        }
+    }
+}
+
+/** Portrait version of the progress card: mascot + ring on the left, message and button on the right. */
+@Composable
+private fun ProgressHubPortrait(
+    doneCount: Int,
+    totalLevels: Int,
+    totalStars: Int,
+    nextUp: PhonicsLevelItem?,
+    celebrate: Boolean,
+    ringStart: Float,
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 6.dp)
+                .flashCard(Color(0xFF3CCF6E), corner = Dimens24, lipSize = 6.dp)
+                .padding(vertical = Dimens10, horizontal = Dimens12),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens10),
+        ) {
+            BobbingTeddy(height = Dimens60)
+            ProgressRing(doneCount = doneCount, totalLevels = totalLevels, startFraction = ringStart)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimens4),
+            ) {
+                Text(
+                    text = "Phonics Journey",
+                    style = MaterialTheme.typography.titleSmall.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A237E),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens4),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color(0xFFFFC107),
+                        modifier = Modifier.size(Dimens16),
+                    )
+                    Text(
+                        text = "$totalStars / ${totalLevels * 3}",
+                        style = MaterialTheme.typography.titleSmall.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFE65100),
+                    )
+                }
+                if (nextUp != null) {
+                    Row(
+                        modifier = Modifier
+                            .padding(bottom = 4.dp)
+                            .drawBehind { drawRoundRect(Color(0xFF2E9E5B), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                            .background(Brush.verticalGradient(listOf(Color(0xFF5BDB8A), Color(0xFF3CCF6E))), RoundedCornerShape(50))
+                            .clickable(onClick = onContinue)
+                            .padding(horizontal = Dimens12, vertical = Dimens6),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens4),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(Dimens16),
+                        )
+                        Text(
+                            text = if (doneCount == 0) "Start Journey" else "Continue Journey",
+                            style = MaterialTheme.typography.labelLarge.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "Journey Complete! 🎉",
+                        style = MaterialTheme.typography.labelLarge.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF2E7D32),
+                    )
+                }
+            }
+        }
         if (celebrate) {
             CelebrationBurst(modifier = Modifier.align(Alignment.Center))
         }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -99,20 +100,20 @@ fun FirstSentencesPicturePage(navController: NavController) {
                     .fillMaxSize()
             ) {
                 val screenH = maxHeight
-                Row(modifier = Modifier.fillMaxSize()) {
+                SplitPanels(modifier = Modifier.fillMaxSize()) {
                     // the line needs most of the width — it is a sentence, and the three
                     // pictures beside it read fine in a narrower column
                     LeftPanel(
                         viewModel = viewModel,
                         sentence = shown,
                         onBack = { navController.popBackStack() },
-                        modifier = Modifier.weight(0.65f).fillMaxHeight()
+                        modifier = Modifier.panelWeight(0.65f, 0.5f).fillMaxHeight()
                     )
                     RightPanel(
                         viewModel = viewModel,
                         answer = shown,
                         screenH = screenH,
-                        modifier = Modifier.weight(0.35f).fillMaxHeight()
+                        modifier = Modifier.panelWeight(0.35f, 0.5f).fillMaxHeight()
                     )
                 }
             }

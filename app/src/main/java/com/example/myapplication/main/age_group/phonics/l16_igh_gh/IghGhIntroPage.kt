@@ -33,6 +33,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l16_igh_gh.view_model.ighGhGroups
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -65,12 +66,12 @@ fun IghGhIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT ─────────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.54f)
+                        .panelWeight(0.54f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 16", onBackClick = { navController.popBackStack() })
@@ -160,7 +161,7 @@ fun IghGhIntroPage(navController: NavController) {
                         type  = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("ighGh")) }
                     ),
-                    modifier = Modifier.weight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
                 )
             }
         }

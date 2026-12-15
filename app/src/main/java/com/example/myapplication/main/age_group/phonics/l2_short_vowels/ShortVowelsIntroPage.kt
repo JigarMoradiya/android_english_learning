@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l2_short_vowels.view_model.shortVowelData
@@ -38,6 +39,7 @@ import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -77,12 +79,12 @@ fun ShortVowelsIntroPage(navController: NavController) {
             val screenW = maxWidth
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.52f)
+                        .panelWeight(0.52f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 2", onBackClick = { navController.popBackStack() })
@@ -106,7 +108,7 @@ fun ShortVowelsIntroPage(navController: NavController) {
                             horizontalArrangement = Arrangement.spacedBy(Dimens10),
                             verticalArrangement = Arrangement.spacedBy(Dimens10)
                         ) {
-                            val tileSize = min(screenH * 0.08f, screenW * 0.06f)
+                            val tileSize = min(screenH * 0.08f, screenW * 0.06f).coerceAtLeast(40.dp)
                             shortVowelData.forEach { v ->
                                 val color = Color(v.colorHex)
                                 Box(
@@ -184,7 +186,7 @@ fun ShortVowelsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("shortVowels")) } }
                     ),
-                    modifier = Modifier.weight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
                 )
             }
         }

@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.width
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -227,7 +229,36 @@ fun ReadingLadderPage(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
             )
 
-            Row(
+            if (isPortraitNow()) Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ladderRungs.forEachIndexed { index, rung ->
+                    RungCardPortrait(
+                        rung = rung,
+                        onWordTap = { viewModel.playWord(it) },
+                        onLevelTap = {
+                            AudioPlayerManager.playSoundMenuClick()
+                            if (rung.levelNumber > FREE_PHONICS_LEVELS) {
+                                scope.launch {
+                                    val allowed = accessVM.checkAccess(ModuleID.PHONICS_READING_PREMIUM)
+                                    if (allowed) navController.navigate(rung.route)
+                                }
+                            } else {
+                                navController.navigate(rung.route)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                    if (index < ladderRungs.lastIndex) {
+                        Text("⬇", fontSize = 14.sp, color = Color(0xFFE5518A))
+                    }
+                }
+            } else Row(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -355,6 +386,81 @@ private fun RungCard(
                 rung.examples.forEach { word ->
                     LadderWordChip(word = word, color = rung.color, compact = rung.examples.size > 1, onTap = { onWordTap(word) })
                 }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .background(rung.color.copy(alpha = 0.12f), RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(50))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onLevelTap,
+                    )
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    text = "📖 Level ${rung.levelNumber}",
+                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = rung.color,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** Upright version of a rung: a coloured step strip on the left, the question in the middle, examples on the right. */
+@Composable
+private fun RungCardPortrait(
+    rung: LadderRung,
+    onWordTap: (String) -> Unit,
+    onLevelTap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val face = Brush.verticalGradient(listOf(lerp(rung.color, Color.White, 0.12f), rung.color))
+    Row(
+        modifier = modifier
+            .padding(bottom = 6.dp)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lerp(rung.color, Color.Black, 0.3f), Offset(0f, 6.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.width(58.dp).fillMaxHeight().background(face),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        ) {
+            Box(modifier = Modifier.size(28.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                Text("${rung.step}", style = MaterialTheme.typography.titleSmall.baloo(), color = rung.color)
+            }
+            Text(rung.emoji, fontSize = 26.sp)
+        }
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        ) {
+            Text(
+                text = styled(rung.question, rung.color),
+                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                color = PlayPalette.Ink,
+            )
+            Text(
+                text = styled(rung.hint, rung.color),
+                style = MaterialTheme.typography.labelSmall.scaled(),
+                color = Color(0xFF6B7A8C),
+            )
+        }
+        Column(
+            modifier = Modifier.padding(end = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+        ) {
+            rung.examples.forEach { word ->
+                LadderWordChip(word = word, color = rung.color, compact = true, onTap = { onWordTap(word) })
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,

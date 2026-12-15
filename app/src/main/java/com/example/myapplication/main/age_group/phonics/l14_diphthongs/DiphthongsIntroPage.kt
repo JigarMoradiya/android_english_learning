@@ -33,6 +33,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l14_diphthongs.view_model.diphthongGroups
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -61,12 +62,12 @@ fun DiphthongsIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.54f)
+                        .panelWeight(0.54f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 14", onBackClick = { navController.popBackStack() })
@@ -173,7 +174,7 @@ fun DiphthongsIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("diphthongs")) }
                     ),
                     modifier = Modifier
-                        .weight(0.46f)
+                        .panelWeight(0.46f)
                         .fillMaxHeight()
                 )
             }

@@ -37,6 +37,7 @@ import com.example.myapplication.main.age_group.phonics.first_sentences.view_mod
 import com.example.myapplication.main.age_group.phonics.first_sentences.view_model.firstSentenceHelperSet
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -78,12 +79,12 @@ fun FirstSentencesIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.52f)
+                        .panelWeight(0.52f)
                         .fillMaxHeight()
                 ) {
                     // NOT "Level 5" — this is a milestone, and the back title has to say so
@@ -146,7 +147,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                         // doubled it
                         onClick = { navController.navigate(RouteNavigation.FirstSentencesMenu.route) }
                     ),
-                    modifier = Modifier.weight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
                 )
             }
         }

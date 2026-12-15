@@ -32,6 +32,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l15_r_controlled.view_model.rControlledGroups
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -62,12 +63,12 @@ fun RControlledIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.54f)
+                        .panelWeight(0.54f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 15", onBackClick = { navController.popBackStack() })
@@ -145,7 +146,7 @@ fun RControlledIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("rControlled")) }
                     ),
                     modifier = Modifier
-                        .weight(0.46f)
+                        .panelWeight(0.46f)
                         .fillMaxHeight()
                 )
             }

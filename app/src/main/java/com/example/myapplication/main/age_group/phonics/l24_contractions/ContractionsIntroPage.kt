@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l24_contractions
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,12 +56,12 @@ fun ContractionsIntroPage(navController: NavController) {
         ) {
             val totalW = maxWidth
             val totalH = maxHeight
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT 46% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .width(totalW * 0.46f)
+                        .panelWeight(0.46f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 24", onBackClick = { navController.popBackStack() })
@@ -147,7 +148,7 @@ fun ContractionsIntroPage(navController: NavController) {
                         type    = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("contractions")) }
                     ),
-                    modifier       = Modifier.weight(1f).fillMaxHeight()
+                    modifier       = Modifier.panelWeight(0.54f).fillMaxHeight()
                 )
             }
         }

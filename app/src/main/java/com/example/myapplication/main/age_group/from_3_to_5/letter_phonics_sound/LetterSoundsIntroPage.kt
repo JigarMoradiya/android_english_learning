@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_phonics_sound
 
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.SplitPanels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -78,12 +80,12 @@ fun LetterSoundsIntroPage(navController: NavController) {
             val screenW = maxWidth
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .weight(0.52f)
+                        .panelWeight(0.52f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 1", onBackClick = { navController.popBackStack() })
@@ -106,7 +108,7 @@ fun LetterSoundsIntroPage(navController: NavController) {
                             horizontalArrangement = Arrangement.spacedBy(Dimens10),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val tileSize = min(screenH * 0.08f, screenW * 0.06f)
+                            val tileSize = min(screenH * 0.08f, screenW * 0.06f).coerceAtLeast(34.dp)
                             letterTiles.forEach { t ->
                                 Box(
                                     contentAlignment = Alignment.Center,
@@ -190,7 +192,7 @@ fun LetterSoundsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("letterSounds")) } }
                     ),
-                    modifier = Modifier.weight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
                 )
             }
         }

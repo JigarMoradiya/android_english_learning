@@ -160,7 +160,10 @@ fun PhonicsListenPage(
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             // ~70dp of the stage (chips, hint, lip) never shrinks, the other ~220dp scales to what is left
-            val fit = ((maxHeight - 70.dp) / 240.dp).coerceIn(0.5f, 1f)
+            val portrait = maxHeight > maxWidth
+            // upright, the picture sits above the word card, so the stage is about 470dp tall and 440dp wide
+            val fit = if (portrait) minOf((maxHeight - 90.dp) / 400.dp, maxWidth / 440.dp).coerceIn(0.5f, 1f)
+                      else ((maxHeight - 70.dp) / 240.dp).coerceIn(0.5f, 1f)
             AnimatedContent(
                 targetState = viewModel.wordIndex,
                 modifier = Modifier.fillMaxWidth().clipToBounds(),
@@ -181,6 +184,7 @@ fun PhonicsListenPage(
                     shadow = shadow,
                     useFallback = viewModel.currentWordUsesFallback,
                     fit = fit,
+                    portrait = portrait,
                     onSegmentTap = { i -> if (!uiState.isPlaying) viewModel.onSegmentTap(i) },
                     onHearWord = { viewModel.hearWord() }
                 )
@@ -245,10 +249,18 @@ private fun ListenStage(
     shadow: Color,
     useFallback: Boolean,
     fit: Float,
+    portrait: Boolean,
     onSegmentTap: (Int) -> Unit,
     onHearWord: () -> Unit
 ) {
-    Row(
+    if (portrait) Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(18.dp * fit)
+    ) {
+        HeroCard(word.word, uiState.isPlaying, accent, shadow, fit, onHearWord)
+        WordCard(word, uiState, accent, useFallback, fit, onSegmentTap, Modifier.fillMaxWidth())
+    } else Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
         horizontalArrangement = Arrangement.spacedBy(28.dp),
         verticalAlignment = Alignment.CenterVertically

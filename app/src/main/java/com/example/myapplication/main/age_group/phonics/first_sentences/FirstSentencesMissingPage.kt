@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -93,17 +94,17 @@ fun FirstSentencesMissingPage(navController: NavController) {
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .fillMaxSize()
             ) {
-                Row(modifier = Modifier.fillMaxSize()) {
+                SplitPanels(modifier = Modifier.fillMaxSize()) {
                     // the line needs most of the width — it is a sentence, not a word,
                     // and the three choices beside it are three letters each
                     LeftPanel(
                         viewModel = viewModel,
                         onBack = { navController.popBackStack() },
-                        modifier = Modifier.weight(0.65f).fillMaxHeight()
+                        modifier = Modifier.panelWeight(0.65f, 0.5f).fillMaxHeight()
                     )
                     RightPanel(
                         viewModel = viewModel,
-                        modifier = Modifier.weight(0.35f).fillMaxHeight()
+                        modifier = Modifier.panelWeight(0.35f, 0.5f).fillMaxHeight()
                     )
                 }
             }

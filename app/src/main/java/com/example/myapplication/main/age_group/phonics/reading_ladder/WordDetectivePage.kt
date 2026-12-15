@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -365,17 +366,15 @@ fun WordDetectivePage(
                 }
             }
 
-            Row(
+            SplitPanels(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(22.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                WordPanel(viewModel = viewModel, modifier = Modifier.weight(1f))
+                WordPanel(viewModel = viewModel, modifier = Modifier.panelWeight(1f, 0.36f))
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.panelWeight(1f, 0.64f).fillMaxHeight().padding(start = 11.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
                 ) {
                     detectiveRungs.forEach { rung ->

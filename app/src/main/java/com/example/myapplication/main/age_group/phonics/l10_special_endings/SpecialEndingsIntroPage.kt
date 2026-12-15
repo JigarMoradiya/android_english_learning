@@ -41,6 +41,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.l10_special_endings.view_model.SpecialEndingGroup
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -66,8 +67,8 @@ fun SpecialEndingsIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.weight(0.54f).fillMaxHeight()) {
+            SplitPanels(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.panelWeight(0.54f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 10", onBackClick = { navController.popBackStack() })
                     Column(
                         modifier = Modifier
@@ -124,7 +125,7 @@ fun SpecialEndingsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("specialEndings")) }
                     ),
-                    modifier = Modifier.weight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
                 )
             }
         }
