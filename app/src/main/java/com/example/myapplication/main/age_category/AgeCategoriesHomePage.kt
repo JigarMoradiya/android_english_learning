@@ -361,7 +361,7 @@ fun MainLearningAgesCategoriesScreen(
                     )
                 }
 
-                // "Pick your level": a candy ribbon in the middle, fading lines with a dot at each end
+                // "Pick your level": an orange candy ribbon in the middle, fading lines with a dot at each end
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -374,16 +374,16 @@ fun MainLearningAgesCategoriesScreen(
                             .weight(1f)
                             .height(3.dp)
                             .background(
-                                Brush.horizontalGradient(listOf(Color(0xFF9374EF).copy(alpha = 0f), Color(0xFF9374EF).copy(alpha = 0.55f))),
+                                Brush.horizontalGradient(listOf(Color(0xFFF59E0B).copy(alpha = 0f), Color(0xFFF59E0B).copy(alpha = 0.55f))),
                                 RoundedCornerShape(50)
                             )
                     )
                     Box(
                         modifier = Modifier
                             .padding(horizontal = Dimens8)
-                            .shadow(Dimens4, RoundedCornerShape(50), ambientColor = Color(0xFF5532D2).copy(alpha = 0.25f), spotColor = Color(0xFF5532D2).copy(alpha = 0.25f))
+                            .shadow(Dimens4, RoundedCornerShape(50), ambientColor = Color(0xFFEA580C).copy(alpha = 0.3f), spotColor = Color(0xFFEA580C).copy(alpha = 0.3f))
                             .background(
-                                Brush.horizontalGradient(listOf(Color(0xFF7C5CF0), Color(0xFF5532D2))),
+                                Brush.horizontalGradient(listOf(Color(0xFFFBA02F), Color(0xFFEA580C))),
                                 RoundedCornerShape(50)
                             )
                             .border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(50))
@@ -407,7 +407,7 @@ fun MainLearningAgesCategoriesScreen(
                             .weight(1f)
                             .height(3.dp)
                             .background(
-                                Brush.horizontalGradient(listOf(Color(0xFF9374EF).copy(alpha = 0.55f), Color(0xFF9374EF).copy(alpha = 0f))),
+                                Brush.horizontalGradient(listOf(Color(0xFFF59E0B).copy(alpha = 0.55f), Color(0xFFF59E0B).copy(alpha = 0f))),
                                 RoundedCornerShape(50)
                             )
                     )
