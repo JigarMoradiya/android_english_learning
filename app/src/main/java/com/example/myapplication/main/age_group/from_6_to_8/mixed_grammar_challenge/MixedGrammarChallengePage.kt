@@ -74,21 +74,21 @@ fun MixedGrammarChallengePage(navController: NavController) {
 
             ChallengeStationRow {
                 // Beginner: FREE_LIMITED — daily limit for free users, unlimited premium
-                ChallengeStationCard("Beginner", "Start simple", Icons.Filled.Star, Color(0xFF3CCF6E), 0, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard("Beginner", "Start simple", Icons.Filled.Star, Color(0xFF3CCF6E), 0, Modifier.slot()) {
                     scope.launch {
                         val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_BEGINNER)
                         if (allowed) navController.navigate(RouteNavigation.MixedGrammarBeginner.route)
                     }
                 }
                 // Medium: PREMIUM
-                ChallengeStationCard("Medium", "Step it up", Icons.Filled.Whatshot, Color(0xFFFF8A3D), 1, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard("Medium", "Step it up", Icons.Filled.Whatshot, Color(0xFFFF8A3D), 1, Modifier.slot()) {
                     scope.launch {
                         val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_MEDIUM)
                         if (allowed) navController.navigate(RouteNavigation.DragToGrammarBucket.route)
                     }
                 }
                 // Advanced: PREMIUM
-                ChallengeStationCard("Advanced", "Master level", Icons.Filled.EmojiEvents, Color(0xFFFF6F91), 2, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard("Advanced", "Master level", Icons.Filled.EmojiEvents, Color(0xFFFF6F91), 2, Modifier.slot()) {
                     scope.launch {
                         val allowed = accessVM.checkAccess(ModuleID.GRAMMAR_CHALLENGE_ADVANCED)
                         if (allowed) navController.navigate(RouteNavigation.MixedGrammarAdvanced.route)

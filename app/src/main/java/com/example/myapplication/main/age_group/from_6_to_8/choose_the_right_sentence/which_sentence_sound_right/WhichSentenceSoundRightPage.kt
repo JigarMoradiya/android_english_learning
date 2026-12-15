@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitChoiceButtons
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitNextButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,7 +70,24 @@ fun WhichSentenceSoundRightPage(
         KidsGradientBackground(gradient = KidsGradient.tealCyan, shape = KidsFloatingShape.musicNotes)
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
-            Row(
+            if (isPortraitNow()) {
+                BackButtonWithText(
+                    title = stringResource(R.string.which_sentence_sounds_right),
+                    onBackClick = { navController.popBackStack() }
+                )
+                PortraitHeaderRow(
+                    start = {
+                        // ⏱ Timed mode toggle (item 4.3)
+                        KidsIconButton(
+                            icon = Icons.Rounded.Timer,
+                            onClick = { viewModel.toggleTimedMode() },
+                            type = if (uiState.timedMode) ButtonType.GREEN else ButtonType.DISABLE,
+                            size = KidIconMedium
+                        )
+                    },
+                    end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") }
+                )
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -100,6 +122,28 @@ fun WhichSentenceSoundRightPage(
                 )
             }
 
+            if (isPortraitNow()) {
+                if (!uiState.showResult) {
+                    // upright: no picture, so the answer pills are made tall and spread over the whole height
+                    PortraitQuizStage(
+                        modifier = Modifier.weight(1f),
+                        hasImage = false,
+                        belowImage = { 0.dp }
+                    ) { rowH ->
+                        PortraitChoiceButtons(
+                            options = uiState.options,
+                            rowH = rowH,
+                            typeOf = { viewModel.backgroundType(it) },
+                            enabled = uiState.selectedAnswer == null,
+                            onPick = { viewModel.selectAnswer(it) }
+                        )
+                        PortraitNextButton(
+                            enabled = uiState.selectedAnswer != null,
+                            onNext = { viewModel.next() }
+                        )
+                    }
+                } else Spacer(Modifier.weight(1f))
+            } else {
             Spacer(Modifier.weight(1f))
             if (!uiState.showResult) {
                 Row(
@@ -150,6 +194,7 @@ fun WhichSentenceSoundRightPage(
                 }
             }
             Spacer(Modifier.weight(1f))
+            }
         }
 
         if (uiState.showResult) {

@@ -36,6 +36,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.example.myapplication.main.common.buttons.KidsActionButton
+import com.example.myapplication.ui.theme.ButtonType
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,6 +113,27 @@ fun SentenceUnitPage(
                     title = stringResource(R.string.list_of_chapters),
                     onBackClick = { navController.popBackStack() }
                 )
+            }else if (isPortraitNow()){
+                // upright: the title keeps its whole line and the two levels are shown as buttons under it
+                // (the dropdown toolbar splits the line in half)
+                BackButtonWithText(
+                    title = stringResource(R.string.list_of_chapters),
+                    onBackClick = { navController.popBackStack() }
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = Dimens8)
+                ) {
+                    SentenceLevel.entries.forEach { lvl ->
+                        KidsActionButton(
+                            text = lvl.title,
+                            type = if (lvl == uiState.level) ButtonType.BLUE else ButtonType.DISABLE,
+                            isSmall = true,
+                            onClick = { viewModel.changeLevel(lvl) }
+                        )
+                    }
+                }
             }else{
                 AppToolbarDropDownOnRight(
                     modifier = Modifier.fillMaxWidth(),

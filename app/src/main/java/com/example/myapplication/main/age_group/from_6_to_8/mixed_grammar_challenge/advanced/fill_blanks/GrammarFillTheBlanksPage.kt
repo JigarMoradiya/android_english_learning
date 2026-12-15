@@ -1,6 +1,9 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.advanced.fill_blanks
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitPhotoWithBadge
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
@@ -120,6 +123,7 @@ fun GrammarFillTheBlanksPage(
         ) {
 
             // ── Header ────────────────────────────────────────────────────────
+            val portrait = isPortraitNow()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BackButtonWithText(
                     title = stringResource(R.string.fill_the_blanks),
@@ -133,16 +137,111 @@ fun GrammarFillTheBlanksPage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    enabled = uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button sits under the question instead (there is no room for it up here)
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                        enabled = uiState.showNext,
+                        onClick = { viewModel.moveToNextQuestion() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
             // ── Body ──────────────────────────────────────────────────────────
             uiState.currentQuestion?.let { q ->
+                    if (portrait) {
+                        // Upright: picture + instruction on top, the sentence with its blanks full width, the word pool
+                        // wrapping underneath, feedback and Next (filled slots live in the view model, so rotating keeps them)
+                        GrammarPortraitBody(Modifier.weight(1f)) { w, h ->
+                            GrammarPortraitPhotoWithBadge(
+                                resId = getImageResForSentence(q.imageName),
+                                width = w,
+                                height = h,
+                                reserved = 440.dp,
+                                tilt = 1.2f
+                            ) { FbInstructionBadge() }
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(
+                                    Dimens6,
+                                    Alignment.CenterHorizontally
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(Dimens6),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                q.segments.forEachIndexed { index, segment ->
+                                    when (segment) {
+                                        is SentenceSegment.Word -> {
+                                            Text(
+                                                text = if (index == 0) segment.text.replaceFirstChar { it.uppercase() }
+                                                       else segment.text.lowercase(),
+                                                style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                                                color = PlayPalette.Ink
+                                            )
+                                        }
+                                        is SentenceSegment.Blank -> {
+                                            val slot = segment.slot
+                                            val placed = uiState.slotAnswers[slot.id]
+                                            val slotState = viewModel.slotState(slot)
+                                            BlankSlotChip(
+                                                index = index,
+                                                placed = placed,
+                                                slotState = slotState,
+                                                isSubmitted = uiState.isAnswerSubmitted,
+                                                onRemove = { viewModel.removeWordFromSlot(slot.id) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (uiState.isAnswerSubmitted && uiState.correctSentence.isNotEmpty()) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(Dimens4)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.correct_sentence),
+                                        style = MaterialTheme.typography.labelLarge.scaled(),
+                                        color = PrimaryGreen,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Text(
+                                        text = uiState.correctSentence.replaceFirstChar { it.uppercase() },
+                                        style = MaterialTheme.typography.bodyMedium.scaled(),
+                                        color = Color.Black,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = Dimens12)
+                                    )
+                                }
+                            }
+
+                            if (!uiState.isAnswerSubmitted) {
+                                WordPoolSection(
+                                    availableWords = uiState.availableWords,
+                                    onPlace = { word -> viewModel.placeWord(word) }
+                                )
+                            }
+
+                            FeedbackText(
+                                title = uiState.feedbackTitleRes?.let { stringResource(it) },
+                                subtitle = uiState.feedbackSubTitleRes?.let { stringResource(it) },
+                                isSuccess = uiState.isAnswerCorrect,
+                                isVisible = uiState.isAnswerSubmitted && uiState.isAnswerCorrect
+                            )
+
+                            StoryNextButton(
+                                text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                                enabled = uiState.showNext,
+                                onClick = { viewModel.moveToNextQuestion() }
+                            )
+                        }
+                    } else
                     // HStack: Left 40% | Right 60% (mirrors iOS)
                     Row(
                         modifier = Modifier

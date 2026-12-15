@@ -1,6 +1,16 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.pronouns.practice
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.remember
+import com.example.myapplication.ui.theme.PrimaryGreen
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.ui.theme.PlayPalette
+import com.example.myapplication.utils.extensions.appScale
 import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
@@ -59,6 +69,7 @@ import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PronounPracticePage(
     navController: NavController,
@@ -78,6 +89,7 @@ fun PronounPracticePage(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
 
+            val portrait = isPortraitNow()
             // Header
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -97,14 +109,90 @@ fun PronounPracticePage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_sentence),
-                    enabled = uiState.selectedAnswer != null,
-                    onClick = { viewModel.moveToNextQuestion() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button sits under the options instead (no room for it in the header)
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_sentence),
+                        enabled = uiState.selectedAnswer != null,
+                        onClick = { viewModel.moveToNextQuestion() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
+            if (portrait) {
+                // Upright: the sentence in a card (wrapping, blank in line), the four pronouns as a 2 x 2 grid,
+                // the instruction, feedback and Next - spread over the whole height
+                GrammarPortraitBody(Modifier.weight(1f)) { _, _ ->
+                    uiState.currentQuestion?.let { question ->
+                        PortraitBlankSentence(
+                            sentence = question.question,
+                            selectedAnswer = uiState.selectedAnswer,
+                            isAnswerCorrect = uiState.isAnswerCorrect,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp)
+                                .flashCard(Color(0xFF2FA3E6), corner = 22.dp)
+                                .padding(horizontal = 16.dp, vertical = 22.dp)
+                        )
+                    }
+
+                    val correctWord = uiState.currentQuestion?.correctAnswer
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(Dimens8)
+                    ) {
+                        uiState.shuffledOptions.chunked(2).forEachIndexed { rowIdx, rowItems ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                rowItems.forEachIndexed { colIdx, word ->
+                                    val state = when {
+                                        uiState.selectedAnswer == null -> StoryOptionState.Idle
+                                        word == correctWord -> StoryOptionState.Right
+                                        word == uiState.selectedAnswer -> StoryOptionState.Wrong
+                                        else -> StoryOptionState.Dim
+                                    }
+                                    StoryOptionTile(
+                                        text = word,
+                                        state = state,
+                                        index = rowIdx * 2 + colIdx,
+                                        enabled = !uiState.showNext,
+                                        onClick = { viewModel.selectAnswer(word) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (rowItems.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = AnnotatedString.fromHtml(stringResource(R.string.tap_the_correct_pronoun)),
+                        style = MaterialTheme.typography.bodyLarge.scaled(),
+                        textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.Black.copy(alpha = 0.8f)
+                    )
+
+                    FeedbackText(
+                        title = uiState.feedbackTextRes?.let { stringResource(it) } ?: "",
+                        subtitle = uiState.feedbackSubTextRes?.let { stringResource(it) } ?: "",
+                        isSuccess = uiState.isAnswerCorrect,
+                        isVisible = uiState.showNext
+                    )
+
+                    StoryNextButton(
+                        text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_sentence),
+                        enabled = uiState.selectedAnswer != null,
+                        onClick = { viewModel.moveToNextQuestion() }
+                    )
+                }
+            } else
             Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
@@ -206,6 +294,75 @@ fun PronounPracticePage(
                 dismissLabel = stringResource(R.string.go_back),
                 onClose = { navController.popBackStack() }
             )
+        }
+    }
+}
+
+
+/**
+ * The practice sentence for an upright screen: the words wrap onto as many lines as they need and the
+ * blank (a line with the chosen pronoun on it) stays in the flow of the sentence.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PortraitBlankSentence(
+    sentence: String,
+    selectedAnswer: String?,
+    isAnswerCorrect: Boolean?,
+    modifier: Modifier = Modifier
+) {
+    val fontSize = 22.sp * appScale()
+    val answerColor = when {
+        selectedAnswer == null || isAnswerCorrect == null -> Color.Transparent
+        isAnswerCorrect -> PrimaryGreen
+        else -> Color.Red
+    }
+    val lines = remember(sentence) { sentence.split("\n").filter { it.trim().isNotEmpty() } }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        lines.forEach { line ->
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.Bottom
+            ) {
+                line.split(" ").filter { it.isNotEmpty() }.forEach { word ->
+                    if (word.contains("___")) {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            val before = word.substringBefore("___")
+                            val after = word.substringAfter("___")
+                            if (before.isNotEmpty()) {
+                                Text(before, fontSize = fontSize, fontWeight = FontWeight.SemiBold, color = Color.Black)
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = selectedAnswer ?: " ",
+                                    fontSize = fontSize,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = answerColor,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(84.dp)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(84.dp)
+                                        .height(2.dp)
+                                        .background(Color.Black.copy(alpha = 0.8f))
+                                )
+                            }
+                            if (after.isNotEmpty()) {
+                                Text(after, fontSize = fontSize, fontWeight = FontWeight.SemiBold, color = Color.Black)
+                            }
+                        }
+                    } else {
+                        Text(word, fontSize = fontSize, fontWeight = FontWeight.SemiBold, color = Color.Black)
+                    }
+                }
+            }
         }
     }
 }

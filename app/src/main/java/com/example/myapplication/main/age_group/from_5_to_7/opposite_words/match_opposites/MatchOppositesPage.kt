@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,6 +85,8 @@ fun MatchOppositesPage(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val portrait = isPortraitNow()
+
     // ── Root coordinate holder — same pattern as MatchLetterWithImageContent ──
     var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
@@ -103,6 +107,29 @@ fun MatchOppositesPage(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
+            if (portrait) {
+                // Upright: title and round on one line, the hint centred under them
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BackButtonWithText(
+                        title = stringResource(R.string.match_opposite_words),
+                        modifier = Modifier.weight(1f),
+                        onBackClick = { navController.popBackStack() }
+                    )
+                    KidsLabel(" 🎯 Round ${uiState.round}")
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
+                    contentAlignment = Alignment.Center
+                ) {
+                    InstructionBadge(
+                        text = stringResource(R.string.drag_word_to_connect_opposite),
+                        isSmall = true
+                    )
+                }
+            } else
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -126,7 +153,7 @@ fun MatchOppositesPage(
             // ── Main match area ──────────────────────────────────────────────
             // 🔥 rootCoords must be on THIS Box — Canvas is a direct child here,
             //    so Canvas coordinate space == this Box's local space
-            val padding = if(isLargeTablet) 100.dp else if (isTablet) 60.dp else 0.dp
+            val padding = if (portrait) 0.dp else if(isLargeTablet) 100.dp else if (isTablet) 60.dp else 0.dp
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -143,8 +170,9 @@ fun MatchOppositesPage(
                         val endRect   = oppositeFrames[pair.opposite]  ?: return@forEachIndexed
 
                         val lineColor = colorList[idx % colorList.size]
-                        val start = Offset(startRect.center.x, startRect.bottom)
-                        val end   = Offset(endRect.center.x, endRect.top)
+                        // sideways lines between the two columns when upright, top-to-bottom when wide
+                        val start = if (portrait) Offset(startRect.right, startRect.center.y) else Offset(startRect.center.x, startRect.bottom)
+                        val end   = if (portrait) Offset(endRect.left, endRect.center.y) else Offset(endRect.center.x, endRect.top)
 
                         // Glow layer
                         drawLine(
@@ -170,6 +198,30 @@ fun MatchOppositesPage(
                     )
                 }
 
+                if (portrait) {
+                    PortraitMatchBoard(
+                        leftWords = uiState.leftWords.map { it.word },
+                        rightWords = uiState.rightWords.map { it.opposite },
+                        isLeftMatched = { uiState.matchedWords.contains(it) },
+                        isRightMatched = { viewModel.isOppositeMatched(it) },
+                        rootCoords = { rootCoords },
+                        leftFrames = wordFrames,
+                        rightFrames = oppositeFrames,
+                        onDragStart = { w, anchor -> viewModel.startDrag(w, anchor) },
+                        onDrag = { delta -> viewModel.updateDrag(delta) },
+                        onDragEnd = {
+                            val end = viewModel.dragEnd
+                            val target = end?.let { pt ->
+                                oppositeFrames.entries
+                                    .firstOrNull { it.value.contains(pt) }
+                                    ?.key
+                            }
+                            viewModel.endDrag(target)
+                        },
+                        onDragCancel = { viewModel.endDrag(null) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens24)) {
                     // ── TOP ROW: draggable word chips ─────────────────────────
                     Row(

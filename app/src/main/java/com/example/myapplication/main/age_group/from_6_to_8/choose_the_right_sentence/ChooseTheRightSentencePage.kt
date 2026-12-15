@@ -8,6 +8,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.coerceAtLeast
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -96,6 +102,7 @@ fun ChooseTheRightSentencePage(
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
     val time by rememberSceneTime()
+    val portraitScroll = rememberScrollState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         QuizStageBackdrop(time)
@@ -105,7 +112,39 @@ fun ChooseTheRightSentencePage(
                 onBackClick = { navController.popBackStack() },
                 modifier = Modifier
             )
-            Row(
+            if (isPortraitNow()) {
+                // upright: the three stations stack, each one a wide card (scene on the left, text on the right);
+                // they share the height evenly and scroll only if the screen is too short for that
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    // each card already carries its own 20dp strip for the hanging PLAY pill, so the gap can stay small
+                    val gap = 8.dp
+                    val cardH = ((maxHeight - 10.dp - 14.dp - gap * 2) / 3).coerceAtLeast(212.dp)
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(gap),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(portraitScroll)
+                            .padding(horizontal = 18.dp)
+                            .padding(top = 10.dp, bottom = 14.dp)
+                    ) {
+                        stations.forEachIndexed { i, s ->
+                            val activity = activities_age_6_8_right_sentence[i]
+                            StationCard(
+                                station = s,
+                                t = time,
+                                modifier = Modifier.fillMaxWidth().height(cardH),
+                                onClick = {
+                                    AudioPlayerManager.playSoundMenuClick()
+                                    scope.launch {
+                                        val allowed = if (activity.moduleId.isNotEmpty()) accessVM.checkAccess(activity.moduleId) else true
+                                        if (allowed) navController.navigate(activity.destination)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            } else Row(
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
                 modifier = Modifier
                     .weight(1f)
@@ -142,8 +181,54 @@ private fun StationCard(station: Station, t: Float, modifier: Modifier, onClick:
     val ink = PlayPalette.Ink
 
     // The PLAY pill hangs 18dp below the card; the extra bottom padding keeps it inside the tap target
+    val portrait = isPortraitNow()
     Box(modifier.scale(press).clickable(interactionSource = interaction, indication = null, onClick = onClick).padding(bottom = 20.dp)) {
-        Column(
+        if (portrait) Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 8.dp)
+                .flashCard(station.tint, corner = 24.dp, lipSize = 7.dp)
+                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 24.dp)
+        ) {
+            // the little animated scene fills the left side
+            Box(Modifier.weight(0.36f).fillMaxHeight().clip(RoundedCornerShape(14.dp))) {
+                QuizScene(station.kind, t)
+                if (station.kind == 1) {
+                    Text("♪", color = Color(0xFFFF8A3D), fontSize = 22.sp, modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 22.dp).offset(y = (sin(t * 1.5f) * 3f).dp))
+                    Text("♫", color = Color(0xFFFF6F91), fontSize = 20.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp, end = 14.dp).offset(y = (-sin(t * 1.5f) * 3f).dp))
+                }
+            }
+            // title, the two sample answers and the one-line description on the right
+            Column(
+                verticalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.weight(0.64f).fillMaxHeight()
+            ) {
+                Text(
+                    text = stringResource(station.titleRes),
+                    style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(station.tint.copy(alpha = 0.85f), station.tint)), RoundedCornerShape(50))
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Chip(station.wrong, right = false, phase = phase)
+                    Chip(station.right, right = true, phase = phase)
+                }
+                Text(
+                    text = stringResource(station.descRes),
+                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    color = ink.copy(alpha = 0.65f),
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        } else Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxSize()

@@ -5,6 +5,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,16 +48,14 @@ import com.example.myapplication.ui.theme.PrimaryGreenLight
 import com.example.myapplication.utils.AudioPlayerManager
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WordTopSlots(viewModel: MissingLetterViewModel57) {
+fun WordTopSlots(viewModel: MissingLetterViewModel57, boxTop: Dp = DragLetterBoxSizeTop, wrapPerRow: Int = 0) {
 
     val dropped = viewModel.dropped
     val fixed = viewModel.fixedIndices
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens12),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val items: @Composable () -> Unit = {
 
         dropped.forEachIndexed { index, item ->
 
@@ -160,14 +162,14 @@ fun WordTopSlots(viewModel: MissingLetterViewModel57) {
                             }
                         }
                         .background(if (isFixed) Color.White.copy(alpha = 0.95f) else Color.White.copy(alpha = 0.45f), RoundedCornerShape(Dimens12))
-                        .size(DragLetterBoxSizeTop)
+                        .size(boxTop)
                 ) {
 
                     // 🔤 LETTER
                     Text(
                         text = item?.letter ?: "",
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            fontSize = (DragLetterBoxSizeTop.value * 0.75).sp,
+                            fontSize = (boxTop.value * 0.75).sp,
                         ),
                         fontWeight = FontWeight.Bold,
                         color = when {
@@ -185,7 +187,7 @@ fun WordTopSlots(viewModel: MissingLetterViewModel57) {
                 if (!isFixed){
                     Box(
                         modifier = Modifier
-                            .width(DragLetterBoxSizeTop)
+                            .width(boxTop)
                             .height(Dimens2)
                             .background(Color(0xFF8A5A3C))
                     )
@@ -193,5 +195,19 @@ fun WordTopSlots(viewModel: MissingLetterViewModel57) {
             }
 
         }
+    }
+
+    if (wrapPerRow > 0) {
+        // Upright: a long word wraps onto a second line, centred
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            maxItemsInEachRow = wrapPerRow
+        ) { items() }
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens12),
+            verticalAlignment = Alignment.CenterVertically
+        ) { items() }
     }
 }

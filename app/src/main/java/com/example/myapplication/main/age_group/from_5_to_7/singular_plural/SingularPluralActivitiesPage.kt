@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.foundation.layout.Arrangement
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -59,6 +60,43 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                 val cardWidth = (maxWidth - spacing * 8) / 3
                 val cardHeight = maxHeight * 0.7f
                 val size = min(cardWidth,cardHeight)
+                if (isPortraitNow()) {
+                    // Upright: the three cards stacked, as big as the screen allows
+                    val stackedSize = min(maxWidth * 0.7f, (maxHeight - spacing * 4) / 3)
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically)
+                    ) {
+                        KidsActivityCard(
+                            size = stackedSize,
+                            title = stringResource(R.string.match_singular_plural),
+                            icon = Icons.Filled.SwapHorizontalCircle,
+                            accentColor = Color(0xFF105BAB),
+                            candy = true
+                        ) {
+                            pickScope.launch { if (accessVM.checkPick(ModuleID.SINGULAR_PLURAL)) navController.navigate(RouteNavigation.MatchSingularPlural.route) }
+                        }
+                        KidsActivityCard(
+                            size = stackedSize,
+                            title = stringResource(R.string.choose_correct_form),
+                            icon = Icons.Filled.CheckCircle,
+                            accentColor = Color(0xFFD81B60),
+                            candy = true
+                        ) {
+                            pickScope.launch { if (accessVM.checkPick(ModuleID.SINGULAR_PLURAL)) navController.navigate(RouteNavigation.ChooseSingularPluralForm.route) }
+                        }
+                        KidsActivityCard(
+                            size = stackedSize,
+                            title = stringResource(R.string.spot_wrong_plural),
+                            icon = Icons.Filled.Search,
+                            accentColor = Color(0xFF1E8449),
+                            candy = true
+                        ) {
+                            pickScope.launch { if (accessVM.checkPick(ModuleID.SINGULAR_PLURAL)) navController.navigate(RouteNavigation.SpotWrongPlural.route) }
+                        }
+                    }
+                } else
                 Row(
                     modifier = Modifier.fillMaxSize(),
                     horizontalArrangement = Arrangement.Center,

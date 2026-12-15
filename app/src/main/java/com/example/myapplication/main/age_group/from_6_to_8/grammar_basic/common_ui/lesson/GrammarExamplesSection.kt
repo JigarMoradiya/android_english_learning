@@ -5,7 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.model.GrammarExampleModel
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.AppDimens.Dimens10
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
@@ -42,6 +47,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens4
 import com.example.myapplication.ui.theme.AppDimens.Dimens6
 import com.example.myapplication.utils.extensions.scaled
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GrammarExamplesSection(
     examples: List<GrammarExampleModel>,
@@ -53,61 +59,110 @@ fun GrammarExamplesSection(
     themed: Boolean = false, // the flash-card look (only the pages that opted in)
     onExampleClick: (GrammarExampleModel) -> Unit,
 ) {
+    if (isPortraitNow()) {
+        // Upright: no sideways strip - the examples wrap into a grid so every one is visible, with bigger pictures
+        BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+            val columns = if (examples.size <= 4) 2 else 3
+            val gap = Dimens6
+            // each card sits in a Dimens4 margin on both sides
+            val cardWidth = (maxWidth - gap * (columns - 1) - Dimens4 * 2 * columns) / columns
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(gap),
+                maxItemsInEachRow = columns
+            ) {
+                examples.forEach { example ->
+                    GrammarExampleCard(
+                        example = example,
+                        cardColor = cardColor,
+                        size = cardWidth,
+                        padding = padding,
+                        isSmallText = isSmallText,
+                        themed = themed,
+                        modifier = Modifier.width(cardWidth + Dimens4 * 2),
+                        onExampleClick = onExampleClick
+                    )
+                }
+            }
+        }
+        return
+    }
     LazyRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
         items(examples) { example ->
-            Box(
-                modifier = Modifier
-                    .padding(Dimens4)
-                    .clip(RoundedCornerShape(Dimens16))
-                    .clickable {
-                        onExampleClick(example)
-                    }) {
-                Column(
-                    modifier = (if (themed) Modifier.padding(bottom = 6.dp).flashCard(cardColor, Dimens16)
-                    else Modifier
-                        .clip(RoundedCornerShape(Dimens16))
-                        .background(cardColor.copy(alpha = 0.30f)))
-                        .padding(vertical = Dimens8), horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+            GrammarExampleCard(
+                example = example,
+                cardColor = cardColor,
+                size = size,
+                padding = padding,
+                isSmallText = isSmallText,
+                themed = themed,
+                onExampleClick = onExampleClick
+            )
+        }
+    }
+}
 
-                    Image(
-                        painter = painterResource(example.media), contentDescription = null, modifier = Modifier
-                            .size(size)
-                            .padding(horizontal = padding)
-                    )
+/** One tappable example card: the picture over the word, with a small play badge in the corner. */
+@Composable
+private fun GrammarExampleCard(
+    example: GrammarExampleModel,
+    cardColor: Color,
+    size: Dp,
+    padding: Dp,
+    isSmallText: Boolean,
+    themed: Boolean,
+    modifier: Modifier = Modifier,
+    onExampleClick: (GrammarExampleModel) -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .padding(Dimens4)
+            .clip(RoundedCornerShape(Dimens16))
+            .clickable {
+                onExampleClick(example)
+            }) {
+        Column(
+            modifier = (if (themed) Modifier.padding(bottom = 6.dp).flashCard(cardColor, Dimens16)
+            else Modifier
+                .clip(RoundedCornerShape(Dimens16))
+                .background(cardColor.copy(alpha = 0.30f)))
+                .padding(vertical = Dimens8), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-                    Spacer(modifier = Modifier.height(Dimens8))
+            Image(
+                painter = painterResource(example.media), contentDescription = null, modifier = Modifier
+                    .size(size)
+                    .padding(horizontal = padding)
+            )
 
-                    Text(
-                        text = example.name, style = (if (isSmallText) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.titleMedium.scaled()).baloo()
-                    )
-                }
+            Spacer(modifier = Modifier.height(Dimens8))
 
-                Box(
-                    modifier = Modifier
-                        .align(
-                            if (padding == 0.dp) {
-                                Alignment.TopStart
-                            } else {
-                                Alignment.TopEnd
-                            }
-                        )
-                        .padding(6.dp)
-                        .clip(CircleShape)
-                        .background(if (themed) cardColor else Color.White.copy(alpha = 0.8f))
-                        .padding(3.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = if (themed) Color.White else Color.Black, modifier = Modifier.size(12.dp)
-                    )
-                }
+            Text(
+                text = example.name, style = (if (isSmallText) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.titleMedium.scaled()).baloo()
+            )
+        }
 
-
-            }
-
+        Box(
+            modifier = Modifier
+                .align(
+                    if (padding == 0.dp) {
+                        Alignment.TopStart
+                    } else {
+                        Alignment.TopEnd
+                    }
+                )
+                .padding(6.dp)
+                .clip(CircleShape)
+                .background(if (themed) cardColor else Color.White.copy(alpha = 0.8f))
+                .padding(3.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = if (themed) Color.White else Color.Black, modifier = Modifier.size(12.dp)
+            )
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building.category_detail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,8 +50,11 @@ fun VocabularyBuildingDetailPage(
                 onBackClick = { navController.popBackStack() }
             )
 
+            val gridState = rememberLazyGridState()
             LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
+                state = gridState,
+                // two wider cards per row when held upright
+                columns = GridCells.Fixed(if (isPortraitNow()) 2 else 3),
                 // The right margin matches the left, so the last column does not touch the screen edge
                 contentPadding = PaddingValues(
                     start = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16),

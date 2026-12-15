@@ -3,6 +3,7 @@ package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.adjec
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,6 +104,23 @@ fun AdjectivesLessonPage(
 
                 // Explanation 3 and 4
                 item {
+                    if (isPortraitNow()) {
+                        // Upright: the last two notes stack, each as wide as the screen
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(Dimens16)
+                        ) {
+                            GrammarExplanationSection(
+                                themed = true, tone = 2,
+                                explanationText = uiState.explanationText3
+                            )
+
+                            GrammarExplanationSection(
+                                themed = true, tone = 3,
+                                explanationText = uiState.explanationText4
+                            )
+                        }
+                    } else
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Dimens16)

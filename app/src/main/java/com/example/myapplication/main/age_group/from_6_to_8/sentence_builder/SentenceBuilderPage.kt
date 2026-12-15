@@ -30,6 +30,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.TextStyle
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -84,6 +90,16 @@ fun SentenceBuilderPage(
         viewModel.setData(unit, level)
     }
 
+    // Upright layout: roomier tiles scaled to the screen height; the scroll state lives here so rotating keeps it.
+    val portrait = isPortraitNow()
+    val fit = if (portrait) (LocalConfiguration.current.screenHeightDp / 700f).coerceIn(0.9f, 1.35f) else 1f
+    val portraitScroll = rememberScrollState()
+    val tileStyle: TextStyle? = if (portrait) {
+        MaterialTheme.typography.titleLarge.scaled().let { it.copy(fontSize = it.fontSize * fit) }.baloo()
+    } else null
+    val tileH = if (portrait) 18.dp else 14.dp
+    val tileV = if (portrait) 9.dp * fit else 6.dp
+
     Box(modifier = Modifier.fillMaxSize()) {
 
         PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
@@ -96,7 +112,20 @@ fun SentenceBuilderPage(
         ) {
 
             // HEADER
-            Row(
+            if (portrait) {
+                // upright: the title gets the whole line, the progress pill sits under it
+                BackButtonWithText(
+                    title = stringResource(R.string.sentenceBuilder),
+                    onBackClick = { navController.popBackStack() }
+                )
+                PortraitHeaderRow(end = {
+                    StoryProgressPill(
+                        current = uiState.currentIndex,
+                        total = uiState.questions.size,
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
+                })
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -126,8 +155,9 @@ fun SentenceBuilderPage(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .then(if (portrait) Modifier.verticalScroll(portraitScroll) else Modifier)
+                    .padding(horizontal = if (portrait) 16.dp else maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(if (portrait) 18.dp * fit else 14.dp)
             ) {
 
                 // SENTENCE TRAY (the words you have placed)
@@ -138,7 +168,7 @@ fun SentenceBuilderPage(
                         .padding(bottom = 6.dp)
                         .flashCard(trayLip, corner = 22.dp)
                         .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .heightIn(min = 70.dp)
+                        .heightIn(min = if (portrait) 110.dp * fit else 70.dp)
                 ) {
                     if (uiState.arrangedWords.isEmpty()) {
                         Text("Tap the words in the right order", color = PlayPalette.Ink.copy(alpha = 0.4f), style = MaterialTheme.typography.bodyLarge.scaled().baloo())
@@ -154,6 +184,9 @@ fun SentenceBuilderPage(
                                 lip = trayLip,
                                 face = trayFace,
                                 textColor = Color.White,
+                                hPad = tileH,
+                                vPad = tileV,
+                                textStyle = tileStyle,
                                 onClick = if (uiState.isCorrect == null) ({ viewModel.removeWord(word) }) else null
                             )
                         }
@@ -163,20 +196,43 @@ fun SentenceBuilderPage(
                 // WORD BANK
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    verticalArrangement = Arrangement.spacedBy(if (portrait) 12.dp else 6.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = if (portrait) 120.dp * fit else 56.dp)
                 ) {
                     uiState.shuffledWords.forEachIndexed { i, word ->
                         StoryWordTile(
                             text = word,
                             lip = bankLips[i % bankLips.size],
+                            hPad = tileH,
+                            vPad = tileV,
+                            textStyle = tileStyle,
                             onClick = if (uiState.isCorrect == null) ({ viewModel.addWord(word) }) else null
                         )
                     }
                 }
 
                 // RESULT + NEXT
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+                if (portrait) {
+                    // upright: the verdict card takes the full width, NEXT sits centred under it
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = 84.dp)) {
+                            val verdict = uiState.isCorrect
+                            if (verdict != null) {
+                                BuilderResultCard(
+                                    result = verdict,
+                                    feedbackTextRes = uiState.feedbackTextRes,
+                                    correctSentence = uiState.currentQuestion?.correctSentence,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                        StoryNextButton(
+                            text = stringResource(R.string.next),
+                            enabled = uiState.isCorrect != null,
+                            onClick = { viewModel.next() }
+                        )
+                    }
+                } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                     val result = uiState.isCorrect
                     if (result != null) {
                         Row(
@@ -245,6 +301,40 @@ fun SentenceBuilderPage(
                 dismissLabel = stringResource(R.string.go_back),
                 onClose = { navController.popBackStack() }
             )
+        }
+    }
+}
+
+/** The "Correct!" / "Not quite" card shown under the tray after checking (upright layout; landscape draws the same inline). */
+@Composable
+private fun BuilderResultCard(result: Boolean, feedbackTextRes: Int, correctSentence: String?, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .padding(bottom = 5.dp)
+            .flashCard(if (result) Color(0xFF3CCF6E) else Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        Text(if (result) "✓" else "!", color = if (result) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+            if (result) {
+                Text(stringResource(feedbackTextRes), color = Color(0xFF2E9E5B), style = MaterialTheme.typography.titleSmall.scaled().baloo())
+            } else {
+                Text(stringResource(R.string.its_wrong), color = Color(0xFFC23B3B), style = MaterialTheme.typography.titleSmall.scaled().baloo())
+                if (correctSentence != null) {
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(SpanStyle(color = Color(0xFF2E9E5B), fontWeight = FontWeight.Bold)) {
+                                append(stringResource(R.string.correct_sentence_is))
+                            }
+                            append(correctSentence)
+                        },
+                        style = MaterialTheme.typography.labelLarge.scaled(),
+                        color = PlayPalette.Ink
+                    )
+                }
+            }
         }
     }
 }

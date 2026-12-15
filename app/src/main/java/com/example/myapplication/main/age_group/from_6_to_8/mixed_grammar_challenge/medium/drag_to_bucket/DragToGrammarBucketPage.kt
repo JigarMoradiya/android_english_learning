@@ -1,6 +1,8 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.medium.drag_to_bucket
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
@@ -131,6 +133,7 @@ fun DragToGrammarBucketPage(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
+            val portrait = isPortraitNow()
             // ── Header ────────────────────────────────────────────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -147,14 +150,148 @@ fun DragToGrammarBucketPage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    enabled = uiState.showNext,
-                    onClick = { viewModel.moveToNext() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button appears under the buckets once the question is done
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                        enabled = uiState.showNext,
+                        onClick = { viewModel.moveToNext() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
+            if (portrait) {
+                // Upright: picture + sentence on top, the buckets in a two-column grid, the word pool wrapping
+                // underneath (all words visible at once). Every piece of state (pool, buckets, drag) lives in the
+                // view model, so turning the phone keeps a half-finished question as it is.
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val bucketRows = (question.bucketTypes.size + 1) / 2
+                    val bucketMin = ((maxHeight - 360.dp) / bucketRows).coerceIn(mixGrammarMediumBucketMinHeight, 180.dp)
+                    val photo = minOf(maxWidth * 0.3f, maxHeight * 0.18f).coerceAtLeast(84.dp)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = Dimens16),
+                        verticalArrangement = Arrangement.spacedBy(Dimens12),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Spacer(Modifier.weight(0.4f))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Dimens12),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            getImageResForSentence(question.imageName)?.let { resId ->
+                                StoryPhotoFrame(modifier = Modifier.size(photo)) {
+                                    Image(
+                                        painter = painterResource(resId),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(Dimens8),
+                                horizontalAlignment = Alignment.Start
+                            ) {
+                                Text(
+                                    text = question.sentence,
+                                    style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                                    color = PlayPalette.Ink
+                                )
+                                InstructionBadge()
+                            }
+                        }
+
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(Dimens8),
+                            maxItemsInEachRow = 2
+                        ) {
+                            question.bucketTypes.forEach { type ->
+                                BucketCard(
+                                    type = type,
+                                    placedWords = uiState.buckets[type] ?: emptyList(),
+                                    isComplete = uiState.isQuestionComplete,
+                                    label = viewModel.typeLabel(type),
+                                    color = viewModel.typeColor(type),
+                                    isCorrectlyPlaced = viewModel::isCorrectlyPlaced,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = bucketMin),
+                                    onPositioned = { coords ->
+                                        val root = rootCoords ?: return@BucketCard
+                                        val pos = root.localPositionOf(coords, Offset.Zero)
+                                        val sz = coords.size
+                                        viewModel.updateBucketFrame(type, Rect(pos.x, pos.y, pos.x + sz.width, pos.y + sz.height))
+                                    }
+                                )
+                            }
+                        }
+
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(Dimens4)
+                        ) {
+                            uiState.wordPool.forEach { item ->
+                                WordChip(
+                                    word = item.word,
+                                    isVisible = uiState.draggingItem?.id != item.id,
+                                    onPositioned = { coords ->
+                                        val root = rootCoords ?: return@WordChip
+                                        val pos = root.localPositionOf(coords, Offset.Zero)
+                                        val sz = coords.size
+                                        viewModel.updateItemFrame(item.id, Rect(pos.x, pos.y, pos.x + sz.width, pos.y + sz.height))
+                                    },
+                                    onDragStart = { viewModel.startDrag(item) },
+                                    onDrag = { delta -> viewModel.updateDrag(delta) },
+                                    onDragEnd = { viewModel.endDrag() }
+                                )
+                            }
+                        }
+
+                        AnimatedVisibility(
+                            visible = uiState.isQuestionComplete,
+                            enter = fadeIn() + slideInVertically { it },
+                            exit = fadeOut() + slideOutVertically { it }
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(Dimens4)
+                            ) {
+                                FeedbackText(
+                                    title = uiState.feedbackTextRes?.let { stringResource(it) } ?: "",
+                                    subtitle = uiState.feedbackSubTextRes?.let { stringResource(it) },
+                                    isSuccess = uiState.isAnswerCorrect,
+                                    isVisible = uiState.isQuestionComplete
+                                )
+                                if (!uiState.isAnswerCorrect && uiState.wrongCorrections.isNotEmpty()) {
+                                    CorrectionsRow(
+                                        corrections = uiState.wrongCorrections,
+                                        typeLabel = viewModel::typeLabel,
+                                        typeColor = viewModel::typeColor
+                                    )
+                                }
+                                StoryNextButton(
+                                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                                    enabled = uiState.showNext,
+                                    onClick = { viewModel.moveToNext() }
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.weight(0.4f))
+                    }
+                }
+            } else
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -478,12 +615,36 @@ private fun InstructionBadge() {
 
 // ── Corrections Row ───────────────────────────────────────────────────────────
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CorrectionsRow(
     corrections: List<WrongCorrection>,
     typeLabel: (WordType) -> String,
     typeColor: (WordType) -> Color
 ) {
+    if (isPortraitNow()) {
+        // Upright: the corrections wrap onto as many lines as they need, each "wrong -> right" pair kept together
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.95f))
+                .padding(horizontal = Dimens12, vertical = Dimens8),
+            horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(Dimens8),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            corrections.forEach { correction ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens4),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CorrectionPair(correction, typeLabel, typeColor)
+                }
+            }
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -495,35 +656,45 @@ private fun CorrectionsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         corrections.forEach { correction ->
-            Text(
-                text = correction.word.replaceFirstChar { it.uppercase() },
-                style = MaterialTheme.typography.bodySmall.scaled(),
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.Red.copy(alpha = 0.85f))
-                    .padding(horizontal = Dimens8, vertical = 2.dp)
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = Color.Black.copy(alpha = 0.4f),
-                modifier = Modifier.size(Dimens12)
-            )
-            val color = typeColor(correction.correctType)
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(color)
-                    .padding(horizontal = Dimens8, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(Dimens4),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(imageVector = typeIcon(correction.correctType), contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-                Text(typeLabel(correction.correctType), style = MaterialTheme.typography.bodySmall.scaled(), fontWeight = FontWeight.Bold, color = Color.White)
-            }
+            CorrectionPair(correction, typeLabel, typeColor)
         }
+    }
+}
+
+/** "wrong word -> correct type": three chips side by side (emitted straight into the parent row). */
+@Composable
+private fun CorrectionPair(
+    correction: WrongCorrection,
+    typeLabel: (WordType) -> String,
+    typeColor: (WordType) -> Color
+) {
+    Text(
+        text = correction.word.replaceFirstChar { it.uppercase() },
+        style = MaterialTheme.typography.bodySmall.scaled(),
+        fontWeight = FontWeight.SemiBold,
+        color = Color.White,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.Red.copy(alpha = 0.85f))
+            .padding(horizontal = Dimens8, vertical = 2.dp)
+    )
+    Icon(
+        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+        contentDescription = null,
+        tint = Color.Black.copy(alpha = 0.4f),
+        modifier = Modifier.size(Dimens12)
+    )
+    val color = typeColor(correction.correctType)
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(color)
+            .padding(horizontal = Dimens8, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens4),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(imageVector = typeIcon(correction.correctType), contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+        Text(typeLabel(correction.correctType), style = MaterialTheme.typography.bodySmall.scaled(), fontWeight = FontWeight.Bold, color = Color.White)
     }
 }
 

@@ -4,6 +4,10 @@ package com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word.
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -36,17 +40,15 @@ import com.example.myapplication.ui.theme.AppDimens.DragLetterBoxSize
 import com.example.myapplication.ui.theme.AppDimens.DragLetterBoxSizeTop
 import com.example.myapplication.ui.theme.PrimaryOrangeLight
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57) {
+fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57, box: Dp = DragLetterBoxSize, wrapPerRow: Int = 0) {
 
     val letters = viewModel.letters
     val dragging = viewModel.dragging
     val dragPos = viewModel.dragPosition
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens12),
-        modifier = Modifier.height(DragLetterBoxSize)
-    ) {
+    val items: @Composable () -> Unit = {
 
         letters.forEach { item ->
 
@@ -56,7 +58,7 @@ fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57) {
 
             Box(
                 modifier = Modifier
-                    .size(DragLetterBoxSize)
+                    .size(box)
 
                     .onGloballyPositioned {
                         boxPos = it.positionInRoot()
@@ -66,8 +68,8 @@ fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57) {
                     .offset {
                         if (isDragging && dragPos != null) {
                             IntOffset(
-                                (dragPos.x - boxPos.x - DragLetterBoxSize.value/2).toInt(),
-                                (dragPos.y - boxPos.y - DragLetterBoxSize.value/2).toInt()
+                                (dragPos.x - boxPos.x - box.value/2).toInt(),
+                                (dragPos.y - boxPos.y - box.value/2).toInt()
                             )
                         } else {
                             IntOffset.Zero
@@ -129,11 +131,25 @@ fun DragDrop57BottomPool(viewModel: DragDropWordViewModel57) {
                     text = item.letter,
                     color = Color.White,
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = (DragLetterBoxSize.value * 0.75).sp,
+                        fontSize = (box.value * 0.75).sp,
                     ),
                     fontWeight = FontWeight.Bold
                 )
             }
         }
+    }
+
+    if (wrapPerRow > 0) {
+        // Upright: the letters wrap onto a second line, centred
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            maxItemsInEachRow = wrapPerRow
+        ) { items() }
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens12),
+            modifier = Modifier.height(box)
+        ) { items() }
     }
 }

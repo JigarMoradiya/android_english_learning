@@ -3,6 +3,9 @@ package com.example.myapplication.main.age_group.from_5_to_7.missing_letter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +49,33 @@ fun MissingLetterPage57(
         // A peach puzzle mat
         JigsawBackdrop(Color(0xFFFFE0BF), Color(0xFFFFB78C))
         Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (isPortraitNow()) {
+                // Upright: title and round on one line, the hint or countdown under them
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BackButtonWithText(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(R.string.missing_letter),
+                        onBackClick = { navController.popBackStack() }
+                    )
+                    KidsLabel("${uiState.round}/${uiState.totalRounds}")
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = Dimens16),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (uiState.showSuccess) {
+                        CountdownBadge(
+                            count = uiState.countdownValue,
+                            text = stringResource(R.string.next_word_in)
+                        )
+                    } else {
+                        InstructionBadge(text = stringResource(R.string.drag_letters_to_complete_word))
+                    }
+                }
+            } else
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically

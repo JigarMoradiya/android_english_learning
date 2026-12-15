@@ -1,6 +1,8 @@
 package com.example.myapplication.main.age_group.from_5_to_7.singular_plural
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,7 +65,10 @@ fun SingularPluralPage(
                 themed = true
             )
 
+            val listState = rememberLazyListState()
+            val portrait = isPortraitNow()
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(Dimens16),
                 contentPadding = PaddingValues(start = Dimens16, end = Dimens16, bottom = Dimens16, top = Dimens8)
@@ -76,6 +81,24 @@ fun SingularPluralPage(
 
                 // Explanation 1
                 item {
+                    if (portrait) {
+                        // Upright: everything in one column, full width
+                        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens16)) {
+                            GrammarExplanationSection(explanationText = uiState.explanationText1, themed = true, tone = 1)
+                            GrammarExplanationSection(explanationText = uiState.explanationText2, themed = true, tone = 2)
+                            GrammarExamplesSection(
+                                examples = uiState.examples,
+                                cardColor = Color(0xFFFF9D00),
+                                size = nounLessonImagesDimension * 1.2f,
+                                padding = Dimens8,
+                                isSmallText = true,
+                                themed = true,
+                                onExampleClick = {
+                                    viewModel.onExampleTapped(it)
+                                }
+                            )
+                        }
+                    } else
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Dimens16),
@@ -101,6 +124,12 @@ fun SingularPluralPage(
                     }
                 }
                 item{
+                    if (portrait) {
+                        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens16)) {
+                            GrammarExplanationSection(explanationText = uiState.explanationText3, themed = true, tone = 3)
+                            GrammarExplanationSection(explanationText = uiState.explanationText4, themed = true, tone = 4)
+                        }
+                    } else
                     Row(modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
                         GrammarExplanationSection(modifier = Modifier.weight(0.5f),explanationText = uiState.explanationText3, themed = true, tone = 3)

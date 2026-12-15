@@ -47,13 +47,13 @@ fun MixedGrammarAdvancedMenuPage(navController: NavController) {
         ) {
             BackButtonWithText("Advanced", onBackClick = { navController.popBackStack() })
             ChallengeStationRow {
-                ChallengeStationCard("Fix the Sentence", "Correct the errors", Icons.Filled.ContentCut, Color(0xFFE5484D), 0, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard("Fix the Sentence", "Correct the errors", Icons.Filled.ContentCut, Color(0xFFE5484D), 0, Modifier.slot()) {
                     navController.navigate(RouteNavigation.FixTheSentence.route)
                 }
-                ChallengeStationCard("Sentence Builder", "Build it right", Icons.Filled.PostAdd, Color(0xFF2FA3E6), 1, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard("Sentence Builder", "Build it right", Icons.Filled.PostAdd, Color(0xFF2FA3E6), 1, Modifier.slot()) {
                     navController.navigate(RouteNavigation.GrammarSentenceBuilder.route)
                 }
-                ChallengeStationCard("Fill the Blanks", "Complete the gaps", Icons.Filled.EditNote, Color(0xFFFF8A3D), 2, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard("Fill the Blanks", "Complete the gaps", Icons.Filled.EditNote, Color(0xFFFF8A3D), 2, Modifier.slot()) {
                     navController.navigate(RouteNavigation.GrammarFillTheBlanks.route)
                 }
             }

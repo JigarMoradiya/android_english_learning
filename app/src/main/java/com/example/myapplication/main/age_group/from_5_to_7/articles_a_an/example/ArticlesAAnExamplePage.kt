@@ -1,6 +1,8 @@
 package com.example.myapplication.main.age_group.from_5_to_7.articles_a_an.example
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -46,6 +49,21 @@ fun ArticlesAAnExamplePage(
         // A page of a school notebook
         LessonNotebookBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val portrait = isPortraitNow()
+            if (portrait) {
+                // Upright: the title on its own line, the A / An switch centred under it
+                BackButtonWithText(
+                    title = stringResource(R.string.articles_a_an),
+                    onBackClick = { navController.popBackStack() }
+                )
+                Box(modifier = Modifier.fillMaxWidth().padding(bottom = Dimens12), contentAlignment = Alignment.Center) {
+                    KidsArticleToggle(
+                        uiState = uiState,
+                        cardColors = cardColors,
+                        onModeChange = { viewModel.changeMode(it) }
+                    )
+                }
+            } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -63,8 +81,11 @@ fun ArticlesAAnExamplePage(
                     onModeChange = { viewModel.changeMode(it) }
                 )
             }
+            }
+            val gridState = rememberLazyGridState()
             LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
+                state = gridState,
+                columns = GridCells.Fixed(if (portrait) 2 else 3),
                 contentPadding = PaddingValues(Dimens12),
                 verticalArrangement = Arrangement.spacedBy(Dimens12),
                 horizontalArrangement = Arrangement.spacedBy(Dimens12)

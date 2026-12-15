@@ -1,6 +1,9 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.advanced.sentence_builder
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitPhotoWithBadge
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
@@ -121,6 +124,7 @@ fun GrammarSentenceBuilderPage(
         ) {
 
             // ── Header ────────────────────────────────────────────────────────
+            val portrait = isPortraitNow()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BackButtonWithText(
                     title = stringResource(R.string.sentence_builder),
@@ -134,17 +138,63 @@ fun GrammarSentenceBuilderPage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    enabled = uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button sits under the question instead (there is no room for it up here)
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                        enabled = uiState.showNext,
+                        onClick = { viewModel.moveToNextQuestion() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
             // ── Body ──────────────────────────────────────────────────────────
             uiState.currentQuestion?.let { q ->
 
+                    if (portrait) {
+                        // Upright: picture + instruction on top, then the answer tray, the word pool, feedback and Next
+                        // (placed / available words live in the view model, so rotating keeps the half-built sentence)
+                        GrammarPortraitBody(Modifier.weight(1f)) { w, h ->
+                            GrammarPortraitPhotoWithBadge(
+                                resId = getImageResForSentence(q.imageName),
+                                width = w,
+                                height = h,
+                                reserved = 480.dp
+                            ) { SbInstructionBadge() }
+
+                            AnswerArea(
+                                placedWords = uiState.placedWords,
+                                isSubmitted = uiState.isAnswerSubmitted,
+                                isCorrect = uiState.isAnswerCorrect,
+                                correctSentence = if (uiState.isAnswerSubmitted && !uiState.isAnswerCorrect)
+                                    q.sentence else null,
+                                chipColor = { index -> viewModel.placedChipColor(index) },
+                                onRemove = { word -> viewModel.removeWord(word) }
+                            )
+
+                            if (!uiState.isAnswerSubmitted) {
+                                WordPool(
+                                    availableWords = uiState.availableWords,
+                                    isSubmitted = uiState.isAnswerSubmitted,
+                                    onPlace = { word -> viewModel.placeWord(word) }
+                                )
+                            }
+
+                            FeedbackText(
+                                title = uiState.feedbackTitleRes?.let { stringResource(it) },
+                                subtitle = uiState.feedbackSubTitleRes?.let { stringResource(it) },
+                                isSuccess = uiState.isAnswerCorrect,
+                                isVisible = uiState.isAnswerSubmitted
+                            )
+
+                            StoryNextButton(
+                                text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                                enabled = uiState.showNext,
+                                onClick = { viewModel.moveToNextQuestion() }
+                            )
+                        }
+                    } else
                     // HStack: Left 40% | Right 60% (mirrors iOS)
                     Row(
                         modifier = Modifier

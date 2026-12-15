@@ -1,6 +1,9 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.advanced.fix_sentence
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitPhotoWithBadge
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
@@ -114,6 +117,7 @@ fun FixTheSentencePage(
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
+            val portrait = isPortraitNow()
             // ── Header ────────────────────────────────────────────────────────
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BackButtonWithText(
@@ -127,18 +131,145 @@ fun FixTheSentencePage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    enabled = uiState.showNext,
-                    onClick = { viewModel.moveToNext() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button sits under the question instead (there is no room for it up here)
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                        enabled = uiState.showNext,
+                        onClick = { viewModel.moveToNext() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
             // ── Body ──────────────────────────────────────────────────────────
             uiState.currentQuestion?.let { q ->
                     val typeColor = viewModel.typeColor(q.targetType)
 
+                    if (portrait) {
+                        // Upright: picture + instruction on top, the sentence wrapping full width, the choices
+                        // wrapping underneath, feedback and Next at the bottom
+                        GrammarPortraitBody(Modifier.weight(1f)) { w, h ->
+                            GrammarPortraitPhotoWithBadge(
+                                resId = getImageResForSentence(q.imageName),
+                                width = w,
+                                height = h,
+                                reserved = 400.dp
+                            ) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(Dimens8),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(bottom = 4.dp)
+                                            .flashCard(Color(0xFFE5484D), corner = 14.dp, lipSize = 4.dp)
+                                            .padding(horizontal = Dimens12, vertical = Dimens8),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(Dimens6)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.ContentCut,
+                                            contentDescription = null,
+                                            tint = Color(0xFFC62828),
+                                            modifier = Modifier.size(Dimens16)
+                                        )
+                                        Text(
+                                            text = AnnotatedString.fromHtml(stringResource(R.string.tap_the_correct_word_to_replace_wrong_word)),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = Color.Black.copy(alpha = 0.75f)
+                                        )
+                                    }
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(Dimens6)
+                                    ) {
+                                        Icon(
+                                            imageVector = viewModel.typeIcon(q.targetType),
+                                            contentDescription = null,
+                                            tint = typeColor,
+                                            modifier = Modifier.size(Dimens16)
+                                        )
+                                        Text(
+                                            text = buildAnnotatedString {
+                                                append("Pick the correct ")
+                                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                                                    append(viewModel.typeLabel(q.targetType).lowercase())
+                                                }
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            color = typeColor
+                                        )
+                                    }
+                                }
+                            }
+
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                itemVerticalAlignment = Alignment.CenterVertically
+                            ) {
+                                q.displayWords.forEachIndexed { index, fixWord ->
+                                    val displayText = if (index == 0)
+                                        fixWord.text.replaceFirstChar { it.uppercaseChar() }
+                                    else
+                                        fixWord.text
+
+                                    if (fixWord.isWrong) {
+                                        Text(
+                                            text = displayText,
+                                            style = MaterialTheme.typography.titleLarge.baloo(),
+                                            color = Color.White,
+                                            modifier = Modifier
+                                                .padding(start = 3.dp, end = 3.dp, top = 4.dp, bottom = 7.dp)
+                                                .drawBehind { drawRoundRect(Color(0xFFB93636), Offset(0f, 3.dp.toPx()), size, CornerRadius(12.dp.toPx())) }
+                                                .background(Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFE5484D))), RoundedCornerShape(12.dp))
+                                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    } else {
+                                        Text(
+                                            text = displayText,
+                                            style = MaterialTheme.typography.titleLarge.baloo(),
+                                            color = PlayPalette.Ink,
+                                            modifier = Modifier.padding(horizontal = 3.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
+                                verticalArrangement = Arrangement.spacedBy(Dimens8),
+                                itemVerticalAlignment = Alignment.CenterVertically
+                            ) {
+                                q.options.forEach { option ->
+                                    FixOptionChip(
+                                        option = option,
+                                        state = viewModel.optionState(option),
+                                        enabled = !uiState.isAnswerSubmitted,
+                                        onClick = { viewModel.selectOption(option) }
+                                    )
+                                }
+                            }
+
+                            FeedbackText(
+                                title = uiState.feedbackTitleRes?.let { stringResource(it) } ?: "",
+                                subtitle = uiState.feedbackSubTitle ?: "",
+                                isSuccess = uiState.isAnswerCorrect,
+                                isVisible = uiState.isAnswerSubmitted
+                            )
+
+                            StoryNextButton(
+                                text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                                enabled = uiState.showNext,
+                                onClick = { viewModel.moveToNext() }
+                            )
+                        }
+                    } else
                     Column(
                         modifier = Modifier
                             .fillMaxSize()

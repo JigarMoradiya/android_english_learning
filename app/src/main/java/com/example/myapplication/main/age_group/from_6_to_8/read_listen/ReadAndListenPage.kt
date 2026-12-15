@@ -41,6 +41,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.ui.theme.AppDimens.KidsIconSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,7 +100,39 @@ fun ReadAndListenPage(
         ) {
 
             // 🔵 HEADER
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isPortraitNow()) {
+                // upright: the title gets its own line, the three action buttons sit centred under it
+                BackButtonWithText(
+                    title = lessonData.title,
+                    onBackClick = { navController.popBackStack() }
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens16, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = Dimens8)
+                ) {
+                    KidsActionButton(
+                        text = if (uiState.isSentenceJoined)
+                            stringResource(R.string.split_sentences)
+                        else stringResource(R.string.join_sentences),
+                        type = ButtonType.BLUE,
+                        onClick = { viewModel.toggleJoinWords() },
+                        isSmall = true
+                    )
+                    KidsIconButton(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        onClick = { viewModel.speak() },
+                        type = ButtonType.PINK,
+                        size = KidsIconSize
+                    )
+                    KidsIconButton(
+                        icon = Icons.Rounded.Mic,
+                        onClick = { viewModel.echo() },
+                        type = ButtonType.PURPLE,
+                        size = KidsIconSize
+                    )
+                }
+            } else Row(verticalAlignment = Alignment.CenterVertically) {
                 BackButtonWithText(
                     modifier = Modifier.weight(1f),
                     title = lessonData.title,
@@ -135,7 +170,51 @@ fun ReadAndListenPage(
             }
 
             // 🟡 MIDDLE (takes full remaining space)
-            Box(
+            if (isPortraitNow()) {
+                val photoRes = getImageResForSentence(uiState.lessonData?.imageName)
+                // upright: a big square photo sized from the height that is left, the two arrows under it
+                PortraitQuizStage(
+                    modifier = Modifier.weight(1f),
+                    hasImage = photoRes != null,
+                    belowImage = { 76.dp },
+                    image = { side ->
+                        if (photoRes != null) {
+                            Box(
+                                modifier = Modifier
+                                    .size(side)
+                                    .rotate(-1.2f)
+                                    .contactShadow()
+                                    .background(Color.White, RoundedCornerShape(16.dp))
+                                    .padding(8.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(photoRes),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                )
+                                Box(
+                                    Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(y = (-17).dp)
+                                        .rotate(-3f)
+                                        .size(64.dp, 18.dp)
+                                        .background(Color(0xBFFFC233))
+                                )
+                            }
+                        }
+                    }
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                    ) {
+                        StoryArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, enabled = !viewModel.isAtFirst) { viewModel.previousSentence() }
+                        StoryArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, enabled = !viewModel.isAtLast) { viewModel.nextSentence() }
+                    }
+                }
+            } else Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize(),

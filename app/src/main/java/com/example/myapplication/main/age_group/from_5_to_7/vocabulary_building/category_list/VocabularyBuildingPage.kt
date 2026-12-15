@@ -3,6 +3,13 @@ package com.example.myapplication.main.age_group.from_5_to_7.vocabulary_building
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
+import androidx.compose.foundation.layout.fillMaxHeight
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -70,6 +77,53 @@ fun VocabularyBuildingPage(
                 LocalWindowInfo.current.containerSize.height.toDp()
             }
 
+            if (isPortraitNow()) {
+                // Upright: every balloon is on screen at once, in a grid of two (no sideways scrolling)
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val gap = Dimens16
+                    val rows = (vocabularyCategoryDataList.size + 1) / 2
+                    val cellHeight = ((maxHeight - gap * 2 - gap * (rows - 1)) / rows).coerceAtLeast(110.dp)
+                    val lastIndex = vocabularyCategoryDataList.lastIndex
+                    val lonelyLast = vocabularyCategoryDataList.size % 2 == 1
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(start = Dimens16, end = Dimens16, top = gap, bottom = gap),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalArrangement = Arrangement.spacedBy(gap),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        gridItemsIndexed(
+                            vocabularyCategoryDataList,
+                            span = { index, _ -> GridItemSpan(if (lonelyLast && index == lastIndex) 2 else 1) }
+                        ) { index, category ->
+                            val str = stringResource(id = category.titleRes)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(cellHeight)
+                                    // Each balloon bobs gently on its own beat
+                                    .offset { IntOffset(0, (sin(time * 1.1f + index * 1.3f) * 8.dp.toPx()).toInt()) }
+                                    .clickable {
+                                        AudioPlayerManager.playSoundMenuClick()
+                                        scope.launch {
+                                            val allowed = if (category.moduleId.isNotEmpty())
+                                                accessVM.checkAccess(category.moduleId)
+                                            else true
+                                            if (allowed) onDetailClick(category.type, str)
+                                        }
+                                    }
+                            ) {
+                                Image(
+                                    painter = painterResource(id = category.imageName),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+                    }
+                }
+            } else
             LazyRow(
                 contentPadding = PaddingValues(
                     start = maxOf(DeviceInfo.screenHorizontalPadding(), Dimens16),

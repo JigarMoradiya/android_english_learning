@@ -1,6 +1,10 @@
 package com.example.myapplication.main.age_group.from_5_to_7.drag_and_drop_word
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +49,38 @@ fun DragDropWordPage57(
         // A puzzle mat
         JigsawBackdrop()
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (isPortraitNow()) {
+                // Upright: header (title + round, then the hint or countdown) above the board
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BackButtonWithText(
+                            modifier = Modifier.weight(1f),
+                            title = if (difficultyLevel == DifficultyLevel.EASY) stringResource(R.string.drag_drop_words) else stringResource(R.string.word_jigsaw),
+                            onBackClick = { navController.popBackStack() }
+                        )
+                        KidsLabel("${uiState.round}/${uiState.totalRounds}")
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = Dimens16),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (uiState.showSuccess) {
+                            CountdownBadge(
+                                count = uiState.countdownValue,
+                                text = stringResource(R.string.next_word_in)
+                            )
+                        } else {
+                            InstructionBadge(text = stringResource(R.string.drag_to_build_word))
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        DragDropScreen57(viewModel, modifier = Modifier.fillMaxSize())
+                    }
+                }
+            } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -70,6 +106,7 @@ fun DragDropWordPage57(
                 }
             }
             DragDropScreen57(viewModel, modifier = Modifier.fillMaxSize())
+            }
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 FeedbackText(
                     title = stringResource(viewModel.uiState.feedbackTextRes),

@@ -16,6 +16,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitStoryOptionGrid
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitStoryNext
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -90,7 +95,19 @@ fun FillTheMissingWordPage(
         PlayReactionLayer(isCorrect = uiState.selectedAnswer?.let { sel -> viewModel.backgroundType(sel) == ButtonType.GREEN }, token = "${uiState.currentIndex}-${uiState.selectedAnswer?.let { sel -> viewModel.backgroundType(sel) == ButtonType.GREEN }}")
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
-            Row(
+            if (isPortraitNow()) {
+                BackButtonWithText(
+                    title = stringResource(R.string.fillTheMissingWord),
+                    onBackClick = { navController.popBackStack() }
+                )
+                PortraitHeaderRow(end = {
+                    StoryProgressPill(
+                        current = uiState.currentIndex,
+                        total = uiState.questions.size,
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
+                })
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -109,7 +126,43 @@ fun FillTheMissingWordPage(
             }
 
 
-            Box(
+            if (isPortraitNow()) {
+                if (!uiState.showResult) {
+                    val photoRes = getImageResForSentence(uiState.lessonData?.imageName)
+                    // upright: the photo on top (as big as the height allows), question, answers two per line, NEXT centred
+                    PortraitQuizStage(
+                        modifier = Modifier.weight(1f),
+                        hasImage = photoRes != null,
+                        belowImage = { 112.dp + 76.dp * ((uiState.options.size + 1) / 2) + 66.dp },
+                        image = { side ->
+                            if (photoRes != null) {
+                                StoryPhotoFrame(modifier = Modifier.size(side), tilt = 1.2f) {
+                                    Image(
+                                        painter = painterResource(photoRes),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                        }
+                    ) {
+                        uiState.currentQuestion?.let { currentQuestion ->
+                            StoryQuestionCard(text = uiState.displaySentence, tint = Color(0xFFFF6F91), icon = "Aa")
+                            PortraitStoryOptionGrid(
+                                options = uiState.options,
+                                typeOf = { viewModel.backgroundType(it) },
+                                answered = uiState.selectedAnswer != null,
+                                onPick = { viewModel.selectAnswer(it) }
+                            )
+                            PortraitStoryNext(
+                                enabled = uiState.selectedAnswer != null,
+                                onClick = { viewModel.nextQuestion() }
+                            )
+                        }
+                    }
+                }
+            } else Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize(),

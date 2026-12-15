@@ -9,6 +9,7 @@ import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +36,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.HtmlCompat
 import androidx.core.text.toSpanned
 import com.example.myapplication.main.common.FeedbackText
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitPhoto
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.grammarPhotoFit
 import com.example.myapplication.main.common.buttons.KidsOptionButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
@@ -55,8 +60,27 @@ fun GrammarPracticeQuestionLayout(
     optionTypeProvider: (String) -> ButtonType,
     onOptionTap: (String) -> Unit,
     isOptionDisabled: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null // upright only: sits under the options (the Next button)
 ) {
+    if (isPortraitNow()) {
+        PortraitQuestion(
+            imageRes = imageRes,
+            question = question,
+            instructionText = instructionText,
+            options = options,
+            feedbackTitle = feedbackTitle,
+            feedbackSubTitle = feedbackSubTitle,
+            isAnswerCorrect = isAnswerCorrect,
+            isFeedbackVisible = isFeedbackVisible,
+            optionTypeProvider = optionTypeProvider,
+            onOptionTap = onOptionTap,
+            isOptionDisabled = isOptionDisabled,
+            footer = footer,
+            modifier = modifier
+        )
+        return
+    }
     Row(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -179,5 +203,92 @@ private fun RightSection(
             isSuccess = isAnswerCorrect,
             isVisible = isFeedbackVisible
         )
+    }
+}
+
+/**
+ * Upright arrangement: the picture on top, the word card, the instruction, the options in a two-column grid
+ * (one column when a word is long), the feedback and the Next button, spread over the whole height.
+ */
+@Composable
+private fun PortraitQuestion(
+    imageRes: Int,
+    question: String,
+    instructionText: String,
+    options: List<String>,
+    feedbackTitle: String?,
+    feedbackSubTitle: String?,
+    isAnswerCorrect: Boolean,
+    isFeedbackVisible: Boolean,
+    optionTypeProvider: (String) -> ButtonType,
+    onOptionTap: (String) -> Unit,
+    isOptionDisabled: Boolean,
+    footer: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val twoColumns = options.all { it.length <= 11 }
+    GrammarPortraitBody(modifier) { w, h ->
+        GrammarPortraitPhoto(imageRes, grammarPhotoFit(w, h, if (twoColumns) 420.dp else 560.dp))
+
+        Text(
+            text = question,
+            style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+            color = PlayPalette.Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .flashCard(Color(0xFFFF8A3D), corner = 16.dp, lipSize = 4.dp)
+                .padding(horizontal = 22.dp, vertical = 8.dp)
+        )
+
+        Text(
+            text = AnnotatedString.fromHtml(instructionText),
+            style = MaterialTheme.typography.bodyLarge.scaled(),
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black.copy(alpha = 0.8f)
+        )
+
+        val answered = options.any { optionTypeProvider(it).let { t -> t == ButtonType.GREEN || t == ButtonType.RED } }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Dimens8),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            options.withIndex().chunked(if (twoColumns) 2 else 1).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens12)
+                ) {
+                    rowItems.forEach { (i, option) ->
+                        val type = optionTypeProvider(option)
+                        val state = when {
+                            type == ButtonType.GREEN -> StoryOptionState.Right
+                            type == ButtonType.RED -> StoryOptionState.Wrong
+                            answered -> StoryOptionState.Dim
+                            else -> StoryOptionState.Idle
+                        }
+                        StoryOptionTile(
+                            text = option.replaceFirstChar { it.uppercase() },
+                            state = state,
+                            index = i,
+                            enabled = !isOptionDisabled,
+                            onClick = { onOptionTap(option) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (rowItems.size == 1 && twoColumns) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+
+        FeedbackText(
+            title = feedbackTitle ?: "",
+            subtitle = feedbackSubTitle ?: "",
+            isSuccess = isAnswerCorrect,
+            isVisible = isFeedbackVisible
+        )
+
+        footer?.invoke()
     }
 }

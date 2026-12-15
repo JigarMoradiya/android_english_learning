@@ -5,6 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,16 +47,14 @@ import com.example.myapplication.ui.theme.PrimaryOrange
 import com.example.myapplication.utils.AudioPlayerManager
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57) {
+fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57, box: Dp = DragLetterBoxSize, wrapPerRow: Int = 0) {
 
     val dropped = viewModel.dropped
     val fixed = viewModel.fixedIndices
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens12),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val items: @Composable () -> Unit = {
 
         dropped.forEachIndexed { index, item ->
 
@@ -64,7 +66,7 @@ fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57) {
             Box(modifier = Modifier
             ){
                 Box( modifier = Modifier
-                    .size(DragLetterBoxSize)
+                    .size(box)
 
                     // An empty slot: a pale hollow in the board
                     .background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(Dimens12))
@@ -161,19 +163,19 @@ fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57) {
                                     )
                                 }
                             }
-                            .width(DragLetterBoxSize)
+                            .width(box)
                     ) {
 
                         // 🔤 LETTER
                         Text(
                             text = item?.letter ?: "",
                             style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = (DragLetterBoxSize.value * 0.75).sp,
+                                fontSize = (box.value * 0.75).sp,
                             ),
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.size(DragLetterBoxSize)
+                            modifier = Modifier.size(box)
                                 .then(if (item?.letter.isNullOrEmpty()) Modifier else Modifier.jigsawTile(jigsawColorFor(item!!.letter)))
                                 .wrapContentHeight(Alignment.CenterVertically)
                         )
@@ -185,5 +187,19 @@ fun DragDrop57TopSlots(viewModel: DragDropWordViewModel57) {
 
 
         }
+    }
+
+    if (wrapPerRow > 0) {
+        // Upright: a long word wraps onto a second line, centred
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            maxItemsInEachRow = wrapPerRow
+        ) { items() }
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens12),
+            verticalAlignment = Alignment.CenterVertically
+        ) { items() }
     }
 }

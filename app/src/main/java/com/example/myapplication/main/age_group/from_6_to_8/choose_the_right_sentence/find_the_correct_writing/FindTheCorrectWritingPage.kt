@@ -6,7 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Spacer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitChoiceButtons
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitNextButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,7 +84,13 @@ fun FindTheCorrectWritingPage(
         KidsGradientBackground(gradient = KidsGradient.blueIndigo, shape = KidsFloatingShape.speechBubbles)
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
-            Row(
+            if (isPortraitNow()) {
+                BackButtonWithText(
+                    title = stringResource(R.string.find_the_correct_writing),
+                    onBackClick = { navController.popBackStack() }
+                )
+                PortraitHeaderRow(end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") })
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -93,7 +105,48 @@ fun FindTheCorrectWritingPage(
             }
 
 
-            Box(
+            if (isPortraitNow()) {
+                if (!uiState.showResult) {
+                    val photoRes = getImageResForSentence(uiState.currentQuestion?.imageName)
+                    // upright: picture on top, answers full width, the "It is X, not Y" note, NEXT centred
+                    PortraitQuizStage(
+                        modifier = Modifier.weight(1f),
+                        hasImage = photoRes != null,
+                        belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp + 104.dp },
+                        image = { side ->
+                            if (photoRes != null) {
+                                Image(
+                                    painter = painterResource(photoRes),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(side)
+                                        .clip(RoundedCornerShape(Dimens16))
+                                )
+                            }
+                        }
+                    ) { rowH ->
+                        PortraitChoiceButtons(
+                            options = uiState.options,
+                            rowH = rowH,
+                            typeOf = { viewModel.backgroundType(it) },
+                            enabled = uiState.selectedAnswer == null,
+                            onPick = { viewModel.selectAnswer(it) }
+                        )
+                        if (uiState.selectedAnswer != null) {
+                            FindWritingNote(
+                                correction = uiState.correction,
+                                explanation = uiState.explanation,
+                                isCorrect = uiState.selectedAnswer == uiState.correctAnswer
+                            )
+                        }
+                        PortraitNextButton(
+                            enabled = uiState.selectedAnswer != null,
+                            onNext = { viewModel.next() }
+                        )
+                    }
+                }
+            } else Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize(),
@@ -238,5 +291,46 @@ fun FindTheCorrectWritingPage(
                 onClose = { navController.popBackStack() }
             )
         }
+    }
+}
+
+/** The "Correct! It is X, not Y" note shown under the answers once one is picked (upright layout; landscape draws the same inline). */
+@Composable
+private fun FindWritingNote(correction: Pair<String, String>?, explanation: String?, isCorrect: Boolean) {
+    val styled = if (correction != null) {
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = Color.Black)) { append("It is ") }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))) { append(correction.first) }
+            withStyle(SpanStyle(color = Color.Black)) { append(", not ") }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F))) { append(correction.second) }
+            withStyle(SpanStyle(color = Color.Black)) { append(".") }
+        }
+    } else {
+        val prefix = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX
+        val ex = explanation ?: ""
+        if (ex.startsWith(prefix)) buildAnnotatedString {
+            withStyle(SpanStyle(color = Color.Black)) { append(prefix) }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF3265D3))) { append(ex.removePrefix(prefix)) }
+        } else buildAnnotatedString { withStyle(SpanStyle(color = Color.Black)) { append(ex) } }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens16))
+            .background(Color.White.copy(alpha = 0.85f))
+            .padding(Dimens16),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens12)
+    ) {
+        Text(
+            text = if (isCorrect) "🎉 Correct!" else "🤔 Not quite.",
+            color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFD32F2F),
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp
+        )
+        Text(
+            text = styled,
+            textAlign = TextAlign.Center
+        )
     }
 }

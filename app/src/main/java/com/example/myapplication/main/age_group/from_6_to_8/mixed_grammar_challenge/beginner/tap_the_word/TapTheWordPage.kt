@@ -1,6 +1,10 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.beginner.tap_the_word
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitPhoto
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.grammarPhotoFit
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryWordTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
@@ -103,6 +107,7 @@ fun TapTheWordPage(
         ) {
 
             // ── Header ────────────────────────────────────────────────────────
+            val portrait = isPortraitNow()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BackButtonWithText(
                     title = stringResource(R.string.tap_the_word_),
@@ -116,12 +121,15 @@ fun TapTheWordPage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    enabled = uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button sits under the question instead (there is no room for it up here)
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                        enabled = uiState.showNext,
+                        onClick = { viewModel.moveToNextQuestion() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
             // ── Body ──────────────────────────────────────────────────────────
@@ -130,6 +138,100 @@ fun TapTheWordPage(
                     val typeColor = viewModel.typeColor(q.targetType)
                     val typeLabel = viewModel.typeLabel(q.targetType)
 
+                    if (portrait) {
+                        // Upright: picture, sentence, instruction, then the word chips full width, Next at the bottom
+                        GrammarPortraitBody(Modifier.weight(1f)) { w, h ->
+                            getImageResForSentence(q.imageName)?.let {
+                                GrammarPortraitPhoto(it, grammarPhotoFit(w, h, 440.dp))
+                            }
+
+                            Text(
+                                text = q.sentence,
+                                style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                                color = PlayPalette.Ink,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 5.dp)
+                                    .flashCard(Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                            )
+
+                            TapInstructionBadge(
+                                icon = viewModel.tapBadgeIcon(),
+                                typeLabel = typeLabel,
+                                typeColor = typeColor,
+                                isPlural = q.allCorrectWords.size > 1
+                            )
+
+                            if (q.allCorrectWords.size > 1 && !uiState.showNext) {
+                                val progressColor = Color(0xFF5C6BC0)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Dimens6),
+                                    modifier = Modifier
+                                        .background(progressColor.copy(alpha = 0.12f), RoundedCornerShape(50.dp))
+                                        .border(1.dp, progressColor.copy(alpha = 0.3f), RoundedCornerShape(50.dp))
+                                        .padding(horizontal = Dimens12, vertical = Dimens6)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Search,
+                                        contentDescription = null,
+                                        tint = progressColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    val remaining = q.allCorrectWords.size - uiState.foundWords.size
+                                    Text(
+                                        text = "Found ${uiState.foundWords.size} of ${q.allCorrectWords.size}" +
+                                               if (remaining > 0) " — keep going!" else "",
+                                        style = MaterialTheme.typography.bodyMedium.scaled(),
+                                        fontWeight = FontWeight.Bold,
+                                        color = progressColor
+                                    )
+                                }
+                            }
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
+                                verticalArrangement = Arrangement.spacedBy(Dimens8),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                q.sentenceWords.forEach { word ->
+                                    TapWordChip(
+                                        word = word,
+                                        chipType = viewModel.wordChipType(word),
+                                        enabled = !uiState.showNext,
+                                        onTap = {
+                                            AudioPlayerManager.playSoundMenuClick()
+                                            viewModel.selectAnswer(word)
+                                        }
+                                    )
+                                }
+                            }
+
+                            val portraitSubtitle = if (uiState.showNext) {
+                                if (uiState.isAnswerCorrect) {
+                                    uiState.feedbackSubTitle?.let { stringResource(it) } ?: ""
+                                } else {
+                                    uiState.feedbackSubTitleText ?: ""
+                                }
+                            } else {
+                                ""
+                            }
+                            FeedbackText(
+                                title = uiState.feedbackTitleRes?.let { stringResource(it) } ?: "",
+                                subtitle = portraitSubtitle,
+                                isSuccess = uiState.isAnswerCorrect,
+                                isVisible = uiState.showNext
+                            )
+
+                            StoryNextButton(
+                                text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                                enabled = uiState.showNext,
+                                onClick = { viewModel.moveToNextQuestion() }
+                            )
+                        }
+                    } else
                     // HStack: Left 30% image | Right 70% content (mirrors iOS)
                     Row(
                         modifier = Modifier
@@ -296,6 +398,7 @@ fun TapTheWordPage(
 // ── Instruction Badge ─────────────────────────────────────────────────────────
 // "Tap the [VERB] in the sentence"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TapInstructionBadge(
     icon: ImageVector,
@@ -303,14 +406,7 @@ private fun TapInstructionBadge(
     typeColor: Color,
     isPlural: Boolean
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .padding(bottom = 4.dp)
-            .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-    ) {
+    val parts: @Composable () -> Unit = {
         Icon(
             imageVector = icon,
             contentDescription = null,
@@ -339,6 +435,27 @@ private fun TapInstructionBadge(
             style = MaterialTheme.typography.bodyMedium.scaled(),
             color = Color.Black.copy(alpha = 0.7f)
         )
+    }
+    if (isPortraitNow()) {
+        // wraps onto a second line on a narrow screen
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+        ) { parts() }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) { parts() }
     }
 }
 

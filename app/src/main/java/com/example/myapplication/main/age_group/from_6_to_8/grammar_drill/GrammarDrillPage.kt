@@ -42,6 +42,9 @@ import com.example.myapplication.data.generation.loader.GrammarDrillType
 import com.example.myapplication.main.age_group.from_6_to_8.grammar_drill.view_model.GrammarDrillViewModel
 import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
@@ -57,6 +60,7 @@ import com.example.myapplication.main.common.candyCard
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.extensions.scaled
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GrammarDrillPage(
     type: GrammarDrillType,
@@ -66,6 +70,7 @@ fun GrammarDrillPage(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.setType(type) }
 
+    val portrait = isPortraitNow()
     Box(modifier = Modifier.fillMaxSize()) {
         KidsGradientBackground(gradient = KidsGradient.skyLavender, shape = KidsFloatingShape.diamonds)
 
@@ -86,14 +91,15 @@ fun GrammarDrillPage(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(Dimens16),
-                        verticalArrangement = Arrangement.spacedBy(Dimens16, Alignment.CenterVertically)
+                        // upright: spread the pieces over the whole height instead of bunching them in the middle
+                        verticalArrangement = if (portrait) Arrangement.SpaceEvenly else Arrangement.spacedBy(Dimens16, Alignment.CenterVertically)
                     ) {
                         uiState.currentQuestion?.let { q ->
                             Text(
                                 text = q.promptWithBlank,
                                 modifier = Modifier
                                     .align(Alignment.CenterHorizontally)
-                                    .fillMaxWidth(0.7f)
+                                    .fillMaxWidth(if (portrait) 1f else 0.7f)
                                     .candyCard(Color(0xFFC9B8FF), corner = 24.dp, lipSize = 6.dp)
                                     .padding(horizontal = Dimens16, vertical = Dimens16),
                                 style = MaterialTheme.typography.headlineLarge.scaled().baloo(),
@@ -102,6 +108,28 @@ fun GrammarDrillPage(
                             )
 
                             val blankAtStart = q.promptWithBlank.startsWith("___")
+                            if (portrait) {
+                                // Upright: big answer buttons, two to a line, wrapping if there are more
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
+                                    verticalArrangement = Arrangement.spacedBy(Dimens12),
+                                    maxItemsInEachRow = 2
+                                ) {
+                                    q.options.forEach { option ->
+                                        KidsOptionButton(
+                                            text = displayOption(option, blankAtStart),
+                                            type = viewModel.backgroundType(option),
+                                            fontSize = listenAndAnswerOptionsHeight.value.sp * 0.7,
+                                            onClick = { viewModel.selectAnswer(option) },
+                                            enabled = uiState.selectedAnswer == null,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(listenAndAnswerOptionsHeight * 1.6f)
+                                        )
+                                    }
+                                }
+                            } else
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),

@@ -1,6 +1,12 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.beginner.multiple_choice
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitBody
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.GrammarPortraitPhoto
+import com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge.grammarPhotoFit
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
@@ -103,6 +109,7 @@ fun GrammarMultipleChoicePage(
         ) {
 
             // ── Header ────────────────────────────────────────────────────────
+            val portrait = isPortraitNow()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BackButtonWithText(
                     title = "Multiple Choice",
@@ -116,12 +123,15 @@ fun GrammarMultipleChoicePage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
-                    enabled = uiState.showNext,
-                    onClick = { viewModel.moveToNextQuestion() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                // upright, the Next button sits under the question instead (there is no room for it up here)
+                if (!portrait) {
+                    StoryNextButton(
+                        text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                        enabled = uiState.showNext,
+                        onClick = { viewModel.moveToNextQuestion() }
+                    )
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
             // ── Body ──────────────────────────────────────────────────────────
@@ -131,6 +141,79 @@ fun GrammarMultipleChoicePage(
                     val typeLabel = viewModel.typeLabel(q.targetType)
                     val typeIcon  = viewModel.typeIcon(q.targetType)
 
+                    if (portrait) {
+                        // Upright: picture, sentence, badge, the three options full width, feedback, Next
+                        GrammarPortraitBody(Modifier.weight(1f)) { w, h ->
+                            getImageResForSentence(q.imageName)?.let {
+                                GrammarPortraitPhoto(it, grammarPhotoFit(w, h, 440.dp), tilt = 1.2f)
+                            }
+
+                            Text(
+                                text = q.sentence,
+                                style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                                color = PlayPalette.Ink,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 4.dp)
+                                    .flashCard(Color(0xFFFF8A3D), corner = 16.dp, lipSize = 4.dp)
+                                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                            )
+
+                            MultipleChoiceTypeBadge(
+                                icon = typeIcon,
+                                typeLabel = typeLabel,
+                                typeColor = typeColor
+                            )
+
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(Dimens10),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                val answered = q.options.any { viewModel.optionType(it).let { t -> t == ButtonType.GREEN || t == ButtonType.RED } }
+                                q.options.forEachIndexed { i, option ->
+                                    val type = viewModel.optionType(option)
+                                    val state = when {
+                                        type == ButtonType.GREEN -> StoryOptionState.Right
+                                        type == ButtonType.RED -> StoryOptionState.Wrong
+                                        answered -> StoryOptionState.Dim
+                                        else -> StoryOptionState.Idle
+                                    }
+                                    StoryOptionTile(
+                                        text = option,
+                                        state = state,
+                                        index = i,
+                                        enabled = !uiState.showNext,
+                                        onClick = { viewModel.selectAnswer(option) },
+                                        modifier = Modifier.fillMaxWidth(0.92f)
+                                    )
+                                }
+                            }
+
+                            val portraitSubtitle = if (uiState.showNext) {
+                                if (uiState.isAnswerCorrect) {
+                                    uiState.feedbackSubTitle?.let { stringResource(it) }
+                                } else {
+                                    stringResource(R.string.the_was_font_color_2e7d32_b_b_font, typeLabel.lowercase(), q.correctWord)
+                                }
+                            } else {
+                                ""
+                            }
+                            FeedbackText(
+                                title = uiState.feedbackTitleRes?.let { stringResource(it) } ?: "",
+                                subtitle = portraitSubtitle,
+                                isSuccess = uiState.isAnswerCorrect,
+                                isVisible = uiState.showNext,
+                            )
+
+                            StoryNextButton(
+                                text = if (uiState.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next),
+                                enabled = uiState.showNext,
+                                onClick = { viewModel.moveToNextQuestion() }
+                            )
+                        }
+                    } else
                     // HStack: Left 50% image+sentence | Right 50% badge+options+feedback
                     Row(
                         modifier = Modifier
@@ -271,20 +354,14 @@ fun GrammarMultipleChoicePage(
 // ── Type Badge ────────────────────────────────────────────────────────────────
 // "Which word is the [VERB]?"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MultipleChoiceTypeBadge(
     icon: ImageVector,
     typeLabel: String,
     typeColor: Color
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .padding(bottom = 4.dp)
-            .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-    ) {
+    val parts: @Composable () -> Unit = {
         Icon(
             imageVector = icon,
             contentDescription = null,
@@ -313,5 +390,26 @@ private fun MultipleChoiceTypeBadge(
             style = MaterialTheme.typography.bodyMedium.scaled(),
             color = Color.Black.copy(alpha = 0.7f)
         )
+    }
+    if (isPortraitNow()) {
+        // wraps onto a second line on a narrow screen
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) { parts() }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .flashCard(typeColor, corner = 16.dp, lipSize = 4.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp)
+        ) { parts() }
     }
 }

@@ -51,10 +51,10 @@ fun MixedGrammarBeginnerMenuPage(navController: NavController) {
             BackButtonWithText(stringResource(R.string.grammar_challenge_beginner), onBackClick = { navController.popBackStack() })
 
             ChallengeStationRow(sidePadding = 120.dp) {
-                ChallengeStationCard(stringResource(R.string.tap_the_word_), stringResource(R.string.tap_the_right_word_in_the_sentence), Icons.Filled.TouchApp, Color(0xFF3CCF6E), 0, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard(stringResource(R.string.tap_the_word_), stringResource(R.string.tap_the_right_word_in_the_sentence), Icons.Filled.TouchApp, Color(0xFF3CCF6E), 0, Modifier.slot()) {
                     navController.navigate(RouteNavigation.TapTheWord.route)
                 }
-                ChallengeStationCard(stringResource(R.string.multiple_choice), stringResource(R.string.pick_the_correct_option), Icons.Filled.CheckCircle, Color(0xFF2FA3E6), 1, Modifier.weight(1f).fillMaxHeight()) {
+                ChallengeStationCard(stringResource(R.string.multiple_choice), stringResource(R.string.pick_the_correct_option), Icons.Filled.CheckCircle, Color(0xFF2FA3E6), 1, Modifier.slot()) {
                     navController.navigate(RouteNavigation.GrammarMultipleChoice.route)
                 }
             }

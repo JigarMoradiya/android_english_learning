@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.verb.practice
 
 import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
 import androidx.compose.foundation.layout.width
@@ -58,6 +59,16 @@ fun VerbPracticePage(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
 
+            val portrait = isPortraitNow()
+            // Upright, the Next button moves under the options (no room for it in the header)
+            val nextButton: @Composable () -> Unit = {
+                StoryNextButton(
+                    text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_verb),
+                    enabled = uiState.selectedAnswer != null,
+                    onClick = { viewModel.moveToNextQuestion() }
+                )
+            }
+
             // Header
             Row(
                 verticalAlignment = Alignment.CenterVertically
@@ -77,12 +88,10 @@ fun VerbPracticePage(
                     modifier = Modifier.padding(end = 12.dp)
                 )
 
-                StoryNextButton(
-                    text = if (uiState.selectedAnswer != null && viewModel.isLastIndex) stringResource(R.string.check_result) else stringResource(R.string.next_verb),
-                    enabled = uiState.selectedAnswer != null,
-                    onClick = { viewModel.moveToNextQuestion() }
-                )
-                Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                if (!portrait) {
+                    nextButton()
+                    Spacer(Modifier.width(maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp)))
+                }
             }
 
             uiState.currentQuestion?.let { question ->
@@ -103,7 +112,8 @@ fun VerbPracticePage(
                                 viewModel.selectAnswer(it)
                             },
                             isOptionDisabled = uiState.showNext,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            footer = if (portrait) nextButton else null
                         )
                     }
                 }

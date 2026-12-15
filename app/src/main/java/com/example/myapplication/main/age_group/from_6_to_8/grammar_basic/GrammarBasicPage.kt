@@ -7,6 +7,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.shape.CircleShape
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.flashCard
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.example.myapplication.main.common.candyBox
 import com.example.myapplication.main.common.candyCard
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -102,6 +105,85 @@ fun GrammarBasicPage(
                 onBackClick = { navController.popBackStack() }
             )
 
+            if (isPortraitNow()) {
+                // Upright: the four topics as a 2 x 2 grid of big cards filling the space between header and challenge card
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens16)
+                        .padding(top = 4.dp, bottom = Dimens16)
+                ) {
+                    val gap = 14.dp
+                    val rowCount = ((activities_age_6_8_grammar_basics.size + 1) / 2).coerceAtLeast(1)
+                    val cellW = (maxWidth - gap) / 2
+                    val cellH = (maxHeight - gap * (rowCount - 1)) / rowCount
+                    val img = minOf(cellW * 0.74f, cellH - 96.dp).coerceAtLeast(48.dp)
+
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(gap)
+                    ) {
+                        activities_age_6_8_grammar_basics.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(gap)
+                            ) {
+                                pair.forEach { activity ->
+                                    val tint = when (activity.titleRes) {
+                                        R.string.nouns -> Color(0xFF3CCF6E)
+                                        R.string.verbs -> Color(0xFFFF6F91)
+                                        R.string.adjectives -> Color(0xFFFF8A3D)
+                                        else -> Color(0xFF2FA3E6)
+                                    }
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .padding(bottom = 8.dp)
+                                            .flashCard(tint, corner = 24.dp, lipSize = 7.dp)
+                                            .clickable {
+                                                AudioPlayerManager.playSoundMenuClick()
+                                                scope.launch {
+                                                    val allowed = if (activity.moduleId.isNotEmpty())
+                                                        accessVM.checkAccess(activity.moduleId)
+                                                    else true
+                                                    if (allowed) navController.navigate(activity.destination)
+                                                }
+                                            }
+                                            .padding(vertical = Dimens10),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(activity.img),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Fit,
+                                            modifier = Modifier.size(img)
+                                        )
+
+                                        Text(
+                                            text = stringResource(activity.titleRes),
+                                            color = Color.White,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            style = MaterialTheme.typography.titleMedium.scaled().baloo(),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 10.dp)
+                                                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), CircleShape)
+                                                .padding(vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            } else
             // Middle section → takes remaining space and centers LazyRow
             Box(
                 modifier = Modifier
@@ -183,7 +265,8 @@ fun GrammarBasicPage(
                 contentAlignment = Alignment.Center
             ) {
                 GrammarChallengeCard(
-                    navController = navController
+                    navController = navController,
+                    widthFraction = if (isPortraitNow()) 0.92f else 0.62f
                 )
             }
 
@@ -192,14 +275,16 @@ fun GrammarBasicPage(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GrammarChallengeCard(
-    navController: NavController
+    navController: NavController,
+    widthFraction: Float = 0.62f
 ) {
     val orange = Color(0xFFFF8A3D)
     Row(
         modifier = Modifier
-            .fillMaxWidth(0.62f)
+            .fillMaxWidth(widthFraction)
             .candyCard(Color(0xFFE0782A), face = Color.White, corner = 26.dp, lipSize = 7.dp)
             .clickable {
                 AudioPlayerManager.playSoundMenuClick()
@@ -228,7 +313,7 @@ fun GrammarChallengeCard(
                 color = Color(0xFF2A1B6B),
                 maxLines = 1
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val levelPills: @Composable () -> Unit = {
                 stringResource(R.string.beginner_medium_advanced)
                     .split("·", "\u00B7")
                     .map { it.trim() }
@@ -244,6 +329,15 @@ fun GrammarChallengeCard(
                                 .padding(horizontal = 10.dp, vertical = 2.dp)
                         )
                     }
+            }
+            if (isPortraitNow()) {
+                // narrow screen: the three level pills wrap instead of running off the card
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) { levelPills() }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { levelPills() }
             }
         }
 

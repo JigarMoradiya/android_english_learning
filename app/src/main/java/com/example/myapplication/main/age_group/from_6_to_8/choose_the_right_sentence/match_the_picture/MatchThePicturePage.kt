@@ -5,7 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Spacer
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitChoiceButtons
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitNextButton
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,7 +76,13 @@ fun MatchThePicturePage(
         KidsGradientBackground(gradient = KidsGradient.purpleBlue, shape = KidsFloatingShape.stars)
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
-            Row(
+            if (isPortraitNow()) {
+                BackButtonWithText(
+                    title = stringResource(R.string.match_the_picture),
+                    onBackClick = { navController.popBackStack() }
+                )
+                PortraitHeaderRow(end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") })
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -85,7 +97,41 @@ fun MatchThePicturePage(
             }
 
 
-            Box(
+            if (isPortraitNow()) {
+                if (!uiState.showResult) {
+                    val photoRes = getImageResForSentence(uiState.currentQuestion?.imageName)
+                    // upright: picture on top (as big as the height allows), answers full width below, NEXT centred
+                    PortraitQuizStage(
+                        modifier = Modifier.weight(1f),
+                        hasImage = photoRes != null,
+                        belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp },
+                        image = { side ->
+                            if (photoRes != null) {
+                                Image(
+                                    painter = painterResource(photoRes),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(side)
+                                        .clip(RoundedCornerShape(Dimens16))
+                                )
+                            }
+                        }
+                    ) { rowH ->
+                        PortraitChoiceButtons(
+                            options = uiState.options,
+                            rowH = rowH,
+                            typeOf = { viewModel.backgroundType(it) },
+                            enabled = uiState.selectedAnswer == null,
+                            onPick = { viewModel.selectAnswer(it) }
+                        )
+                        PortraitNextButton(
+                            enabled = uiState.selectedAnswer != null,
+                            onNext = { viewModel.next() }
+                        )
+                    }
+                }
+            } else Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize(),

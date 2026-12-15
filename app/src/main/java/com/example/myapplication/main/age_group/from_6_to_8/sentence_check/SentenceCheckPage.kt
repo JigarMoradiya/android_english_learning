@@ -19,6 +19,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitStoryNext
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,7 +102,19 @@ fun SentenceCheckPage(
         PlayReactionLayer(isCorrect = uiState.selectedAnswer?.let { sel -> viewModel.backgroundType(sel) == ButtonType.GREEN }, token = "${uiState.currentIndex}-${uiState.selectedAnswer?.let { sel -> viewModel.backgroundType(sel) == ButtonType.GREEN }}")
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             // HEADER
-            Row(
+            if (isPortraitNow()) {
+                BackButtonWithText(
+                    title = stringResource(R.string.sentenceCheck),
+                    onBackClick = { navController.popBackStack() }
+                )
+                PortraitHeaderRow(end = {
+                    StoryProgressPill(
+                        current = uiState.currentIndex,
+                        total = uiState.questions.size,
+                        modifier = Modifier.padding(end = 16.dp)
+                    )
+                })
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -113,7 +130,76 @@ fun SentenceCheckPage(
                 )
             }
 
-            Box(
+            if (isPortraitNow()) {
+                if (!uiState.showResult) {
+                    val photoRes = getImageResForSentence(uiState.currentQuestion?.imageName)
+                    // upright: photo on top, the statement, TRUE / FALSE as two big tiles side by side, the note, NEXT
+                    PortraitQuizStage(
+                        modifier = Modifier.weight(1f),
+                        hasImage = photoRes != null,
+                        belowImage = { 110.dp + 92.dp + 112.dp + 66.dp },
+                        image = { side ->
+                            if (photoRes != null) {
+                                StoryPhotoFrame(modifier = Modifier.size(side)) {
+                                    Image(
+                                        painter = painterResource(photoRes),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+                        }
+                    ) {
+                        uiState.currentQuestion?.let { currentQuestion ->
+                            StoryQuestionCard(text = currentQuestion.statement, tint = Color(0xFF2FA3E6))
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                uiState.options.forEachIndexed { i, word ->
+                                    val state = when {
+                                        uiState.selectedAnswer == null -> StoryOptionState.Idle
+                                        viewModel.backgroundType(word) == ButtonType.GREEN -> StoryOptionState.Right
+                                        viewModel.backgroundType(word) == ButtonType.RED -> StoryOptionState.Wrong
+                                        else -> StoryOptionState.Dim
+                                    }
+                                    val isTrue = word.lowercase().startsWith("t")
+                                    StoryOptionTile(
+                                        text = word.uppercase(),
+                                        state = state,
+                                        index = i,
+                                        enabled = uiState.selectedAnswer == null,
+                                        lipColor = if (isTrue) Color(0xFF3CCF6E) else Color(0xFFE5484D),
+                                        idleIcon = if (isTrue) "✓" else "✕",
+                                        onClick = { viewModel.selectAnswer(word) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 76.dp)
+                                    )
+                                }
+                            }
+
+                            // Explanation shown after answering. (item 3.2)
+                            currentQuestion.explanation
+                                ?.takeIf { it.isNotEmpty() && uiState.selectedAnswer != null }
+                                ?.let { explanation ->
+                                    CheckExplanationCard(
+                                        explanation = explanation,
+                                        isCorrect = uiState.selectedAnswer.equals(uiState.correctAnswer, ignoreCase = true)
+                                    )
+                                }
+
+                            PortraitStoryNext(
+                                enabled = uiState.selectedAnswer != null,
+                                onClick = { viewModel.next() }
+                            )
+                        }
+                    }
+                }
+            } else Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize(),
@@ -256,6 +342,43 @@ fun SentenceCheckPage(
                 nextLabel = stringResource(R.string.want_to_continue),
                 dismissLabel = stringResource(R.string.go_back),
                 onClose = { navController.popBackStack() }
+            )
+        }
+    }
+}
+
+/** The "Correct! / Not quite." note with the corrected sentence (upright layout; landscape draws the same inline). */
+@Composable
+private fun CheckExplanationCard(explanation: String, isCorrect: Boolean) {
+    val prefix = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX
+    val styled = if (explanation.startsWith(prefix)) {
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = Color.Black)) { append(prefix) }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))) {
+                append(explanation.removePrefix(prefix))
+            }
+        }
+    } else {
+        buildAnnotatedString { withStyle(SpanStyle(color = Color.Black)) { append(explanation) } }
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 5.dp)
+            .flashCard(if (isCorrect) Color(0xFF3CCF6E) else Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (isCorrect) "Correct!" else "Not quite.",
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFC23B3B)
+            )
+            Text(
+                text = styled,
+                style = MaterialTheme.typography.bodyLarge.scaled()
             )
         }
     }

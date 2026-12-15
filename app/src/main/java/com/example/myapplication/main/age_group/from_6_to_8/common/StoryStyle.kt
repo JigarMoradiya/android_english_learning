@@ -35,6 +35,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.main.common.contactShadow
@@ -209,7 +211,17 @@ fun StoryQuestionCard(text: String, modifier: Modifier = Modifier, tint: Color =
 
 /** A chunky word tile with a lip underneath. [face] null = white. */
 @Composable
-fun StoryWordTile(text: String, lip: Color, modifier: Modifier = Modifier, face: List<Color>? = null, textColor: Color = PlayPalette.Ink, onClick: (() -> Unit)? = null) {
+fun StoryWordTile(
+    text: String,
+    lip: Color,
+    modifier: Modifier = Modifier,
+    face: List<Color>? = null,
+    textColor: Color = PlayPalette.Ink,
+    hPad: Dp = 14.dp,           // upright screens pass roomier values
+    vPad: Dp = 6.dp,
+    textStyle: TextStyle? = null,
+    onClick: (() -> Unit)? = null
+) {
     val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
@@ -219,8 +231,8 @@ fun StoryWordTile(text: String, lip: Color, modifier: Modifier = Modifier, face:
             .background(Brush.verticalGradient(face ?: listOf(Color.White, Color.White)), RoundedCornerShape(14.dp))
             .clip(RoundedCornerShape(14.dp))
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null) { onClick() } else Modifier)
-            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .padding(horizontal = hPad, vertical = vPad)
     ) {
-        Text(text, color = textColor, style = MaterialTheme.typography.titleLarge.scaled().baloo())
+        Text(text, color = textColor, style = textStyle ?: MaterialTheme.typography.titleLarge.scaled().baloo())
     }
 }

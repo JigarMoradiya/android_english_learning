@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.foundation.layout.Arrangement
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -75,6 +76,40 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                 val cardWidth = (maxWidth - spacing * 8) / 3
                 val cardHeight = maxHeight * 0.7f
                 val size = min(cardWidth,cardHeight)
+                if (isPortraitNow()) {
+                    // Upright: the two cards stacked, as big as the screen allows
+                    val stackedSize = min(maxWidth * 0.72f, (maxHeight - spacing * 3) / 2)
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically)
+                    ) {
+                        KidsActivityCard(
+                            size = stackedSize,
+                            title = "Match\nOpposite Words",
+                            icon = Icons.Filled.SwapHorizontalCircle,
+                            accentColor = Color(0xFF7B2D8B),
+                            candy = true
+                        ) {
+                            pickScope.launch {
+                                if (accessVM.checkPick(ModuleID.OPPOSITES_WORD))
+                                    navController.navigate(RouteNavigation.MatchOpposites.matchOpposites(selectedDifficulty.name))
+                            }
+                        }
+                        KidsActivityCard(
+                            size = stackedSize,
+                            title = "Choose Correct\nOpposite",
+                            icon = Icons.Filled.CheckCircle,
+                            accentColor = Color(0xFFD35400),
+                            candy = true,
+                        ) {
+                            pickScope.launch {
+                                if (accessVM.checkPick(ModuleID.OPPOSITES_WORD))
+                                    navController.navigate(RouteNavigation.ChooseOpposite.chooseOpposite(selectedDifficulty.name))
+                            }
+                        }
+                    }
+                } else
                 Row(
                     modifier = Modifier.fillMaxSize(),
                     horizontalArrangement = Arrangement.Center,

@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -136,7 +137,7 @@ fun SentenceProgressPage(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height((c.toFloat() / maxC * 64f + 4f).dp)
+                                        .height((c.toFloat() / maxC * (if (isPortraitNow()) 100f else 64f) + 4f).dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(if (isToday) accent else Color(0xFFD5CBF7))
                                 )
@@ -155,7 +156,35 @@ fun SentenceProgressPage(
                         pct >= 50 -> Color(0xFFE67E00)
                         else -> soft
                     }
-                    Row(
+                    if (isPortraitNow()) {
+                        // upright: title on top, the two accuracy pills on a line of their own
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .candyCard(lip, corner = 20.dp, lipSize = 4.dp)
+                                .padding(horizontal = Dimens16, vertical = Dimens12),
+                            verticalArrangement = Arrangement.spacedBy(Dimens8)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(10.dp)
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(accent)
+                                )
+                                Spacer(Modifier.width(Dimens12))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(m.title, color = ink, style = MaterialTheme.typography.titleMedium.scaled().baloo())
+                                    Text("${m.sessions} played", color = soft, style = MaterialTheme.typography.labelMedium.scaled().baloo())
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(Dimens8)) {
+                                ProgressStatPill("Last ${(m.lastAccuracy * 100).toInt()}%", accent)
+                                ProgressStatPill("Best $pct%", pillColor)
+                            }
+                        }
+                    } else Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .candyCard(lip, corner = 20.dp, lipSize = 4.dp)
@@ -207,5 +236,18 @@ fun SentenceProgressPage(
                 }
             }
         }
+    }
+}
+
+/** A rounded tinted stat pill ("Last 80%", "Best 90%") used by the upright progress cards. */
+@Composable
+private fun ProgressStatPill(text: String, color: Color) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.15f))
+            .padding(horizontal = Dimens12, vertical = Dimens8)
+    ) {
+        Text(text, color = color, style = MaterialTheme.typography.labelMedium.scaled().baloo())
     }
 }
