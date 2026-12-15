@@ -28,6 +28,7 @@
         <activity
             android:name=".main.AgeCategoryActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard"
             android:resizeableActivity="false"
             android:supportsPictureInPicture="false"
             android:windowSoftInputMode="adjustResize">

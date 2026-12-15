@@ -1,6 +1,5 @@
 package com.example.myapplication.main
 
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -8,6 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.myapplication.main.base.OrientationPolicy
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -54,8 +56,9 @@ class AgeCategoryActivity : BaseActivity() {
                 false
             }
             // Detect tablet
-            DeviceInfo.isLargeTablet = resources.configuration.smallestScreenWidthDp >= 840 && resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-            DeviceInfo.isTablet = resources.configuration.smallestScreenWidthDp >= 600 && resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            // smallestScreenWidthDp does not change when the device rotates, so this holds in both orientations
+            DeviceInfo.isLargeTablet = resources.configuration.smallestScreenWidthDp >= 840
+            DeviceInfo.isTablet = resources.configuration.smallestScreenWidthDp >= 600
 
             // initialize audio player
             AudioPlayerManager.init(this)
@@ -79,6 +82,12 @@ class AgeCategoryActivity : BaseActivity() {
 
             setContent {
                 val navController = rememberNavController()
+                // Portrait-ready screens may rotate; everything else stays landscape-locked.
+                val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+                val landscapeOnlyOverlay = OrientationPolicy.landscapeOnlyOverlayOpen // snapshot state: recomposes when a sheet opens or closes
+                LaunchedEffect(currentRoute, landscapeOnlyOverlay) {
+                    requestedOrientation = OrientationPolicy.requestedOrientation(currentRoute)
+                }
                 MyApplicationTheme {
                     Surface(
                         modifier = Modifier.fillMaxSize(),

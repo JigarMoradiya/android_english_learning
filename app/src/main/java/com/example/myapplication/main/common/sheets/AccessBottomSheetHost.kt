@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import com.example.myapplication.main.base.OrientationPolicy
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
@@ -67,6 +69,14 @@ fun AccessBottomSheetHost(
         viewModel.message.collect { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // The sheets and the parental gate are still landscape-only layouts: while one is open, hold
+    // the screen in landscape. Delete this once they have portrait layouts.
+    val landscapeOnlyOverlayOpen = sheetState !is AccessSheetState.Hidden || showParentalGate
+    DisposableEffect(landscapeOnlyOverlayOpen) {
+        if (landscapeOnlyOverlayOpen) OrientationPolicy.holdLandscape("accessHost")
+        onDispose { OrientationPolicy.releaseLandscape("accessHost") }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

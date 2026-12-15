@@ -18,6 +18,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -67,6 +69,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.data.generation.letter.ImageAlphabetMapper
 import com.example.myapplication.main.age_category.view_model.AgeCategoriesViewModel
+import com.example.myapplication.main.base.OrientationPolicy
 import com.example.myapplication.main.base.force_update.ForceUpdateHandler
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.base.notification.OneSignalSubscriptionWatcher
@@ -209,6 +212,13 @@ fun MainLearningAgesCategoriesScreen(
     NotificationPermissionHandler()
     OneSignalSubscriptionWatcher()
 
+    // These dialogs still only have a landscape layout, so hold landscape while one is open.
+    val homeOverlayOpen = showParentalGate || showPromoGate || showPhonicsComingSoon
+    DisposableEffect(homeOverlayOpen) {
+        if (homeOverlayOpen) OrientationPolicy.holdLandscape("home")
+        onDispose { OrientationPolicy.releaseLandscape("home") }
+    }
+
     val infiniteTransition = rememberInfiniteTransition(label = "mascot")
     val mascotOffsetY by infiniteTransition.animateFloat(
         initialValue = 0f, targetValue = -8f,
@@ -237,7 +247,225 @@ fun MainLearningAgesCategoriesScreen(
         HomePageBackground()
         PlayAwning(modifier = Modifier.align(Alignment.TopCenter))
 
-        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        // Portrait: one scrolling column. Landscape keeps the two-panel layout below, untouched.
+        val isPortrait = totalH > totalW
+        if (isPortrait) {
+            val mascotSize = min(totalW.value * 0.34f, 150f).dp
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                HomeTopBar(
+                    onParentClick = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        showParentalGate = true
+                    },
+                    onSettingsClick = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        navController.navigate(RouteNavigation.Settings.route)
+                    },
+                    onStickersClick = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        navController.navigate(RouteNavigation.StickerBook.route)
+                    },
+                    compact = true
+                )
+
+                // Mascot on its stage with the speech bubble beside it; a tap hops and changes the line
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = hPad)
+                        .padding(top = Dimens8),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens12)
+                ) {
+                    Box(modifier = Modifier.width(mascotSize), contentAlignment = Alignment.BottomCenter) {
+                        MascotStage(Modifier.fillMaxWidth(0.9f).height(26.dp))
+                        Image(
+                            painter = painterResource(R.drawable._mascot_),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .padding(bottom = 12.dp)
+                                .height(mascotSize)
+                                .fillMaxWidth()
+                                .graphicsLayer {
+                                    translationY = mascotOffsetY + mascotHop.value * -36.dp.toPx()
+                                    scaleX = 1f + mascotHop.value * 0.06f
+                                    scaleY = 1f - mascotHop.value * 0.04f
+                                    transformOrigin = TransformOrigin(0.5f, 1f)
+                                }
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    AudioPlayerManager.playSoundMenuClick()
+                                    mascotLineIndex = (mascotLineIndex + 1) % MascotLines.size
+                                    scope.launch {
+                                        mascotHop.animateTo(1f, tween(160))
+                                        mascotHop.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                                    }
+                                }
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(bottom = mascotSize * 0.45f)
+                            .shadow(
+                                elevation = Dimens4,
+                                shape = bubbleShape,
+                                ambientColor = Color(0xFF5532D2).copy(alpha = 0.12f),
+                                spotColor = Color(0xFF5532D2).copy(alpha = 0.12f)
+                            )
+                            .background(Color.White.copy(alpha = 0.95f), bubbleShape)
+                            .border(1.5.dp, Color(0xFF9374EF).copy(alpha = 0.4f), bubbleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = mascotLine,
+                            color = Color(0xFF3D2B9E),
+                            style = MaterialTheme.typography.labelMedium.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .padding(horizontal = Dimens12, vertical = Dimens8)
+                                .padding(bottom = Dimens12)
+                        )
+                    }
+                }
+
+                // Streak and the phonics journey
+                Column(
+                    modifier = Modifier.padding(horizontal = hPad).padding(top = Dimens8, bottom = Dimens8),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Dimens8)
+                ) {
+                    StreakCard(currentStreak = currentStreak, bestStreak = bestStreak)
+                    PhonicsJourneyCard(
+                        doneCount = phonicsDone,
+                        onClick = {
+                            AudioPlayerManager.playSoundMenuClick()
+                            navController.navigate(RouteNavigation.PhonicsReadingLevels.route)
+                        }
+                    )
+                }
+
+                // "Pick your level" divider
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = hPad)
+                        .padding(bottom = Dimens8),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = Color(0xFF9374EF).copy(alpha = 0.35f),
+                        thickness = 1.5.dp
+                    )
+                    Spacer(modifier = Modifier.width(Dimens6))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_sparkles),
+                        contentDescription = null,
+                        tint = Color(0xFFF59E0B),
+                        modifier = Modifier.size(12.dp.scaled())
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Pick your level!",
+                        color = Color(0xFF5532D2).copy(alpha = 0.85f),
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.width(Dimens6))
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = Color(0xFF9374EF).copy(alpha = 0.35f),
+                        thickness = 1.5.dp
+                    )
+                }
+
+                // Age cards in a 2 x 2 grid
+                categories.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = hPad)
+                            .padding(bottom = cardGap),
+                        horizontalArrangement = Arrangement.spacedBy(cardGap)
+                    ) {
+                        // A lone last card is centred at the same width as the others
+                        if (rowItems.size == 1) Spacer(Modifier.weight(0.5f))
+                        rowItems.forEachIndexed { colIndex, category ->
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isPressed by interactionSource.collectIsPressedAsState()
+                            val scale by animateFloatAsState(
+                                targetValue = if (isPressed) 0.93f else 1f,
+                                animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+                                label = "cardScalePortrait"
+                            )
+                            Image(
+                                painter = painterResource(id = category.img),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(882f / 670f)
+                                    .playPopIn(rowIndex * 2 + colIndex)
+                                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null
+                                    ) {
+                                        AudioPlayerManager.playSoundMenuClick()
+                                        navController.navigate(category.destination)
+                                    }
+                            )
+                        }
+                        if (rowItems.size == 1) Spacer(Modifier.weight(0.5f))
+                    }
+                }
+
+                // Footer: word of the day, premium tile, promo
+                Column(
+                    modifier = Modifier.padding(horizontal = hPad).padding(top = Dimens4, bottom = Dimens16),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Dimens8)
+                ) {
+                    TodayLetterCard(
+                        letter = viewModel.todayLetter,
+                        onClick = {
+                            AudioPlayerManager.playSoundMenuClick()
+                            scope.launch {
+                                val allowed = accessVM.checkAccess(ModuleID.LETTER_PHONICS)
+                                if (allowed) {
+                                    navController.navigate(RouteNavigation.LetterPhonicsSoundRoute.route)
+                                }
+                            }
+                        }
+                    )
+                    if ((trialAvailable || accessVM.usesFreeWindow) && !userState.isPremium) {
+                        FreeTrialTile(
+                            label = when {
+                                accessVM.usesFreeWindow && freeDayLeftSec > 0 -> "Free day · ${(freeDayLeftSec + 3599) / 3600}h left"
+                                trialAvailable && !accessVM.usesFreeWindow -> "Try Premium free"
+                                else -> "Go Premium"
+                            },
+                            onClick = {
+                                com.example.myapplication.data.analytics.Analytics.log(com.example.myapplication.data.analytics.Analytics.Event.TRIAL_TILE_TAP)
+                                accessVM.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_home"))
+                            }
+                        )
+                    }
+                    MindMingleBanner(onClick = { showPromoGate = true })
+                }
+            }
+        } else Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
 
             // ── Full-width top bar ─────────────────────────────────────────
             HomeTopBar(
@@ -526,7 +754,31 @@ fun MainLearningAgesCategoriesScreen(
 // ── Top Bar ───────────────────────────────────────────────────────────────────
 
 @Composable
-private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit, onStickersClick: () -> Unit) {
+private fun HomeTopBar(
+    onParentClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onStickersClick: () -> Unit,
+    compact: Boolean = false
+) {
+    if (compact) {
+        // Portrait: title on top, the three pills in one row under it.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens16)
+                .padding(top = 24.dp, bottom = Dimens4), // clears the carnival awning
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens8)
+        ) {
+            HomeTitleBlock()
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens8)) {
+                CandyPill(text = "Parent", icon = R.drawable.ic_parent_report, type = ButtonType.PURPLE, onClick = onParentClick)
+                CandyPill(text = "Stickers", icon = R.drawable.ic_sparkles, type = ButtonType.ORANGE, onClick = onStickersClick)
+                CandyPill(text = "Settings", icon = R.drawable.ic_settings_gear, type = ButtonType.GREEN, onClick = onSettingsClick)
+            }
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -535,22 +787,7 @@ private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit, o
         contentAlignment = Alignment.Center
     ) {
         // Center: chunky Baloo title with a stacked 3D shadow (prototype title look)
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "Vedaavi English",
-                style = MaterialTheme.typography.displaySmall.copy(
-                    fontSize = AppDimens.FontExtraLarge36,
-                    color = PlayPalette.Purple,
-                    shadow = Shadow(PlayPalette.PurpleDark, Offset(0f, 5f), 0f)
-                ).baloo()
-            )
-            Text(
-                text = "Learn • Play • Grow 🎓",
-                style = MaterialTheme.typography.labelSmall.scaled().baloo(FontWeight.Medium),
-                color = PlayPalette.Ink.copy(alpha = 0.7f),
-                modifier = Modifier.offset(y = 2.dp)
-            )
-        }
+        HomeTitleBlock()
 
         // Left: Parent pill
         CandyPill(
@@ -579,6 +816,27 @@ private fun HomeTopBar(onParentClick: () -> Unit, onSettingsClick: () -> Unit, o
                 onClick = onSettingsClick
             )
         }
+    }
+}
+
+/** Chunky Baloo title with a stacked 3D shadow (prototype title look); shared by both orientations. */
+@Composable
+private fun HomeTitleBlock() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "Vedaavi English",
+            style = MaterialTheme.typography.displaySmall.copy(
+                fontSize = AppDimens.FontExtraLarge36,
+                color = PlayPalette.Purple,
+                shadow = Shadow(PlayPalette.PurpleDark, Offset(0f, 5f), 0f)
+            ).baloo()
+        )
+        Text(
+            text = "Learn • Play • Grow 🎓",
+            style = MaterialTheme.typography.labelSmall.scaled().baloo(FontWeight.Medium),
+            color = PlayPalette.Ink.copy(alpha = 0.7f),
+            modifier = Modifier.offset(y = 2.dp)
+        )
     }
 }
 
