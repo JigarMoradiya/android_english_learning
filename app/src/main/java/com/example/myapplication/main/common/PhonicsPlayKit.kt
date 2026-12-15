@@ -143,7 +143,7 @@ fun PhonicsPickGame(
                 PhonicsStatPill("🧩", "${index + 1} / $total", "⭐ $score", accent)
             }
 
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.3f) else Alignment.Center) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.45f) else Alignment.Center) {
                 // the stage is ~270dp tall at full size (landscape); upright it is stacked, so it is ~520dp tall
                 // and ~520dp wide. Shrink it on short or narrow phones so nothing is cut off.
                 val portrait = maxHeight > maxWidth
@@ -312,6 +312,20 @@ private fun Slot(selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Fl
 
 @Composable
 private fun OptionRow(options: List<String>, correct: String, selected: String?, fit: Float, optionSize: Int, onPick: (String) -> Unit) {
+    if (isPortraitNow() && options.size >= 4) {
+        // upright, four choices sit two by two so each word has room (a row of four squeezes and clips them)
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            maxItemsInEachRow = 2,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            options.forEachIndexed { i, option ->
+                OptionTile(option, PhonicsPlayPalette[i % PhonicsPlayPalette.size], correct, selected, fit, optionSize, onPick, Modifier.weight(1f))
+            }
+        }
+        return
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -345,7 +359,7 @@ private fun OptionTile(option: String, tint: Color, correct: String, selected: S
                 // answered tiles stay bright, they just stop taking taps
                 .phonicsPressBounce(enabled = !answered) { onPick(option) }
                 .fillMaxWidth()
-                .height(82.dp * fit)
+                .height((if (isPortraitNow()) 66.dp else 82.dp) * fit)
                 .drawBehind { drawRoundRect(lip, Offset(0f, 6.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
                 .clip(RoundedCornerShape(24.dp))
                 .background(face)
@@ -480,7 +494,7 @@ fun PhonicsTapLetterGame(
                 PhonicsStatPill("👻", "${index + 1} / $total", "⭐ $score", accent)
             }
 
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.3f) else Alignment.Center) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.45f) else Alignment.Center) {
                 val portrait = maxHeight > maxWidth
                 val fit = if (portrait) minOf(maxHeight / 460.dp, maxWidth / 480.dp).coerceIn(0.5f, 1f)
                           else (maxHeight / 250.dp).coerceIn(0.55f, 1f)
