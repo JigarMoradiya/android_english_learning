@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group
 
+import androidx.compose.ui.unit.dp
 import com.example.myapplication.main.common.AgeWorldTheme
 import com.example.myapplication.main.common.AgeWorldMap
 import com.example.myapplication.main.common.AgeWorldBackground
@@ -112,7 +113,8 @@ fun AgeGroup6to8Page(navController: NavController) {
                     onClick = { navController.navigate(RouteNavigation.SentenceProgress.route) },
                     type = ButtonType.PURPLE,
                     size = KidIconMedium,
-                    modifier = Modifier.padding(end = Dimens16)
+                    // upright the back button carries top/bottom padding of its own; give the icon the same so both centre on one line
+                    modifier = Modifier.padding(end = Dimens16).then(if (com.example.myapplication.main.common.isPortraitNow()) Modifier.padding(top = 2.dp, bottom = Dimens16) else Modifier)
                 )
             }
 

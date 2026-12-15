@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.ui.graphics.graphicsLayer
@@ -132,7 +133,14 @@ fun AgeWorldBackground(theme: AgeWorldTheme) {
             AgeWorldKind.Library -> drawLibrary()
         }
         // upright the world is only a calm backdrop: washed light so the road and the stops are what the eye goes to
-        if (size.height > size.width) drawRect(Color.White.copy(alpha = 0.74f))
+        if (size.height > size.width) {
+            drawRect(Color.White.copy(alpha = 0.74f))
+            when (theme.kind) {
+                AgeWorldKind.Sky -> drawFliers(time)
+                AgeWorldKind.Ocean -> drawSwimmers(time)
+                else -> {}
+            }
+        }
     }
 }
 
@@ -611,10 +619,10 @@ private fun PortraitWorldBoard(
         }
     BoxWithConstraints(Modifier.fillMaxSize().then(fadeTop)) {
         val W = maxWidth
-        val tile = 92.dp
-        val step = 142.dp
+        val tile = 152.dp
+        val step = 190.dp
         val heroH = 132.dp
-        val firstY = heroH + 62.dp
+        val firstY = heroH + 90.dp
         val contentH = firstY + step * (activities.size - 1) + tile + 70.dp
         val xs = activities.indices.map { i -> if (i % 2 == 0) W * 0.27f else W * 0.73f }
         val density = LocalDensity.current
@@ -664,7 +672,7 @@ private fun PortraitWorldBoard(
                 val tint = activity.txtColor
                 val left = i % 2 == 0
                 val cx = xs[i]; val cy = firstY + step * i
-                // the stop itself
+                // the stop itself: the icon is already a rounded square with its own stroke, so no card behind it
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -672,10 +680,8 @@ private fun PortraitWorldBoard(
                         .size(tile)
                         .playPopIn(i)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(activity) }
-                        .drawBehind { drawRoundRect(lerp(tint, Color.White, 0.35f), Offset(0f, 6.dp.toPx()), size, CornerRadius(tile.toPx() * 0.22f)) }
-                        .background(Color.White, RoundedCornerShape(tile * 0.22f))
                 ) {
-                    Image(painterResource(activity.img), null, contentScale = ContentScale.Fit, modifier = Modifier.size(tile * 0.84f))
+                    Image(painterResource(activity.img), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
@@ -719,5 +725,68 @@ private fun PortraitWorldBoard(
                 )
             }
         }
+    }
+}
+
+
+/** Upright backdrop life: a few pale birds glide across and butterflies wander, all light so they never compete with the road. */
+private fun DrawScope.drawFliers(t: Float) {
+    val w = size.width; val h = size.height
+    // birds: slow left-to-right glide, each on its own lane and speed, wings flapping
+    val birdLanes = listOf(0.20f, 0.42f, 0.63f, 0.80f)
+    birdLanes.forEachIndexed { k, lane ->
+        val speed = 0.018f + 0.006f * k
+        val prog = (t * speed + k * 0.27f) % 1f
+        val x = -w * 0.1f + prog * w * 1.2f
+        val y = h * lane + sin(t * 0.6f + k * 2f) * h * 0.012f
+        val span = w * (0.034f + 0.006f * (k % 2))
+        val flap = sin(t * 5f + k * 1.7f) * span * 0.32f
+        val path = Path().apply {
+            moveTo(x - span, y - flap)
+            quadraticBezierTo(x - span * 0.45f, y - span * 0.45f - flap * 0.4f, x, y)
+            quadraticBezierTo(x + span * 0.45f, y - span * 0.45f - flap * 0.4f, x + span, y - flap)
+        }
+        drawPath(path, Color(0xFF9FB6D8).copy(alpha = 0.85f), style = Stroke(w * 0.0065f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+    // butterflies: lazy loops around their own spot
+    val wings = listOf(Color(0xFFFFB3CC), Color(0xFFFFD66B), Color(0xFFC3B1FF), Color(0xFF9BE3C4))
+    for (k in 0 until 4) {
+        val cx = w * (0.18f + 0.22f * k); val cy = h * (0.30f + 0.17f * ((k * 3) % 4) / 3f * 2f)
+        val x = cx + sin(t * (0.22f + 0.05f * k) + k) * w * 0.12f
+        val y = cy + sin(t * (0.31f + 0.04f * k) + k * 2f) * h * 0.04f
+        val r = w * 0.022f
+        val open = abs(sin(t * 6f + k * 1.3f)).coerceAtLeast(0.25f)
+        val c = wings[k]
+        for (side in listOf(-1f, 1f)) {
+            drawOval(c.copy(alpha = 0.9f), Offset(x + (if (side < 0) -r * open * 1.7f else 0f), y - r * 1.15f), Size(r * open * 1.7f, r * 1.2f))
+            drawOval(c.copy(alpha = 0.75f), Offset(x + (if (side < 0) -r * open * 1.3f else 0f), y + r * 0.05f), Size(r * open * 1.3f, r * 0.95f))
+        }
+        drawLine(Color(0xFF7C6F9E).copy(alpha = 0.8f), Offset(x, y - r * 0.9f), Offset(x, y + r * 0.9f), r * 0.28f, StrokeCap.Round)
+    }
+}
+
+
+/** Upright ocean backdrop life: a few small pale fish cruise across, tails wagging. */
+private fun DrawScope.drawSwimmers(t: Float) {
+    val w = size.width; val h = size.height
+    val colors = listOf(Color(0xFFFFC4A8), Color(0xFFFFE08A), Color(0xFFB7E3FF), Color(0xFFC9F0D2), Color(0xFFE2C8FF))
+    for (k in 0 until 5) {
+        val dir = if (k % 2 == 0) 1f else -1f
+        val speed = 0.02f + 0.007f * k
+        val prog = (t * speed + k * 0.23f) % 1f
+        val x = if (dir > 0) -w * 0.1f + prog * w * 1.2f else w * 1.1f - prog * w * 1.2f
+        val y = h * (0.17f + 0.15f * k) + sin(t * 0.7f + k * 1.9f) * h * 0.012f
+        val L = w * (0.05f + 0.008f * (k % 3))
+        val wag = sin(t * 6f + k) * L * 0.18f
+        val c = colors[k].copy(alpha = 0.9f)
+        drawOval(c, Offset(x - L * 0.55f, y - L * 0.3f), Size(L * 1.1f, L * 0.6f))
+        val tail = Path().apply {
+            moveTo(x - dir * L * 0.45f, y)
+            lineTo(x - dir * L * 0.95f, y - L * 0.32f + wag)
+            lineTo(x - dir * L * 0.95f, y + L * 0.32f + wag)
+            close()
+        }
+        drawPath(tail, c)
+        drawCircle(Color(0xFF6B7A99), L * 0.05f, Offset(x + dir * L * 0.28f, y - L * 0.06f))
     }
 }
