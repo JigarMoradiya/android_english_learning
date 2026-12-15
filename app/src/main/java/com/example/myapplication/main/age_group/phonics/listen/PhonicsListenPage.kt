@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.listen
 
+import com.example.myapplication.main.common.PhonicsStatPill
 import com.example.myapplication.main.common.wallFaceBrush
 import com.example.myapplication.main.common.wallFace
 import androidx.compose.animation.AnimatedContent
@@ -226,18 +227,7 @@ private fun ListenHeaderRow(title: String, wordIndex: Int, totalWords: Int, list
         verticalAlignment = Alignment.Top
     ) {
         BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .padding(top = Dimens16, end = Dimens16)
-                .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Text("🎧", style = MaterialTheme.typography.labelLarge)
-            Text("${wordIndex + 1} / $totalWords", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
-            Text("⭐ $listenedCount", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
-        }
+        PhonicsStatPill("🎧", "${wordIndex + 1} / $totalWords", "⭐ $listenedCount", accent)
     }
 }
 

@@ -160,18 +160,7 @@ fun PhonicsLearnBoard(
                     GroupTabs(Modifier.padding(top = Dimens16))
                     Spacer(Modifier.weight(1f))
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .padding(top = Dimens16, end = Dimens16)
-                        .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text("🎧", style = MaterialTheme.typography.labelLarge)
-                    Text("${heard.size} / $totalWords", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
-                    Text("⭐", style = MaterialTheme.typography.labelLarge)
-                }
+                PhonicsStatPill("🎧", "${heard.size} / $totalWords", "⭐", accent)
             }
             if (groups.size > 1 && portrait) {
                 GroupTabs(Modifier.padding(horizontal = Dimens16).padding(top = 4.dp, bottom = 4.dp))
@@ -186,7 +175,7 @@ fun PhonicsLearnBoard(
                     val done = heardCount(topic) == topic.words.size
                     Column(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(1f, fill = !portrait)
                             .fillMaxWidth()
                             .padding(bottom = 6.dp)
                             .contactShadow()
@@ -205,14 +194,14 @@ fun PhonicsLearnBoard(
                             Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
                         }
                         LazyVerticalGrid(
-                            columns = GridCells.Adaptive(topic.tileDp.dp),
+                            columns = if (portrait) GridCells.Fixed(2) else GridCells.Adaptive(topic.tileDp.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxSize()
+                            verticalArrangement = Arrangement.spacedBy(if (portrait) 14.dp else 12.dp),
+                            modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->
                                 val k = key(topic, w)
-                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide) {
+                                WordTile(w, accent, heard[k] == true, active == k, if (portrait) 150 else topic.tileDp, topic.wide, portrait) {
                                     audio.playWord(w.speak)
                                     active = k
                                     if (heard[k] != true) {
@@ -363,7 +352,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
 }
 
 @Composable
-private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, onClick: () -> Unit) {
+private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (on) 1.1f else 1f, spring(0.55f, 600f), label = "word")
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
     val face = if (on) accent.copy(alpha = 0.22f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
@@ -374,7 +363,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .graphicsLayer { scaleX = scale; scaleY = scale; translationY = lift.dp.toPx() }
                 .phonicsPressBounce(onClick = onClick)
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(if (portrait) 76.dp else 50.dp)
                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
                 .clip(RoundedCornerShape(16.dp))
                 .background(wallFace())
@@ -389,7 +378,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
                         withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = tileFont(w, tileDp, wide).sp, maxLines = 1, softWrap = false
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = 1, softWrap = false
                 )
             }
         }

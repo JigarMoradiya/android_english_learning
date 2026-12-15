@@ -140,18 +140,7 @@ fun PhonicsPickGame(
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .padding(top = Dimens16, end = Dimens16)
-                        .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text("🧩", style = MaterialTheme.typography.labelLarge)
-                    Text("${index + 1} / $total", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
-                    Text("⭐ $score", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
-                }
+                PhonicsStatPill("🧩", "${index + 1} / $total", "⭐ $score", accent)
             }
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -488,18 +477,7 @@ fun PhonicsTapLetterGame(
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .padding(top = Dimens16, end = Dimens16)
-                        .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text("👻", style = MaterialTheme.typography.labelLarge)
-                    Text("${index + 1} / $total", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
-                    Text("⭐ $score", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
-                }
+                PhonicsStatPill("👻", "${index + 1} / $total", "⭐ $score", accent)
             }
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -608,5 +586,53 @@ private fun LetterTile(ch: String, i: Int, size: Dp, silentIndex: Int, selectedI
             )
         }
         if (showGreen) Text("👻", fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd).offset(8.dp, (-12).dp))
+    }
+}
+
+
+/**
+ * The little counters at the top right of a phonics screen ("🧩 3 / 10" and "⭐ 2").
+ * Landscape keeps the one white card it always had. Upright it becomes two small chips that sit level with the
+ * back button and take their colour from the wall, so the corner no longer looks like a pasted-on label.
+ */
+@Composable
+fun PhonicsStatPill(emoji: String, progress: String, star: String, accent: Color) {
+    if (!isPortraitNow()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(top = Dimens16, end = Dimens16)
+                .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Text(emoji, style = MaterialTheme.typography.labelLarge)
+            Text(progress, style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = PlayPalette.Ink)
+            Text(star, style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
+        }
+        return
+    }
+    @Composable
+    fun Chip(content: @Composable () -> Unit) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .padding(bottom = 3.dp)
+                .drawBehind { drawRoundRect(lerp(WallTint.bottom, Color.Black, 0.2f), Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                .background(wallFace(mix = 0.7f), RoundedCornerShape(50))
+                .padding(horizontal = 11.dp, vertical = 6.dp)
+        ) { content() }
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 8.dp, end = 12.dp)
+    ) {
+        Chip {
+            Text(emoji, style = MaterialTheme.typography.labelMedium)
+            Text(progress, style = MaterialTheme.typography.labelMedium.scaled().baloo(), color = PlayPalette.Ink)
+        }
+        Chip { Text(star, style = MaterialTheme.typography.labelMedium.scaled().baloo(), color = Color(0xFFC77700)) }
     }
 }
