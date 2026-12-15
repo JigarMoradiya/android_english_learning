@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.AgeWorldTheme
 import com.example.myapplication.main.common.AgeWorldMap
 import com.example.myapplication.main.common.AgeWorldBackground
