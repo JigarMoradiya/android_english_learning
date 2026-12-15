@@ -129,19 +129,24 @@ fun PlayTableBackdrop(
         // starts to the right of the back button, so the top-left corner stays clean
         val gx0 = if (upright) 0f else w * 0.32f
         // upright it runs the whole way across but stops ~100dp short of the right edge, leaving that corner clear
-        val gx1 = if (upright) w - 100.dp.toPx() else w
-        for (sw in 0 until (if (garland) 2 else 0)) {
-            val x0 = gx0 + (gx1 - gx0) * sw / 2f
-            val x1 = gx0 + (gx1 - gx0) * (sw + 1) / 2f
-            val cx = (x0 + x1) / 2f
-            val cy = y0 + sag * 2f
-            val string = Path().apply { moveTo(x0, y0); quadraticBezierTo(cx, cy, x1, y0) }
+        val gx1 = w
+        // Upright: ONE long swag from the top-left corner that slopes down and ends on the right edge, ~100dp below
+        // the top. The control point stays high so the string is still clear of the header pill on the left.
+        val endY = if (upright) 100.dp.toPx() else y0
+        val swags = if (!garland) 0 else if (upright) 1 else 2
+        for (sw in 0 until swags) {
+            val x0 = if (upright) 0f else gx0 + (gx1 - gx0) * sw / 2f
+            val x1 = if (upright) w else gx0 + (gx1 - gx0) * (sw + 1) / 2f
+            val cx = if (upright) w * 0.72f else (x0 + x1) / 2f
+            val cy = if (upright) y0 + sag else y0 + sag * 2f
+            val y1 = if (upright) endY else y0
+            val string = Path().apply { moveTo(x0, y0); quadraticBezierTo(cx, cy, x1, y1) }
             drawPath(string, Color(0x99785A3C), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-            val n = 9
+            val n = if (upright) 17 else 9
             for (i in 0 until n) {
                 val t = (i + 0.5f) / n
                 val px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1
-                val py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0
+                val py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1
                 val fw = hh * 0.034f
                 val fh = hh * 0.07f
                 val flag = Path().apply {
