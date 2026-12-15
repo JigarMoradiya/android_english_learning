@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,7 +69,7 @@ fun KidsBottomSheet(
         exit  = fadeOut(animationSpec = tween(200))
     ) {
         // Scrim — tap to dismiss
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.55f))
@@ -76,6 +78,7 @@ fun KidsBottomSheet(
                     interactionSource = remember { MutableInteractionSource() }
                 ) { onDismiss() }
         ) {
+            val portrait = maxHeight > maxWidth
             // Sheet panel — slides up independently
             AnimatedVisibility(
                 visible = visible,
@@ -92,7 +95,7 @@ fun KidsBottomSheet(
                 Box(
                     modifier = Modifier
                         .widthIn(max = SheetMaxWidth)
-                        .fillMaxWidth(SheetWidthFraction)
+                        .fillMaxWidth(if (portrait) 0.94f else SheetWidthFraction)
                         .then(
                             if (wrapContent) Modifier.wrapContentHeight()
                             else Modifier.fillMaxHeight(heightFraction)
@@ -123,7 +126,9 @@ fun KidsBottomSheet(
                         Spacer(modifier = Modifier.height(Dimens4))
 
                         // Sheet content
-                        content()
+                        CompositionLocalProvider(LocalSheetPortrait provides portrait) {
+                            content()
+                        }
                     }
                 }
             }

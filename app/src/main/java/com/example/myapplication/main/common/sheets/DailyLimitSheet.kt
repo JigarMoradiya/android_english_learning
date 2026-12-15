@@ -23,6 +23,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +75,100 @@ fun DailyLimitSheet(
         SheetCloseButton(onDismiss = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(Dimens12))
 
         // ── Main content — landscape: left icon + divider + right text ─
+        val portrait = LocalSheetPortrait.current
+        // The two halves are shared: side by side in landscape, stacked and centred in portrait.
+        val iconHalf: @Composable (Modifier) -> Unit = { modifier ->
+                Column(
+                    modifier = modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(SheetIconCircle)
+                            .clip(CircleShape)
+                            .background(Brush.verticalGradient(listOf(Color(0xFFFFE9C2), Color(0xFFFFC970)))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "⏰", fontSize = SheetIconSizeLg)
+                    }
+                    Spacer(modifier = Modifier.height(Dimens6))
+                    Text(text = "⭐ ⭐ ⭐", style = MaterialTheme.typography.labelLarge.scaled())
+                }
+        }
+        val textHalf: @Composable (Modifier, Boolean) -> Unit = { modifier, centered ->
+                Column(
+                    modifier = modifier,
+                    horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
+                    verticalArrangement = Arrangement.Center
+                ) {
+
+                    // Title with shadow
+                    Box {
+                        Text(
+                            text = if (newModel) "Today's free activity is done!" else "Great job today!",
+                            color = Color.Black.copy(alpha = 0.2f),
+                            style = MaterialTheme.typography.headlineSmall.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = if (centered) TextAlign.Center else TextAlign.Unspecified,
+                            modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
+                        )
+                        Text(
+                            text = if (newModel) "Today's free activity is done!" else "Great job today!",
+                            color = Color(0xFFE65100),
+                            style = MaterialTheme.typography.headlineSmall.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = if (centered) TextAlign.Center else TextAlign.Unspecified
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimens8))
+
+                    Text(
+                        text = if (newModel) {
+                            "Your free day is over, and you've used today's 1 free activity.\n" +
+                                "Next free activity in ${countdownText(nextFree)}.\n" +
+                                "Grown-ups: subscribe for unlimited access."
+                        } else {
+                            "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
+                                "New ones are ready tomorrow!\n" +
+                                if (isTrialEligible) "Grown-ups: try everything free, no limits." else "Grown-ups: unlock everything, no limits."
+                        },
+                        color = Color(0xFF6B5FA8),
+                        style = MaterialTheme.typography.bodyMedium.scaled(),
+                        textAlign = if (centered) TextAlign.Center else TextAlign.Unspecified
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens12))
+
+                    AdaptiveRow(portrait = centered, spacing = Dimens12) { _ ->
+                        KidsActionButton(
+                            text = if (newModel) "Grown-ups: Subscribe" else if (isTrialEligible) "Grown-ups: Try Free" else "Grown-ups: Unlock",
+                            type = ButtonType.ORANGE,
+                            onClick = onPremiumClick
+                        )
+                        KidsActionButton(
+                            text = if (newModel) "OK" else "See you tomorrow",
+                            type = ButtonType.BLUE,
+                            onClick = onDismiss
+                        )
+                    }
+                }
+        }
+
+        if (portrait) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens16, vertical = Dimens8),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterVertically)
+            ) {
+                iconHalf(Modifier)
+                textHalf(Modifier, true)
+            }
+        } else
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -81,24 +178,7 @@ fun DailyLimitSheet(
         ) {
 
             // ── Left: icon illustration ─────────────────────────────
-            Column(
-                modifier = Modifier.weight(0.30f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(SheetIconCircle)
-                        .clip(CircleShape)
-                        .background(Brush.verticalGradient(listOf(Color(0xFFFFE9C2), Color(0xFFFFC970)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "⏰", fontSize = SheetIconSizeLg)
-                }
-                Spacer(modifier = Modifier.height(Dimens6))
-                Text(text = "⭐ ⭐ ⭐", style = MaterialTheme.typography.labelLarge.scaled())
-            }
-
+            iconHalf(Modifier.weight(0.30f))
             // Vertical divider
             Box(
                 modifier = Modifier
@@ -108,60 +188,7 @@ fun DailyLimitSheet(
             )
 
             // ── Right: text + single CTA ────────────────────────────
-            Column(
-                modifier = Modifier.weight(0.70f),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.Center
-            ) {
-
-                // Title with shadow
-                Box {
-                    Text(
-                        text = if (newModel) "Today's free activity is done!" else "Great job today!",
-                        color = Color.Black.copy(alpha = 0.2f),
-                        style = MaterialTheme.typography.headlineSmall.scaled(),
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
-                    )
-                    Text(
-                        text = if (newModel) "Today's free activity is done!" else "Great job today!",
-                        color = Color(0xFFE65100),
-                        style = MaterialTheme.typography.headlineSmall.scaled(),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(Dimens8))
-
-                Text(
-                    text = if (newModel) {
-                        "Your free day is over, and you've used today's 1 free activity.\n" +
-                            "Next free activity in ${countdownText(nextFree)}.\n" +
-                            "Grown-ups: subscribe for unlimited access."
-                    } else {
-                        "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
-                            "New ones are ready tomorrow!\n" +
-                            if (isTrialEligible) "Grown-ups: try everything free, no limits." else "Grown-ups: unlock everything, no limits."
-                    },
-                    color = Color(0xFF6B5FA8),
-                    style = MaterialTheme.typography.bodyMedium.scaled()
-                )
-
-                Spacer(modifier = Modifier.height(Dimens12))
-
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens12), verticalAlignment = Alignment.CenterVertically) {
-                    KidsActionButton(
-                        text = if (newModel) "Grown-ups: Subscribe" else if (isTrialEligible) "Grown-ups: Try Free" else "Grown-ups: Unlock",
-                        type = ButtonType.ORANGE,
-                        onClick = onPremiumClick
-                    )
-                    KidsActionButton(
-                        text = if (newModel) "OK" else "See you tomorrow",
-                        type = ButtonType.BLUE,
-                        onClick = onDismiss
-                    )
-                }
-            }
+            textHalf(Modifier.weight(0.70f), false)
         }
     }
 }

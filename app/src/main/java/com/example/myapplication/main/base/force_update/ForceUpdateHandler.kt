@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
@@ -45,7 +46,7 @@ fun ForceUpdateHandler(
             description = stringResource(R.string.force_update_description),
             positiveButtonText = stringResource(R.string.force_update_positive),
             icon = R.drawable.ic_new_version,
-            widthMultiplier = 0.5f,
+            widthMultiplier = if (LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT) 0.85f else 0.5f,
             isShowConfettiRainEffect = false,
             onPositiveTapped = {
                 val pkg = context.packageName

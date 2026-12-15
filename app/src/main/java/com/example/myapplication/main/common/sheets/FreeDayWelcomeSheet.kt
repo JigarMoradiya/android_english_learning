@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +47,81 @@ fun FreeDayWelcomeSheet(onDismiss: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
         SheetCloseButton(onDismiss = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(Dimens12))
 
+        val portrait = LocalSheetPortrait.current
+        // The two halves are shared: side by side in landscape, stacked and centred in portrait.
+        val iconHalf: @Composable (Modifier) -> Unit = { modifier ->
+                Column(
+                    modifier = modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(SheetIconCircle)
+                            .clip(CircleShape)
+                            .background(Brush.verticalGradient(listOf(Color(0xFFD9F5E5), Color(0xFF8EE3B2)))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "🎁", fontSize = SheetIconSizeLg)
+                    }
+                    Spacer(modifier = Modifier.height(Dimens6))
+                    Text(text = "⭐ ⭐ ⭐", style = MaterialTheme.typography.labelLarge.scaled())
+                }
+        }
+        val textHalf: @Composable (Modifier, Boolean) -> Unit = { modifier, centered ->
+                Column(
+                    modifier = modifier,
+                    horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box {
+                        Text(
+                            text = "Welcome! Your first day is free",
+                            color = Color.Black.copy(alpha = 0.2f),
+                            style = MaterialTheme.typography.headlineSmall.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = if (centered) TextAlign.Center else TextAlign.Unspecified,
+                            modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
+                        )
+                        Text(
+                            text = "Welcome! Your first day is free",
+                            color = Color(0xFF1FA765),
+                            style = MaterialTheme.typography.headlineSmall.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            textAlign = if (centered) TextAlign.Center else TextAlign.Unspecified
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimens8))
+
+                    Text(
+                        text = "Today everything is free, so you can try any activity.\n" +
+                            "After that, 1 activity is free every 24 hours.\n" +
+                            "Grown-ups: subscribe for unlimited access.",
+                        color = Color(0xFF6B5FA8),
+                        style = MaterialTheme.typography.bodyMedium.scaled(),
+                        textAlign = if (centered) TextAlign.Center else TextAlign.Unspecified
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens12))
+
+                    KidsActionButton(text = "Let's play!", type = ButtonType.GREEN, onClick = onDismiss)
+                }
+        }
+
+        if (portrait) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens16, vertical = Dimens8),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterVertically)
+            ) {
+                iconHalf(Modifier)
+                textHalf(Modifier, true)
+            }
+        } else
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -52,24 +130,7 @@ fun FreeDayWelcomeSheet(onDismiss: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             // ── Left: illustration ──────────────────────────────────
-            Column(
-                modifier = Modifier.weight(0.30f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(SheetIconCircle)
-                        .clip(CircleShape)
-                        .background(Brush.verticalGradient(listOf(Color(0xFFD9F5E5), Color(0xFF8EE3B2)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "🎁", fontSize = SheetIconSizeLg)
-                }
-                Spacer(modifier = Modifier.height(Dimens6))
-                Text(text = "⭐ ⭐ ⭐", style = MaterialTheme.typography.labelLarge.scaled())
-            }
-
+            iconHalf(Modifier.weight(0.30f))
             Box(
                 modifier = Modifier
                     .width(SheetDividerWidth)
@@ -78,41 +139,7 @@ fun FreeDayWelcomeSheet(onDismiss: () -> Unit) {
             )
 
             // ── Right: message + button ─────────────────────────────
-            Column(
-                modifier = Modifier.weight(0.70f),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box {
-                    Text(
-                        text = "Welcome! Your first day is free",
-                        color = Color.Black.copy(alpha = 0.2f),
-                        style = MaterialTheme.typography.headlineSmall.scaled(),
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
-                    )
-                    Text(
-                        text = "Welcome! Your first day is free",
-                        color = Color(0xFF1FA765),
-                        style = MaterialTheme.typography.headlineSmall.scaled(),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(Dimens8))
-
-                Text(
-                    text = "Today everything is free, so you can try any activity.\n" +
-                        "After that, 1 activity is free every 24 hours.\n" +
-                        "Grown-ups: subscribe for unlimited access.",
-                    color = Color(0xFF6B5FA8),
-                    style = MaterialTheme.typography.bodyMedium.scaled()
-                )
-
-                Spacer(modifier = Modifier.height(Dimens12))
-
-                KidsActionButton(text = "Let's play!", type = ButtonType.GREEN, onClick = onDismiss)
-            }
+            textHalf(Modifier.weight(0.70f), false)
         }
     }
 }

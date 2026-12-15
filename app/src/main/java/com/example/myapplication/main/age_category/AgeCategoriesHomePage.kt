@@ -69,7 +69,6 @@ import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.data.generation.letter.ImageAlphabetMapper
 import com.example.myapplication.main.age_category.view_model.AgeCategoriesViewModel
-import com.example.myapplication.main.base.OrientationPolicy
 import com.example.myapplication.main.base.force_update.ForceUpdateHandler
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.base.notification.OneSignalSubscriptionWatcher
@@ -212,13 +211,6 @@ fun MainLearningAgesCategoriesScreen(
     NotificationPermissionHandler()
     OneSignalSubscriptionWatcher()
 
-    // These dialogs still only have a landscape layout, so hold landscape while one is open.
-    val homeOverlayOpen = showParentalGate || showPromoGate || showPhonicsComingSoon
-    DisposableEffect(homeOverlayOpen) {
-        if (homeOverlayOpen) OrientationPolicy.holdLandscape("home")
-        onDispose { OrientationPolicy.releaseLandscape("home") }
-    }
-
     val infiniteTransition = rememberInfiniteTransition(label = "mascot")
     val mascotOffsetY by infiniteTransition.animateFloat(
         initialValue = 0f, targetValue = -8f,
@@ -245,19 +237,31 @@ fun MainLearningAgesCategoriesScreen(
         val rightPanelW = totalW * 0.78f
 
         HomePageBackground()
-        PlayAwning(modifier = Modifier.align(Alignment.TopCenter))
+        // Landscape keeps the awning exactly where it was. Portrait draws its own (on top, below).
+        if (totalH <= totalW) PlayAwning(modifier = Modifier.align(Alignment.TopCenter))
 
-        // Portrait: one scrolling column. Landscape keeps the two-panel layout below, untouched.
+        // Portrait is its own layout, not a rotated copy of the landscape one:
+        // header, a small hero (mascot + bubble + streak), the phonics journey, then the three
+        // levels stacked full width (side by side on tablets), and a quiet footer. Scrolls if short.
         val isPortrait = totalH > totalW
         if (isPortrait) {
-            val mascotSize = min(totalW.value * 0.34f, 150f).dp
+            val wide = totalW >= 600.dp
+            // The awning is fixed at the very top edge; its stripes cover the status-bar / camera
+            // area and its scallops hang just below. Scrolling content passes behind it.
+            val topInset = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
+            val bottomInset = with(LocalDensity.current) { WindowInsets.safeDrawing.getBottom(this).toDp() }
+            val awningStripe = topInset + 2.dp
+            val awningHeight = awningStripe + 10.dp + 4.dp
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = totalH - bottomInset),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
+                Spacer(Modifier.height(awningHeight))
                 HomeTopBar(
                     onParentClick = {
                         AudioPlayerManager.playSoundMenuClick()
@@ -274,27 +278,40 @@ fun MainLearningAgesCategoriesScreen(
                     compact = true
                 )
 
-                // Mascot on its stage with the speech bubble beside it; a tap hops and changes the line
+                // Hero card: the mascot on its stage, a greeting and the streak. Tap the mascot to hop.
+                val heroShape = RoundedCornerShape(28.dp)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = hPad)
-                        .padding(top = Dimens8),
-                    verticalAlignment = Alignment.Bottom,
+                        .padding(top = Dimens8)
+                        .shadow(
+                            elevation = Dimens4,
+                            shape = heroShape,
+                            ambientColor = Color(0xFF5532D2).copy(alpha = 0.14f),
+                            spotColor = Color(0xFF5532D2).copy(alpha = 0.14f)
+                        )
+                        .background(
+                            Brush.verticalGradient(listOf(Color(0xFFF3EDFF), Color(0xFFFFFFFF))),
+                            heroShape
+                        )
+                        .border(1.5.dp, Color(0xFF9374EF).copy(alpha = 0.35f), heroShape)
+                        .padding(horizontal = Dimens12, vertical = Dimens10),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens12)
                 ) {
-                    Box(modifier = Modifier.width(mascotSize), contentAlignment = Alignment.BottomCenter) {
-                        MascotStage(Modifier.fillMaxWidth(0.9f).height(26.dp))
+                    Box(modifier = Modifier.width(104.dp), contentAlignment = Alignment.BottomCenter) {
+                        MascotStage(Modifier.fillMaxWidth().height(20.dp))
                         Image(
                             painter = painterResource(R.drawable._mascot_),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
-                                .padding(bottom = 12.dp)
-                                .height(mascotSize)
+                                .padding(bottom = 8.dp)
+                                .height(104.dp)
                                 .fillMaxWidth()
                                 .graphicsLayer {
-                                    translationY = mascotOffsetY + mascotHop.value * -36.dp.toPx()
+                                    translationY = mascotOffsetY + mascotHop.value * -24.dp.toPx()
                                     scaleX = 1f + mascotHop.value * 0.06f
                                     scaleY = 1f - mascotHop.value * 0.04f
                                     transformOrigin = TransformOrigin(0.5f, 1f)
@@ -312,40 +329,29 @@ fun MainLearningAgesCategoriesScreen(
                                 }
                         )
                     }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(bottom = mascotSize * 0.45f)
-                            .shadow(
-                                elevation = Dimens4,
-                                shape = bubbleShape,
-                                ambientColor = Color(0xFF5532D2).copy(alpha = 0.12f),
-                                spotColor = Color(0xFF5532D2).copy(alpha = 0.12f)
-                            )
-                            .background(Color.White.copy(alpha = 0.95f), bubbleShape)
-                            .border(1.5.dp, Color(0xFF9374EF).copy(alpha = 0.4f), bubbleShape),
-                        contentAlignment = Alignment.Center
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.Start,
+                        verticalArrangement = Arrangement.spacedBy(Dimens10)
                     ) {
                         Text(
                             text = mascotLine,
                             color = Color(0xFF3D2B9E),
-                            style = MaterialTheme.typography.labelMedium.scaled(),
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .padding(horizontal = Dimens12, vertical = Dimens8)
-                                .padding(bottom = Dimens12)
+                            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                            textAlign = TextAlign.Start
                         )
+                        StreakCard(currentStreak = currentStreak, bestStreak = bestStreak)
                     }
                 }
 
-                // Streak and the phonics journey
-                Column(
-                    modifier = Modifier.padding(horizontal = hPad).padding(top = Dimens8, bottom = Dimens8),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Dimens8)
+                // The phonics journey is the main path, so it gets a full-width bar of its own
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = hPad)
+                        .padding(top = Dimens12),
+                    contentAlignment = Alignment.Center
                 ) {
-                    StreakCard(currentStreak = currentStreak, bestStreak = bestStreak)
                     PhonicsJourneyCard(
                         doneCount = phonicsDone,
                         onClick = {
@@ -355,85 +361,105 @@ fun MainLearningAgesCategoriesScreen(
                     )
                 }
 
-                // "Pick your level" divider
+                // "Pick your level": a candy ribbon in the middle, fading lines with a dot at each end
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = hPad)
-                        .padding(bottom = Dimens8),
+                        .padding(top = Dimens16, bottom = Dimens10),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    HorizontalDivider(
-                        modifier = Modifier.weight(1f),
-                        color = Color(0xFF9374EF).copy(alpha = 0.35f),
-                        thickness = 1.5.dp
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(3.dp)
+                            .background(
+                                Brush.horizontalGradient(listOf(Color(0xFF9374EF).copy(alpha = 0f), Color(0xFF9374EF).copy(alpha = 0.55f))),
+                                RoundedCornerShape(50)
+                            )
                     )
-                    Spacer(modifier = Modifier.width(Dimens6))
-                    Icon(
-                        painter = painterResource(R.drawable.ic_sparkles),
-                        contentDescription = null,
-                        tint = Color(0xFFF59E0B),
-                        modifier = Modifier.size(12.dp.scaled())
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Pick your level!",
-                        color = Color(0xFF5532D2).copy(alpha = 0.85f),
-                        style = MaterialTheme.typography.labelSmall.scaled(),
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.width(Dimens6))
-                    HorizontalDivider(
-                        modifier = Modifier.weight(1f),
-                        color = Color(0xFF9374EF).copy(alpha = 0.35f),
-                        thickness = 1.5.dp
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = Dimens8)
+                            .shadow(Dimens4, RoundedCornerShape(50), ambientColor = Color(0xFF5532D2).copy(alpha = 0.25f), spotColor = Color(0xFF5532D2).copy(alpha = 0.25f))
+                            .background(
+                                Brush.horizontalGradient(listOf(Color(0xFF7C5CF0), Color(0xFF5532D2))),
+                                RoundedCornerShape(50)
+                            )
+                            .border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(50))
+                            .padding(horizontal = Dimens16, vertical = Dimens6),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "⭐", fontSize = 14.sp)
+                            Spacer(Modifier.width(Dimens6))
+                            Text(
+                                text = "Pick your level!",
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleSmall.scaled().baloo()
+                            )
+                            Spacer(Modifier.width(Dimens6))
+                            Text(text = "⭐", fontSize = 14.sp)
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(3.dp)
+                            .background(
+                                Brush.horizontalGradient(listOf(Color(0xFF9374EF).copy(alpha = 0.55f), Color(0xFF9374EF).copy(alpha = 0f))),
+                                RoundedCornerShape(50)
+                            )
                     )
                 }
 
-                // Age cards in a 2 x 2 grid
-                categories.chunked(2).forEachIndexed { rowIndex, rowItems ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = hPad)
-                            .padding(bottom = cardGap),
-                        horizontalArrangement = Arrangement.spacedBy(cardGap)
-                    ) {
-                        // A lone last card is centred at the same width as the others
-                        if (rowItems.size == 1) Spacer(Modifier.weight(0.5f))
-                        rowItems.forEachIndexed { colIndex, category ->
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val isPressed by interactionSource.collectIsPressedAsState()
-                            val scale by animateFloatAsState(
-                                targetValue = if (isPressed) 0.93f else 1f,
-                                animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-                                label = "cardScalePortrait"
-                            )
-                            Image(
-                                painter = painterResource(id = category.img),
-                                contentDescription = null,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .aspectRatio(882f / 670f)
-                                    .playPopIn(rowIndex * 2 + colIndex)
-                                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                                    .clickable(
-                                        interactionSource = interactionSource,
-                                        indication = null
-                                    ) {
-                                        AudioPlayerManager.playSoundMenuClick()
-                                        navController.navigate(category.destination)
-                                    }
-                            )
+                // The levels: stacked full width on phones, side by side on tablets
+                @Composable
+                fun LevelCard(category: com.example.myapplication.main.age_category.view_model.AgeCategoryData, index: Int, modifier: Modifier) {
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isPressed by interactionSource.collectIsPressedAsState()
+                    val scale by animateFloatAsState(
+                        targetValue = if (isPressed) 0.95f else 1f,
+                        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+                        label = "cardScalePortrait"
+                    )
+                    Image(
+                        painter = painterResource(id = category.img),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = modifier
+                            .aspectRatio(882f / 670f)
+                            .playPopIn(index)
+                            .graphicsLayer { scaleX = scale; scaleY = scale }
+                            .clickable(interactionSource = interactionSource, indication = null) {
+                                AudioPlayerManager.playSoundMenuClick()
+                                navController.navigate(category.destination)
+                            }
+                    )
+                }
+                val perRow = if (wide) 3 else 2
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = hPad),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(cardGap)
+                ) {
+                    categories.chunked(perRow).forEachIndexed { rowIndex, rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(cardGap)
+                        ) {
+                            // A short last row is centred at the same card width as the others
+                            val pad = perRow - rowItems.size
+                            if (pad > 0) Spacer(Modifier.weight(pad / 2f))
+                            rowItems.forEachIndexed { i, c -> LevelCard(c, rowIndex * perRow + i, Modifier.weight(1f)) }
+                            if (pad > 0) Spacer(Modifier.weight(pad / 2f))
                         }
-                        if (rowItems.size == 1) Spacer(Modifier.weight(0.5f))
                     }
                 }
 
                 // Footer: word of the day, premium tile, promo
                 Column(
-                    modifier = Modifier.padding(horizontal = hPad).padding(top = Dimens4, bottom = Dimens16),
+                    modifier = Modifier.padding(horizontal = hPad).padding(top = Dimens12, bottom = Dimens16),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Dimens8)
                 ) {
@@ -465,6 +491,10 @@ fun MainLearningAgesCategoriesScreen(
                     MindMingleBanner(onClick = { showPromoGate = true })
                 }
             }
+            PlayAwning(
+                modifier = Modifier.align(Alignment.TopCenter),
+                stripeHeight = awningStripe
+            )
         } else Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
 
             // ── Full-width top bar ─────────────────────────────────────────
@@ -766,11 +796,11 @@ private fun HomeTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimens16)
-                .padding(top = 24.dp, bottom = Dimens4), // clears the carnival awning
+                .padding(top = Dimens4, bottom = Dimens4), // the screen adds a spacer for the awning
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens8)
+            verticalArrangement = Arrangement.spacedBy(Dimens6)
         ) {
-            HomeTitleBlock()
+            HomeTitleBlock(titleSize = AppDimens.FontExtraLarge36 * 0.8f)
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens8)) {
                 CandyPill(text = "Parent", icon = R.drawable.ic_parent_report, type = ButtonType.PURPLE, onClick = onParentClick)
                 CandyPill(text = "Stickers", icon = R.drawable.ic_sparkles, type = ButtonType.ORANGE, onClick = onStickersClick)
@@ -821,12 +851,12 @@ private fun HomeTopBar(
 
 /** Chunky Baloo title with a stacked 3D shadow (prototype title look); shared by both orientations. */
 @Composable
-private fun HomeTitleBlock() {
+private fun HomeTitleBlock(titleSize: androidx.compose.ui.unit.TextUnit = AppDimens.FontExtraLarge36) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = "Vedaavi English",
             style = MaterialTheme.typography.displaySmall.copy(
-                fontSize = AppDimens.FontExtraLarge36,
+                fontSize = titleSize,
                 color = PlayPalette.Purple,
                 shadow = Shadow(PlayPalette.PurpleDark, Offset(0f, 5f), 0f)
             ).baloo()
@@ -1143,7 +1173,7 @@ private val homeWordsOfDay = listOf(
 )
 
 @Composable
-private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
+private fun TodayLetterCard(letter: Char, onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     // Rotates daily through words with verified audio; tap says the word out loud.
     val audioVm: PhonicsIntroAudioViewModel = hiltViewModel()
     val wotd = remember {
@@ -1158,7 +1188,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
     )
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .graphicsLayer(scaleX = scale, scaleY = scale)
             .shadow(
                 elevation = 4.dp,
@@ -1203,7 +1233,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
                     color = Color.White
                 )
                 Text(text = "🔊", style = MindMingleTaglineStyle.copy(fontSize = 9.sp).scaled().trimmed())
-                Text(
+                if (!compact) Text(
                     text = "· ${wotd.rule}",
                     style = MindMingleTaglineStyle.scaled().trimmed(),
                     color = Color.White.copy(alpha = 0.85f),
@@ -1280,7 +1310,7 @@ private fun FreeTrialTile(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun MindMingleBanner(onClick: () -> Unit) {
+private fun MindMingleBanner(onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -1290,7 +1320,7 @@ private fun MindMingleBanner(onClick: () -> Unit) {
     )
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -1336,13 +1366,13 @@ private fun MindMingleBanner(onClick: () -> Unit) {
         )
         Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
             Text(
-                text = "Also try: MindMingle! 🧠",
+                text = if (compact) "Try MindMingle! 🧠" else "Also try: MindMingle! 🧠",
                 color = Color.White,
                 maxLines = 1,
                 style = MindMingleTitleStyle.scaled()
             )
             Text(
-                text = "Train your brain with math",
+                text = if (compact) "Brain math games" else "Train your brain with math",
                 color = Color(0xFFFFE27A),
                 maxLines = 1,
                 style = MindMingleTaglineStyle.scaled()

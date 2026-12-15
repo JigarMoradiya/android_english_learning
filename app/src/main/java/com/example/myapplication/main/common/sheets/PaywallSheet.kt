@@ -139,6 +139,156 @@ fun PaywallSheet(
         }
 
         // ── Main landscape layout ────────────────────────────────────
+        val portrait = LocalSheetPortrait.current
+        // Branding and the plan rows are shared: side by side in landscape, stacked in portrait.
+        val brandingHalf: @Composable (Modifier) -> Unit = { modifier ->
+                Column(
+                    modifier = modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(SheetIconCircle)
+                            .clip(CircleShape)
+                            .background(Brush.verticalGradient(listOf(Color(0xFFFFE9C2), Color(0xFFFFC970)))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "👑", fontSize = SheetIconSizeLg)
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimens6))
+
+                    Box {
+                        Text(
+                            text = if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
+                            color = Color.Black.copy(alpha = 0.2f),
+                            style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
+                        )
+                        Text(
+                            text = if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
+                            color = Color(0xFFE65100),
+                            style = MaterialTheme.typography.titleLarge.scaled().baloo(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimens6))
+
+                    Text(
+                        text = if (isWinback)
+                            "A special price\njust for you!"
+                        else if (trialLabel != null)
+                            "Free trial, then\nunlimited access!"
+                        else
+                            "Unlock ALL activities\nNo daily limits\nLearn without limits!",
+                        color = Color(0xFF6B5FA8),
+                        style = MaterialTheme.typography.bodySmall.scaled(),
+                        textAlign = TextAlign.Center
+                    )
+                }
+        }
+        val plansHalf: @Composable (Modifier) -> Unit = { modifier ->
+                Column(
+                    modifier = modifier
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF5532D2),
+                            modifier = Modifier.size(Dimens40)
+                        )
+                    } else {
+                        // Yearly first: it is the plan we want most people on
+                        PlanRowCard(
+                            emoji = "🏆",
+                            title = "Yearly",
+                            price = yearlyPackage?.product?.price?.formatted ?: "--",
+                            period = "/ year",
+                            trialLabel = trialLabel,
+                            isHighlighted = true,
+                            badge = if (isWinback) "Welcome back!" else savePct?.let { "Save $it%" } ?: "Best Value!",
+                            extra = perMonthLabel(yearlyPackage),
+                            pkg = yearlyPackage,
+                            onPurchase = onPurchase
+                        )
+
+                        Spacer(modifier = Modifier.height(Dimens16))
+
+                        PlanRowCard(
+                            emoji = "📅",
+                            title = "Monthly",
+                            price = monthlyPackage?.product?.price?.formatted ?: "--",
+                            period = "/ month",
+                            trialLabel = trialLabel,
+                            isHighlighted = false,
+                            badge = null,
+                            extra = null,
+                            pkg = monthlyPackage,
+                            onPurchase = onPurchase
+                        )
+
+                        // One-time purchase: only appears once a lifetime package exists in the RevenueCat offering
+                        if (lifetimePackage != null) {
+                            Spacer(modifier = Modifier.height(Dimens16))
+                            PlanRowCard(
+                                emoji = "♾️",
+                                title = "Lifetime",
+                                price = lifetimePackage.product.price.formatted,
+                                period = "one time",
+                                trialLabel = null,
+                                isHighlighted = false,
+                                badge = "Pay once",
+                                extra = null,
+                                pkg = lifetimePackage,
+                                onPurchase = onPurchase
+                            )
+                        }
+
+                        if (trialLabel != null) {
+                            Spacer(modifier = Modifier.height(Dimens6))
+                            Text(
+                                text = "No payment today · Cancel anytime",
+                                color = Color(0xFF2E7D32),
+                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(Dimens8))
+
+                        Text(
+                            text = stringResource(R.string.restore_purchases),
+                            color = Color(0xFF5532D2),
+                            style = MaterialTheme.typography.bodySmall.scaled().baloo(),
+                            modifier = Modifier
+                                .clickable(
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) { onRestore() }
+                                .padding(Dimens8)
+                        )
+                    }
+                }
+        }
+
+        if (portrait) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = Dimens16, vertical = Dimens8),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                brandingHalf(Modifier)
+                Spacer(modifier = Modifier.height(Dimens12))
+                plansHalf(Modifier.weight(1f).fillMaxWidth())
+            }
+        } else
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -147,55 +297,7 @@ fun PaywallSheet(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            // ── Left: branding ───────────────────────────────────────
-            Column(
-                modifier = Modifier.weight(0.32f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(SheetIconCircle)
-                        .clip(CircleShape)
-                        .background(Brush.verticalGradient(listOf(Color(0xFFFFE9C2), Color(0xFFFFC970)))),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "👑", fontSize = SheetIconSizeLg)
-                }
-
-                Spacer(modifier = Modifier.height(Dimens6))
-
-                Box {
-                    Text(
-                        text = if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
-                        color = Color.Black.copy(alpha = 0.2f),
-                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
-                    )
-                    Text(
-                        text = if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
-                        color = Color(0xFFE65100),
-                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(Dimens6))
-
-                Text(
-                    text = if (isWinback)
-                        "A special price\njust for you!"
-                    else if (trialLabel != null)
-                        "Free trial, then\nunlimited access!"
-                    else
-                        "Unlock ALL activities\nNo daily limits\nLearn without limits!",
-                    color = Color(0xFF6B5FA8),
-                    style = MaterialTheme.typography.bodySmall.scaled(),
-                    textAlign = TextAlign.Center
-                )
-            }
-
+            brandingHalf(Modifier.weight(0.32f))
             // Vertical divider
             Box(
                 modifier = Modifier
@@ -204,93 +306,7 @@ fun PaywallSheet(
                     .background(Color(0xFFE6DFFF))
             )
 
-            // ── Right: plan rows + restore ───────────────────────────
-            Column(
-                modifier = Modifier
-                    .weight(0.68f)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        color = Color(0xFF5532D2),
-                        modifier = Modifier.size(Dimens40)
-                    )
-                } else {
-                    // Yearly first: it is the plan we want most people on
-                    PlanRowCard(
-                        emoji = "🏆",
-                        title = "Yearly",
-                        price = yearlyPackage?.product?.price?.formatted ?: "--",
-                        period = "/ year",
-                        trialLabel = trialLabel,
-                        isHighlighted = true,
-                        badge = if (isWinback) "Welcome back!" else savePct?.let { "Save $it%" } ?: "Best Value!",
-                        extra = perMonthLabel(yearlyPackage),
-                        pkg = yearlyPackage,
-                        onPurchase = onPurchase
-                    )
-
-                    Spacer(modifier = Modifier.height(Dimens16))
-
-                    PlanRowCard(
-                        emoji = "📅",
-                        title = "Monthly",
-                        price = monthlyPackage?.product?.price?.formatted ?: "--",
-                        period = "/ month",
-                        trialLabel = trialLabel,
-                        isHighlighted = false,
-                        badge = null,
-                        extra = null,
-                        pkg = monthlyPackage,
-                        onPurchase = onPurchase
-                    )
-
-                    // One-time purchase: only appears once a lifetime package exists in the RevenueCat offering
-                    if (lifetimePackage != null) {
-                        Spacer(modifier = Modifier.height(Dimens16))
-                        PlanRowCard(
-                            emoji = "♾️",
-                            title = "Lifetime",
-                            price = lifetimePackage.product.price.formatted,
-                            period = "one time",
-                            trialLabel = null,
-                            isHighlighted = false,
-                            badge = "Pay once",
-                            extra = null,
-                            pkg = lifetimePackage,
-                            onPurchase = onPurchase
-                        )
-                    }
-
-                    if (trialLabel != null) {
-                        Spacer(modifier = Modifier.height(Dimens6))
-                        Text(
-                            text = "No payment today · Cancel anytime",
-                            color = Color(0xFF2E7D32),
-                            style = MaterialTheme.typography.labelSmall.scaled(),
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(Dimens8))
-
-                    Text(
-                        text = stringResource(R.string.restore_purchases),
-                        color = Color(0xFF5532D2),
-                        style = MaterialTheme.typography.bodySmall.scaled().baloo(),
-                        modifier = Modifier
-                            .clickable(
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() }
-                            ) { onRestore() }
-                            .padding(Dimens8)
-                    )
-                }
-            }
+            plansHalf(Modifier.weight(0.68f).fillMaxHeight())
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -100,26 +101,28 @@ fun ParentalGateDialog(
     }
 
     // Scrim + centered candy card (landscape: question on the left, answer tiles on the right)
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.55f))
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { },
         contentAlignment = Alignment.Center
     ) {
-        Row(
+        // Portrait: the question sits above the answer tiles instead of beside them.
+        val portrait = maxHeight > maxWidth
+        AdaptiveRow(
+            portrait = portrait,
+            spacing = if (portrait) 16.dp else 24.dp,
             modifier = Modifier
                 .widthIn(max = 640.dp)
                 .padding(horizontal = Dimens24)
                 .padding(bottom = 8.dp)
                 .flashCard(PlayPalette.Purple, corner = 28.dp, lipSize = 8.dp)
-                .padding(horizontal = 24.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
+                .padding(horizontal = 24.dp, vertical = 18.dp)
+        ) { first ->
             // Left: lock, title, the question
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = first,
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
