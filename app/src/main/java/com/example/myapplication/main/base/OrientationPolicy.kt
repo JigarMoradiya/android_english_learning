@@ -16,6 +16,16 @@ object OrientationPolicy {
 
     private val portraitReady: Set<String> = setOf(
         RouteNavigation.AgeCategories.route,
+        // ── App shell ──
+        RouteNavigation.Onboarding.route,
+        RouteNavigation.Settings.route,
+        RouteNavigation.AccessPlan.route,
+        RouteNavigation.StickerBook.route,
+        RouteNavigation.ParentProgress.route,
+        // ── Age menus (the road runs down the screen upright) ──
+        RouteNavigation.AgeGroup3to5.route,
+        RouteNavigation.AgeGroup5to7.route,
+        RouteNavigation.AgeGroup6to8.route,
         // ── Phonics ──
         RouteNavigation.LetterSoundsIntro.route,
         RouteNavigation.LetterSoundsPractice.route,

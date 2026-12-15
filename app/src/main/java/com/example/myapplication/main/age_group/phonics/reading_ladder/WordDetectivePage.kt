@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import com.example.myapplication.main.common.wallFace
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.animateFloatAsState
@@ -431,7 +432,7 @@ private fun WordPanel(viewModel: WordDetectiveViewModel, modifier: Modifier = Mo
             .contactShadow()
             .drawBehind { drawRoundRect(lerp(DetectiveAccent, Color.White, 0.1f), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
             .clip(RoundedCornerShape(28.dp))
-            .background(Color.White)
+            .background(wallFace())
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),

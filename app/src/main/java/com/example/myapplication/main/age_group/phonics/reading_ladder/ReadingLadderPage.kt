@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import com.example.myapplication.main.common.wallFace
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.width
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -341,7 +342,7 @@ private fun RungCard(
             .contactShadow()
             .drawBehind { drawRoundRect(lerp(rung.color, Color.Black, 0.3f), Offset(0f, 7.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
             .clip(RoundedCornerShape(22.dp))
-            .background(Color.White),
+            .background(wallFace()),
     ) {
         // Coloured top: step number + emoji
         Row(
@@ -426,7 +427,7 @@ private fun RungCardPortrait(
             .contactShadow()
             .drawBehind { drawRoundRect(lerp(rung.color, Color.Black, 0.3f), Offset(0f, 6.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White),
+            .background(wallFace()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
