@@ -81,10 +81,11 @@ fun MirrorLettersPickerPage(navController: NavController) {
 
         // Cards stand on the table; only the sides respect the safe area, the table runs under everything
         // Upright: the four cards form a 2 x 2 grid under the back button and the prompt
-        val portraitTop = 140.dp
+        val portraitTop = 160.dp
         val portraitGap = 16.dp
-        val portraitAvail = screenH - portraitTop - 24.dp
-        val cardH = if (portrait) ((portraitAvail - portraitGap) / 2).coerceIn(150.dp, 300.dp) else (screenH * 0.5f).coerceAtMost(260.dp)
+        val portraitAvail = screenH - portraitTop - 56.dp
+        // Upright: four wide cards stacked in a column (a tall 2 x 2 made each card a skinny pillar)
+        val cardH = if (portrait) ((portraitAvail - portraitGap * 3) / 4).coerceIn(110.dp, 170.dp) else (screenH * 0.5f).coerceAtMost(260.dp)
         val cardBottom = screenH * 0.84f
         FlowRow(
             modifier = Modifier
@@ -92,12 +93,12 @@ fun MirrorLettersPickerPage(navController: NavController) {
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = 24.dp)
                 .then(
-                    if (portrait) Modifier.offset(y = portraitTop + (portraitAvail - (cardH * 2 + portraitGap)).coerceAtLeast(0.dp) / 2)
+                    if (portrait) Modifier.offset(y = portraitTop + (portraitAvail - (cardH * 4 + portraitGap * 3)).coerceAtLeast(0.dp) / 2)
                     else Modifier.offset(y = cardBottom - cardH)
                 ),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(portraitGap),
-            maxItemsInEachRow = if (portrait) 2 else 4
+            maxItemsInEachRow = if (portrait) 1 else 4
         ) {
             MirrorLetterPair.entries.forEachIndexed { i, pair ->
                 PairCard(pair, cardH, i, Modifier.weight(1f)) {
@@ -149,6 +150,34 @@ private fun PairCard(pair: MirrorLetterPair, height: Dp, index: Int, modifier: M
             .padding(horizontal = 8.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        val wide = isPortraitNow()
+        // wide card: the twins on the left, the pair's name on the right; tall card: twins above, name below
+        @Composable
+        fun Twins(tile: Dp) {
+            if (pair.isUpsideDownFlip) {
+                // m/w, n/u flip upside down: the mirror lies flat between them
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TwinTile(pair.first.toString(), color, tile)
+                    Box(Modifier.width(tile * 1.35f).height(5.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.85f)))
+                    TwinTile(pair.second.toString(), color, tile)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TwinTile(pair.first.toString(), color, tile)
+                    Box(Modifier.width(5.dp).height(tile * 1.3f).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.85f)))
+                    TwinTile(pair.second.toString(), color, tile)
+                }
+            }
+        }
+        if (wide) {
+            Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Twins(((height - 40.dp) / 2.4f).coerceIn(34.dp, 54.dp).let { if (pair.isUpsideDownFlip) it else (height - 40.dp).coerceIn(34.dp, 56.dp) }) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(pair.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = 34.sp, color = Color.White, textAlign = TextAlign.Center, maxLines = 1)
+                }
+            }
+            return@Column
+        }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             if (pair.isUpsideDownFlip) {
                 // m/w, n/u flip upside down: the mirror lies flat between them
