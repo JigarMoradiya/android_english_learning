@@ -140,7 +140,8 @@ fun DragToGrammarBucketPage(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BackButtonWithText(
-                    title = stringResource(R.string.grammar_challenge_medium),
+                    // upright the long title would shrink next to the counter, so it keeps just the level (like the Advanced page)
+                    title = stringResource(R.string.grammar_challenge_medium).let { if (portrait) it.substringAfterLast(" - ") else it },
                     modifier = Modifier.weight(1f),
                     onBackClick = { navController.popBackStack() }
                 )

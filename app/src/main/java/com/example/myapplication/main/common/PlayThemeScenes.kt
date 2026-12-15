@@ -371,37 +371,41 @@ private fun DrawScope.drawSeaBackdrop(time: Float) {
         drawCircle(Color.White, fs * 0.17f, Offset(fx + fs * 0.55f, fy - fs * 0.12f))
         drawCircle(Color(0xFF1B2B4B), fs * 0.08f, Offset(fx + fs * 0.6f, fy - fs * 0.12f))
     }
-    // Sandy seabed with seaweed and coral
+    // Sandy seabed with seaweed and coral. Upright, the sand, weed and coral are sized from the WIDTH (hu) so they stay
+    // small instead of growing with the tall screen; they all stand on the bottom edge.
+    val hu = if (h > w) w else h
+    val floor = h - hu * 0.11f
     val sand = Path().apply {
         moveTo(0f, h)
-        lineTo(0f, h * 0.9f)
+        lineTo(0f, floor - hu * 0.01f)
         var x = 0f
         while (x <= w + 8f) {
-            lineTo(x, h * 0.89f + sin(x / w * 2f * PI.toFloat() * 1.4f) * h * 0.015f)
+            lineTo(x, floor + sin(x / w * 2f * PI.toFloat() * 1.4f) * hu * 0.015f)
             x += 8f
         }
         lineTo(w, h)
         close()
     }
-    drawPath(sand, Brush.verticalGradient(listOf(Color(0xFFF2D49B), Color(0xFFD9B070)), h * 0.88f, h))
+    drawPath(sand, Brush.verticalGradient(listOf(Color(0xFFF2D49B), Color(0xFFD9B070)), floor - hu * 0.02f, h))
     for (i in 0 until 7) {
         val bx = w * (0.04f + 0.15f * i + hash(i) * 0.04f)
-        val sway = sin(time * 1.2f + i) * h * 0.02f
-        val top = h * (0.7f + hash(i * 3) * 0.06f)
+        val sway = sin(time * 1.2f + i) * hu * 0.02f
+        val base = floor + hu * 0.03f
+        val top = base - hu * (0.19f + hash(i * 3) * 0.06f)
         val weed = Path().apply {
-            moveTo(bx, h * 0.92f)
-            cubicTo(bx - h * 0.03f + sway, h * 0.85f, bx + h * 0.03f + sway, h * 0.78f, bx + sway * 1.5f, top)
+            moveTo(bx, base)
+            cubicTo(bx - hu * 0.03f + sway, base - hu * 0.07f, bx + hu * 0.03f + sway, base - hu * 0.14f, bx + sway * 1.5f, top)
         }
-        drawPath(weed, Color(0xFF2FAE5A), style = Stroke(h * 0.018f, cap = StrokeCap.Round))
+        drawPath(weed, Color(0xFF2FAE5A), style = Stroke(hu * 0.018f, cap = StrokeCap.Round))
     }
     for ((cx, col) in listOf(0.12f to Color(0xFFFF6F91), 0.52f to Color(0xFFFF9F43), 0.86f to Color(0xFFB57BFF))) {
         val bx = w * cx
-        val by = h * 0.93f
+        val by = floor + hu * 0.045f
         for (a in listOf(-0.5f, 0f, 0.5f)) {
-            val ex = bx + sin(a) * h * 0.07f
-            val ey = by - cos(a) * h * 0.09f
-            drawLine(col, Offset(bx, by), Offset(ex, ey), h * 0.02f, StrokeCap.Round)
-            drawCircle(col, h * 0.016f, Offset(ex, ey))
+            val ex = bx + sin(a) * hu * 0.07f
+            val ey = by - cos(a) * hu * 0.09f
+            drawLine(col, Offset(bx, by), Offset(ex, ey), hu * 0.02f, StrokeCap.Round)
+            drawCircle(col, hu * 0.016f, Offset(ex, ey))
         }
     }
 }
