@@ -102,10 +102,10 @@ object WallTint {
  * screen; landscape keeps whatever it used before ([landscape], white by default), so it never changes.
  */
 @Composable
-fun wallFace(landscape: Color = Color.White, mix: Float = 0.6f): Color =
+fun wallFace(landscape: Color = Color.White, mix: Float = 0.86f): Color =
     if (isPortraitNow()) lerp(WallTint.bottom, Color.White, mix) else landscape
 
 /** Same idea for a brush-built face. */
 @Composable
-fun wallFaceBrush(landscape: Brush, mix: Float = 0.6f): Brush =
+fun wallFaceBrush(landscape: Brush, mix: Float = 0.86f): Brush =
     if (isPortraitNow()) lerp(WallTint.bottom, Color.White, mix).let { Brush.verticalGradient(listOf(it, it)) } else landscape

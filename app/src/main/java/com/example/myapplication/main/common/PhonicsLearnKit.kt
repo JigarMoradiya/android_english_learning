@@ -1,5 +1,7 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -116,6 +118,7 @@ class PhonicsLearnAudioViewModel @Inject constructor(private val audio: AudioPho
     override fun onCleared() { super.onCleared(); stop() }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PhonicsLearnBoard(
     title: String,
@@ -220,12 +223,15 @@ fun PhonicsLearnBoard(
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // the sounds are a row of chips across the top
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        itemsIndexed(group.topics) { i, tp ->
-                            Box(modifier = Modifier.width(124.dp)) {
-                                RailTile(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color) { audio.stop(); t = i }
-                            }
+                    // every sound is visible at once: one row of up to five, or two balanced rows
+                    val perRow = if (group.topics.size <= 5) group.topics.size.coerceAtLeast(1) else (group.topics.size + 1) / 2
+                    FlowRow(
+                        maxItemsInEachRow = perRow,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        group.topics.forEachIndexed { i, tp ->
+                            RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, Modifier.weight(1f)) { audio.stop(); t = i }
                         }
                     }
                     TopicColumn(Modifier.weight(1f).fillMaxWidth())
@@ -271,6 +277,29 @@ private fun GroupTab(gr: PhonicsLearnGroup, on: Boolean, showTitle: Boolean, onC
         if (on || showTitle) {
             Text(gr.title, style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = if (on) Color.White else darker(gr.color, 0.1f), maxLines = 1)
         }
+    }
+}
+
+/** Upright version of a sound tile: a small square with the letter big and its sound under it, so all of them fit across. */
+@Composable
+private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+    val scale by animateFloatAsState(if (on) 1.06f else 1f, spring(0.6f, 600f), label = "chip")
+    Box(modifier = modifier.padding(bottom = 6.dp, top = 2.dp)) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .phonicsPressBounce(onClick = onClick)
+                .fillMaxWidth()
+                .drawBehind { drawRoundRect(if (on) darker(accent, 0.3f) else lipOf(accent), Offset(0f, 5.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (on) Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))) else wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)), 0.93f))
+                .padding(horizontal = 4.dp, vertical = 8.dp)
+        ) {
+            Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = fitFont(tp.title, 60f, 30f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
+            Text(tp.phonetic.substringBefore(" "), style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false)
+        }
+        if (done) Text("⭐", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset(4.dp, (-3).dp))
     }
 }
 
