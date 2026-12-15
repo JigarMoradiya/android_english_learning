@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -11,6 +15,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -126,6 +131,8 @@ fun AgeWorldBackground(theme: AgeWorldTheme) {
             AgeWorldKind.Sky -> drawSkyWorld(time)
             AgeWorldKind.Library -> drawLibrary()
         }
+        // upright the world is only a calm backdrop: washed light so the road and the stops are what the eye goes to
+        if (size.height > size.width) drawRect(Color.White.copy(alpha = 0.74f))
     }
 }
 
@@ -164,10 +171,14 @@ private fun DrawScope.drawSky(theme: AgeWorldTheme, t: Float) {
         }
     } else {
         // a few clouds parked in the gaps between the parachutes and clear of the header and the bear
-        val spots = listOf(Triple(0.20f, 0.24f, 0.20f), Triple(0.42f, 0.33f, 0.26f), Triple(0.635f, 0.25f, 0.22f), Triple(0.835f, 0.31f, 0.24f))
-        spots.forEachIndexed { k, sp ->
-            val dx = sin(t * 0.25f + k * 1.7f) * 8f
-            puffyCloud(w * sp.first + dx, h * sp.second, h * sp.third, 1f)
+        if (h > w) {
+            // upright the sky is kept clean: the road and the bear scroll over it
+        } else {
+            val spots = listOf(Triple(0.20f, 0.24f, 0.20f), Triple(0.42f, 0.33f, 0.26f), Triple(0.635f, 0.25f, 0.22f), Triple(0.835f, 0.31f, 0.24f))
+            spots.forEachIndexed { k, sp ->
+                val dx = sin(t * 0.25f + k * 1.7f) * 8f
+                puffyCloud(w * sp.first + dx, h * sp.second, h * sp.third, 1f)
+            }
         }
     }
 }
@@ -330,10 +341,13 @@ private fun DrawScope.drawSkyWorld(t: Float) {
     val w = size.width; val h = size.height
     val pairs = listOf(Color(0xFFFF5C7A) to Color.White, Color(0xFFFFC233) to Color(0xFFFF7A3D), Color(0xFF3CC26E) to Color.White, Color(0xFFFF8A3D) to Color(0xFFFFD54A))
     val xs = listOf(0.30f, 0.52f, 0.75f, 0.93f); val ys = listOf(0.15f, 0.13f, 0.20f, 0.14f)
+    val upright = h > w
     for (k in 0 until 4) {
-        val x = w * xs[k] + sin(t * 0.35f + k * 1.3f) * 14f
-        val y = h * ys[k] + sin(t * 0.8f + k * 1.9f) * h * 0.015f
-        parachute(x, y, h * (0.07f - 0.006f * (k % 2)), pairs[k].first, pairs[k].second, sin(t * 0.9f + k) * 0.09f * 57.2958f, t + k)
+        // upright only two small ones drift in the sky to the right of the header; the road below is left clear
+        if (upright) continue
+        val x = if (upright) w * (if (k == 2) 0.66f else 0.88f) + sin(t * 0.35f + k * 1.3f) * 10f else w * xs[k] + sin(t * 0.35f + k * 1.3f) * 14f
+        val y = if (upright) h * 0.045f + sin(t * 0.8f + k * 1.9f) * h * 0.006f else h * ys[k] + sin(t * 0.8f + k * 1.9f) * h * 0.015f
+        parachute(x, y, h * (if (upright) 0.03f else 0.07f - 0.006f * (k % 2)), pairs[k].first, pairs[k].second, sin(t * 0.9f + k) * 0.09f * 57.2958f, t + k)
     }
     val fills = listOf(Color(0xFFEAF3FC), Color(0xFFE4EFFA), Color(0xFFDCEAF8))
     for (layer in 0 until 3) {
@@ -390,6 +404,11 @@ fun AgeWorldMap(
         val W = maxWidth
         // Held upright the road runs DOWN the screen (it scrolls vertically); held sideways it runs across as before.
         val portrait = H > W
+        if (portrait) {
+            // Held upright the world is a board of big cards, not a winding road: every activity is in reach at once.
+            PortraitWorldBoard(activities, theme, isLocked, onSelect)
+            return@BoxWithConstraints
+        }
         val tile = if (portrait) min(W.value * 0.33f, 124f).dp else min(H.value * 0.34f, 124f).dp
         val step = if (portrait) (tile.value * 1.75f).dp else max(tile.value * 1.9f, W.value * 0.26f).dp
         val contentW = if (portrait) W else max(W.value, tile.value * 2.6f + step.value * activities.size + tile.value * 1.4f).dp
@@ -400,7 +419,7 @@ fun AgeWorldMap(
 
         val points = with(density) {
             activities.indices.map { i ->
-                if (portrait) Offset(W.toPx() * (0.5f + 0.2f * sin(i * 1.15f)), (tile * 2.0f + step * i).toPx())
+                if (portrait) Offset(W.toPx() * (0.5f + 0.2f * sin(i * 1.15f)), (tile * 1.35f + step * i).toPx())
                 else Offset((tile * 2.3f + step * i).toPx(), (H * 0.46f).toPx() + sin(i * 1.15f) * H.toPx() * 0.10f)
             }
         }
@@ -408,7 +427,9 @@ fun AgeWorldMap(
         fun bearSpot(p: Offset) = with(density) {
             if (portrait) {
                 val side = if (p.x < W.toPx() / 2f) 1f else -1f
-                Offset(p.x + side * tile.toPx() * 1.3f, p.y + tile.toPx() * 0.16f)
+                val half = tile.toPx() / 2f + 6.dp.toPx()
+                // keep the bear (and the bubble over its head) fully on screen
+                Offset((p.x + side * tile.toPx() * 1.3f).coerceIn(half * 1.35f, W.toPx() - half * 1.35f), p.y + tile.toPx() * 0.16f)
             } else Offset(p.x - tile.toPx() * 1.45f, p.y + tile.toPx() * 0.16f)
         }
 
@@ -433,7 +454,14 @@ fun AgeWorldMap(
             }
         }
 
-        Box(if (portrait) Modifier.fillMaxWidth().verticalScroll(scroll).height(contentH) else Modifier.fillMaxHeight().horizontalScroll(scroll).width(contentW)) {
+        // upright the nodes fade out under the cloud bank at the top instead of being cut by a hard edge
+        val fadeTop = if (portrait) Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = 56.dp.toPx()), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            } else Modifier
+        Box(Modifier.fillMaxSize().then(fadeTop)) {
+        Box(if (portrait) Modifier.fillMaxWidth().fillMaxHeight().verticalScroll(scroll).height(contentH) else Modifier.fillMaxHeight().horizontalScroll(scroll).width(contentW)) {
             // road
             Canvas(Modifier.fillMaxSize()) {
                 val lead = tile.toPx() * 1.4f
@@ -559,6 +587,136 @@ fun AgeWorldMap(
                             .padding(horizontal = 14.dp, vertical = 9.dp)
                     )
                 }
+            }
+        }
+        }
+    }
+}
+
+
+// ── Upright menu: a zig-zag road down the screen, stops alternate left and right with their names beside them ──────
+
+@Composable
+private fun PortraitWorldBoard(
+    activities: List<LearningActivityModel>,
+    theme: AgeWorldTheme,
+    isLocked: (LearningActivityModel) -> Boolean,
+    onSelect: (LearningActivityModel) -> Unit
+) {
+    val fadeTop = Modifier
+        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = 22.dp.toPx()), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+        }
+    BoxWithConstraints(Modifier.fillMaxSize().then(fadeTop)) {
+        val W = maxWidth
+        val tile = 92.dp
+        val step = 142.dp
+        val heroH = 132.dp
+        val firstY = heroH + 62.dp
+        val contentH = firstY + step * (activities.size - 1) + tile + 70.dp
+        val xs = activities.indices.map { i -> if (i % 2 == 0) W * 0.27f else W * 0.73f }
+        val density = LocalDensity.current
+        val scroll = rememberScrollState()
+
+        Box(Modifier.fillMaxWidth().verticalScroll(scroll).height(contentH)) {
+            // the road
+            Canvas(Modifier.fillMaxSize()) {
+                val pts = activities.indices.map { Offset(xs[it].toPx(), (firstY + step * it).toPx()) }
+                val path = Path().apply {
+                    moveTo(pts.first().x, (heroH - 6.dp).toPx())
+                    lineTo(pts.first().x, pts.first().y)
+                    for (i in 1 until pts.size) {
+                        val a = pts[i - 1]; val b = pts[i]; val my = (a.y + b.y) / 2f
+                        cubicTo(a.x, my, b.x, my, b.x, b.y)
+                    }
+                    lineTo(pts.last().x, pts.last().y + 60.dp.toPx())
+                }
+                val tw = 78.dp.toPx()
+                drawPath(path, Color.Black.copy(alpha = 0.12f), style = Stroke(tw * 0.27f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, theme.lane, style = Stroke(tw * 0.25f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, theme.laneDash.copy(alpha = if (theme.kind == AgeWorldKind.Library) 0.9f else 0.7f),
+                    style = Stroke(tw * 0.03f, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(tw * 0.12f, tw * 0.1f))))
+            }
+
+            // the bear and his greeting scroll away with the road, so they are never cut by anything
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(heroH).padding(top = 4.dp)
+            ) {
+                Image(painterResource(R.drawable._mascot_), null, contentScale = ContentScale.Fit, modifier = Modifier.size(104.dp))
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .drawBehind { drawRoundRect(Color(0xFFE2B98A), Offset(0f, 4.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+                        .background(Color.White, RoundedCornerShape(22.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    Text(text = theme.greeting, color = PlayPalette.Ink, textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleMedium.scaled().baloo())
+                }
+            }
+
+            activities.forEachIndexed { i, activity ->
+                val tint = activity.txtColor
+                val left = i % 2 == 0
+                val cx = xs[i]; val cy = firstY + step * i
+                // the stop itself
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .offset(cx - tile / 2, cy - tile / 2)
+                        .size(tile)
+                        .playPopIn(i)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(activity) }
+                        .drawBehind { drawRoundRect(lerp(tint, Color.White, 0.35f), Offset(0f, 6.dp.toPx()), size, CornerRadius(tile.toPx() * 0.22f)) }
+                        .background(Color.White, RoundedCornerShape(tile * 0.22f))
+                ) {
+                    Image(painterResource(activity.img), null, contentScale = ContentScale.Fit, modifier = Modifier.size(tile * 0.84f))
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(-(tile * 0.08f), -(tile * 0.08f))
+                            .size(tile * 0.32f)
+                            .background(tint, CircleShape)
+                            .drawBehind { drawCircle(Color.White, size.minDimension / 2f, style = Stroke(2.5.dp.toPx())) }
+                    ) {
+                        Text("${i + 1}", color = Color.White, fontSize = (tile.value * 0.16f).sp, style = MaterialTheme.typography.labelLarge.baloo())
+                    }
+                    if (isLocked(activity)) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(tile * 0.08f, -(tile * 0.08f))
+                                .size(tile * 0.32f)
+                                .background(Color(0xFF5532D2), CircleShape)
+                                .drawBehind { drawCircle(Color.White, size.minDimension / 2f, style = Stroke(2.5.dp.toPx())) }
+                        ) {
+                            Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(tile * 0.17f))
+                        }
+                    }
+                }
+                // its name, on the side with room (toward the middle of the screen)
+                val labelW = W * 0.5f - 22.dp
+                Text(
+                    text = stringResource(activity.titleRes),
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    style = MaterialTheme.typography.labelLarge.scaled().baloo().copy(lineHeight = 17.sp),
+                    modifier = Modifier
+                        .offset(if (left) cx + tile / 2 + 10.dp else cx - tile / 2 - 10.dp - labelW, cy - 20.dp)
+                        .width(labelW)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(activity) }
+                        .drawBehind { drawRoundRect(lerp(tint, Color.Black, 0.2f), Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                        .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                )
             }
         }
     }

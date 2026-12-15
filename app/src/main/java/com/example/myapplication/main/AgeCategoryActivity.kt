@@ -73,6 +73,8 @@ class AgeCategoryActivity : BaseActivity() {
                 com.example.myapplication.main.onboarding.OnboardingDebug.forceDone = intent.getBooleanExtra("onb_done", false)
             }
 
+            if (debuggable) com.example.myapplication.main.base.nav.DebugNav.route = intent.getStringExtra("route")
+
             // Show the first-launch tutorial only until the user has seen it once.
             val startDestination = if (prefs.isOnboardingSeen() && !com.example.myapplication.main.onboarding.OnboardingDebug.force) {
                 RouteNavigation.AgeCategories.route

@@ -237,6 +237,10 @@ fun AppNavGraph(
         }
     }
 
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        DebugNav.route?.let { r -> DebugNav.route = null; kotlinx.coroutines.delay(600); navController.navigate(r) }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination
