@@ -60,14 +60,17 @@ private fun DrawScope.drawGardenBackdrop(time: Float) {
     hills(h, h * 0.78f, h * 0.14f, 1.8f, 1.8f, Color(0xFF7BCB63))
     drawRect(Brush.verticalGradient(listOf(Color(0xFF63B84F), Color(0xFF4FA24F)), h * 0.86f, h), Offset(0f, h * 0.86f), Size(w, h * 0.14f))
     // Flowers along the foreground, swaying a little
+    // upright the screen is tall, so flower sizes follow a landscape-like height, not the full one
+    val hu = if (h > w) w * 0.9f else h
     for (i in 0 until 14) {
         val fx = w * (0.02f + 0.07f * i + hash(i) * 0.03f)
-        val base = h * (0.9f + 0.08f * hash(i * 3))
-        val sway = sin(time * 1.3f + i) * h * 0.012f
-        val top = Offset(fx + sway, base - h * (0.07f + 0.04f * hash(i * 5)))
-        drawLine(Color(0xFF2E8B3E), Offset(fx, base), top, h * 0.008f, StrokeCap.Round)
+        // upright the flowers stay in the bottom strip, clear of the letter leaves above them
+        val base = if (h > w) h * (0.935f + 0.055f * hash(i * 3)) else h * (0.9f + 0.08f * hash(i * 3))
+        val sway = sin(time * 1.3f + i) * hu * 0.012f
+        val top = Offset(fx + sway, base - hu * (0.07f + 0.04f * hash(i * 5)))
+        drawLine(Color(0xFF2E8B3E), Offset(fx, base), top, hu * 0.008f, StrokeCap.Round)
         val col = FlowerColors[i % FlowerColors.size]
-        val r = h * 0.017f
+        val r = hu * 0.017f
         for (p in 0 until 5) {
             val a = p * 2f * PI.toFloat() / 5f
             drawCircle(col, r, Offset(top.x + cos(a) * r * 1.2f, top.y + sin(a) * r * 1.2f))
@@ -80,7 +83,7 @@ private fun DrawScope.drawGardenBackdrop(time: Float) {
         val by = h * (0.36f + 0.1f * b) + sin(time * 1.6f + b) * h * 0.03f
         val flap = 0.4f + 0.6f * kotlin.math.abs(sin(time * 9f + b))
         val col = if (b == 0) Color(0xFFFF7A9C) else Color(0xFFFFB23F)
-        val s = h * 0.022f
+        val s = hu * 0.022f
         drawOval(col, Offset(bx - s * 1.6f * flap, by - s), Size(s * 1.6f * flap, s * 1.4f))
         drawOval(col, Offset(bx, by - s), Size(s * 1.6f * flap, s * 1.4f))
         drawLine(Color(0xFF3B2A8F), Offset(bx, by - s * 0.6f), Offset(bx, by + s * 0.8f), s * 0.25f)

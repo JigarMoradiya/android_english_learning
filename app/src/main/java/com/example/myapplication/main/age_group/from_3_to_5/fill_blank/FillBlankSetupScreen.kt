@@ -118,7 +118,7 @@ fun FillBlankSetupScreen(navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 GardenSectionLabel(stringResource(R.string.fill_blank_where_blank))
-                Spacer(Modifier.height(Dimens8))
+                Spacer(Modifier.height(if (portrait) Dimens24 else Dimens8))
                 if (portrait) {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -356,13 +356,9 @@ fun CaseCard(
             .pickedBadge(color, isSelected)
             .clickable(onClick = onClick)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = Dimens8, horizontal = Dimens12)
-        ) {
+        val upright = isPortraitNow()
+        @Composable
+        fun Content() {
             Text(
                 text = letters,
                 style = MaterialTheme.typography.titleLarge.scaled(),
@@ -375,5 +371,17 @@ fun CaseCard(
                 color = if (isSelected) Color.White.copy(0.85f) else Color.Gray
             )
         }
+        // upright the card is narrow: stack the name under the letters so the picked tick never covers it
+        if (upright) Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth().padding(vertical = Dimens8, horizontal = Dimens12)
+        ) { Content() }
+        else Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = Dimens8, horizontal = Dimens12)
+        ) { Content() }
     }
 }
