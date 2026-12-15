@@ -9,10 +9,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -386,26 +388,36 @@ fun AgeWorldMap(
         val density = LocalDensity.current
         val H = maxHeight
         val W = maxWidth
-        val tile = min(H.value * 0.34f, 124f).dp
-        val step = max(tile.value * 1.9f, W.value * 0.26f).dp
-        val contentW = max(W.value, tile.value * 2.6f + step.value * activities.size + tile.value * 1.4f).dp
+        // Held upright the road runs DOWN the screen (it scrolls vertically); held sideways it runs across as before.
+        val portrait = H > W
+        val tile = if (portrait) min(W.value * 0.33f, 124f).dp else min(H.value * 0.34f, 124f).dp
+        val step = if (portrait) (tile.value * 1.75f).dp else max(tile.value * 1.9f, W.value * 0.26f).dp
+        val contentW = if (portrait) W else max(W.value, tile.value * 2.6f + step.value * activities.size + tile.value * 1.4f).dp
+        val contentH = if (portrait) max(H.value, tile.value * 2.2f + step.value * activities.size + tile.value * 1.2f).dp else H
         val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
         val time by rememberSceneTime()
 
         val points = with(density) {
             activities.indices.map { i ->
-                Offset((tile * 2.3f + step * i).toPx(), (H * 0.46f).toPx() + sin(i * 1.15f) * H.toPx() * 0.10f)
+                if (portrait) Offset(W.toPx() * (0.5f + 0.2f * sin(i * 1.15f)), (tile * 2.0f + step * i).toPx())
+                else Offset((tile * 2.3f + step * i).toPx(), (H * 0.46f).toPx() + sin(i * 1.15f) * H.toPx() * 0.10f)
             }
         }
-        fun bearSpot(p: Offset) = with(density) { Offset(p.x - tile.toPx() * 1.45f, p.y + tile.toPx() * 0.16f) }
+        // the bear waits beside the stop, on whichever side of the road has room
+        fun bearSpot(p: Offset) = with(density) {
+            if (portrait) {
+                val side = if (p.x < W.toPx() / 2f) 1f else -1f
+                Offset(p.x + side * tile.toPx() * 1.3f, p.y + tile.toPx() * 0.16f)
+            } else Offset(p.x - tile.toPx() * 1.45f, p.y + tile.toPx() * 0.16f)
+        }
 
         var bearIndex by remember { mutableIntStateOf(0) }
         var traveling by remember { mutableStateOf(false) }
         var from by remember { mutableStateOf(Offset.Zero) }
         var to by remember { mutableStateOf(Offset.Zero) }
         val travel = remember { Animatable(1f) }
-        val viewportPx = with(density) { W.toPx() }
+        val viewportPx = with(density) { (if (portrait) H else W).toPx() }
 
         fun tapStop(i: Int) {
             if (traveling || i >= points.size) return
@@ -413,7 +425,7 @@ fun AgeWorldMap(
             from = bearSpot(points[min(bearIndex, points.size - 1)]); to = bearSpot(points[i])
             val dur = if (i == bearIndex) 450 else min(1100, 550 + 120 * abs(i - bearIndex))
             scope.launch {
-                launch { scroll.animateScrollTo((points[i].x - viewportPx / 2f).roundToInt().coerceIn(0, scroll.maxValue), tween(600)) }
+                launch { scroll.animateScrollTo(((if (portrait) points[i].y else points[i].x) - viewportPx / 2f).roundToInt().coerceIn(0, scroll.maxValue), tween(600)) }
                 travel.snapTo(0f)
                 travel.animateTo(1f, tween(dur, easing = LinearEasing))
                 bearIndex = i; traveling = false
@@ -421,18 +433,28 @@ fun AgeWorldMap(
             }
         }
 
-        Box(Modifier.fillMaxHeight().horizontalScroll(scroll).width(contentW)) {
+        Box(if (portrait) Modifier.fillMaxWidth().verticalScroll(scroll).height(contentH) else Modifier.fillMaxHeight().horizontalScroll(scroll).width(contentW)) {
             // road
             Canvas(Modifier.fillMaxSize()) {
                 val lead = tile.toPx() * 1.4f
                 val path = Path().apply {
-                    moveTo(max(0f, points.first().x - lead), points.first().y)
-                    lineTo(points.first().x, points.first().y)
-                    for (i in 1 until points.size) {
-                        val a = points[i - 1]; val b = points[i]; val mx = (a.x + b.x) / 2f
-                        cubicTo(mx, a.y, mx, b.y, b.x, b.y)
+                    if (portrait) {
+                        moveTo(points.first().x, max(0f, points.first().y - lead))
+                        lineTo(points.first().x, points.first().y)
+                        for (i in 1 until points.size) {
+                            val a = points[i - 1]; val b = points[i]; val my = (a.y + b.y) / 2f
+                            cubicTo(a.x, my, b.x, my, b.x, b.y)
+                        }
+                        lineTo(points.last().x, points.last().y + lead)
+                    } else {
+                        moveTo(max(0f, points.first().x - lead), points.first().y)
+                        lineTo(points.first().x, points.first().y)
+                        for (i in 1 until points.size) {
+                            val a = points[i - 1]; val b = points[i]; val mx = (a.x + b.x) / 2f
+                            cubicTo(mx, a.y, mx, b.y, b.x, b.y)
+                        }
+                        lineTo(points.last().x + lead, points.last().y)
                     }
-                    lineTo(points.last().x + lead, points.last().y)
                 }
                 val tw = tile.toPx()
                 drawPath(path, Color.Black.copy(alpha = 0.12f), style = Stroke(tw * 0.27f, cap = StrokeCap.Round, join = StrokeJoin.Round))

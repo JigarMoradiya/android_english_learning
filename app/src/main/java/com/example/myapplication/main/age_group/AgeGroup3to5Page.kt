@@ -169,7 +169,7 @@ fun AgeGroup3to5Page(
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(0.8f)
+                            .fillMaxWidth(if (isPortraitNow()) 1f else 0.8f)
                             .background(
                                 brush = Brush.linearGradient(
                                     colors = listOf(
