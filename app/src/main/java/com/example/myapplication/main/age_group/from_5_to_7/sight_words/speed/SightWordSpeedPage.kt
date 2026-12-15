@@ -1,6 +1,9 @@
 package com.example.myapplication.main.age_group.from_5_to_7.sight_words.speed
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +58,9 @@ fun SightWordSpeedPage(
     viewModel: SightWordSpeedViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
+    val portrait = isPortraitNow()
+    // Upright, the font follows the word length so the card always fits the screen width
+    val portraitFont = minOf(SightWordFont.value, (LocalConfiguration.current.screenWidthDp - 32 - 64) / (uiState.currentWord.length.coerceAtLeast(1) * 0.62f)).coerceAtLeast(36f)
 
     Box(Modifier.fillMaxSize()) {
         // A wall of speech bubbles
@@ -106,19 +112,21 @@ fun SightWordSpeedPage(
                     Modifier
                         .padding(bottom = 8.dp)
                         .flashCard(Color(0xFFFF6F91), 32.dp, 8.dp)
-                        .padding(horizontal = 56.dp, vertical = 14.dp)
+                        .padding(horizontal = if (portrait) 32.dp else 56.dp, vertical = 14.dp)
                 ) {
                     Text(
                         text = uiState.currentWord,
-                        style = MaterialTheme.typography.displayLarge.copy(fontSize = SightWordFont),
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = if (portrait) portraitFont.sp else SightWordFont),
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2E1F5E)
+                        color = Color(0xFF2E1F5E),
+                        maxLines = if (portrait) 1 else Int.MAX_VALUE,
+                        softWrap = !portrait
                     )
                 }
 
                 GameTimerBar(
                     progress = uiState.progress,
-                    modifier = Modifier.width(grammarBasicOptionsWidth * 1.6f)
+                    modifier = if (portrait) Modifier.fillMaxWidth(0.8f) else Modifier.width(grammarBasicOptionsWidth * 1.6f)
                 )
 
                 Text(

@@ -1,6 +1,11 @@
 package com.example.myapplication.main.age_group.from_5_to_7.sight_words
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,6 +70,73 @@ fun SightWordsPage(
         SightWordsBackdrop()
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
             val currentWord = viewModel.currentWord
+            if (isPortraitNow()) {
+                BackButtonWithText(
+                    title = stringResource(R.string.sight_words),
+                    onBackClick = { navController.popBackStack() }
+                )
+
+                // Upright: the word and its two buttons on top, the example sentences underneath
+                Column(
+                    modifier = Modifier
+                        .weight(0.4f)
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens16),
+                    verticalArrangement = Arrangement.spacedBy(Dimens16, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // The font follows the word length so the card always fits the screen width
+                    val cardWidthDp = LocalConfiguration.current.screenWidthDp - 32 - 56
+                    val wordFont = minOf(SightWordFont.value, cardWidthDp / (currentWord.word.length.coerceAtLeast(1) * 0.62f)).coerceAtLeast(36f)
+                    Box(
+                        Modifier
+                            .padding(bottom = 8.dp)
+                            .flashCard(Color(0xFFFF6F91), 28.dp, 8.dp)
+                            .padding(horizontal = 28.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = currentWord.word,
+                            style = MaterialTheme.typography.displayLarge.copy(fontSize = wordFont.sp),
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF2E1F5E),
+                            maxLines = 1,
+                            softWrap = false,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens20)) {
+                        KidsIconButton(
+                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                            onClick = { viewModel.speak(currentWord.word) },
+                            type = ButtonType.BLUE
+                        )
+
+                        KidsIconButton(
+                            icon = Icons.Filled.Bolt,
+                            onClick = { navController.navigate(RouteNavigation.SightWordSpeed.route) },
+                            type = ButtonType.ORANGE
+                        )
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(0.6f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(start = Dimens16, end = Dimens16, top = Dimens8),
+                    verticalArrangement = Arrangement.spacedBy(Dimens12)
+                ) {
+                    items(currentWord.useCases) { useCase ->
+                        UseCaseCard(
+                            description = useCase.description,
+                            example = useCase.example,
+                            currentWord = currentWord.word,
+                            onSpeak = { viewModel.speak(it) }
+                        )
+                    }
+                }
+            } else {
             Row(Modifier.weight(1f)) {
                 Column(
                     modifier = Modifier.weight(0.4f),
@@ -135,6 +207,7 @@ fun SightWordsPage(
                         )
                     }
                 }
+            }
             }
 
             Row(

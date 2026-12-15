@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.canvas.GuidelineCanvas
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.presentation.canvas.TracingCanvas
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.AlphabetTracingViewModel
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.AppDimens.AlphabetTracingArrowImageHeight
 import com.example.myapplication.ui.theme.AppDimens.AlphabetTracingLetterSize
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -63,6 +66,40 @@ fun CenterLearningLayout(
             val minusExtraSpace = if(isLargeTablet) 100.dp else if (isTablet) 60.dp else 0.dp
             val size = min(maxWidth - minusExtraSpace, maxHeight - minusExtraSpace)
 
+            if (isPortraitNow()) {
+                // Upright: the letter card and the picture sit side by side on top, the square tracing sheet
+                // takes the full width underneath (as big as the height allows), just above the buttons.
+                val sheet = min(maxWidth - 24.dp, maxHeight - 150.dp).coerceAtLeast(120.dp)
+                val infoHeight = maxHeight - sheet
+                // the letter card scales with the room above the sheet so it never spills over it
+                val letterScale = ((infoHeight - 100.dp) / 125.dp).coerceIn(0.5f, 1.3f)
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LeftLetterView(
+                            modifier = Modifier.weight(0.9f),
+                            viewModel,
+                            arrowImageRes = arrowImageRes,
+                            scale = letterScale
+                        )
+                        RightImageWordView(
+                            modifier = Modifier.weight(1.1f),
+                            imageRes = imageRes,
+                            word = word,
+                            wordColor = viewModel.getLetterColor(),
+                            cardFraction = 0.55f
+                        )
+                    }
+                    CenterTracingView(sheet, viewModel)
+                    Spacer(Modifier.height(4.dp))
+                }
+            } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -86,6 +123,7 @@ fun CenterLearningLayout(
                     wordColor = viewModel.getLetterColor()
                 )
             }
+            }
         }
     }
 }
@@ -94,7 +132,8 @@ fun CenterLearningLayout(
 fun LeftLetterView(
     modifier: Modifier = Modifier,
     viewModel: AlphabetTracingViewModel,
-    arrowImageRes: Int? = null
+    arrowImageRes: Int? = null,
+    scale: Float = 1f
 ) {
     val highlighted = viewModel.isPhonicsHighlighted
     val phonicsColor by animateColorAsState(
@@ -119,13 +158,13 @@ fun LeftLetterView(
                         painter = painterResource(id = arrowImageRes),
                         contentDescription = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.height(AlphabetTracingArrowImageHeight)
+                        modifier = Modifier.height(AlphabetTracingArrowImageHeight * scale)
                     )
                 } else {
                     Text(
                         text = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
                         color = Color.Black,
-                        fontSize = AlphabetTracingLetterSize,
+                        fontSize = AlphabetTracingLetterSize * scale,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -168,7 +207,8 @@ fun RightImageWordView(
     modifier: Modifier = Modifier,
     imageRes: Int?,
     word: String?,
-    wordColor: Color = Color(0xFF3B82F6)
+    wordColor: Color = Color(0xFF3B82F6),
+    cardFraction: Float = 0.5f
 ) {
     Box(
         modifier = modifier.fillMaxHeight(),
@@ -180,7 +220,7 @@ fun RightImageWordView(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TracingCard(Modifier.fillMaxHeight(0.5f)) {
+                TracingCard(Modifier.fillMaxHeight(cardFraction)) {
                     Image(
                         painter = painterResource(id = imageRes),
                         contentDescription = word,

@@ -12,6 +12,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +51,7 @@ import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
 import com.example.myapplication.main.common.PondFrog
 import com.example.myapplication.main.common.PondSplash
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.rememberSceneTime
 import kotlin.math.floor
 import kotlin.math.sin
@@ -56,6 +60,7 @@ import kotlin.math.sin
 // lily pads at the bottom to put the letters in order. When the order is right the frog hops pad to
 // pad across the pond to the far bank (and the next frog starts on the near bank). A wrong order
 // makes the frog look worried and costs a heart; hearts never end the game.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ArrangeLetterInSequencePage(
     navController: NavController,
@@ -103,15 +108,29 @@ fun ArrangeLetterInSequencePage(
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val h = maxHeight
             val w = maxWidth
+            val portrait = isPortraitNow()
             val count = n.coerceAtLeast(1)
-            val pad = minOf(h * 0.22f, w * 0.78f / (count + 0.1f * count))
+            // Upright: the path is a zig-zag down the pond (bank at the top, far bank at the bottom) and the
+            // letters to pick wrap into rows of three at the bottom. Landscape keeps the original left-to-right path.
+            val headerH = 118.dp
+            val optPad = if (portrait) minOf(w * 0.27f, h * 0.15f) else minOf(h * 0.2f, w * 0.1f)
+            val optRows = if (portrait) ((ui.bottomOptions.size + 2) / 3).coerceAtLeast(1) else 1
+            val optGap = optPad * 0.2f
+            val optBottom = if (portrait) h * 0.03f else h * 0.07f
+            val optZone = optPad * 0.8f * optRows + optGap * (optRows - 1) + optBottom
+            val pathTop = headerH + 60.dp  // room for the frog sitting on the near bank above the first pad
+            val pathBottom = h - optZone - 18.dp
+            val stepY = (pathBottom - pathTop) / (count + 1)
+            val pad = if (portrait) minOf(w * 0.27f, stepY * 1.55f) else minOf(h * 0.22f, w * 0.78f / (count + 0.1f * count))
             val stepX = (w * 0.66f - pad) / (count - 1).coerceAtLeast(1)
             val startX = w * 0.17f
             val rowY = h * 0.46f
 
-            fun padX(i: Int) = startX + stepX * i  // left edge of the pad, i = 0..n-1
+            // left edge / top edge of the pad, i = 0..n-1
+            fun padX(i: Int) = if (portrait) (if (i % 2 == 0) w * 0.30f else w * 0.70f) - pad / 2 else startX + stepX * i
+            fun padY(i: Int) = if (portrait) pathTop + stepY * (i + 1) - pad * 0.4f else rowY
             fun padCenter(i: Int): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> =
-                Pair(padX(i) + pad / 2, rowY + pad * 0.4f)
+                Pair(padX(i) + pad / 2, padY(i) + pad * 0.4f)
 
             // Frog position: bank -> pads -> bank, hopping in an arc between each
             val frogSize = pad * 0.95f
@@ -119,8 +138,8 @@ fun ArrangeLetterInSequencePage(
             val seg = floor(p).toInt().coerceIn(0, n)
             val t = p - seg
             fun spot(k: Int): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> = when {
-                k <= 0 -> Pair(w * 0.07f + pad * 0.1f, h * 0.6f)
-                k > n -> Pair(w * 0.93f - pad * 0.7f, h * 0.6f)
+                k <= 0 -> if (portrait) Pair(w * 0.5f, pathTop) else Pair(w * 0.07f + pad * 0.1f, h * 0.6f)
+                k > n -> if (portrait) Pair(w * 0.5f, pathTop + stepY * (n + 1)) else Pair(w * 0.93f - pad * 0.7f, h * 0.6f)
                 else -> padCenter(k - 1)
             }
             val from = spot(seg)
@@ -140,7 +159,7 @@ fun ArrangeLetterInSequencePage(
                 }
                 Box(
                     Modifier
-                        .offset(x = padX(index), y = rowY + (sin(time * 1.5f + index) * 3f).dp)
+                        .offset(x = padX(index), y = padY(index) + (sin(time * 1.5f + index) * 3f).dp)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -155,16 +174,13 @@ fun ArrangeLetterInSequencePage(
                 PondFrog(frogSize, if (ui.showError) FrogMood.Worried else if (t > 0f) FrogMood.Jumping else FrogMood.Happy)
             }
             // Splash where the wrong path would have started
-            Box(Modifier.offset(x = padX(0) - pad * 0.2f, y = rowY - pad * 0.1f)) {
+            Box(Modifier.offset(x = padX(0) - pad * 0.2f, y = padY(0) - pad * 0.1f)) {
                 PondSplash(splash.value, pad * 1.4f)
             }
 
             // Lily pads with the letters to pick from, floating in the foreground
-            val optPad = minOf(h * 0.2f, w * 0.1f)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(optPad * 0.2f),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = h * 0.07f)
-            ) {
+            @Composable
+            fun OptionPads() {
                 ui.bottomOptions.forEachIndexed { index, letter ->
                     Box(
                         Modifier
@@ -179,24 +195,60 @@ fun ArrangeLetterInSequencePage(
                     }
                 }
             }
+            if (portrait) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(optGap, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(optGap),
+                    maxItemsInEachRow = 3,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = optBottom)
+                ) { OptionPads() }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(optPad * 0.2f),
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = h * 0.07f)
+                ) { OptionPads() }
+            }
 
             // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
-                Box(Modifier.align(Alignment.Center)) {
-                    if (ui.showNext && !ui.showResult) {
-                        PlayCountdownPill(count = ui.countdown, label = stringResource(R.string.next_letter_in))
-                    } else {
-                        PlayPromptPill(text = stringResource(R.string.arrange_frog_prompt), onClick = null)
-                    }
+            // (upright: close + hearts on one line, the prompt on its own line below)
+            @Composable
+            fun PromptOrCountdown() {
+                if (ui.showNext && !ui.showResult) {
+                    PlayCountdownPill(count = ui.countdown, label = stringResource(R.string.next_letter_in))
+                } else {
+                    PlayPromptPill(text = stringResource(R.string.arrange_frog_prompt), onClick = null)
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.CenterEnd)
+            }
+            @Composable
+            fun HeartsAndProgress() {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(done = (ui.round - 1) + if (ui.showSuccess) 1 else 0, total = ui.totalRounds)
+            }
+            if (portrait) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    PlayHearts(lives = lives)
-                    PlayRoundProgress(done = (ui.round - 1) + if (ui.showSuccess) 1 else 0, total = ui.totalRounds)
+                    Box(Modifier.fillMaxWidth()) {
+                        PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { HeartsAndProgress() }
+                    }
+                    PromptOrCountdown()
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                    Box(Modifier.align(Alignment.Center)) { PromptOrCountdown() }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) { HeartsAndProgress() }
                 }
             }
         }

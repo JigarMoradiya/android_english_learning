@@ -1,5 +1,8 @@
 package com.example.myapplication.main.settings
 
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -247,6 +250,38 @@ private fun UserStatusHeroCard(
         else             -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   if (AppRemoteConfig.newAccessModelEnabled) "1 free activity every day" else "${AppRemoteConfig.dailyActivityLimit} free activities every day")
     }
     val colors = getButtonColors(type)
+    val portrait = isPortraitNow()
+    @Composable
+    fun UpgradePill(modifier: Modifier = Modifier) {
+        Box(
+                        modifier = modifier
+                            .phonicsPressBounce {
+                                AudioPlayerManager.playSoundMenuClick()
+                                onUpgrade()
+                            }
+                            .candyCard(Color(0xFFC9B8FF), corner = 50.dp, lipSize = 4.dp)
+                            .padding(horizontal = Dimens16, vertical = Dimens10),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(Dimens6),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = null,
+                                tint = colors.base,
+                                modifier = Modifier.size(Dimens16)
+                            )
+                            Text(
+                                text = if (isTrialEligible && !AppRemoteConfig.newAccessModelEnabled) "Try Free" else "Go Premium",
+                                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                                color = colors.base
+                            )
+                        }
+                    }
+                
+    }
 
     Box(
         modifier = Modifier
@@ -335,37 +370,10 @@ private fun UserStatusHeroCard(
                     }
                 }
 
-                // Compact upgrade pill, right side of the card
-                if (!state.isPremium) {
-                    Box(
-                        modifier = Modifier
-                            .phonicsPressBounce {
-                                AudioPlayerManager.playSoundMenuClick()
-                                onUpgrade()
-                            }
-                            .candyCard(Color(0xFFC9B8FF), corner = 50.dp, lipSize = 4.dp)
-                            .padding(horizontal = Dimens16, vertical = Dimens10),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(Dimens6),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Star,
-                                contentDescription = null,
-                                tint = colors.base,
-                                modifier = Modifier.size(Dimens16)
-                            )
-                            Text(
-                                text = if (isTrialEligible && !AppRemoteConfig.newAccessModelEnabled) "Try Free" else "Go Premium",
-                                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
-                                color = colors.base
-                            )
-                        }
-                    }
-                }
+                // Compact upgrade pill, right side of the card (upright it drops under the text instead)
+                if (!state.isPremium && !portrait) UpgradePill()
             }
+            if (!state.isPremium && portrait) UpgradePill(Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }
@@ -458,9 +466,13 @@ private fun QuickActionsRow(
     onPrivacyPolicy: () -> Unit,
     onNeedHelp: () -> Unit
 ) {
-    Row(
+    // five across when wide; upright they wrap three + two so each card stays a decent size
+    @OptIn(ExperimentalLayoutApi::class)
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens8)
+        maxItemsInEachRow = if (isPortraitNow()) 3 else 5,
+        horizontalArrangement = Arrangement.spacedBy(Dimens8),
+        verticalArrangement = Arrangement.spacedBy(Dimens8)
     ) {
         QuickActionCard(
             emoji = "🏆",

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.settings
 
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -222,7 +223,7 @@ fun AccessPlanScreen(navController: NavController) {
 @Composable
 private fun SectionBlock(section: PlanSection) {
     val colors = getButtonColors(section.type)
-    val tierColWidth = AppDimens.PlanTierColWidth
+    val tierColWidth = if (isPortraitNow()) minOf(AppDimens.PlanTierColWidth, 84.dp) else AppDimens.PlanTierColWidth
 
     Column(
         modifier = Modifier
@@ -231,34 +232,59 @@ private fun SectionBlock(section: PlanSection) {
             .drawBehind { drawRoundRect(colors.base, Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
             .clip(RoundedCornerShape(22.dp))
     ) {
-        // Header — title left, tier labels right
-        // padding(horizontal = Dimens12) so tier labels align with badges below
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(brush = colors.gradient)
-                .padding(horizontal = Dimens12, vertical = Dimens6),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = section.icon,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(Dimens18)
-            )
-            Spacer(Modifier.width(Dimens8))
-            Text(
-                text = section.title,
-                color = Color.White,
-                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.width(Dimens8))
+        // Header — title left, tier labels right. Upright there is not room for both on one line, so the title
+        // gets the full width and the tier labels sit under it, right-aligned over their columns.
+        val portrait = isPortraitNow()
+        @Composable
+        fun TitleBlock(modifier: Modifier) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+                Icon(
+                    imageVector = section.icon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(Dimens18)
+                )
+                Spacer(Modifier.width(Dimens8))
+                Text(
+                    text = section.title,
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        @Composable
+        fun TierLabels() {
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens4)) {
                 TierLabel(icon = Icons.Filled.Person,        text = "Free",    subtitle = if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) "1 activity/day" else "${com.example.myapplication.data.access.AppRemoteConfig.dailyActivityLimit} activities/day", colWidth = tierColWidth)
                 TierLabel(icon = Icons.Filled.Star,          text = "Premium", subtitle = "Unlimited",         colWidth = tierColWidth)
+            }
+        }
+        if (portrait) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(brush = colors.gradient)
+                    .padding(horizontal = Dimens12, vertical = Dimens6),
+                verticalArrangement = Arrangement.spacedBy(Dimens4),
+                horizontalAlignment = Alignment.End
+            ) {
+                TitleBlock(Modifier.fillMaxWidth())
+                TierLabels()
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(brush = colors.gradient)
+                    .padding(horizontal = Dimens12, vertical = Dimens6),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TitleBlock(Modifier.weight(1f))
+                Spacer(Modifier.width(Dimens8))
+                TierLabels()
             }
         }
 

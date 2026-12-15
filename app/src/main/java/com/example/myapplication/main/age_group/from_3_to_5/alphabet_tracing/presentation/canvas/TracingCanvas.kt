@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,8 @@ fun TracingCanvas(viewModel: AlphabetTracingViewModel = hiltViewModel()) {
     ) {
         val isLowercase = uiState.mode == LetterMode.LOWERCASE
         val sizePx = min(constraints.maxWidth, constraints.maxHeight).toFloat()
+        // turning the device resizes the sheet: scale what is already traced
+        LaunchedEffect(sizePx) { viewModel.onCanvasResized(sizePx) }
         val frame = Rect(0f, 0f, sizePx, sizePx)
         val guides = viewModel.getGuides(frame)
         val strokeWidth = sizePx * if (isLowercase) 0.055f else 0.085f

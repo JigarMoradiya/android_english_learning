@@ -1,5 +1,9 @@
 package com.example.myapplication.main.parent
 
+import androidx.compose.foundation.layout.RowScope
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -119,6 +123,58 @@ fun ParentProgressScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFEAF0FF), bottom = Color(0xFFD3DCFB))
 
+        val portrait = isPortraitNow()
+        // the review prompt, shared by both arrangements
+        @Composable
+        fun ReviewBanner() {
+            AnimatedVisibility(
+                    visible = viewModel.showReviewBanner,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    ReviewBannerCard(
+                        title = viewModel.reviewBannerTitle,
+                        subtitle = viewModel.reviewBannerSubtitle,
+                        onLoveIt = {
+                            viewModel.onBannerShown()
+                            activity?.let { act ->
+                                scope.launch { viewModel.requestNativeReview(act) }
+                            }
+                        },
+                        onNotReally = {
+                            viewModel.onBannerShown()
+                            viewModel.openFeedbackEmail(context)
+                        }
+                    )
+                }
+        }
+        if (portrait) {
+            // Upright: one long scrolling page — header, streak, week, then the activity breakdown underneath.
+            Column(
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(end = Dimens16, bottom = Dimens16),
+                verticalArrangement = Arrangement.spacedBy(Dimens12)
+            ) {
+                BackButtonWithText(
+                    title = stringResource(R.string.parent_report),
+                    onBackClick = { navController.popBackStack() }
+                )
+                StreakCard(viewModel)
+                WeekDotsCard(viewModel)
+                Column(
+                    modifier = Modifier.padding(start = Dimens16),
+                    verticalArrangement = Arrangement.spacedBy(Dimens12)
+                ) {
+                    ReviewBanner()
+                    UpgradeCard()
+                    WeekSummaryRow(viewModel)
+                    ActivitySection(viewModel, navController, portrait = true)
+                }
+            }
+        } else {
         Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -148,30 +204,13 @@ fun ParentProgressScreen(
                     .weight(0.65f),
                 verticalArrangement = Arrangement.spacedBy(Dimens8)
             ) {
-                AnimatedVisibility(
-                    visible = viewModel.showReviewBanner,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
-                ) {
-                    ReviewBannerCard(
-                        title = viewModel.reviewBannerTitle,
-                        subtitle = viewModel.reviewBannerSubtitle,
-                        onLoveIt = {
-                            viewModel.onBannerShown()
-                            activity?.let { act ->
-                                scope.launch { viewModel.requestNativeReview(act) }
-                            }
-                        },
-                        onNotReally = {
-                            viewModel.onBannerShown()
-                            viewModel.openFeedbackEmail(context)
-                        }
-                    )
-                }
+                ReviewBanner()
                 UpgradeCard()
                 WeekSummaryRow(viewModel)
                 ActivitySection(viewModel, navController)
             }
+        }
+
         }
 
         viewModel.chapterDetail?.let { detail ->
@@ -449,11 +488,13 @@ private fun StatCard(
 
 private val ageFilters = listOf(/*"All",*/ "Age 3-5", "Age 5-7", "Age 6-8", "Phonics")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActivitySection(vm: ParentProgressViewModel, navController: NavController) {
-    Column(modifier = Modifier.fillMaxSize(),verticalArrangement = Arrangement.spacedBy(Dimens8)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+private fun ActivitySection(vm: ParentProgressViewModel, navController: NavController, portrait: Boolean = false) {
+    Column(modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),verticalArrangement = Arrangement.spacedBy(Dimens8)) {
+        // upright the title and the age chips get a line each, so the chips can wrap instead of squeezing the title
+        FlowRow(
+            verticalArrangement = Arrangement.spacedBy(Dimens6),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -511,8 +552,8 @@ private fun ActivitySection(vm: ParentProgressViewModel, navController: NavContr
             EmptyState()
         } else {
             Column(
-                modifier = Modifier
-                    .verticalScroll(scrollState),
+                // upright, the whole page scrolls as one, so this block must not scroll on its own
+                modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.verticalScroll(scrollState),
                 verticalArrangement = Arrangement.spacedBy(Dimens8)
             ) {
                 if (isPhonicsTab) {
@@ -679,99 +720,117 @@ private fun ModuleRowItem(row: ModuleProgressRow, navController: NavController, 
         else                   -> baseModifier
     }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        modifier = modifier
-    ) {
-        // Age badge — hidden per design request
-//        Text(
-//            text = row.ageGroupLabel,
-//            style = MaterialTheme.typography.labelSmall.scaled(),
-//            fontWeight = FontWeight.Bold,
-//            color = Color.White,
-//            modifier = Modifier
-//                .background(Color(0xFF9374EF), RoundedCornerShape(50))
-//                .padding(horizontal = Dimens6, vertical = Dimens4)
-//        )
-
-        // Module name + lesson label + divider + subLabel
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = row.displayName,
-                style = MaterialTheme.typography.bodyMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color.Black,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (row.lessonLabel != null) {
+    val portrait = isPortraitNow()
+    @Composable
+    fun RowScope.NameBlock() {
+            // Module name + lesson label + divider + subLabel
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = row.lessonLabel,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
-                    color = Color(0xFF5532D2),
+                    text = row.displayName,
+                    style = MaterialTheme.typography.bodyMedium.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+                if (row.lessonLabel != null) {
+                    Text(
+                        text = row.lessonLabel,
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        color = Color(0xFF5532D2),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (row.subLabel != null) {
+                    Text(
+                        text = row.subLabel,
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        color = Color.Gray,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+
+    }
+    @Composable
+    fun RowScope.Stats() {
+            // Rounds — icon + count
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Replay,
+                    contentDescription = null,
+                    tint = Color.Gray,
+                    modifier = Modifier.size(Dimens20)
+                )
+                Text(
+                    text = "${row.rounds}",
+                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray
                 )
             }
-            if (row.subLabel != null) {
+
+            // Score (Fill the Blank sub-rows only)
+            row.scoreText?.let { score ->
                 Text(
-                    text = row.subLabel,
-                    style = MaterialTheme.typography.labelSmall.scaled(),
-                    color = Color.Gray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    text = score,
+                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF5532D2)
                 )
+            }
+
+            // Stars
+            if (row.hasQuiz) {
+                StarsRow(stars = row.avgStars)
+            }
+
+            // Accuracy bar — rounded corners, same as iOS
+            if (row.hasQuiz) {
+                AccuracyBar(accuracy = row.avgAccuracy)
+            }
+
+
+    }
+    @Composable
+    fun Chevron() {
+            // Chevron icon (only when tappable)
+            if (row.route != null || row.chapterKey != null) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = Color(0xFF9374EF).copy(alpha = 0.6f),
+                    modifier = Modifier.size(Dimens20)
+                )
+            }
+
+    }
+    if (portrait) {
+        // upright: the name gets the full line, the numbers sit on a second line under it
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens4), modifier = modifier) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens8)) {
+                NameBlock()
+                Chevron()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens8)) {
+                Stats()
             }
         }
-
-        // Rounds — icon + count
+    } else {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(Dimens8),
+            modifier = modifier
         ) {
-            Icon(
-                imageVector = Icons.Filled.Replay,
-                contentDescription = null,
-                tint = Color.Gray,
-                modifier = Modifier.size(Dimens20)
-            )
-            Text(
-                text = "${row.rounds}",
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color.Gray
-            )
-        }
-
-        // Score (Fill the Blank sub-rows only)
-        row.scoreText?.let { score ->
-            Text(
-                text = score,
-                style = MaterialTheme.typography.labelMedium.scaled(),
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF5532D2)
-            )
-        }
-
-        // Stars
-        if (row.hasQuiz) {
-            StarsRow(stars = row.avgStars)
-        }
-
-        // Accuracy bar — rounded corners, same as iOS
-        if (row.hasQuiz) {
-            AccuracyBar(accuracy = row.avgAccuracy)
-        }
-
-        // Chevron icon (only when tappable)
-        if (row.route != null || row.chapterKey != null) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = Color(0xFF9374EF).copy(alpha = 0.6f),
-                modifier = Modifier.size(Dimens20)
-            )
+            NameBlock()
+            Stats()
+            Chevron()
         }
     }
 }
@@ -1211,8 +1270,8 @@ private fun ChapterDetailSheet(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxHeight(if (isTablet) 0.80f else 0.85f)
-                .fillMaxWidth(0.75f)
+                .fillMaxHeight(if (isPortraitNow()) 0.8f else if (isTablet) 0.80f else 0.85f)
+                .fillMaxWidth(if (isPortraitNow()) 0.94f else 0.75f)
                 .candyCard(Color(0xFF3B1FA3), corner = 28.dp, lipSize = 8.dp)
                 .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { /* consume clicks so backdrop doesn't fire */ }
         ) {

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.rewards
 
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
@@ -60,6 +61,9 @@ private const val PER_SHELF = 8
 fun StickerBookPage(navController: NavController) {
     val context = LocalContext.current
     val owned = remember { StickerBook.owned(context) }
+    // upright there is room for four stickers across a shelf, not eight
+    val portrait = isPortraitNow()
+    val perShelf = if (portrait) 4 else PER_SHELF
 
     Box(modifier = Modifier.fillMaxSize()) {
         KidsGradientBackground(KidsGradient.peachYellow, KidsFloatingShape.none)
@@ -76,13 +80,21 @@ fun StickerBookPage(navController: NavController) {
                     onBackClick = { navController.popBackStack() }
                 )
                 Spacer(Modifier.weight(1f))
-                CollectedBadge(
-                    owned = owned.size,
-                    total = StickerBook.all.size,
-                    modifier = Modifier
-                        .padding(top = DeviceInfo.screenTopPadding())
-                        .padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
-                )
+                if (!portrait) {
+                    CollectedBadge(
+                        owned = owned.size,
+                        total = StickerBook.all.size,
+                        modifier = Modifier
+                            .padding(top = DeviceInfo.screenTopPadding())
+                            .padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp)
+                    )
+                }
+            }
+            if (portrait) {
+                // upright the counter gets its own line under the header so the title is never squeezed
+                Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                    CollectedBadge(owned = owned.size, total = StickerBook.all.size)
+                }
             }
 
             Column(
@@ -91,9 +103,9 @@ fun StickerBookPage(navController: NavController) {
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = DeviceInfo.screenHorizontalPadding() + 8.dp)
-                    .padding(top = 28.dp, bottom = 16.dp) // space below the header
+                    .padding(top = if (portrait) 16.dp else 28.dp, bottom = 16.dp) // space below the header
             ) {
-                StickerBook.all.chunked(PER_SHELF).forEachIndexed { shelf, row ->
+                StickerBook.all.chunked(perShelf).forEachIndexed { shelf, row ->
                     Column {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -110,7 +122,7 @@ fun StickerBookPage(navController: NavController) {
                                     modifier = Modifier
                                         .weight(1f)
                                         .aspectRatio(1f)
-                                        .playPopIn(shelf * PER_SHELF + i, float = has)
+                                        .playPopIn(shelf * perShelf + i, float = has)
                                 )
                             }
                         }

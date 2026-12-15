@@ -136,6 +136,27 @@ class AlphabetTracingViewModel @Inject constructor(
     var isPhonicsHighlighted by mutableStateOf(false)
         private set
 
+    // The strokes already traced are stored in canvas pixels. When the tracing sheet changes size (the
+    // device is turned) they are scaled with it, so a half-traced letter survives the rotation.
+    private var lastCanvasSize = 0f
+
+    fun onCanvasResized(newSize: Float) {
+        val old = lastCanvasSize
+        lastCanvasSize = newSize
+        if (old <= 0f || newSize <= 0f || kotlin.math.abs(newSize - old) < 1f) return
+        val state = uiState
+        if (state.finishedStrokes.isEmpty() && state.drawnPoints.isEmpty() && state.progressIndex == 0) return
+        val ratio = newSize / old
+        val guide = cachedGuides.getOrNull(state.strokeIndex)
+        val newProgress = if (guide == null) 0
+        else (state.progressIndex * ratio).toInt().coerceIn(0, (guide.size - 1).coerceAtLeast(0))
+        uiState = state.copy(
+            finishedStrokes = state.finishedStrokes.map { stroke -> stroke.map { it * ratio } },
+            drawnPoints = state.drawnPoints.map { it * ratio },
+            progressIndex = newProgress
+        )
+    }
+
     // -------------------------------
     // 🔊 PHONICS SOUND
     // -------------------------------

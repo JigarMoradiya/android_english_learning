@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.example.myapplication.main.common.SplitPanels
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,16 +81,19 @@ fun ArticlesAAnPage(
 
             val state = viewModel.uiState
 
-            Row(
+            val portrait = isPortraitNow()
+            // Side by side when wide; the 2x2 pictures above and the guide below when upright
+            SplitPanels(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(Dimens16)
+                    .padding(Dimens16),
+                spacing = if (portrait) Dimens16 else 0.dp
             ) {
 
                 // 🔹 LEFT SIDE (GRID 2x2)
                 Column(
                     modifier = Modifier
-                        .weight(1f),
+                        .panelWeight(1f, 1f),
                     verticalArrangement = Arrangement.spacedBy(Dimens8)
                 ) {
 
@@ -153,8 +158,8 @@ fun ArticlesAAnPage(
                 // 🔹 RIGHT SIDE (GUIDE + BUTTON)
                 Column(
                     modifier = Modifier
-                        .weight(1.4f)
-                        .padding(start = Dimens16),
+                        .panelWeight(1.4f, 0f)
+                        .padding(start = if (portrait) 0.dp else Dimens16),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
