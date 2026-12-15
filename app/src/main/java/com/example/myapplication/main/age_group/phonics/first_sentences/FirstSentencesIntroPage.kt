@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -84,7 +85,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f)
+                        .panelWeight(0.52f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     // NOT "Level 5" — this is a milestone, and the back title has to say so
@@ -95,7 +96,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens24),
-                        verticalArrangement = Arrangement.spacedBy(Dimens20, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens20, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "Read Your First Sentences",
@@ -147,7 +148,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                         // doubled it
                         onClick = { navController.navigate(RouteNavigation.FirstSentencesMenu.route) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
                 )
             }
         }

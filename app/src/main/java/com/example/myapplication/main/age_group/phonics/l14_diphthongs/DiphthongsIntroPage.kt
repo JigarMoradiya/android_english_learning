@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l14_diphthongs
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +68,7 @@ fun DiphthongsIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 14", onBackClick = { navController.popBackStack() })
@@ -82,7 +83,7 @@ fun DiphthongsIntroPage(navController: NavController) {
 
                             .padding(horizontal = Dimens20, vertical = Dimens10),
 
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
 
                     ) {
                         Text(
@@ -174,7 +175,7 @@ fun DiphthongsIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("diphthongs")) }
                     ),
                     modifier = Modifier
-                        .panelWeight(0.46f)
+                        .panelWeight(0.46f, 0.34f)
                         .fillMaxHeight()
                 )
             }

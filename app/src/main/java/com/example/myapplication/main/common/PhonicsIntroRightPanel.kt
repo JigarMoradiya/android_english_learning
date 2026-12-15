@@ -26,7 +26,13 @@ import com.example.myapplication.R
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens2
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import com.example.myapplication.ui.theme.AppDimens.Dimens10
+import com.example.myapplication.ui.theme.AppDimens.Dimens12
+import com.example.myapplication.ui.theme.AppDimens.Dimens14
+import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens20
 import com.example.myapplication.ui.theme.AppDimens.Dimens24
 import com.example.myapplication.ui.theme.ButtonType
@@ -52,6 +58,10 @@ fun PhonicsIntroRightPanel(
     listenButton: PhonicsIntroBtnConfig? = null,
     modifier: Modifier = Modifier
 ) {
+    if (isPortraitNow()) {
+        PortraitIntroCard(strokeColor, title, titleColor, descLine1, descLine2, learnButton, practiceButton, listenButton, modifier)
+        return
+    }
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -157,6 +167,79 @@ fun PhonicsIntroRightPanel(
                             onClick = btn.onClick
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+
+/** Upright version of the start card: a short strip pinned under the lesson info (small mascot + words, big buttons). */
+@Composable
+private fun PortraitIntroCard(
+    strokeColor: Color,
+    title: String,
+    titleColor: Color,
+    descLine1: String,
+    descLine2: String,
+    learnButton: PhonicsIntroBtnConfig,
+    practiceButton: PhonicsIntroBtnConfig?,
+    listenButton: PhonicsIntroBtnConfig?,
+    modifier: Modifier,
+) {
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = Dimens12)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens12),
+            modifier = Modifier
+                .fillMaxWidth()
+                .kidsGlassCard(cornerRadius = Dimens20, strokeColor = strokeColor)
+                .padding(horizontal = Dimens16, vertical = Dimens14)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens12)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable._mascot_),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.height(84.dp).width(78.dp).playBob()
+                )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens2)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = titleColor
+                    )
+                    Text(
+                        text = if (descLine2.isNotEmpty()) "$descLine1 $descLine2" else descLine1,
+                        style = MaterialTheme.typography.bodySmall.scaled(),
+                        color = Color.Gray,
+                        maxLines = 3
+                    )
+                }
+            }
+            KidsActionButton(
+                text = learnButton.text,
+                icon = learnButton.icon,
+                type = learnButton.type,
+                isIconStart = false,
+                isSmall = true,
+                onClick = learnButton.onClick
+            )
+            if (practiceButton != null && listenButton != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens10)) {
+                    KidsActionButton(text = practiceButton.text, icon = practiceButton.icon, type = practiceButton.type, isIconStart = true, isSmall = true, onClick = practiceButton.onClick)
+                    KidsActionButton(text = listenButton.text, icon = listenButton.icon, type = listenButton.type, isIconStart = true, isSmall = true, onClick = listenButton.onClick)
+                }
+            } else {
+                (practiceButton ?: listenButton)?.let { btn ->
+                    KidsActionButton(text = btn.text, icon = btn.icon, type = btn.type, isIconStart = true, isSmall = true, onClick = btn.onClick)
                 }
             }
         }

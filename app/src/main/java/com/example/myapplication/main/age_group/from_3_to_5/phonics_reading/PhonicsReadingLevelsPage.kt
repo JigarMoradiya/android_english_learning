@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.phonics_reading
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawBehind
@@ -538,10 +539,9 @@ fun PhonicsReadingLevelsPage(
                         .padding(horizontal = Dimens16)
                         .padding(top = Dimens8, bottom = Dimens4),
                 )
-                JourneyMap(
+                PortraitJourney(
                     nodeProgress = nodeProgress,
                     nextUpNumber = nextUpLevel?.number,
-                    playIntro = playIntro,
                     showLocks = showLocks,
                     onOpen = openLevel,
                     onOpenMilestone = openMilestone,
@@ -628,6 +628,211 @@ fun PhonicsReadingLevelsPage(
                     .weight(0.65f)
                     .fillMaxHeight(),
             )
+        }
+    }
+}
+
+// ── Portrait journey: zones as sections of level tiles (no winding road) ──────
+
+private sealed interface PortraitItem {
+    data class Zone(val zone: PhonicsZoneItem) : PortraitItem
+    data class Tiles(val levels: List<PhonicsLevelItem>) : PortraitItem
+    data class Stone(val stone: PhonicsMilestoneItem) : PortraitItem
+}
+
+private val portraitItems: List<PortraitItem> by lazy {
+    val out = mutableListOf<PortraitItem>()
+    for (zone in phonicsZoneItems) {
+        out += PortraitItem.Zone(zone)
+        var row = mutableListOf<PhonicsLevelItem>()
+        for (n in zone.levelNumbers) {
+            val level = phonicsLevelItems.firstOrNull { it.number == n } ?: continue
+            row += level
+            val stones = phonicsMilestoneItems.filter { it.afterLevel == n }
+            if (row.size == 3 || stones.isNotEmpty()) {
+                out += PortraitItem.Tiles(row.toList()); row = mutableListOf()
+            }
+            stones.forEach { out += PortraitItem.Stone(it) }
+        }
+        if (row.isNotEmpty()) out += PortraitItem.Tiles(row.toList())
+    }
+    out
+}
+
+@Composable
+private fun PortraitJourney(
+    nodeProgress: Map<Int, NodeProgress>,
+    nextUpNumber: Int?,
+    showLocks: Boolean,
+    onOpen: (PhonicsLevelItem) -> Unit,
+    onOpenMilestone: (PhonicsMilestoneItem) -> Unit,
+    milestoneDone: (PhonicsMilestoneItem) -> Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // land on "where I am" the first time this opens
+    LaunchedEffect(nextUpNumber) {
+        val target = nextUpNumber ?: return@LaunchedEffect
+        if (target <= 3) return@LaunchedEffect
+        val index = portraitItems.indexOfFirst { it is PortraitItem.Tiles && it.levels.any { l -> l.number == target } }
+        if (index > 0) { kotlinx.coroutines.delay(400); listState.animateScrollToItem((index - 1).coerceAtLeast(0)) }
+    }
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = modifier,
+        state = listState,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Dimens16, vertical = Dimens8),
+        verticalArrangement = Arrangement.spacedBy(Dimens12),
+    ) {
+        items(portraitItems.size) { i ->
+            when (val item = portraitItems[i]) {
+                is PortraitItem.Zone -> PortraitZoneHeader(item.zone)
+                is PortraitItem.Tiles -> Row(horizontalArrangement = Arrangement.spacedBy(Dimens10)) {
+                    item.levels.forEach { level ->
+                        val progress = nodeProgress[level.number]
+                        PortraitLevelTile(
+                            level = level,
+                            stars = progress?.stars ?: 0,
+                            isDone = progress?.isDone == true,
+                            isNext = level.number == nextUpNumber,
+                            isLocked = showLocks && level.number > FREE_PHONICS_LEVELS,
+                            onTap = { onOpen(level) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(3 - item.levels.size) { Spacer(Modifier.weight(1f)) }
+                }
+                is PortraitItem.Stone -> MilestoneCard(
+                    stone = item.stone,
+                    isDone = milestoneDone(item.stone),
+                    isLocked = showLocks && item.stone.afterLevel > FREE_PHONICS_LEVELS,
+                    onTap = { onOpenMilestone(item.stone) },
+                )
+            }
+        }
+        item { Spacer(Modifier.height(Dimens24)) }
+    }
+}
+
+@Composable
+private fun PortraitZoneHeader(zone: PhonicsZoneItem) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens8),
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens8),
+    ) {
+        Box(
+            modifier = Modifier.size(34.dp).background(zone.color, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Text(zone.emoji, fontSize = 18.sp) }
+        Text(
+            text = zone.title,
+            style = MaterialTheme.typography.titleMedium.scaled(),
+            fontWeight = FontWeight.ExtraBold,
+            color = lerp(zone.color, Color.Black, 0.25f),
+        )
+        Text(
+            text = zone.ageTag,
+            style = MaterialTheme.typography.labelSmall.scaled(),
+            fontWeight = FontWeight.Bold,
+            color = zone.color,
+            modifier = Modifier
+                .background(zone.color.copy(alpha = 0.14f), RoundedCornerShape(50))
+                .padding(horizontal = Dimens8, vertical = Dimens2),
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(3.dp)
+                .background(zone.color.copy(alpha = 0.25f), RoundedCornerShape(50)),
+        )
+    }
+}
+
+@Composable
+private fun PortraitLevelTile(
+    level: PhonicsLevelItem,
+    stars: Int,
+    isDone: Boolean,
+    isNext: Boolean,
+    isLocked: Boolean,
+    onTap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pulse = rememberInfiniteTransition(label = "nextPulse")
+    val scale by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = if (isNext) 1.05f else 1f,
+        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+        label = "nextScale",
+    )
+    val shape = RoundedCornerShape(Dimens20)
+    val lip = lerp(level.color, Color.Black, 0.25f)
+    Box(
+        modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .padding(bottom = 5.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens4),
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind { drawRoundRect(lip, Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                .clip(shape)
+                .background(if (isDone) lerp(Color.White, level.color, 0.12f) else Color.White)
+                .then(if (isNext) Modifier.border(3.dp, Color(0xFFFF9800), shape) else Modifier)
+                .clickable(onClick = onTap)
+                .padding(horizontal = Dimens6, vertical = Dimens10),
+        ) {
+            Box(
+                modifier = Modifier.size(54.dp).background(level.color.copy(alpha = 0.16f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Text(level.emoji, fontSize = 28.sp) }
+            Text(
+                text = level.title,
+                style = MaterialTheme.typography.labelMedium.scaled(),
+                fontWeight = FontWeight.Bold,
+                color = lerp(level.color, Color.Black, 0.2f),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                minLines = 2,
+            )
+            if (isNext) {
+                Text(
+                    text = "Start ▶",
+                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier
+                        .background(Color(0xFFFF9800), RoundedCornerShape(50))
+                        .padding(horizontal = Dimens10, vertical = Dimens2),
+                )
+            } else {
+                StarsRow(stars = stars)
+            }
+        }
+        // level number, top-left
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .offset(x = (-2).dp, y = (-4).dp)
+                .size(24.dp)
+                .background(Color(0xFF263238), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("${level.number}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        // lock or done, top-right
+        if (isLocked) {
+            Box(
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-4).dp).size(24.dp).background(Color(0xFF90A4AE), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Default.Lock, null, tint = Color.White, modifier = Modifier.size(14.dp)) }
+        } else if (isDone) {
+            Box(
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-4).dp).size(24.dp).background(Color(0xFF3CCF6E), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Text("✓", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }

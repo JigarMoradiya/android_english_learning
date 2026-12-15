@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l2_short_vowels
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +85,7 @@ fun ShortVowelsIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f)
+                        .panelWeight(0.52f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 2", onBackClick = { navController.popBackStack() })
@@ -94,7 +95,7 @@ fun ShortVowelsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens24),
-                        verticalArrangement = Arrangement.spacedBy(Dimens20, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens20, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "Short Vowels",
@@ -186,7 +187,7 @@ fun ShortVowelsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("shortVowels")) } }
                     ),
-                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
                 )
             }
         }

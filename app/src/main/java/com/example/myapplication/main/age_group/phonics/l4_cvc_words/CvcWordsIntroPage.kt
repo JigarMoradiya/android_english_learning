@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l4_cvc_words
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +70,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f)
+                        .panelWeight(0.52f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 4", onBackClick = { navController.popBackStack() })
@@ -79,7 +80,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens24),
-                        verticalArrangement = Arrangement.spacedBy(Dimens20, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens20, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "CVC Words",
@@ -172,7 +173,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("cvcWords")) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l18_three_letter_blends
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -56,14 +57,14 @@ fun ThreeLetterBlendsIntroPage(navController: NavController) {
             SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT ─────────────────────────────────────────────────────
-                Column(modifier = Modifier.panelWeight(0.54f).fillMaxHeight()) {
+                Column(modifier = Modifier.panelWeight(0.54f, 0.66f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 18", onBackClick = { navController.popBackStack() })
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "3-Letter Blends",
@@ -126,7 +127,7 @@ fun ThreeLetterBlendsIntroPage(navController: NavController) {
                         type  = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("threeLetterBlends")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
                 )
             }
         }

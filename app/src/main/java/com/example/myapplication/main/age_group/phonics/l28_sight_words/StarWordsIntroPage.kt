@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ fun StarWordsIntroPage(navController: NavController) {
                 // ── LEFT 54% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 28", onBackClick = { navController.popBackStack() })
@@ -67,7 +68,7 @@ fun StarWordsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Sight Words",
@@ -141,7 +142,7 @@ fun StarWordsIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("sightWords")) }
                     ),
                     modifier       = Modifier
-                        .panelWeight(0.46f)
+                        .panelWeight(0.46f, 0.34f)
                         .fillMaxHeight()
                 )
             }

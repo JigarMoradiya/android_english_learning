@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l27_syllable_division
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ fun SyllableDivisionIntroPage(navController: NavController) {
                 // ── LEFT 54% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 27", onBackClick = { navController.popBackStack() })
@@ -67,7 +68,7 @@ fun SyllableDivisionIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Syllable Division",
@@ -141,7 +142,7 @@ fun SyllableDivisionIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("syllableDivision")) }
                     ),
                     modifier       = Modifier
-                        .panelWeight(0.46f)
+                        .panelWeight(0.46f, 0.34f)
                         .fillMaxHeight()
                 )
             }

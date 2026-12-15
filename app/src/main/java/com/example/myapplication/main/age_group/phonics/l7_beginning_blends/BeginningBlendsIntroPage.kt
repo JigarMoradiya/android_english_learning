@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l7_beginning_blends
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,7 +74,7 @@ fun BeginningBlendsIntroPage(navController: NavController) {
                 // ── LEFT 54% ────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 7", onBackClick = { navController.popBackStack() })
@@ -88,7 +89,7 @@ fun BeginningBlendsIntroPage(navController: NavController) {
 
                             .padding(horizontal = Dimens20, vertical = Dimens10),
 
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
 
                     ) {
                         Text(
@@ -162,7 +163,7 @@ fun BeginningBlendsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("beginningBlends")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l5_short_vowel_rules
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +72,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                 // ── LEFT: info panel ──────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f)
+                        .panelWeight(0.52f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(
@@ -203,7 +204,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("shortVowelRules")) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
                 )
             }
         }

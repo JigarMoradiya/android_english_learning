@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l3_blending
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +87,7 @@ fun BlendingIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f)
+                        .panelWeight(0.52f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 3", onBackClick = { navController.popBackStack() })
@@ -96,7 +97,7 @@ fun BlendingIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens24),
-                        verticalArrangement = Arrangement.spacedBy(Dimens20, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens20, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "2-Sound Blending",
@@ -173,7 +174,7 @@ fun BlendingIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("blending")) } }
                     ),
-                    modifier = Modifier.panelWeight(0.48f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
                 )
             }
         }

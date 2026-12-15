@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l25_consonant_le
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -60,7 +61,7 @@ fun ConsonantLeIntroPage(navController: NavController) {
                 // ── LEFT 54% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 25", onBackClick = { navController.popBackStack() })
@@ -69,7 +70,7 @@ fun ConsonantLeIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Consonant + -le",
@@ -146,7 +147,7 @@ fun ConsonantLeIntroPage(navController: NavController) {
                         type    = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("consonantLe")) }
                     ),
-                    modifier       = Modifier.panelWeight(0.46f).fillMaxHeight()
+                    modifier       = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
                 )
             }
         }

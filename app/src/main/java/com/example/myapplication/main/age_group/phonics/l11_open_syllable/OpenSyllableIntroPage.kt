@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l11_open_syllable
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +70,7 @@ fun OpenSyllableIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 11", onBackClick = { navController.popBackStack() })
@@ -84,7 +85,7 @@ fun OpenSyllableIntroPage(navController: NavController) {
 
                             .padding(horizontal = Dimens20, vertical = Dimens10),
 
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
 
                     ) {
                         Text(
@@ -181,7 +182,7 @@ fun OpenSyllableIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("openSyllable")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
                 )
             }
         }

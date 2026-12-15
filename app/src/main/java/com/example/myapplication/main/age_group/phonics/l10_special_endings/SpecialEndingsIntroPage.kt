@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l10_special_endings
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,14 +69,14 @@ fun SpecialEndingsIntroPage(navController: NavController) {
             val screenH = maxHeight
 
             SplitPanels(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.panelWeight(0.54f).fillMaxHeight()) {
+                Column(modifier = Modifier.panelWeight(0.54f, 0.66f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 10", onBackClick = { navController.popBackStack() })
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "Special Endings",
@@ -125,7 +126,7 @@ fun SpecialEndingsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("specialEndings")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
                 )
             }
         }

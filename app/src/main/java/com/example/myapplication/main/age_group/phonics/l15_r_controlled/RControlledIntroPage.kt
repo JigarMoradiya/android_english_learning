@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l15_r_controlled
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -68,7 +69,7 @@ fun RControlledIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f)
+                        .panelWeight(0.54f, 0.66f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 15", onBackClick = { navController.popBackStack() })
@@ -78,7 +79,7 @@ fun RControlledIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens12),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "R-Controlled Vowels",
@@ -146,7 +147,7 @@ fun RControlledIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("rControlled")) }
                     ),
                     modifier = Modifier
-                        .panelWeight(0.46f)
+                        .panelWeight(0.46f, 0.34f)
                         .fillMaxHeight()
                 )
             }

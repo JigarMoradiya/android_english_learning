@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.l24_contractions
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -61,7 +62,7 @@ fun ContractionsIntroPage(navController: NavController) {
                 // ── LEFT 46% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.46f)
+                        .panelWeight(0.46f, 0.34f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 24", onBackClick = { navController.popBackStack() })
@@ -70,7 +71,7 @@ fun ContractionsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Contractions",
@@ -148,7 +149,7 @@ fun ContractionsIntroPage(navController: NavController) {
                         type    = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("contractions")) }
                     ),
-                    modifier       = Modifier.panelWeight(0.54f).fillMaxHeight()
+                    modifier       = Modifier.panelWeight(0.54f, 0.66f).fillMaxHeight()
                 )
             }
         }
