@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,8 @@ fun PlayWallBackdrop(
     top: Color = Color(0xFFFFF4E0),
     bottom: Color = Color(0xFFFFE2BC)
 ) {
+    // remember the wall colour so cards drawn on it can pick a matching face (see wallFace)
+    remember(bottom) { WallTint.bottom = bottom }
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height

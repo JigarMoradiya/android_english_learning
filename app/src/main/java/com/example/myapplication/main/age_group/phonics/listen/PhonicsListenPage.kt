@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.listen
 
+import com.example.myapplication.main.common.wallFaceBrush
+import com.example.myapplication.main.common.wallFace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -351,7 +353,7 @@ private fun WordCard(
             .contactShadow()
             .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
             .clip(RoundedCornerShape(28.dp))
-            .background(Color.White.copy(alpha = 0.92f))
+            .background(wallFace(Color.White.copy(alpha = 0.92f)))
             .padding(horizontal = 28.dp, vertical = 20.dp * fit)
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit)) {

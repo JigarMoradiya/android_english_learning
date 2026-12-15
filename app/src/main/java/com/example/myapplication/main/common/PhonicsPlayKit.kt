@@ -256,7 +256,7 @@ private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, 
             .contactShadow()
             .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
             .clip(RoundedCornerShape(28.dp))
-            .background(Color.White.copy(alpha = 0.92f))
+            .background(wallFace(Color.White.copy(alpha = 0.92f)))
             .padding(horizontal = 24.dp, vertical = 16.dp * fit)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -344,7 +344,7 @@ private fun OptionTile(option: String, tint: Color, correct: String, selected: S
     val face = when {
         showGreen -> Brush.verticalGradient(listOf(Color(0xFF57DD8B), Color(0xFF3CCF6E)))
         showCoral -> Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFFF6B5E)))
-        else -> Brush.verticalGradient(listOf(Color.White, Color.White))
+        else -> wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)))
     }
     val scale by animateFloatAsState(if (showGreen) 1.05f else 1f, spring(0.6f, 600f), label = "tileScale")
 
@@ -415,7 +415,7 @@ fun PhonicsFinishedCard(
                     .contactShadow()
                     .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 8.dp.toPx()), size, CornerRadius(32.dp.toPx())) }
                     .clip(RoundedCornerShape(32.dp))
-                    .background(Color.White)
+                    .background(wallFace())
                     .padding(horizontal = 40.dp, vertical = 24.dp)
             ) { _ ->
                 Image(painterResource(R.drawable._mascot_), null, contentScale = ContentScale.Fit, modifier = Modifier.height(150.dp).playBob())
@@ -524,7 +524,7 @@ fun PhonicsTapLetterGame(
                                 .contactShadow()
                                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
                                 .clip(RoundedCornerShape(28.dp))
-                                .background(Color.White.copy(alpha = 0.92f))
+                                .background(wallFace(Color.White.copy(alpha = 0.92f)))
                                 .padding(horizontal = 24.dp, vertical = 18.dp * fit)
                         ) {
                             BoxWithConstraints(Modifier.fillMaxWidth().height(110.dp * fit), contentAlignment = Alignment.Center) {
@@ -580,7 +580,7 @@ private fun LetterTile(ch: String, i: Int, size: Dp, silentIndex: Int, selectedI
     val face = when {
         showGreen -> Brush.verticalGradient(listOf(Color(0xFF57DD8B), Color(0xFF3CCF6E)))
         showCoral -> Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFFF6B5E)))
-        else -> Brush.verticalGradient(listOf(Color.White, Color.White))
+        else -> wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)))
     }
     val wiggle = remember { Animatable(0f) }
     LaunchedEffect(shake) {

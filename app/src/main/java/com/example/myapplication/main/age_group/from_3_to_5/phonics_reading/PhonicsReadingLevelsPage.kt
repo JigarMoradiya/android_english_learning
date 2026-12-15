@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.from_3_to_5.phonics_reading
 
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawBehind
@@ -539,13 +540,15 @@ fun PhonicsReadingLevelsPage(
                         .padding(horizontal = Dimens16)
                         .padding(top = Dimens8, bottom = Dimens4),
                 )
-                PortraitJourney(
+                JourneyMap(
                     nodeProgress = nodeProgress,
                     nextUpNumber = nextUpLevel?.number,
+                    playIntro = playIntro,
                     showLocks = showLocks,
                     onOpen = openLevel,
                     onOpenMilestone = openMilestone,
                     milestoneDone = { repo.isDone(it.levelKey) },
+                    portrait = true,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
@@ -703,8 +706,7 @@ private fun PortraitJourney(
                         val progress = nodeProgress[level.number]
                         PortraitLevelTile(
                             level = level,
-                            stars = progress?.stars ?: 0,
-                            isDone = progress?.isDone == true,
+                            progress = progress,
                             isNext = level.number == nextUpNumber,
                             isLocked = showLocks && level.number > FREE_PHONICS_LEVELS,
                             onTap = { onOpen(level) },
@@ -763,8 +765,8 @@ private fun PortraitZoneHeader(zone: PhonicsZoneItem) {
 @Composable
 private fun PortraitLevelTile(
     level: PhonicsLevelItem,
-    stars: Int,
-    isDone: Boolean,
+    progress: NodeProgress?,
+    isDone: Boolean = progress?.isDone == true,
     isNext: Boolean,
     isLocked: Boolean,
     onTap: () -> Unit,
@@ -809,6 +811,16 @@ private fun PortraitLevelTile(
                 maxLines = 2,
                 minLines = 2,
             )
+            Text(
+                text = level.subtitle.replace("\n", " "),
+                style = MaterialTheme.typography.labelSmall.scaled(),
+                color = Color.Black.copy(alpha = 0.55f),
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                minLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val best = progress
             if (isNext) {
                 Text(
                     text = "Start ▶",
@@ -820,7 +832,31 @@ private fun PortraitLevelTile(
                         .padding(horizontal = Dimens10, vertical = Dimens2),
                 )
             } else {
-                StarsRow(stars = stars)
+                StarsRow(stars = progress?.stars ?: 0)
+                if (best?.bestScore != null && best.bestTotal != null) {
+                    Text(
+                        text = "Best ${best.bestScore}/${best.bestTotal}",
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF2E7D32),
+                        modifier = Modifier
+                            .background(Color(0xFF2E7D32).copy(alpha = 0.12f), RoundedCornerShape(50))
+                            .padding(horizontal = Dimens6, vertical = Dimens1),
+                    )
+                } else if (best != null && best.isStarted && !best.isDone) {
+                    Text(
+                        text = "Keep going ▶",
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier
+                            .background(Color(0xFFEF6C00), RoundedCornerShape(50))
+                            .padding(horizontal = Dimens6, vertical = Dimens1),
+                    )
+                }
+            }
+            if (progress != null && progress.listenTotal > 0) {
+                ListenBar(done = progress.listenDone, total = progress.listenTotal)
             }
         }
         // level number, top-left
@@ -861,8 +897,10 @@ private fun JourneyMap(
     onOpenMilestone: (PhonicsMilestoneItem) -> Unit,
     milestoneDone: (PhonicsMilestoneItem) -> Boolean,
     modifier: Modifier = Modifier,
+    portrait: Boolean = false,
 ) {
-    val nodeRowHeight = Dimens80 + Dimens28
+    // Upright: the road gets the full width and taller stops so each billboard has room for its details.
+    val nodeRowHeight = if (portrait) 150.dp else Dimens80 + Dimens28
     val bannerRowHeight = Dimens40 + Dimens20
     val milestoneRowHeight = Dimens80 + Dimens12
     val layout = remember(nodeRowHeight, bannerRowHeight, milestoneRowHeight) {
@@ -901,7 +939,7 @@ private fun JourneyMap(
 
     val laneColor = Color.White.copy(alpha = 0.85f)
     val dashColor = Color(0xFFFFB74D)
-    val laneWidthPx = with(density) { Dimens14.toPx() }
+    val laneWidthPx = with(density) { (if (portrait) 26.dp else Dimens14).toPx() }
     val dashWidthPx = with(density) { Dimens3.toPx() }
     val dashOn = with(density) { Dimens8.toPx() }
     val dashOff = with(density) { Dimens10.toPx() }
@@ -914,7 +952,7 @@ private fun JourneyMap(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(layout.totalHeight)
-                .padding(horizontal = Dimens32)
+                .padding(horizontal = if (portrait) Dimens12 else Dimens32)
         ) {
             // Road: white lane + dashed center line, trimmed to pathProgress.
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -973,6 +1011,7 @@ private fun JourneyMap(
                                 },
                         ) {
                             JourneyNode(
+                                portrait = portrait,
                                 level = row.level,
                                 progress = progress,
                                 badgeOnLeft = row.badgeOnLeft,
@@ -1067,6 +1106,7 @@ private fun ZoneBanner(zone: PhonicsZoneItem) {
 
 @Composable
 private fun JourneyNode(
+    portrait: Boolean = false,
     level: PhonicsLevelItem,
     progress: NodeProgress,
     badgeOnLeft: Boolean,
@@ -1074,8 +1114,8 @@ private fun JourneyNode(
     isLocked: Boolean,
     onTap: () -> Unit,
 ) {
-    val badgeSize = Dimens60
-    val gap = Dimens16
+    val badgeSize = if (portrait) 72.dp else Dimens60
+    val gap = if (portrait) 12.dp else Dimens16
     val edgeMargin = Dimens8
 
     Box(modifier = Modifier.fillMaxSize()) {

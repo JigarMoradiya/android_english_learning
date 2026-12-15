@@ -192,7 +192,7 @@ fun PhonicsLearnBoard(
                             .contactShadow()
                             .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
                             .clip(RoundedCornerShape(26.dp))
-                            .background(Color.White.copy(alpha = 0.8f))
+                            .background(wallFace(Color.White.copy(alpha = 0.8f)))
                             .padding(horizontal = 18.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -272,7 +272,7 @@ private fun GroupTab(gr: PhonicsLearnGroup, on: Boolean, showTitle: Boolean, onC
             .phonicsPressBounce(onClick = onClick)
             .drawBehind { drawRoundRect(if (on) darker(gr.color, 0.3f) else lipOf(gr.color), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }
             .background(
-                if (on) Brush.verticalGradient(listOf(gr.color, darker(gr.color, 0.2f))) else Brush.verticalGradient(listOf(Color.White, Color.White)),
+                if (on) Brush.verticalGradient(listOf(gr.color, darker(gr.color, 0.2f))) else wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White))),
                 RoundedCornerShape(50)
             )
             .padding(horizontal = 14.dp, vertical = 7.dp)
@@ -297,7 +297,7 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
                 .fillMaxWidth()
                 .drawBehind { drawRoundRect(if (on) darker(accent, 0.3f) else lipOf(accent), Offset(0f, 5.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
                 .clip(RoundedCornerShape(18.dp))
-                .background(if (on) Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))) else Brush.verticalGradient(listOf(Color.White, Color.White)))
+                .background(if (on) Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))) else wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White))))
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -320,7 +320,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
             .contactShadow()
             .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
             .clip(RoundedCornerShape(26.dp))
-            .background(Color.White.copy(alpha = 0.94f))
+            .background(wallFace(Color.White.copy(alpha = 0.94f)))
             .padding(horizontal = 18.dp, vertical = 12.dp)
     ) {
         Box(modifier = Modifier.padding(bottom = 5.dp).playBob(3.dp, 3400)) {
@@ -377,7 +377,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .height(50.dp)
                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(wallFace())
                 .background(face)
                 .padding(horizontal = 8.dp)
         ) {

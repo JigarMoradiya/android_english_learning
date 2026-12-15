@@ -1,5 +1,11 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -82,3 +88,24 @@ fun SplitPanels(
         }
     }
 }
+
+
+// ── Card faces that follow the wall ────────────────────────────────────────────────────────────
+
+/** Colour of the wall behind the current phonics screen (set by PlayWallBackdrop). */
+object WallTint {
+    var bottom: Color by mutableStateOf(Color(0xFFC4EBCB))
+}
+
+/**
+ * Face colour for a card standing on the wall. Portrait tints it from the wall so the card belongs to the
+ * screen; landscape keeps whatever it used before ([landscape], white by default), so it never changes.
+ */
+@Composable
+fun wallFace(landscape: Color = Color.White, mix: Float = 0.6f): Color =
+    if (isPortraitNow()) lerp(WallTint.bottom, Color.White, mix) else landscape
+
+/** Same idea for a brush-built face. */
+@Composable
+fun wallFaceBrush(landscape: Brush, mix: Float = 0.6f): Brush =
+    if (isPortraitNow()) lerp(WallTint.bottom, Color.White, mix).let { Brush.verticalGradient(listOf(it, it)) } else landscape
