@@ -178,10 +178,10 @@ fun PlayCannonFrame(
                 val cy = h * barrelY(i, n, portrait) + h * 0.012f * sin(time * 1.4f + i * 2f)
                 val tilt = sin(time * 1.1f + i * 1.7f) * 3f +
                     if (option == bonked) sin(bonk.value * 40f) * 10f * (1f - bonk.value) else 0f
-                val pillH = if (portrait) h * 0.075f else h * 0.12f
+                val pillH = if (portrait) h * 0.058f else h * 0.12f
                 val shown = display(option)
-                val pillMaxW = if (portrait) w * (if (n <= 3) 0.30f else 0.22f) else w * 0.23f
-                val fontSp = min(30f, (pillMaxW.value - 30f) / (shown.length.coerceAtLeast(1) * 0.68f))
+                val pillMaxW = if (portrait) w * (if (n <= 3) 0.27f else 0.2f) else w * 0.23f
+                val fontSp = min(if (portrait) 23f else 30f, (pillMaxW.value - 30f) / (shown.length.coerceAtLeast(1) * 0.68f))
                 val pillGreen = answered && isRight
                 val pillFace = if (pillGreen) PlayPalette.Green else if (isSunk) Color(0xFFFFC2BA) else PillFace
                 val pillLip = if (pillGreen) Color(0xFF22A04D) else if (isSunk) Color(0xFFE88A7F) else PillLip
@@ -406,9 +406,11 @@ private fun PiratesBackdrop(time: Float) {
             }
         }
         // The island is drawn over the waves so they roll behind it
-        drawIsland(ix, iy, h)
-        drawPalm(ix - h * 0.05f, iy + h * 0.025f, ix + h * 0.06f, iy - h * 0.12f, h, bow = h * 0.025f)
-        drawPalm(ix + h * 0.05f, iy + h * 0.025f, ix - h * 0.06f, iy - h * 0.15f, h, bow = -h * 0.025f)
+        // upright the screen is tall, so the island and palms are sized from a landscape-like height, not the full one
+        val hr = if (h > w) w * 0.56f else h
+        drawIsland(ix, iy, hr)
+        drawPalm(ix - hr * 0.05f, iy + hr * 0.025f, ix + hr * 0.06f, iy - hr * 0.12f, hr, bow = hr * 0.025f)
+        drawPalm(ix + hr * 0.05f, iy + hr * 0.025f, ix - hr * 0.06f, iy - hr * 0.15f, hr, bow = -hr * 0.025f)
         // Light dots
         for (k in 0 until 18) {
             val sx = hash(k * 5 + 1) * w
@@ -488,8 +490,10 @@ private fun DrawScope.drawPalm(bx: Float, by: Float, tx: Float, ty: Float, h: Fl
 /** The dock the cannon stands on, drawn well past the bottom edge so no navigation bar gap shows. */
 private fun DrawScope.drawDock() {
     val cx = size.width * CANNON_X
-    val top = size.height * (cannonY(size.width / size.height) + dockDepth(size.width / size.height))
-    val half = size.height * 0.46f
+    val top = if (size.height > size.width)
+        size.height * cannonY(size.width / size.height) + cannonLen(size.width, size.height) * 0.58f // wheels rest on the planks
+    else size.height * (cannonY(size.width / size.height) + dockDepth(size.width / size.height))
+    val half = if (size.height > size.width) size.width * 0.6f else size.height * 0.46f
     val bottom = size.height + 400f
     drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
     drawRect(Color(0x55FFE9C4), Offset(cx - half, top), Size(half * 2, 4.dp.toPx()))
