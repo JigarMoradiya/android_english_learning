@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.LocalContext
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.helper.ColoringHelper.createPath
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.helper.VectorPathParser
@@ -33,9 +35,20 @@ fun ColoringCanvas(
 
     val context = LocalContext.current
 
+    // Turning the device resizes this canvas: tell the view model so the strokes already drawn follow the letter
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(canvasSize, res, outlineName) {
+        if (canvasSize.width > 0 && canvasSize.height > 0) {
+            val bounds = VectorPathParser.getPath(context, res, outlineName).path.getBounds()
+            val s = min(canvasSize.width / (bounds.width * 1.1f), canvasSize.height / (bounds.height * 1.1f))
+            viewModel.onCanvasResized(canvasSize.width.toFloat(), canvasSize.height.toFloat(), s)
+        }
+    }
+
     Canvas(
         modifier = Modifier
             .fillMaxSize()
+            .onSizeChanged { canvasSize = it }
             .graphicsLayer(alpha = 0.99f)
             .pointerInput(Unit) {
                 detectDragGestures(

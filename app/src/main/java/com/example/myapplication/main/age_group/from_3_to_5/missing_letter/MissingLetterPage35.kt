@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayPartyBackdrop
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
+import com.example.myapplication.main.common.isPortraitNow
 
 // Missing Letter (3-5) as a balloon party: the word hangs as pennant flags, the letters are balloons
 // you drag onto the empty flags. A wrong letter shakes its flag and costs a heart (hearts never end the
@@ -71,25 +73,48 @@ fun MissingLetterPage35(
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             MissingLetter35Party(viewModel, modifier = Modifier.fillMaxSize())
 
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
-                Box(Modifier.align(Alignment.Center)) {
-                    if (uiState.showSuccess) {
-                        PlayCountdownPill(count = uiState.countdownValue, label = stringResource(R.string.next_word_in))
-                    } else {
-                        PlayPromptPill(text = stringResource(R.string.drag_balloons_prompt), onClick = null)
-                    }
+            @Composable
+            fun PromptOrCountdown() {
+                if (uiState.showSuccess) {
+                    PlayCountdownPill(count = uiState.countdownValue, label = stringResource(R.string.next_word_in))
+                } else {
+                    PlayPromptPill(text = stringResource(R.string.drag_balloons_prompt), onClick = null)
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.CenterEnd)
+            }
+            @Composable
+            fun HeartsAndProgress() {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(
+                    done = (uiState.round - 1) + if (uiState.showSuccess) 1 else 0,
+                    total = uiState.totalRounds
+                )
+            }
+            if (isPortraitNow()) {
+                // Upright: close button and hearts on one line, the prompt on its own line under them
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    PlayHearts(lives = lives)
-                    PlayRoundProgress(
-                        done = (uiState.round - 1) + if (uiState.showSuccess) 1 else 0,
-                        total = uiState.totalRounds
-                    )
+                    Box(Modifier.fillMaxWidth()) {
+                        PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { HeartsAndProgress() }
+                    }
+                    PromptOrCountdown()
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                    Box(Modifier.align(Alignment.Center)) { PromptOrCountdown() }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) { HeartsAndProgress() }
                 }
             }
         }

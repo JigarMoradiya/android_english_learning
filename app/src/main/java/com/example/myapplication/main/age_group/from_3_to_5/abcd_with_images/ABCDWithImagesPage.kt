@@ -4,6 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,6 +46,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
@@ -69,6 +76,7 @@ import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ABCDWithImagesPage(
     navController: NavController,
@@ -83,6 +91,133 @@ fun ABCDWithImagesPage(
         // Lemon wallpaper, the pictures pinned up as flash cards
         ABCDBackdrop()
 
+        if (isPortraitNow()) {
+            // Upright: title, the big picture (as large as the room allows, with the letter pinned on its corner),
+            // the "A for Ant" line, the three buttons, and the other pictures wrapped underneath. Nothing scrolls.
+            Column(
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                BackButtonWithText(
+                    title = stringResource(R.string.abcd_with_images),
+                    onBackClick = { navController.popBackStack() }
+                )
+
+                BoxWithConstraints(
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val cardSize = min(maxWidth, maxHeight)
+                    getImageResFromWord(uiState.currentWord)?.let {
+                        PinnedCard(Modifier.size(cardSize), tilt = -1.5f, corner = 28.dp) {
+                            Image(
+                                painter = painterResource(it),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize().padding(Dimens16)
+                            )
+                        }
+                    }
+                    // the letter, as a candy tile pinned on the top-left corner of the picture
+                    Box(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = (maxWidth - cardSize) / 2 - 14.dp, y = (maxHeight - cardSize) / 2 - 14.dp)
+                            .phonicsTile(phonicsCandyFor(item.letter), 22.dp, 6.dp)
+                            .padding(horizontal = 18.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = item.letter,
+                            fontSize = (cardSize.value * 0.3f).sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                // "A for Ant" on a white pill
+                Text(
+                    modifier = Modifier.padding(vertical = 6.dp).abcdPill().padding(horizontal = 24.dp, vertical = 2.dp),
+                    maxLines = 1,
+                    text = buildAnnotatedString {
+                        withStyle(
+                            style = SpanStyle(
+                                fontSize = MaterialTheme.typography.displaySmall.fontSize.scaled(),
+                                fontWeight = FontWeight.Black,
+                                color = Gray
+                            )
+                        ) { append(item.letter) }
+                        append(" ")
+                        withStyle(
+                            style = SpanStyle(
+                                fontSize = MaterialTheme.typography.titleLarge.fontSize.scaled(),
+                                fontWeight = FontWeight.SemiBold,
+                                color = Gray
+                            )
+                        ) { append("for") }
+                        append(" ")
+                        withStyle(
+                            style = SpanStyle(
+                                fontSize = MaterialTheme.typography.headlineMedium.fontSize.scaled(),
+                                fontWeight = FontWeight.Black,
+                                color = Color.Black,
+                            )
+                        ) { append(uiState.currentWord) }
+                    }
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens24),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(vertical = Dimens8)
+                ) {
+                    KidsIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        onClick = { viewModel.previous() },
+                        type = ButtonType.ORANGE
+                    )
+                    KidsIconButton(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        onClick = { viewModel.speakCurrent() },
+                        type = ButtonType.PINK
+                    )
+                    KidsIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                        onClick = { viewModel.next() },
+                        type = ButtonType.ORANGE
+                    )
+                }
+
+                // the other pictures of this letter: tap one to swap it with the big one (three per line)
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                    val thumb = ((maxWidth - 24.dp) / 3).coerceAtMost(112.dp)
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = Dimens12),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        maxItemsInEachRow = 3
+                    ) {
+                        uiState.currentMatches.forEachIndexed { index, match ->
+                            getImageResFromWord(match)?.let {
+                                PinnedCard(
+                                    Modifier.padding(bottom = 6.dp),
+                                    tilt = if (index % 2 == 0) -2f else 2f, corner = 14.dp, pin = false,
+                                    onClick = { viewModel.swapWithMain(match) }
+                                ) {
+                                    Image(
+                                        painter = painterResource(it),
+                                        contentDescription = match,
+                                        modifier = Modifier.size(thumb).padding(6.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else
         Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)

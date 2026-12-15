@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -36,7 +39,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.coloringCard
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.view_model.BrushTexture
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.view_model.ColoringAlphabetsUiState
@@ -94,6 +99,7 @@ private val stampColors = listOf(
 // tray of swatches on the left, and brush-type category icons on the right
 // that switch what the tray shows — same shape as reference coloring apps,
 // using system icons as stand-ins until real crayon/brush artwork exists.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColoringColorRail(
     state: ColoringAlphabetsUiState,
@@ -121,6 +127,91 @@ fun ColoringColorRail(
         onBrushSelect(trayBrushes.first(), selectedTool.texture)
     }
 
+    @Composable
+    fun Swatch(brush: Brush) {
+        val isSelected = !isSelectedEraser && brush == selectedBrush
+
+        val innerSize by animateDpAsState(
+            targetValue = if (isSelected) DimensColorCircles else Dimens28,
+            label = ""
+        )
+        val alphaValue = if (isSelectedEraser) 0.4f else 1f
+
+        Box(
+            modifier = Modifier.size(DimensColorCircles),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(innerSize)
+                    .alpha(alphaValue)
+                    .clip(CircleShape)
+                    .background(brush)
+                    // A faint rim keeps pale swatches visible on the white palette; the picked one gets a dark ring
+                    .border(
+                        if (isSelected) 3.dp else 1.dp,
+                        if (isSelected) Color(0xFF2E1F5E) else Color.Black.copy(alpha = 0.14f),
+                        CircleShape
+                    )
+                    .clickable { onBrushSelect(brush, selectedTool.texture) }
+            )
+        }
+    }
+
+    @Composable
+    fun ToolButton(tool: ColorToolType, boxSize: Dp, iconSize: Dp) {
+        val isSelected = tool == selectedTool
+        Box(
+            modifier = Modifier
+                .size(boxSize)
+                .clip(CircleShape)
+                .background(if (isSelected) MaterialTheme.colorScheme.primary else Color(0xFFF1EEFA))
+                .clickable {
+                    selectedTool = tool
+                    // Switching category left the old brush selected even
+                    // though it belongs to a different palette, so no swatch
+                    // in the new tray showed as selected — pick its first
+                    // color right away so one is always highlighted.
+                    brushesFor(tool).firstOrNull()?.let { onBrushSelect(it, tool.texture) }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = tool.icon,
+                contentDescription = null,
+                tint = if (isSelected) Color.White else tool.tint,
+                modifier = Modifier.size(iconSize)
+            )
+        }
+    }
+
+    if (isPortraitNow()) {
+        // Upright: a palette under the canvas. Brush types in one row, the swatches wrapped into two rows below it,
+        // so every colour is visible without scrolling. (Same state as the side rail: the tool and brush survive rotation.)
+        Column(
+            modifier = modifier
+                .coloringCard(Dimens16, 6.dp)   // a white paint palette
+                .padding(horizontal = Dimens8, vertical = Dimens6),
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ColorToolType.entries.forEach { tool -> ToolButton(tool, 40.dp, 22.dp) }
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalArrangement = Arrangement.spacedBy(Dimens2),
+                maxItemsInEachRow = 5
+            ) {
+                trayBrushes.forEach { brush -> Swatch(brush) }
+            }
+        }
+    } else {
     Row(
         modifier = modifier
             .coloringCard(Dimens16, 6.dp)   // a white paint palette
@@ -137,35 +228,7 @@ fun ColoringColorRail(
             verticalArrangement = Arrangement.spacedBy(Dimens8),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            trayBrushes.forEach { brush ->
-                val isSelected = !isSelectedEraser && brush == selectedBrush
-
-                val innerSize by animateDpAsState(
-                    targetValue = if (isSelected) DimensColorCircles else Dimens28,
-                    label = ""
-                )
-                val alphaValue = if (isSelectedEraser) 0.4f else 1f
-
-                Box(
-                    modifier = Modifier.size(DimensColorCircles),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(innerSize)
-                            .alpha(alphaValue)
-                            .clip(CircleShape)
-                            .background(brush)
-                            // A faint rim keeps pale swatches visible on the white palette; the picked one gets a dark ring
-                            .border(
-                                if (isSelected) 3.dp else 1.dp,
-                                if (isSelected) Color(0xFF2E1F5E) else Color.Black.copy(alpha = 0.14f),
-                                CircleShape
-                            )
-                            .clickable { onBrushSelect(brush, selectedTool.texture) }
-                    )
-                }
-            }
+            trayBrushes.forEach { brush -> Swatch(brush) }
         }
 
         // Brush-type selector
@@ -173,31 +236,8 @@ fun ColoringColorRail(
             verticalArrangement = Arrangement.spacedBy(Dimens8),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ColorToolType.entries.forEach { tool ->
-                val isSelected = tool == selectedTool
-                Box(
-                    modifier = Modifier
-                        .size(Dimens32)
-                        .clip(CircleShape)
-                        .background(if (isSelected) MaterialTheme.colorScheme.primary else Color(0xFFF1EEFA))
-                        .clickable {
-                            selectedTool = tool
-                            // Switching category left the old brush selected even
-                            // though it belongs to a different palette, so no swatch
-                            // in the new tray showed as selected — pick its first
-                            // color right away so one is always highlighted.
-                            brushesFor(tool).firstOrNull()?.let { onBrushSelect(it, tool.texture) }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = tool.icon,
-                        contentDescription = null,
-                        tint = if (isSelected) Color.White else tool.tint,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+            ColorToolType.entries.forEach { tool -> ToolButton(tool, Dimens32, 18.dp) }
         }
+    }
     }
 }

@@ -74,6 +74,30 @@ class ColoringAlphabetsViewModel @Inject constructor(
     var currentStrokeSeed: Int = 0
         private set
 
+    // Strokes are stored in canvas pixels. When the canvas changes size (the device is turned) the letter is
+    // re-fitted, so every stroke is moved and scaled with it (around the canvas centre, like the letter itself).
+    private var frameW = 0f
+    private var frameH = 0f
+    private var frameScale = 0f
+
+    fun onCanvasResized(w: Float, h: Float, letterScale: Float) {
+        if (w <= 0f || h <= 0f || letterScale <= 0f) return
+        val sameFrame = frameW == w && frameH == h
+        if (!sameFrame && frameScale > 0f) {
+            val r = letterScale / frameScale
+            val oldC = Offset(frameW / 2f, frameH / 2f)
+            val newC = Offset(w / 2f, h / 2f)
+            fun mapPoint(p: Offset) = (p - oldC) * r + newC
+            fun mapStroke(sd: StrokeData) = sd.copy(points = sd.points.map { mapPoint(it) }, strokeWidth = sd.strokeWidth * r)
+            if (uiState.strokes.isNotEmpty()) uiState = uiState.copy(strokes = uiState.strokes.map { mapStroke(it) })
+            for (i in undoStack.indices) undoStack[i] = undoStack[i].map { mapStroke(it) }
+            for (i in redoStack.indices) redoStack[i] = redoStack[i].map { mapStroke(it) }
+        }
+        frameW = w
+        frameH = h
+        frameScale = letterScale
+    }
+
     private val undoStack = mutableListOf<List<StrokeData>>()
     private val redoStack = mutableListOf<List<StrokeData>>()
     fun startStroke(point: Offset) {

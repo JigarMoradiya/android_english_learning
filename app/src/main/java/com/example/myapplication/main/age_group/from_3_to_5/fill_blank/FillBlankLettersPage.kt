@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
 import com.example.myapplication.main.common.SegmentState
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.rememberSceneTime
 import kotlinx.coroutines.delay
 import kotlin.math.abs
@@ -112,8 +114,10 @@ fun FillBlankLettersPage(
             val h = maxHeight
             val w = maxWidth
             val n = ui.topSlots.size.coerceAtLeast(1)
-            val seg = minOf(h * 0.2f, w * 0.92f / (n + 1.4f))
-            val leaf = minOf(h * 0.2f, w * 0.12f)
+            val portrait = isPortraitNow()
+            // Upright the caterpillar and the leaves are sized from the width, so they are as big as the screen allows
+            val seg = if (portrait) minOf(h * 0.16f, w * 0.94f / (n * 0.84f + 1.2f)) else minOf(h * 0.2f, w * 0.92f / (n + 1.4f))
+            val leaf = if (portrait) minOf(h * 0.17f, w * 0.26f) else minOf(h * 0.2f, w * 0.12f)
 
             // Caterpillar: segments in order, head on the right, since it is crawling that way
             val moving = minOf(1f, abs(crawl.value) * 3f)
@@ -125,7 +129,7 @@ fun FillBlankLettersPage(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = h * 0.26f)
+                    .padding(top = if (portrait) h * 0.33f else h * 0.26f)
                     .offset { IntOffset((crawl.value * w.toPx()).toInt(), 0) }
             ) {
                 ui.topSlots.forEachIndexed { index, letter ->
@@ -162,7 +166,7 @@ fun FillBlankLettersPage(
             // Leaves with the letters to pick from
             Row(
                 horizontalArrangement = Arrangement.spacedBy(leaf * 0.3f),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = h * 0.07f)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (portrait) h * 0.13f else h * 0.07f)
             ) {
                 ui.bottomOptions.forEachIndexed { index, letter ->
                     Box(
@@ -182,22 +186,45 @@ fun FillBlankLettersPage(
             GardenCelebration(cel, stars = true)
 
             // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
-                Box(Modifier.align(Alignment.Center)) {
-                    if (ui.showNext && !ui.showResult) {
-                        PlayCountdownPill(count = ui.countdown, label = stringResource(R.string.next_letter_in))
-                    } else {
-                        PlayPromptPill(text = stringResource(R.string.fill_blank_garden_prompt), onClick = null)
-                    }
+            // (upright: close + hearts on one line, the prompt on its own line below)
+            @Composable
+            fun PromptOrCountdown() {
+                if (ui.showNext && !ui.showResult) {
+                    PlayCountdownPill(count = ui.countdown, label = stringResource(R.string.next_letter_in))
+                } else {
+                    PlayPromptPill(text = stringResource(R.string.fill_blank_garden_prompt), onClick = null)
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.CenterEnd)
+            }
+            @Composable
+            fun HeartsAndProgress() {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(done = (ui.round - 1) + if (ui.showNext) 1 else 0, total = ui.totalRounds)
+            }
+            if (portrait) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    PlayHearts(lives = lives)
-                    PlayRoundProgress(done = (ui.round - 1) + if (ui.showNext) 1 else 0, total = ui.totalRounds)
+                    Box(Modifier.fillMaxWidth()) {
+                        PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { HeartsAndProgress() }
+                    }
+                    PromptOrCountdown()
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                    Box(Modifier.align(Alignment.Center)) { PromptOrCountdown() }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) { HeartsAndProgress() }
                 }
             }
         }

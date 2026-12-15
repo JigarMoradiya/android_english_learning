@@ -7,9 +7,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -34,6 +37,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,11 +58,13 @@ import com.example.myapplication.R
 import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.components.ColoringCanvas
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.components.ColoringColorRail
+import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.components.LetterPickerDialog
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.components.LetterPickerRow
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.view_model.ColoringAlphabetsViewModel
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.main.common.getImageResForAlphabet
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.getImageResForLetterArrow
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.ui.theme.AppDimens.AlphabetTracingArrowImageHeight
@@ -78,6 +85,7 @@ import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColoringAlphabetsPage(
     navController: NavController,
@@ -86,6 +94,9 @@ fun ColoringAlphabetsPage(
 
     val state = viewModel.uiState
     val item = state.items[state.currentIndex]
+    val portrait = isPortraitNow()
+    // upright only: the A-Z picker pop-up (state kept here so it is not tied to either layout)
+    var showLetterPicker by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -96,6 +107,47 @@ fun ColoringAlphabetsPage(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)) {
 
+            if (portrait) {
+                // Upright: the title on top, the four tools wrapped on a line (or two) under it
+                BackButtonWithText(
+                    title = stringResource(R.string.coloring_alphabet),
+                    onBackClick = { navController.popBackStack() }
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(Dimens6)
+                ) {
+                    KidsActionButton(
+                        text = stringResource(R.string.undo),
+                        icon = Icons.AutoMirrored.Rounded.Undo,
+                        type = ButtonType.BLUE,
+                        onClick = { viewModel.undo() },
+                        isSmall = true
+                    )
+                    KidsActionButton(
+                        text = stringResource(R.string.redo),
+                        icon = Icons.AutoMirrored.Rounded.Redo,
+                        type = ButtonType.BLUE,
+                        onClick = { viewModel.redo() },
+                        isSmall = true
+                    )
+                    KidsActionButton(
+                        text = stringResource(R.string.clear),
+                        icon = Icons.Rounded.Refresh,
+                        type = ButtonType.BLUE,
+                        onClick = { viewModel.clear() },
+                        isSmall = true
+                    )
+                    KidsActionButton(
+                        text = stringResource(R.string.eraser),
+                        icon = Icons.Default.AutoFixHigh,
+                        type = ButtonType.RED,
+                        onClick = { viewModel.selectEraser() },
+                        isSmall = !state.isEraser
+                    )
+                }
+            } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -152,6 +204,7 @@ fun ColoringAlphabetsPage(
                     )
                 }
             }
+            }
 
             // 🔥 MAIN CONTENT — canvas centered, letter/word centered in side spaces (same as letter tracing)
             Box(
@@ -193,6 +246,18 @@ fun ColoringAlphabetsPage(
                     // Letter panel centered in the space to the left of canvas
                     val letterX = canvasX / 2 - letterWidth / 2
 
+                    // Upright geometry, same absolute-position idea: the letter and the picture in a strip on top, the
+                    // canvas card full width under them, and the palette under the canvas.
+                    val sidePad = 12.dp
+                    val vGap = 10.dp
+                    val railHeightP = 126.dp
+                    val restP = maxHeight - railHeightP - vGap * 2
+                    val infoH = (restP * 0.32f).coerceIn(92.dp, 170.dp)
+                    val canvasHP = (restP - infoH).coerceAtLeast(120.dp)
+                    val contentW = maxWidth - sidePad * 2
+                    val letterCellW = contentW * 0.5f
+                    val wordCellW = contentW - letterCellW
+
                     // LEFT — letter (image or text), tap to play phonics sound
                     val phonicsColor by animateColorAsState(
                         targetValue = if (viewModel.isPhonicsHighlighted) MaterialTheme.colorScheme.primary else Color(0xFF9E9E9E),
@@ -207,11 +272,57 @@ fun ColoringAlphabetsPage(
 
                     Box(
                         modifier = Modifier
-                            .offset(x = letterX)
-                            .width(letterWidth)
-                            .fillMaxHeight(),
+                            .offset(x = if (portrait) sidePad else letterX)
+                            .width(if (portrait) letterCellW else letterWidth)
+                            .then(if (portrait) Modifier.height(infoH) else Modifier.fillMaxHeight()),
                         contentAlignment = Alignment.Center
                     ) {
+                        if (portrait) {
+                            // letter card with its sound beside it
+                            val arrowResP = getImageResForLetterArrow("${item.letter.lowercase()}_arrow")
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) { viewModel.playPhonicsSound() }
+                            ) {
+                                Box(
+                                    Modifier.coloringCard(20.dp, 6.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (arrowResP != null) {
+                                        Image(
+                                            painter = painterResource(id = arrowResP),
+                                            contentDescription = item.letter,
+                                            contentScale = ContentScale.Fit,
+                                            modifier = Modifier.height((infoH - 28.dp).coerceAtMost(AlphabetTracingArrowImageHeight))
+                                        )
+                                    } else {
+                                        Text(
+                                            text = item.letter,
+                                            color = Color.Black,
+                                            fontSize = AlphabetTracingLetterSize * ((infoH.value - 28f) / 120f).coerceIn(0.5f, 1f),
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                Box(
+                                    Modifier
+                                        .graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
+                                        .coloringCard(50.dp, 4.dp)
+                                        .padding(horizontal = 16.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = viewModel.phonicsSound,
+                                        color = phonicsColor,
+                                        style = MaterialTheme.typography.bodyLarge.scaled(),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        } else
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clickable(
@@ -265,8 +376,8 @@ fun ColoringAlphabetsPage(
                     // 🟦 CANVAS CARD (fixed size, positioned explicitly)
                     Box(
                         modifier = Modifier
-                            .offset(x = canvasX)
-                            .height(size).width(canvasWidth)
+                            .offset(x = if (portrait) sidePad else canvasX, y = if (portrait) infoH + vGap else 0.dp)
+                            .height(if (portrait) canvasHP else size).width(if (portrait) contentW else canvasWidth)
                             .coloringCard(Dimens24, 8.dp)
                             .padding(Dimens16)
                     ) {
@@ -282,9 +393,9 @@ fun ColoringAlphabetsPage(
                     // Word + image — centered exactly between canvas and rail.
                     Box(
                         modifier = Modifier
-                            .offset(x = wordImageX)
-                            .width(wordImageWidth)
-                            .fillMaxHeight(),
+                            .offset(x = if (portrait) sidePad + letterCellW else wordImageX)
+                            .width(if (portrait) wordCellW else wordImageWidth)
+                            .then(if (portrait) Modifier.height(infoH) else Modifier.fillMaxHeight()),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
@@ -293,21 +404,21 @@ fun ColoringAlphabetsPage(
 
                             val res = getImageResFromWord(item.word)
                             res?.let {
-                                Box(Modifier.coloringCard(20.dp, 6.dp).padding(10.dp)) {
+                                Box(Modifier.coloringCard(20.dp, 6.dp).padding(if (portrait) 6.dp else 10.dp)) {
                                     Image(
                                         painter = painterResource(id = res),
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
-                                        modifier = Modifier.fillMaxHeight(0.3f)
+                                        modifier = if (portrait) Modifier.height((infoH - 56.dp).coerceAtLeast(40.dp)) else Modifier.fillMaxHeight(0.3f)
                                     )
                                 }
 
-                                Spacer(modifier = Modifier.height(Dimens16))
+                                Spacer(modifier = Modifier.height(if (portrait) 6.dp else Dimens16))
                             }
 
                             Text(
                                 text = item.word,
-                                style = MaterialTheme.typography.headlineSmall.scaled(),
+                                style = if (portrait) MaterialTheme.typography.titleMedium.scaled() else MaterialTheme.typography.headlineSmall.scaled(),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -323,9 +434,9 @@ fun ColoringAlphabetsPage(
                         state = state,
                         onBrushSelect = { brush, style -> viewModel.selectBrush(brush, style) },
                         modifier = Modifier
-                            .offset(x = railX)
-                            .width(railWidth)
-                            .height(size)
+                            .offset(x = if (portrait) sidePad else railX, y = if (portrait) infoH + vGap + canvasHP + vGap else 0.dp)
+                            .width(if (portrait) contentW else railWidth)
+                            .height(if (portrait) railHeightP else size)
                     )
                 }
             }
@@ -346,17 +457,34 @@ fun ColoringAlphabetsPage(
                     icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                     type = ButtonType.ORANGE,
                     onClick = { viewModel.previous() },
-                    isSmall = true
+                    isSmall = !portrait
                 )
 
                 Spacer(modifier = Modifier.width(Dimens8))
 
-                Box(modifier = Modifier.weight(1f)) {
-                    LetterPickerRow(
-                        items = state.items,
-                        currentIndex = state.currentIndex,
-                        onSelect = { viewModel.jumpToLetter(it) }
-                    )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = if (portrait) Alignment.Center else Alignment.TopStart
+                ) {
+                    if (portrait) {
+                        // the sideways A-Z strip does not fit upright: this chip opens a grid with all 26 letters
+                        Text(
+                            text = "${item.letter}  ▾",
+                            color = Color(0xFF2E1F5E),
+                            style = MaterialTheme.typography.titleMedium.scaled(),
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .coloringCard(50.dp, 4.dp)
+                                .clickable { showLetterPicker = true }
+                                .padding(horizontal = 22.dp, vertical = 8.dp)
+                        )
+                    } else {
+                        LetterPickerRow(
+                            items = state.items,
+                            currentIndex = state.currentIndex,
+                            onSelect = { viewModel.jumpToLetter(it) }
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(Dimens8))
@@ -366,10 +494,19 @@ fun ColoringAlphabetsPage(
                     icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     type = ButtonType.ORANGE,
                     onClick = { viewModel.next() },
-                    isSmall = true,
+                    isSmall = !portrait,
                     isIconStart = false
                 )
             }
+        }
+
+        if (showLetterPicker) {
+            LetterPickerDialog(
+                items = state.items,
+                currentIndex = state.currentIndex,
+                onSelect = { viewModel.jumpToLetter(it) },
+                onDismiss = { showLetterPicker = false }
+            )
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -57,8 +58,32 @@ fun PlayPictureRow(
     gap: Dp,
     rootCoords: LayoutCoordinates?,
     onUpdateImagePosition: (String, Offset) -> Unit,
-    onUpdateImageRect: (String, Rect) -> Unit
+    onUpdateImageRect: (String, Rect) -> Unit,
+    // upright: one picture under the other (the line comes in from the left) instead of side by side (from above)
+    vertical: Boolean = false
 ) {
+    if (vertical) {
+        Column(
+            modifier = Modifier.fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly
+        ) {
+            images.forEach { (letter, word) ->
+                PlayPictureCard(
+                    letter = letter,
+                    word = word,
+                    isMatched = matchedLetters.contains(letter),
+                    isHinted = hintedLetters.contains(letter),
+                    size = size,
+                    rootCoords = rootCoords,
+                    onUpdateImagePosition = onUpdateImagePosition,
+                    onUpdateImageRect = onUpdateImageRect,
+                    vertical = true
+                )
+            }
+        }
+        return
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Top) {
         images.forEach { (letter, word) ->
             PlayPictureCard(
@@ -84,7 +109,8 @@ fun PlayPictureCard(
     size: Dp,
     rootCoords: LayoutCoordinates?,
     onUpdateImagePosition: (String, Offset) -> Unit,
-    onUpdateImageRect: (String, Rect) -> Unit
+    onUpdateImageRect: (String, Rect) -> Unit,
+    vertical: Boolean = false
 ) {
     val res = getImageResFromWord(word)
 
@@ -116,7 +142,7 @@ fun PlayPictureCard(
                         val root = rootCoords ?: return@onGloballyPositioned
                         val pos = root.localPositionOf(coords, Offset.Zero)
                         val sz = coords.size
-                        onUpdateImagePosition(letter, Offset(pos.x + sz.width / 2f, pos.y))
+                        onUpdateImagePosition(letter, if (vertical) Offset(pos.x, pos.y + sz.height / 2f) else Offset(pos.x + sz.width / 2f, pos.y))
                         onUpdateImageRect(letter, Rect(pos, Size(sz.width.toFloat(), sz.height.toFloat())))
                     },
                 contentAlignment = Alignment.Center
@@ -128,8 +154,8 @@ fun PlayPictureCard(
             // End dot of the line
             Box(
                 Modifier
-                    .align(Alignment.TopCenter)
-                    .offset(y = (-5).dp)
+                    .align(if (vertical) Alignment.CenterStart else Alignment.TopCenter)
+                    .offset(x = if (vertical) (-5).dp else 0.dp, y = if (vertical) 0.dp else (-5).dp)
                     .size(10.dp)
                     .background(Color(0xFF5B4B3A), CircleShape)
             )

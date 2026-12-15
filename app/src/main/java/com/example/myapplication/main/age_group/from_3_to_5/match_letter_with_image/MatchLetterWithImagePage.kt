@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +35,7 @@ import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
+import com.example.myapplication.main.common.isPortraitNow
 
 // Match with Image (3-5): drag a line from each letter to its picture. Big letters, big pictures, and a
 // quiet notebook page behind them. A wrong drop costs a heart (hearts never end the game).
@@ -52,25 +54,46 @@ fun MatchLetterWithImagePage(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Peach wall and a wooden table the picture cards stand on (same family as the Letter Recognition pages)
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFFFF1EC), bottom = Color(0xFFFFDDD3), tableTop = 0.70f, garland = false)
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFFFF1EC), bottom = Color(0xFFFFDDD3), tableTop = if (isPortraitNow()) 0.9f else 0.70f, garland = false)
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             MatchContent(viewModel, modifier = Modifier.fillMaxSize())
 
             // Header: close button, prompt in the centre, hearts + progress on the right
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
-                Box(Modifier.align(Alignment.Center)) {
+            // (upright: close + hearts on one line, the prompt on its own line below)
+            @Composable
+            fun HeartsAndProgress() {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(done = uiState.matchedLetters.size, total = uiState.batchLetters.size.coerceAtLeast(1))
+            }
+            if (isPortraitNow()) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Box(Modifier.fillMaxWidth()) {
+                        PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { HeartsAndProgress() }
+                    }
                     PlayPromptPill(text = stringResource(R.string.match_picture_prompt), onClick = null)
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                ) {
-                    PlayHearts(lives = lives)
-                    PlayRoundProgress(done = uiState.matchedLetters.size, total = uiState.batchLetters.size.coerceAtLeast(1))
+            } else {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                    Box(Modifier.align(Alignment.Center)) {
+                        PlayPromptPill(text = stringResource(R.string.match_picture_prompt), onClick = null)
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) { HeartsAndProgress() }
                 }
             }
         }

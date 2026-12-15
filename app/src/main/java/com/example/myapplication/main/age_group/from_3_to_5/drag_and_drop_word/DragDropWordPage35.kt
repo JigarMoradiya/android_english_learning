@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.PlayRoundProgress
+import com.example.myapplication.main.common.isPortraitNow
 
 // Drag & Drop Word (3-5) in a toy playroom: build the word in the cubby-holes of a wooden shelf by
 // dragging chunky alphabet blocks into them. A wrong word makes the blocks shake and costs a heart
@@ -62,31 +64,54 @@ fun DragDropWordPage35(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Rose wall and a wooden table, same family as the other Letter games but its own tint
-        PlayTableBackdrop(top = Color(0xFFFFF0F4), bottom = Color(0xFFFFD6E2), tableTop = 0.48f, garland = false)
+        PlayTableBackdrop(top = Color(0xFFFFF0F4), bottom = Color(0xFFFFD6E2), tableTop = if (isPortraitNow()) 0.5f else 0.48f, garland = false)
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             DragDrop35Room(viewModel, modifier = Modifier.fillMaxSize())
 
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
-                Box(Modifier.align(Alignment.Center)) {
-                    if (uiState.showSuccess) {
-                        PlayCountdownPill(count = uiState.countdownValue, label = stringResource(R.string.next_word_in))
-                    } else {
-                        PlayPromptPill(text = stringResource(R.string.build_word_blocks_prompt), onClick = null)
-                    }
+            @Composable
+            fun PromptOrCountdown() {
+                if (uiState.showSuccess) {
+                    PlayCountdownPill(count = uiState.countdownValue, label = stringResource(R.string.next_word_in))
+                } else {
+                    PlayPromptPill(text = stringResource(R.string.build_word_blocks_prompt), onClick = null)
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.CenterEnd)
+            }
+            @Composable
+            fun HeartsAndProgress() {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(
+                    done = (uiState.round - 1) + if (uiState.showSuccess) 1 else 0,
+                    total = uiState.totalRounds
+                )
+            }
+            if (isPortraitNow()) {
+                // Upright: close button and hearts on one line, the prompt on its own line under them
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    PlayHearts(lives = lives)
-                    PlayRoundProgress(
-                        done = (uiState.round - 1) + if (uiState.showSuccess) 1 else 0,
-                        total = uiState.totalRounds
-                    )
+                    Box(Modifier.fillMaxWidth()) {
+                        PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { HeartsAndProgress() }
+                    }
+                    PromptOrCountdown()
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                    Box(Modifier.align(Alignment.Center)) { PromptOrCountdown() }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) { HeartsAndProgress() }
                 }
             }
         }

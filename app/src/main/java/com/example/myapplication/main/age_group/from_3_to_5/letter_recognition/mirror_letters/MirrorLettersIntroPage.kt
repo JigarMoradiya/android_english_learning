@@ -59,6 +59,7 @@ import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.getImageResFromWord
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
 
@@ -97,32 +98,21 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenH = maxHeight
+        val portrait = isPortraitNow()
         // A lilac wall, so this page is the same family as the picker but not identical
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFF6EEFC), bottom = Color(0xFFE6D7F7))
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFF6EEFC), bottom = Color(0xFFE6D7F7), tableTop = if (portrait) 0.80f else 0.70f)
 
-        val cardW = (maxWidth * 0.56f).coerceAtMost(460.dp)
-        val cardH = (screenH * 0.46f).coerceAtMost(210.dp)
-        val cardBottom = screenH * 0.82f
+        // Upright the card is taller than wide: the flipping letter on top, its picture and word underneath
+        val cardW = if (portrait) (maxWidth * 0.86f).coerceAtMost(380.dp) else (maxWidth * 0.56f).coerceAtMost(460.dp)
+        val cardH = if (portrait) (screenH * 0.56f).coerceAtMost(cardW * 1.25f) else (screenH * 0.46f).coerceAtMost(210.dp)
+        val cardBottom = if (portrait) screenH * 0.8f else screenH * 0.82f
 
-        // The card stands on the table
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = cardBottom - cardH)
-                .width(cardW)
-                .height(cardH)
-                .contactShadow()
-                .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
-                .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(top, color)))
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            // The flipping letter on its own cream block
+        // The flipping letter on its own cream block
+        @Composable
+        fun FlipBlock(blockSize: androidx.compose.ui.unit.Dp, fontSize: Float) {
             Box(
                 modifier = Modifier
-                    .size(cardH * 0.62f)
+                    .size(blockSize)
                     .graphicsLayer {
                         if (pair.isUpsideDownFlip) rotationX = displayAngle else rotationY = displayAngle
                         cameraDistance = 12 * density
@@ -135,34 +125,67 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
                 Text(
                     text = displayLetter.toString(),
                     style = MaterialTheme.typography.titleLarge.baloo(),
-                    fontSize = (cardH.value * 0.46f).sp,
+                    fontSize = fontSize.sp,
                     color = color
                 )
             }
+        }
 
-            // Word + picture for whichever letter is currently showing. Fixed width: "Bat" and "Drum"
-            // differ in width, and without it the row reflows as the word changes.
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(170.dp)) {
+        // Word + picture for whichever letter is currently showing. Fixed width: "Bat" and "Drum"
+        // differ in width, and without it the layout reflows as the word changes.
+        @Composable
+        fun WordBlock(colWidth: androidx.compose.ui.unit.Dp, imageBox: androidx.compose.ui.unit.Dp, image: androidx.compose.ui.unit.Dp, maxFont: Float, textBudget: Float) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(colWidth)) {
                 displayWord?.let { word ->
                     getImageResFromWord(word)?.let { imageRes ->
                         Box(
-                            Modifier.size(cardH * 0.46f).clip(RoundedCornerShape(18.dp)).background(Color.White),
+                            Modifier.size(imageBox).clip(RoundedCornerShape(18.dp)).background(Color.White),
                             contentAlignment = Alignment.Center
                         ) {
-                            Image(painterResource(imageRes), contentDescription = word, modifier = Modifier.size(cardH * 0.38f))
+                            Image(painterResource(imageRes), contentDescription = word, modifier = Modifier.size(image))
                         }
                     }
                     Text(
                         text = word.replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.titleLarge.baloo(),
                         // long words ('Watermelon') shrink instead of being cut off
-                        fontSize = minOf(26f, 150f / (word.length.coerceAtLeast(1) * 0.66f)).sp,
+                        fontSize = minOf(maxFont, textBudget / (word.length.coerceAtLeast(1) * 0.66f)).sp,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
                     )
                 }
+            }
+        }
+
+        // The card stands on the table
+        val cardModifier = Modifier
+            .align(Alignment.TopCenter)
+            .offset(y = cardBottom - cardH)
+            .width(cardW)
+            .height(cardH)
+            .contactShadow()
+            .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.verticalGradient(listOf(top, color)))
+        if (portrait) {
+            Column(
+                modifier = cardModifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                FlipBlock(cardH * 0.34f, cardH.value * 0.26f)
+                WordBlock(cardW - 32.dp, cardH * 0.26f, cardH * 0.21f, 34f, (cardW.value - 48f))
+            }
+        } else {
+            Row(
+                modifier = cardModifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                FlipBlock(cardH * 0.62f, cardH.value * 0.46f)
+                WordBlock(170.dp, cardH * 0.46f, cardH * 0.38f, 26f, 150f)
             }
         }
 
@@ -173,13 +196,15 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
                 onBackClick = { navController.popBackStack() },
                 modifier = Modifier.align(Alignment.TopStart)
             )
-            Box(Modifier.align(Alignment.TopCenter).padding(top = screenH * 0.2f)) {
+            Box(Modifier.align(Alignment.TopCenter).padding(top = if (portrait) 76.dp else screenH * 0.2f)) {
                 PlayPromptPill(text = stringResource(R.string.tricky_twins_intro_title), onClick = null)
             }
-            // Start tracing: a candy button in the bottom-right corner, on the table
+            // Start tracing: a candy button in the bottom-right corner, on the table (upright: bigger, in the middle)
             CandyStartButton(
                 text = stringResource(R.string.tricky_twins_start_tracing),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 12.dp)
+                modifier = if (portrait) Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)
+                           else Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 12.dp),
+                big = portrait
             ) {
                 AudioPlayerManager.playThemeSound("room_clack")
                 navController.navigate(RouteNavigation.MirrorLettersPractice.createRoute(pair.name))
@@ -189,7 +214,7 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
 }
 
 @Composable
-private fun CandyStartButton(text: String, modifier: Modifier, onClick: () -> Unit) {
+private fun CandyStartButton(text: String, modifier: Modifier, big: Boolean = false, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.95f else 1f, label = "startPress")
@@ -200,9 +225,9 @@ private fun CandyStartButton(text: String, modifier: Modifier, onClick: () -> Un
             .clip(RoundedCornerShape(22.dp))
             .background(Color(0xFF3CCF6E))
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 7.dp),
+            .padding(horizontal = if (big) 28.dp else 16.dp, vertical = if (big) 12.dp else 7.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text("$text  ›", style = MaterialTheme.typography.titleLarge.baloo(), fontSize = 17.sp, color = Color.White, maxLines = 1)
+        Text("$text  ›", style = MaterialTheme.typography.titleLarge.baloo(), fontSize = (if (big) 22 else 17).sp, color = Color.White, maxLines = 1)
     }
 }

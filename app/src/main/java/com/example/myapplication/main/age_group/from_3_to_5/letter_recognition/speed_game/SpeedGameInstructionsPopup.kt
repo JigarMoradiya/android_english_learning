@@ -48,7 +48,9 @@ import com.example.myapplication.utils.AudioPlayerManager
 // and a green candy start button. Same as iOS SpeedGameInstructionsPopup.swift.
 @Composable
 fun SpeedGameInstructionsPopup(onStart: () -> Unit) {
-    val cardWidth = LocalConfiguration.current.screenWidthDp * 0.5f
+    val config = LocalConfiguration.current
+    // upright the card takes most of the width, on a wide screen it is half of it
+    val cardWidth = config.screenWidthDp * (if (config.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT) 0.88f else 0.5f)
 
     var cardVisible by remember { mutableStateOf(false) }
     val cardScale by animateFloatAsState(

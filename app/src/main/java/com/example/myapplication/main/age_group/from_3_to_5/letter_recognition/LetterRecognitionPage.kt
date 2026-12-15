@@ -8,6 +8,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.SplitPanels
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.ui.theme.baloo
 import androidx.compose.animation.animateColorAsState
@@ -132,8 +134,10 @@ fun LetterRecognitionPage(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenH = maxHeight
         // A pale blue wall and a table for the big card to stand on (no garland: the letter grid needs the room)
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = 0.80f, garland = false)
-        Row(
+        val portrait = isPortraitNow()
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = if (portrait) 0.9f else 0.80f, garland = false)
+        // Side by side when wide; upright the letter grid sits on top and the big card stands underneath it
+        SplitPanels(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .fillMaxSize()
@@ -142,7 +146,7 @@ fun LetterRecognitionPage(
             // -------------------------------
             // LEFT SIDE → GRID
             // -------------------------------
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.panelWeight(1f, 0.55f)) {
                 BackButtonWithText(
                     title = stringResource(R.string.letter_recognition),
                     onBackClick = { navController.popBackStack() }
@@ -156,10 +160,10 @@ fun LetterRecognitionPage(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    BoxWithConstraints(modifier = Modifier.padding(start = DeviceInfo.screenHorizontalPadding())) {
+                    BoxWithConstraints(modifier = if (portrait) Modifier.padding(horizontal = 12.dp) else Modifier.padding(start = DeviceInfo.screenHorizontalPadding())) {
 
-                        val totalCols = if (isTablet) 6 else 7
-                        val totalRows = if (isTablet) 5 else 4
+                        val totalCols = if (portrait) 6 else if (isTablet) 6 else 7
+                        val totalRows = if (portrait) 5 else if (isTablet) 5 else 4
 
                         val spacing = Dimens8
 
@@ -172,7 +176,7 @@ fun LetterRecognitionPage(
                             columns = GridCells.Fixed(totalCols),
                             verticalArrangement = Arrangement.spacedBy(spacing),
                             horizontalArrangement = Arrangement.spacedBy(spacing),
-                            contentPadding = PaddingValues(vertical = Dimens24),
+                            contentPadding = PaddingValues(vertical = if (portrait) 0.dp else Dimens24),
                             modifier = Modifier.fillMaxWidth()
                         ) {
 
@@ -225,20 +229,21 @@ fun LetterRecognitionPage(
             // -------------------------------
             // RIGHT SIDE → DETAILS, on a big candy card standing on the table
             // -------------------------------
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
-                    .weight(1f)
+                    .panelWeight(1f, 0.45f)
                     .fillMaxHeight(),
                 contentAlignment = Alignment.BottomCenter
             ) {
+                val panelH = maxHeight
                 val selIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
                 val cardColor = if (selIndex >= 0) blockColors[selIndex % blockColors.size] else Color(0xFF3674B5)
-                val cardH = screenH * 0.74f
+                val cardH = if (portrait) panelH * 0.9f else screenH * 0.74f
                 // Sizes follow the card, not the phone's font-size setting, so the card never overflows
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 Box(
                     modifier = Modifier
-                        .padding(bottom = screenH * 0.1f)
+                        .padding(bottom = if (portrait) panelH * 0.04f else screenH * 0.1f)
                         .fillMaxWidth(0.9f)
                         .height(cardH)
                         .contactShadow()

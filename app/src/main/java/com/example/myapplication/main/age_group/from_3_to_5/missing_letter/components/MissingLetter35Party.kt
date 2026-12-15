@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -48,6 +50,7 @@ import com.example.myapplication.main.common.PartyBalloon
 import com.example.myapplication.main.common.PartyPennant
 import com.example.myapplication.main.common.PennantState
 import com.example.myapplication.main.common.getImageResFromWord
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.rememberSceneTime
 import com.example.myapplication.utils.AudioPlayerManager
 import kotlin.math.sin
@@ -55,6 +58,7 @@ import kotlin.math.sin
 // Missing Letter on the shared "balloon party" look: the word hangs as pennant flags on a bunting
 // string, the letters are balloons. The drag logic itself (hit-testing, snapping back, validating)
 // is unchanged and lives in [MissingLetterViewModel35].
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
@@ -66,6 +70,75 @@ fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier
         val flag = minOf(h * 0.26f, w * 0.115f)
         val balloon = minOf(h * 0.2f, w * 0.095f)
         val image = getImageResFromWord(viewModel.targetWord)
+
+        if (isPortraitNow()) {
+            // Upright: the picture in its frame, the word as pennant flags (two strings when the word is long) and
+            // the balloons wrapped in rows underneath, all spread over the height under the header.
+            val headerH = 118.dp
+            val n = viewModel.dropped.size.coerceAtLeast(1)
+            val perRow = if (n <= 5) n else (n + 1) / 2
+            val flagP = minOf(h * 0.12f, w * 0.9f / (perRow + 0.14f * (perRow - 1)))
+            // the pool shrinks as balloons are used, so its size must not depend on how many are left
+            val balloonP = minOf(h * 0.115f, w * 0.23f)
+            val picP = minOf(w * 0.52f, (h - headerH) * 0.3f)
+
+            Column(
+                Modifier.fillMaxSize().padding(top = headerH, bottom = h * 0.03f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                // Picture in a photo frame, tilted a little
+                if (image != null) {
+                    Box(
+                        Modifier
+                            .rotate(-4f)
+                            .shadow(8.dp, RoundedCornerShape(14.dp))
+                            .background(Color.White, RoundedCornerShape(14.dp))
+                            .padding(10.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(image),
+                            contentDescription = null,
+                            modifier = Modifier.size(picP)
+                        )
+                    }
+                }
+
+                // Word as pennant flags on a string
+                Column(verticalArrangement = Arrangement.spacedBy(flagP * 0.2f)) {
+                    viewModel.dropped.withIndex().toList().chunked(perRow).forEach { rowItems ->
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                            Canvas(Modifier.fillMaxWidth().height(flagP * 0.5f)) {
+                                val sag = size.height * 0.5f
+                                val path = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(size.width * 0.02f, 0f)
+                                    quadraticBezierTo(size.width * 0.5f, sag, size.width * 0.98f, 0f)
+                                }
+                                drawPath(path, Color(0xFF8A5A33), style = androidx.compose.ui.graphics.drawscope.Stroke(size.height * 0.06f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(flagP * 0.14f), verticalAlignment = Alignment.Top) {
+                                rowItems.forEach { (index, item) ->
+                                    SlotPennant(viewModel, index, item, flagP)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Letters as balloons
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(balloonP * 0.28f, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(balloonP * 0.1f),
+                    maxItemsInEachRow = 3,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                ) {
+                    viewModel.letters.forEachIndexed { i, item ->
+                        PoolBalloon(viewModel, item, i, balloonP, time)
+                    }
+                }
+            }
+            return@BoxWithConstraints
+        }
 
         Row(Modifier.fillMaxSize().padding(top = h * 0.16f), verticalAlignment = Alignment.Top) {
             // Picture in a photo frame, tilted a little

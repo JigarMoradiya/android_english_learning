@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,6 +65,7 @@ import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.LetterMode
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.ui.theme.ButtonType
@@ -77,6 +80,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens24
 import com.example.myapplication.utils.extensions.scaled
 import androidx.core.graphics.toColorInt
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FillBlankSetupScreen(navController: NavController) {
     val accessVM = LocalAccessSheetViewModel.current
@@ -84,6 +88,7 @@ fun FillBlankSetupScreen(navController: NavController) {
 
     var selectedPosition by rememberSaveable { mutableStateOf(BlankPosition.FIRST) }
     var selectedMode     by rememberSaveable { mutableStateOf(LetterMode.UPPERCASE) }
+    val portrait = isPortraitNow()
 
     Box(modifier = Modifier.fillMaxSize()) {
         // The same sunny garden as the game
@@ -104,15 +109,33 @@ fun FillBlankSetupScreen(navController: NavController) {
                 )
             }
 
-            Spacer(Modifier.height(Dimens8))
+            if (portrait) Spacer(Modifier.weight(0.35f)) else Spacer(Modifier.height(Dimens8))
 
             // Compact and centred, so the sky, hills and flowers stay in view around the cards
+            // (upright: nearly the full width, the four positions in a 2 x 2 grid)
             Column(
-                modifier = Modifier.fillMaxWidth(0.62f),
+                modifier = Modifier.fillMaxWidth(if (portrait) 0.92f else 0.62f),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 GardenSectionLabel(stringResource(R.string.fill_blank_where_blank))
                 Spacer(Modifier.height(Dimens8))
+                if (portrait) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens12),
+                        verticalArrangement = Arrangement.spacedBy(Dimens4),
+                        maxItemsInEachRow = 2
+                    ) {
+                        BlankPosition.entries.forEach { position ->
+                            PositionCard(
+                                position = position,
+                                isSelected = selectedPosition == position,
+                                modifier = Modifier.weight(1f),
+                                onClick = { selectedPosition = position }
+                            )
+                        }
+                    }
+                } else
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Dimens12)
@@ -127,7 +150,7 @@ fun FillBlankSetupScreen(navController: NavController) {
                     }
                 }
 
-                Spacer(Modifier.height(Dimens16))
+                Spacer(Modifier.height(if (portrait) Dimens24 else Dimens16))
 
                 GardenSectionLabel(stringResource(R.string.fill_blank_letter_style))
                 Spacer(Modifier.height(Dimens8))
@@ -146,7 +169,7 @@ fun FillBlankSetupScreen(navController: NavController) {
                 }
             }
 
-            Spacer(Modifier.height(Dimens24))
+            if (portrait) Spacer(Modifier.weight(0.5f)) else Spacer(Modifier.height(Dimens24))
 
             // A big orange button, so it stands out on the green grass, with a gentle pulse
             val pulse by rememberInfiniteTransition(label = "go").animateFloat(
@@ -174,7 +197,7 @@ fun FillBlankSetupScreen(navController: NavController) {
                 )
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.weight(if (portrait) 1.2f else 1f))
         }
     }
 }

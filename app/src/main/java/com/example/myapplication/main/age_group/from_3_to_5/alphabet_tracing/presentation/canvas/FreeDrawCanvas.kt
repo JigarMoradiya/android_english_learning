@@ -65,7 +65,7 @@ fun FreeDrawCanvas(
             modifier = Modifier
                 .size(min(maxWidth, maxHeight))
                 .clipToBounds()
-                .pointerInput(letter, mode) {
+                .pointerInput(letter, mode, sizePx) {
                     detectDragGestures(
                         onDragStart = { onStrokeStart(clampToBounds(it)) },
                         onDrag = { change, _ -> onStrokeMove(clampToBounds(change.position)) },

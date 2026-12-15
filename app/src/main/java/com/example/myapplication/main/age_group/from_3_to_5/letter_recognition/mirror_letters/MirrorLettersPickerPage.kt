@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +58,7 @@ import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.PlayPromptPill
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.AudioPlayerManager
 import kotlinx.coroutines.delay
@@ -65,6 +68,7 @@ import kotlinx.coroutines.launch
 // that makes this confusion worse, not better. Four big candy cards, each showing the two twins with
 // a mirror line between them (a vertical mirror for b/d and p/q, a horizontal one for m/w and n/u,
 // matching how the letters really flip). Same as iOS MirrorLettersPickerView.swift.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MirrorLettersPickerPage(navController: NavController) {
     // Picker page: an activity armed by the tile that led here does not count while the child just browses.
@@ -72,18 +76,28 @@ fun MirrorLettersPickerPage(navController: NavController) {
     LaunchedEffect(Unit) { pickAccessVM.cancelArmedFreeWindow() }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenH = maxHeight
-        PlayTableBackdrop(Modifier.fillMaxSize())
+        val portrait = isPortraitNow()
+        PlayTableBackdrop(Modifier.fillMaxSize(), tableTop = if (portrait) 0.92f else 0.70f)
 
         // Cards stand on the table; only the sides respect the safe area, the table runs under everything
-        val cardH = (screenH * 0.5f).coerceAtMost(260.dp)
+        // Upright: the four cards form a 2 x 2 grid under the back button and the prompt
+        val portraitTop = 140.dp
+        val portraitGap = 16.dp
+        val portraitAvail = screenH - portraitTop - 24.dp
+        val cardH = if (portrait) ((portraitAvail - portraitGap) / 2).coerceIn(150.dp, 300.dp) else (screenH * 0.5f).coerceAtMost(260.dp)
         val cardBottom = screenH * 0.84f
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = 24.dp)
-                .offset(y = cardBottom - cardH),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                .then(
+                    if (portrait) Modifier.offset(y = portraitTop + (portraitAvail - (cardH * 2 + portraitGap)).coerceAtLeast(0.dp) / 2)
+                    else Modifier.offset(y = cardBottom - cardH)
+                ),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(portraitGap),
+            maxItemsInEachRow = if (portrait) 2 else 4
         ) {
             MirrorLetterPair.entries.forEachIndexed { i, pair ->
                 PairCard(pair, cardH, i, Modifier.weight(1f)) {
@@ -101,7 +115,7 @@ fun MirrorLettersPickerPage(navController: NavController) {
                 onBackClick = { navController.popBackStack() },
                 modifier = Modifier.align(Alignment.TopStart)
             )
-            Box(Modifier.align(Alignment.TopCenter).padding(top = screenH * 0.2f)) {
+            Box(Modifier.align(Alignment.TopCenter).padding(top = if (portrait) 76.dp else screenH * 0.2f)) {
                 PlayPromptPill(text = stringResource(R.string.tricky_twins_pick_a_pair), onClick = null)
             }
         }

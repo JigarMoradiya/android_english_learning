@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,7 @@ import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.rememberSceneTime
 import com.example.myapplication.utils.AudioPlayerManager
 import kotlin.math.sin
@@ -95,16 +97,24 @@ fun MatchLettersPage(
             val h = maxHeight
             val w = maxWidth
             val n = ui.currentBatch.size.coerceAtLeast(1)
-            val size = minOf(h * 0.33f, w * 0.9f / (n + 0.25f * (n - 1)))
+            val portrait = isPortraitNow()
+            // Upright: the hens are a column on the left and their chicks a column on the right, one pair per line,
+            // so every letter is big. A matched chick runs across to its mama on the same line.
+            val headerH = 118.dp
+            val rowH = (h - headerH - 8.dp) / n
+            val size = if (portrait) minOf(rowH * 0.9f, w * 0.4f) else minOf(h * 0.33f, w * 0.9f / (n + 0.25f * (n - 1)))
             val gap = size * 0.3f
             val rowW = size * n + gap * (n - 1)
             val left = (w - rowW) / 2
             fun slotX(i: Int) = left + (size + gap) * i
             val henY = h * 0.2f
             val chickY = h * 0.66f
+            val sideX = w * 0.07f
+            fun henXAt(i: Int) = if (portrait) sideX else slotX(i)
+            fun henYAt(i: Int) = if (portrait) headerH + rowH * i + (rowH - size) / 2 else henY
 
             // The hens perch on a wooden shelf; the chicks stand on the hay floor
-            PlayShelf(Modifier.offset(x = left - 14.dp, y = henY + size - 4.dp).width(rowW + 28.dp))
+            if (!portrait) PlayShelf(Modifier.offset(x = left - 14.dp, y = henY + size - 4.dp).width(rowW + 28.dp))
 
             // Mama hens
             ui.currentBatch.forEachIndexed { i, letter ->
@@ -113,7 +123,7 @@ fun MatchLettersPage(
                 val bob = if (matched) (sin(time * 5f + i) * 3f).dp else 0.dp
                 Box(
                     Modifier
-                        .offset(x = slotX(i), y = henY + bob)
+                        .offset(x = henXAt(i), y = henYAt(i) + bob)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -140,12 +150,12 @@ fun MatchLettersPage(
                     label = "chickRun"
                 )
                 val henIndex = ui.currentBatch.indexOf(upper).coerceAtLeast(0)
-                val fromX = slotX(i) + (size - chickSize) / 2
+                val fromX = if (portrait) w - sideX - chickSize else slotX(i) + (size - chickSize) / 2
                 // tucks in on the hen's right; the last hen has no room there, so her chick goes on her left
-                val rightX = slotX(henIndex) + size * 0.58f
+                val rightX = (if (portrait) henXAt(henIndex) else slotX(henIndex)) + size * (if (portrait) 0.72f else 0.58f)
                 val toX = if (rightX + chickSize <= w) rightX else slotX(henIndex) - chickSize * 0.58f
-                val fromY = chickY
-                val toY = henY + size * 0.55f
+                val fromY = if (portrait) henYAt(i) + (size - chickSize) / 2 else chickY
+                val toY = if (portrait) henYAt(henIndex) + (size - chickSize) / 2 else henY + size * 0.55f
                 val hop = if (run in 0.05f..0.95f) (sin(run * Math.PI.toFloat()) * 24f).dp else 0.dp
                 Box(
                     Modifier
@@ -167,18 +177,39 @@ fun MatchLettersPage(
             }
 
             // Header: close button, prompt in the centre, hearts + progress on the right
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
-                Box(Modifier.align(Alignment.Center)) {
+            // (upright: close + hearts on one line, the prompt on its own line below)
+            @Composable
+            fun HeartsAndProgress() {
+                PlayHearts(lives = lives)
+                PlayRoundProgress(done = ui.matchedPairs.size, total = ui.currentBatch.size.coerceAtLeast(1))
+            }
+            if (portrait) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Box(Modifier.fillMaxWidth()) {
+                        PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.align(Alignment.CenterEnd)
+                        ) { HeartsAndProgress() }
+                    }
                     PlayPromptPill(text = stringResource(R.string.match_chicks_prompt), onClick = null)
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                ) {
-                    PlayHearts(lives = lives)
-                    PlayRoundProgress(done = ui.matchedPairs.size, total = ui.currentBatch.size.coerceAtLeast(1))
+            } else {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    PlayExitButton(onClick = { navController.popBackStack() }, modifier = Modifier.align(Alignment.CenterStart))
+                    Box(Modifier.align(Alignment.Center)) {
+                        PlayPromptPill(text = stringResource(R.string.match_chicks_prompt), onClick = null)
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) { HeartsAndProgress() }
                 }
             }
         }

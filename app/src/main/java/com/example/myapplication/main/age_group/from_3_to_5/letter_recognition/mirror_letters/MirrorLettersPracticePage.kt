@@ -24,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,7 @@ import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.vie
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.mirror_letters.view_model.MirrorLettersViewModel
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -65,6 +67,8 @@ fun MirrorLettersPracticePage(
     viewModel: MirrorLettersViewModel = hiltViewModel()
 ) {
     val letters = remember(pair) { listOf(pair.first, pair.second) }
+    // size of the drawing sheet the strokes were made on, so a rotation can scale them along
+    var lastSheetSize by remember { mutableStateOf(0f) }
     var currentIndex by remember(pair) { mutableIntStateOf(0) }
     val currentLetter = letters[currentIndex]
 
@@ -110,18 +114,30 @@ fun MirrorLettersPracticePage(
                 contentAlignment = Alignment.Center
             ) {
                 BoxWithConstraints {
+                    val portrait = isPortraitNow()
                     val gap = Dimens40
-                    val size = min(
+                    // Upright: the big sheet takes the full width and the small preview sits above it
+                    val size = if (portrait) {
+                        min(maxWidth - 24.dp, maxHeight * 0.7f)
+                    } else min(
                         min(maxWidth, maxHeight - 34.dp),
                         (maxWidth - gap) / 1.5f
                     )
-                    val previewSize = size * 0.45f
+                    val previewSize = if (portrait) min(size * 0.5f, maxHeight - size - 16.dp).coerceAtLeast(60.dp) else size * 0.45f
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.Bottom
-                    ) {
+                    // the strokes drawn so far are in sheet pixels: scale them when the sheet changes size (rotation)
+                    LaunchedEffect(size.value) {
+                        val old = lastSheetSize
+                        lastSheetSize = size.value
+                        if (old > 0f && size.value > 0f && kotlin.math.abs(old - size.value) > 0.5f) {
+                            val ratio = size.value / old
+                            finishedStrokes = finishedStrokes.map { stroke -> stroke.map { it * ratio } }
+                            currentStroke = currentStroke.map { it * ratio }
+                        }
+                    }
+
+                    @Composable
+                    fun PreviewBox() {
                         Box(
                             modifier = Modifier.size(previewSize),
                             contentAlignment = Alignment.Center
@@ -143,9 +159,10 @@ fun MirrorLettersPracticePage(
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
+                    }
 
-                        Spacer(modifier = Modifier.width(gap))
-
+                    @Composable
+                    fun DrawBox() {
                         Box(
                             modifier = Modifier.size(size),
                             contentAlignment = Alignment.Center
@@ -180,6 +197,29 @@ fun MirrorLettersPracticePage(
                                 },
                                 modifier = Modifier.fillMaxSize()
                             )
+                        }
+                    }
+
+                    if (portrait) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+                        ) {
+                            PreviewBox()
+                            DrawBox()
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            PreviewBox()
+
+                            Spacer(modifier = Modifier.width(gap))
+
+                            DrawBox()
                         }
                     }
                 }

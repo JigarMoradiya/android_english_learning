@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -65,6 +67,7 @@ import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.view_
 import com.example.myapplication.main.common.BlockState
 import com.example.myapplication.main.common.CubbyState
 import com.example.myapplication.main.common.contactShadow
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.utils.AudioPlayerManager
@@ -73,12 +76,75 @@ import kotlinx.coroutines.delay
 // Drag & Drop Word (3-5) on a rose wall and a wooden table: the picture card stands on the table at the
 // left, the word is built in carved grooves in the table, and chunky candy letter tiles wait below.
 // The drag logic (hit-testing, snapping back, validating) lives in [DragDropWordViewModel35].
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DragDrop35Room(viewModel: DragDropWordViewModel35, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val h = maxHeight
         val w = maxWidth
         val n = viewModel.dropped.size.coerceAtLeast(1)
+        if (isPortraitNow()) {
+            // Upright: the picture card leans on the wall in the middle, the word grooves sit in the table under it
+            // (wrapped to two lines when the word is long) and the letter tiles wait at the bottom of the table.
+            // Everything is sized from the measured width and height; the drag logic is the same.
+            val headerH = 118.dp
+            val slotsPerRow = if (n <= 5) n else (n + 1) / 2
+            val slotRows = (n + slotsPerRow - 1) / slotsPerRow
+            val slotP = minOf(h * 0.13f, w * 0.88f / (slotsPerRow + 0.22f * (slotsPerRow - 1)))
+            val tileCount = n  // as many tiles as the word has letters (the pool shrinks as tiles are placed, the tile size must not)
+            val tilesPerRow = if (tileCount <= 5) tileCount else (tileCount + 1) / 2
+            val tileP = minOf(h * 0.14f, w * 0.88f / (tilesPerRow + 0.22f * (tilesPerRow - 1)))
+            val picP = minOf(w * 0.58f, h * 0.5f - headerH - 12.dp).coerceAtLeast(80.dp)
+            val imageP = getImageResFromWord(viewModel.targetWord)
+
+            if (imageP != null) {
+                Box(
+                    Modifier
+                        .offset(x = (w - picP) / 2, y = h * 0.52f - picP)
+                        .size(picP)
+                        .rotate(-2.5f)
+                        .contactShadow()
+                        .drawBehind {
+                            drawRoundRect(Color(0xFFE0568B).compositeOver(Color(0x66000000)), Offset(0f, 8.dp.toPx()), size, CornerRadius(picP.toPx() * 0.14f))
+                        }
+                        .background(Color.White, RoundedCornerShape(picP * 0.14f))
+                        .border(3.dp, Color(0xFFFFC9DA), RoundedCornerShape(picP * 0.14f))
+                        .padding(picP * 0.07f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(painterResource(imageP), contentDescription = null, modifier = Modifier.fillMaxSize())
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(slotP * 0.22f, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(slotP * 0.22f),
+                maxItemsInEachRow = slotsPerRow,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .offset(y = h * 0.605f - (slotP * slotRows + slotP * 0.22f * (slotRows - 1)) / 2)
+            ) {
+                viewModel.dropped.forEachIndexed { index, item ->
+                    SlotCubby(viewModel, index, item, slotP)
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(tileP * 0.22f, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(tileP * 0.22f),
+                maxItemsInEachRow = tilesPerRow,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .offset(y = -(h * 0.04f))
+            ) {
+                viewModel.letters.forEachIndexed { i, item ->
+                    PoolBlock(viewModel, item, i, tileP)
+                }
+            }
+            return@BoxWithConstraints
+        }
         val slot = minOf(h * 0.21f, w * 0.56f / (n + 0.22f * (n - 1)))
         val tile = minOf(h * 0.19f, w * 0.1f)
         val image = getImageResFromWord(viewModel.targetWord)

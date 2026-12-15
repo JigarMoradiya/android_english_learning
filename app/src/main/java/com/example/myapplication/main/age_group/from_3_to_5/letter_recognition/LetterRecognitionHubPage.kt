@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_recognition
 
+import androidx.compose.ui.unit.coerceIn
 import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import androidx.compose.animation.core.Animatable
@@ -60,6 +61,8 @@ import com.example.myapplication.R
 import com.example.myapplication.main.age_group.from_3_to_5.letter_recognition.speed_game.SpeedGameInstructionsPopup
 import com.example.myapplication.main.base.nav.RouteNavigation
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.SplitPanels
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.ui.theme.baloo
@@ -81,22 +84,34 @@ fun LetterRecognitionHubPage(navController: NavController) {
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenH = maxHeight
-        PlayTableBackdrop(Modifier.fillMaxSize())
+        val portrait = isPortraitNow()
+        PlayTableBackdrop(Modifier.fillMaxSize(), tableTop = if (portrait) 0.92f else 0.70f)
 
         // Cards stand on the table: their bottom edge sits a little way into the table top.
         // Only the sides respect the safe area; the table and wall run under everything.
-        val cardH = (screenH * 0.58f).coerceAtMost(300.dp)
+        // upright: three stacked cards share the height left under the back button
+        val cardH = if (portrait) ((screenH - 76.dp - 20.dp - 32.dp) / 3).coerceIn(110.dp, 300.dp) else (screenH * 0.58f).coerceAtMost(300.dp)
         val cardBottom = screenH * 0.84f
-        Row(
+        // Three cards side by side when wide; upright they are stacked, each as wide as the screen and a third of the height
+        SplitPanels(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = 24.dp)
-                .offset(y = cardBottom - cardH),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                .then(
+                    if (portrait) {
+                        Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+                            .padding(top = 76.dp, bottom = 20.dp)
+                    } else {
+                        Modifier.height(cardH).offset(y = cardBottom - cardH)
+                    }
+                ),
+            spacing = 16.dp
         ) {
             HubCard(
-                modifier = Modifier.weight(1f), height = cardH, index = 0,
+                modifier = Modifier.panelWeight(1f), height = cardH, index = 0,
                 title = stringResource(R.string.explore_letters),
                 description = stringResource(R.string.explore_letters_desc),
                 color = Color(0xFF3674B5),
@@ -111,7 +126,7 @@ fun LetterRecognitionHubPage(navController: NavController) {
                 }
             }
             HubCard(
-                modifier = Modifier.weight(1f), height = cardH, index = 1,
+                modifier = Modifier.panelWeight(1f), height = cardH, index = 1,
                 title = stringResource(R.string.menu_tricky_twins),
                 description = stringResource(R.string.menu_tricky_twins_desc),
                 color = Color(0xFF8E24AA),
@@ -125,7 +140,7 @@ fun LetterRecognitionHubPage(navController: NavController) {
                 }
             }
             HubCard(
-                modifier = Modifier.weight(1f), height = cardH, index = 2,
+                modifier = Modifier.panelWeight(1f), height = cardH, index = 2,
                 title = stringResource(R.string.menu_speed_round),
                 description = stringResource(R.string.menu_speed_round_desc),
                 color = Color(0xFFE67639),
