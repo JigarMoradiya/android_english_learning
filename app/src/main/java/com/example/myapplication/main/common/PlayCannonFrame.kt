@@ -380,7 +380,7 @@ private fun PiratesBackdrop(time: Float) {
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6C8), Color.Transparent), Offset(w * 0.12f, h * 0.05f), h * 0.5f), h * 0.5f, Offset(w * 0.12f, h * 0.05f))
         // Palm island, bottom right, beside the dock
         // Mirrors the picture card on the left: same distance from the edge, same bottom line
-        val ix = w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
+        val ix = if (h > w) w * 0.87f else w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
         val iy = h * 0.97f - h * 0.06f
         // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
         for (r in 0 until 4) {
@@ -408,9 +408,11 @@ private fun PiratesBackdrop(time: Float) {
         // The island is drawn over the waves so they roll behind it
         // upright the screen is tall, so the island and palms are sized from a landscape-like height, not the full one
         val hr = if (h > w) w * 0.56f else h
-        drawIsland(ix, iy, hr)
-        drawPalm(ix - hr * 0.05f, iy + hr * 0.025f, ix + hr * 0.06f, iy - hr * 0.12f, hr, bow = hr * 0.025f)
-        drawPalm(ix + hr * 0.05f, iy + hr * 0.025f, ix - hr * 0.06f, iy - hr * 0.15f, hr, bow = -hr * 0.025f)
+        // upright, the island sits at the very bottom corner, so the palms grow from the bottom edge
+        val iy2 = if (h > w) h - hr * 0.07f else iy
+        drawIsland(ix, iy2, hr)
+        drawPalm(ix - hr * 0.05f, iy2 + hr * 0.025f, ix + hr * 0.06f, iy2 - hr * 0.12f, hr, bow = hr * 0.025f)
+        drawPalm(ix + hr * 0.05f, iy2 + hr * 0.025f, ix - hr * 0.06f, iy2 - hr * 0.15f, hr, bow = -hr * 0.025f)
         // Light dots
         for (k in 0 until 18) {
             val sx = hash(k * 5 + 1) * w
@@ -493,7 +495,7 @@ private fun DrawScope.drawDock() {
     val top = if (size.height > size.width)
         size.height * cannonY(size.width / size.height) + cannonLen(size.width, size.height) * 0.58f // wheels rest on the planks
     else size.height * (cannonY(size.width / size.height) + dockDepth(size.width / size.height))
-    val half = if (size.height > size.width) size.width * 0.6f else size.height * 0.46f
+    val half = if (size.height > size.width) size.width * 0.31f else size.height * 0.46f
     val bottom = size.height + 400f
     drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
     drawRect(Color(0x55FFE9C4), Offset(cx - half, top), Size(half * 2, 4.dp.toPx()))
@@ -504,8 +506,9 @@ private fun DrawScope.drawDock() {
     }
     for (side in listOf(-1f, 1f)) {
         val x = cx + side * half
-        drawRoundRect(Color(0xFF7A4520), Offset(x - size.height * 0.03f, top - size.height * 0.07f), Size(size.height * 0.06f, bottom - top + size.height * 0.07f), CornerRadius(size.height * 0.02f))
-        drawRoundRect(Color(0xFF9A5E2E), Offset(x - size.height * 0.036f, top - size.height * 0.085f), Size(size.height * 0.072f, size.height * 0.03f), CornerRadius(size.height * 0.015f))
+        val u = if (size.height > size.width) size.width * 0.55f else size.height // post sizes follow the narrow side upright
+        drawRoundRect(Color(0xFF7A4520), Offset(x - u * 0.03f, top - u * 0.07f), Size(u * 0.06f, bottom - top + u * 0.07f), CornerRadius(u * 0.02f))
+        drawRoundRect(Color(0xFF9A5E2E), Offset(x - u * 0.036f, top - u * 0.085f), Size(u * 0.072f, u * 0.03f), CornerRadius(u * 0.015f))
     }
 }
 
