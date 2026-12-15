@@ -677,9 +677,9 @@ private fun PortraitWorldBoard(
                             val card = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(tw, 0f, size.width, ch, CornerRadius(26.dp.toPx()))) }
                             val tail = Path().apply {
                                 val bx = tw + 10.dp.toPx()   // the base reaches well inside the card, so the two shapes overlap
-                                moveTo(bx, ch * 0.22f)
-                                cubicTo(tw * 0.62f, ch * 0.28f, tw * 0.28f, ch * 0.44f, 0f, ch * 0.60f)
-                                cubicTo(tw * 0.62f, ch * 0.66f, tw * 0.86f, ch * 0.78f, bx, ch * 0.82f)
+                                moveTo(bx, ch * 0.34f)
+                                cubicTo(tw * 0.62f, ch * 0.38f, tw * 0.28f, ch * 0.50f, 0f, ch * 0.62f)
+                                cubicTo(tw * 0.62f, ch * 0.66f, tw * 0.86f, ch * 0.72f, bx, ch * 0.76f)
                                 close()
                             }
                             val outline = Path.combine(androidx.compose.ui.graphics.PathOperation.Union, card, tail)
