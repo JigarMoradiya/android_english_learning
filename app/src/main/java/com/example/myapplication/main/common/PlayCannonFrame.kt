@@ -78,12 +78,14 @@ private const val CANNON_X = 0.5f
 // Phones are wide and short, so the dock is a thin strip and the cannon sits low; tablets have height to
 // spare, so the cannon stands higher on a deeper dock
 private fun isTabletShape(aspect: Float) = aspect < 1.75f
-private fun cannonY(aspect: Float) = if (isTabletShape(aspect)) 0.78f else 0.88f
+private fun cannonY(aspect: Float) = if (aspect < 1f) 0.84f else if (isTabletShape(aspect)) 0.78f else 0.88f
 private fun dockDepth(aspect: Float) = if (isTabletShape(aspect)) 0.13f else 0.045f
 private const val CANNON_LEN = 0.19f
 
-private fun barrelX(i: Int, n: Int) = 0.5f + (i - (n - 1) / 2f) * 0.25f
-private fun barrelY(i: Int, n: Int) = if (n == 3 && i == 1) 0.47f else 0.55f
+// Held upright the barrels sit in one level row, spread wider so each word pill has room
+private fun barrelX(i: Int, n: Int, portrait: Boolean = false) = 0.5f + (i - (n - 1) / 2f) * (if (!portrait) 0.25f else if (n <= 3) 0.31f else 0.23f)
+private fun barrelY(i: Int, n: Int, portrait: Boolean = false) = if (portrait) 0.55f else if (n == 3 && i == 1) 0.47f else 0.55f
+private fun cannonLen(w: Float, h: Float) = if (h > w) min(h * CANNON_LEN, w * 0.26f) else h * CANNON_LEN
 
 /**
  * @param questionKey changes whenever a new question is loaded
@@ -130,7 +132,8 @@ fun PlayCannonFrame(
             val w = maxWidth
             val h = maxHeight
             val n = options.size.coerceAtLeast(1)
-            val s = min(h.value * 0.30f, w.value * 0.15f).dp // barrel size
+            val portrait = h > w
+            val s = (if (portrait) min(h.value * 0.30f, w.value * (if (n <= 3) 0.24f else 0.19f)) else min(h.value * 0.30f, w.value * 0.15f)).dp // barrel size
 
             fun fire(i: Int) {
                 val option = options[i]
@@ -138,8 +141,8 @@ fun PlayCannonFrame(
                 busy = true
                 target = option
                 scope.launch {
-                    val dx = (barrelX(i, n) - CANNON_X) * w.value
-                    val dy = (cannonY(w.value / h.value) - barrelY(i, n)) * h.value
+                    val dx = (barrelX(i, n, portrait) - CANNON_X) * w.value
+                    val dy = (cannonY(w.value / h.value) - barrelY(i, n, portrait)) * h.value
                     val angle = Math.toDegrees(atan2(dx.toDouble(), dy.toDouble())).toFloat()
                     aim.animateTo(angle, tween(180))
                     AudioPlayerManager.playThemeSound("cannon_boom")
@@ -171,13 +174,13 @@ fun PlayCannonFrame(
                 val isRight = option == correct
                 val isSunk = sunk.contains(option)
                 val popped = answered && isRight && burst.value > 0.02f
-                val cx = w * barrelX(i, n)
-                val cy = h * barrelY(i, n) + h * 0.012f * sin(time * 1.4f + i * 2f)
+                val cx = w * barrelX(i, n, portrait)
+                val cy = h * barrelY(i, n, portrait) + h * 0.012f * sin(time * 1.4f + i * 2f)
                 val tilt = sin(time * 1.1f + i * 1.7f) * 3f +
                     if (option == bonked) sin(bonk.value * 40f) * 10f * (1f - bonk.value) else 0f
-                val pillH = h * 0.12f
+                val pillH = if (portrait) h * 0.075f else h * 0.12f
                 val shown = display(option)
-                val pillMaxW = w * 0.23f
+                val pillMaxW = if (portrait) w * (if (n <= 3) 0.30f else 0.22f) else w * 0.23f
                 val fontSp = min(30f, (pillMaxW.value - 30f) / (shown.length.coerceAtLeast(1) * 0.68f))
                 val pillGreen = answered && isRight
                 val pillFace = if (pillGreen) PlayPalette.Green else if (isSunk) Color(0xFFFFC2BA) else PillFace
@@ -256,17 +259,18 @@ fun PlayCannonFrame(
                 drawDock()
                 val px = size.width * CANNON_X
                 val py = size.height * cannonY(size.width / size.height)
-                val len = size.height * CANNON_LEN
+                val len = cannonLen(size.width, size.height)
                 val sinceFire = ball.value
                 val recoil = if (sinceFire > 0f && sinceFire < 0.4f) sin(sinceFire / 0.4f * PI.toFloat()) * len * 0.12f else 0f
                 drawCannon(px, py, len, aim.value, recoil)
+                val up = size.height > size.width
                 val ti = options.indexOf(target)
                 if (ball.value > 0f && ti >= 0) {
                     val rad = (aim.value * PI / 180.0).toFloat()
                     val mx = px + sin(rad) * len
                     val my = py - cos(rad) * len
-                    val tx = size.width * barrelX(ti, n)
-                    val ty = size.height * barrelY(ti, n)
+                    val tx = size.width * barrelX(ti, n, up)
+                    val ty = size.height * barrelY(ti, n, up)
                     val t = ball.value
                     val bx = mx + (tx - mx) * t
                     val by = my + (ty - my) * t - size.height * 0.05f * sin(t * PI.toFloat())
@@ -286,16 +290,16 @@ fun PlayCannonFrame(
                 }
                 val ri = options.indexOf(correct)
                 if (burst.value > 0f && answered && ri >= 0) {
-                    drawBurst(Offset(size.width * barrelX(ri, n), size.height * barrelY(ri, n)), s.toPx() * 1.5f, burst.value)
+                    drawBurst(Offset(size.width * barrelX(ri, n, up), size.height * barrelY(ri, n, up)), s.toPx() * 1.5f, burst.value)
                 }
             }
 
             // The picture the words are about, bottom left
             if (imageRes != null) {
-                val pic = min(h.value * 0.30f, w.value * 0.17f).dp
+                val pic = (if (portrait) min(h.value * 0.2f, w.value * 0.42f) else min(h.value * 0.30f, w.value * 0.17f)).dp
                 Box(
                     Modifier
-                        .offset(x = w * 0.02f, y = h * 0.97f - pic)
+                        .offset(x = if (portrait) (w - pic) / 2 else w * 0.02f, y = if (portrait) h * 0.15f else h * 0.97f - pic)
                         .size(pic)
                         .drawBehind {
                             drawRoundRect(Color(0xFFE9A3BF), Offset(0f, 6.dp.toPx()), size, CornerRadius(pic.toPx() * 0.14f))
@@ -324,6 +328,25 @@ fun PlayCannonFrame(
         }
 
         // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
+        if (isPortraitNow()) {
+            androidx.compose.foundation.layout.Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Box(Modifier.fillMaxWidth()) {
+                    PlayExitButton(onClick = onExit, modifier = Modifier.align(Alignment.CenterStart))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) {
+                        PlayHearts(lives = lives)
+                        PlayRoundProgress(done = done, total = total)
+                    }
+                }
+                Box(Modifier.padding(top = 6.dp)) { PlayPromptPill(text = promptText, onClick = null) }
+            }
+        } else
         Box(
             modifier = Modifier
                 .fillMaxWidth()

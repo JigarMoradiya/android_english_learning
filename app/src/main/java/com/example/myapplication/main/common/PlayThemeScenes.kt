@@ -67,10 +67,12 @@ fun PlayThemeScene(
     cargoPop: Float,
     shake: Float,
     modifier: Modifier = Modifier,
-    scale: Float = 1f
+    scale: Float = 1f,
+    flight: Float = 0f,
+    flightFrom: androidx.compose.ui.geometry.Rect = androidx.compose.ui.geometry.Rect.Zero
 ) {
     when (theme) {
-        PlayTheme.TRAIN -> PlayTrainScene(xFraction, cargo, cargoPop, shake, modifier, scale)
+        PlayTheme.TRAIN -> PlayTrainScene(xFraction, cargo, cargoPop, shake, modifier, scale, flight, flightFrom)
         else -> VehicleScene(theme, xFraction, cargo, cargoPop, shake, modifier, scale)
     }
 }

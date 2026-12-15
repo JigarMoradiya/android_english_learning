@@ -1,5 +1,11 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -75,7 +81,9 @@ fun PlayTrainScene(
     cargoPop: Float,
     shake: Float,
     modifier: Modifier = Modifier,
-    scale: Float = 1f
+    scale: Float = 1f,
+    flight: Float = 0f,
+    flightFrom: androidx.compose.ui.geometry.Rect = androidx.compose.ui.geometry.Rect.Zero
 ) {
     val puffAnim = rememberInfiniteTransition(label = "steam")
     val puff by puffAnim.animateFloat(0f, 1f, infiniteRepeatable(tween(1700, easing = LinearEasing), RepeatMode.Restart), label = "puff")
@@ -113,14 +121,15 @@ fun PlayTrainScene(
                         .offset(x = (wagonW - carW) / 2, y = wagonH * 0.52f - carH)
                         .size(carW, carH)
                         .graphicsLayer {
-                            scaleY = cargoPop
-                            alpha = cargoPop.coerceIn(0f, 1f)
+                            val cp = if (portrait) flight else cargoPop
+                            scaleY = cp
+                            alpha = cp.coerceIn(0f, 1f)
                             transformOrigin = TransformOrigin(0.5f, 1f)
                         },
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Canvas(Modifier.fillMaxSize()) { drawPassengerCar() }
-                    Box(
+                    if (!portrait) Box(
                         Modifier
                             .align(Alignment.TopStart)
                             .offset(x = carW * 0.2f, y = carH * 0.38f)
@@ -140,6 +149,57 @@ fun PlayTrainScene(
                         )
                     }
                 }
+            }
+        }
+        // Upright, the answer tile (the same green block the child tapped) flies up from the answer row in an arc
+        // and lands on the passenger car with a squash
+        if (portrait && cargo != null && !flightFrom.isEmpty) {
+            val badge = wagonW * 0.5f
+            val sx = with(density) { flightFrom.center.x.toDp() }
+            val sy = with(density) { flightFrom.center.y.toDp() }
+            val sw = with(density) { flightFrom.width.toDp() }
+            val sh = with(density) { flightFrom.height.toDp() }
+            val ex = wagonLeft + wagonW / 2
+            val ey = bottom - wagonH + bob + wagonH * 0.05f - badge / 2 - 10.dp
+            val t = flight.coerceIn(0f, 1f)
+            // quadratic arc: the control point is up and between the two ends
+            val cx = (sx + ex) / 2
+            val cy = minOf(sy, ey) - h * 0.12f
+            val u = 1f - t
+            val px = u * u * sx.value + 2 * u * t * cx.value + t * t * ex.value
+            val py = u * u * sy.value + 2 * u * t * cy.value + t * t * ey.value
+            val bw = (sw.value + (badge.value - sw.value) * t).dp
+            val bh = (sh.value + (badge.value - sh.value) * t).dp
+            val landed = flight >= 1f
+            val squash = if (landed) cargoPop.coerceAtMost(1.4f) else 1f
+            val sqX = if (landed) 1.22f - 0.22f * squash else 1f
+            val sqY = if (landed) 0.72f + 0.28f * squash else 1f
+            Box(
+                Modifier
+                    .offset(x = px.dp - bw / 2, y = py.dp - bh / 2)
+                    .size(bw, bh)
+                    .graphicsLayer {
+                        scaleX = sqX; scaleY = sqY
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                        rotationZ = if (landed) 0f else (1f - t) * -10f
+                    }
+                    .drawBehind {
+                        drawRoundRect(Color(0xFF22A04D), Offset(0f, 6.dp.toPx()), size, androidx.compose.ui.geometry.CornerRadius(20.dp.toPx()))
+                    }
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0xFF3CCF6E)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = cargo,
+                    style = TextStyle(
+                        fontSize = (minOf(bh.value * 0.62f, bw.value * 0.86f / (cargo.length.coerceAtLeast(1) * 0.74f))).sp,
+                        color = Color.White
+                    ).baloo(),
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
+                    modifier = Modifier.wrapContentSize(unbounded = true)
+                )
             }
         }
         // Locomotive, coupled to the front (right) of the wagon

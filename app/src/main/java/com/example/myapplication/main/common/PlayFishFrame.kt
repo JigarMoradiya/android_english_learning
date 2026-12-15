@@ -122,14 +122,14 @@ fun PlayFishFrame(
             .onGloballyPositioned { origin = it.positionInRoot() }) {
             val w = maxWidth
             val h = maxHeight
-            val fishW = (w * 0.22f).coerceIn(140.dp, 210.dp)
+            val fishW = (w * (if (h > w) 0.4f else 0.22f)).coerceIn(140.dp, 210.dp)
             val fishH = fishW * 0.55f
             val tEff = frozenAt ?: time
             val n = options.size
 
             options.forEachIndexed { i, option ->
                 val isRight = option == correct
-                val lane = 0.4f + 0.22f * (if (n == 1) 0f else i / (n - 1f))
+                val lane = if (h > w) 0.46f + 0.34f * (if (n == 1) 0f else i / (n - 1f)) else 0.4f + 0.22f * (if (n == 1) 0f else i / (n - 1f))
                 val dir = if (i % 2 == 0) 1f else -1f
                 val speed = 0.045f + 0.012f * i
                 val prog = (hash(questionKey * 11 + i) + tEff * speed) % 1f
@@ -187,8 +187,8 @@ fun PlayFishFrame(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = h * 0.17f)
-                    .widthIn(max = w * 0.84f)
+                    .padding(top = h * (if (h > w) 0.17f else 0.17f))
+                    .widthIn(max = w * (if (h > w) 0.92f else 0.84f))
                     .shadow(6.dp, RoundedCornerShape(24.dp))
                     .background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(24.dp))
                     .padding(horizontal = 18.dp, vertical = 8.dp)
@@ -213,6 +213,28 @@ fun PlayFishFrame(
         }
 
         // Header: close button, prompt / countdown in the centre, hearts + round progress on the right
+        if (isPortraitNow()) {
+            androidx.compose.foundation.layout.Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Box(Modifier.fillMaxWidth()) {
+                    PlayExitButton(onClick = onExit, modifier = Modifier.align(Alignment.CenterStart))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) {
+                        PlayHearts(lives = lives)
+                        PlayRoundProgress(done = done, total = total)
+                    }
+                }
+                Box(Modifier.padding(top = 6.dp)) {
+                    if (answered) PlayCountdownPill(count = countdown, label = countdownLabel)
+                    else PlayPromptPill(text = promptText, onClick = null)
+                }
+            }
+        } else
         Box(
             modifier = Modifier
                 .fillMaxWidth()

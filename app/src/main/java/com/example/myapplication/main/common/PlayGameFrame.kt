@@ -93,11 +93,16 @@ fun PlayGameFrame(
 ) {
     val vehicleX = remember { Animatable(-1.3f) }
     val carPop = remember { Animatable(0f) }
+    val flight = remember { Animatable(0f) }
+    val anchor = remember { AnswerAnchor() }
+    val portraitNow = isPortraitNow()
     val shake = remember { Animatable(0f) }
 
     // A new question: the vehicle runs in from the left and settles in the middle.
     LaunchedEffect(questionKey) {
         carPop.snapTo(0f)
+        flight.snapTo(0f)
+        anchor.flying = false
         shake.snapTo(0f)
         vehicleX.snapTo(-1.3f)
         AudioPlayerManager.stopSoundTrain() // the departure sound must be gone before the next one
@@ -108,8 +113,17 @@ fun PlayGameFrame(
     LaunchedEffect(questionKey, answered) {
         if (!answered) return@LaunchedEffect
         if (isCorrect) {
-            launch { carPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
-            delay(550)
+            if (theme == PlayTheme.TRAIN && portraitNow) {
+                // upright: the right tile flies up from the row onto the passenger car, lands with a squash
+                delay(60) // lets the tile report where it is
+                anchor.flying = true
+                flight.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
+                launch { carPop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) }
+                delay(500)
+            } else {
+                launch { carPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
+                delay(550)
+            }
         } else {
             shake.animateTo(1f, tween(500))
         }
@@ -142,7 +156,9 @@ fun PlayGameFrame(
             cargo = if (answered && isCorrect) answerText else null,
             cargoPop = carPop.value,
             shake = shake.value,
-            scale = vehicleScale
+            scale = vehicleScale,
+            flight = flight.value,
+            flightFrom = anchor.rect
         )
 
         // The question and answers stay inside the safe area (cutout, navigation bar); the scene behind
@@ -188,7 +204,7 @@ fun PlayGameFrame(
                     .then(if (split) Modifier.align(Alignment.BottomStart).width(w * 0.52f) else Modifier.align(Alignment.BottomCenter))
                     .padding(bottom = h * 0.07f)
             ) {
-                options(tileW, tileH)
+                androidx.compose.runtime.CompositionLocalProvider(LocalAnswerAnchor provides anchor) { options(tileW, tileH) }
             }
         }
 

@@ -444,17 +444,19 @@ fun ActivityCompletePopup(
             }
         }
 
-        // Mascot peeking from the card's bottom-left corner
+        // Mascot peeking from the card's bottom-left corner (landscape); upright the card fills the width, so it
+        // peeks over the card's top-left corner instead, fully on screen
+        val upright = isPortraitNow()
         Image(
             painter = painterResource(R.drawable._mascot_),
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .align(if (upright) Alignment.TopStart else Alignment.BottomStart)
                 .height(110.dp.scaled())
                 .graphicsLayer {
-                    translationX = -70.dp.toPx()
-                    translationY = 8.dp.toPx() - (if (isGoodResult) mascotBeat * 16.dp.toPx() else 0f)
+                    translationX = if (upright) 22.dp.toPx() else -70.dp.toPx()
+                    translationY = (if (upright) -72.dp.toPx() else 8.dp.toPx()) - (if (isGoodResult) mascotBeat * 16.dp.toPx() else 0f)
                     rotationZ = if (isGoodResult) 0f else (mascotBeat - 0.5f) * 10f
                     scaleX = mascotIn.value
                     scaleY = mascotIn.value

@@ -23,6 +23,8 @@ object OrientationPolicy {
         RouteNavigation.ChooseSingularPluralForm.route,
         RouteNavigation.SpotWrongPlural.route,
         RouteNavigation.LetterSpeedGame.route,
+        RouteNavigation.SightWordChoice.route,
+        RouteNavigation.WordMatchImage.route,
         // ── App shell ──
         RouteNavigation.Onboarding.route,
         RouteNavigation.Settings.route,

@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -155,6 +159,16 @@ fun PlayRoundProgress(done: Int, total: Int, modifier: Modifier = Modifier) {
 enum class PlayChoiceState { Normal, Correct, Wrong }
 
 /**
+ * Where the right answer's tile is on screen, and whether it has taken off. The train game (held upright)
+ * flies that tile up onto the passenger car, so the tile reports its box here and hides while it is flying.
+ */
+class AnswerAnchor {
+    var rect by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
+    var flying by androidx.compose.runtime.mutableStateOf(false)
+}
+val LocalAnswerAnchor = androidx.compose.runtime.compositionLocalOf<AnswerAnchor?> { null }
+
+/**
  * Cream candy answer button with a gold lip; green when it is the right answer, coral when it
  * was tapped wrongly. Text shrinks to fit so words work as well as single letters.
  */
@@ -186,9 +200,12 @@ fun PlayChoiceButton(
         label = "choiceScale"
     )
     val fontPx = min(height.value * 0.62f, width.value * 0.86f / (text.length.coerceAtLeast(1) * 0.74f))
+    val anchor = LocalAnswerAnchor.current
     Box(
         modifier = modifier
             .size(width, height)
+            .onGloballyPositioned { if (state == PlayChoiceState.Correct) anchor?.rect = it.boundsInRoot() }
+            .graphicsLayer { alpha = if (state == PlayChoiceState.Correct && anchor?.flying == true) 0f else 1f }
             .scale(scale)
             .drawBehind {
                 drawRoundRect(lip, Offset(0f, PlayButtonLip.toPx()), size, CornerRadius(16.dp.toPx()))
