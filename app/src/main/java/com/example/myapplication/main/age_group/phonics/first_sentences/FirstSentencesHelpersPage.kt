@@ -93,7 +93,7 @@ fun FirstSentencesHelpersPage(navController: NavController) {
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Dimens20, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(Dimens20, if (com.example.myapplication.main.common.isPortraitNow()) Alignment.Top else Alignment.CenterVertically),
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())

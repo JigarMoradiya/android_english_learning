@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.drawBehind
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
@@ -100,11 +102,11 @@ fun FirstSentencesMissingPage(navController: NavController) {
                     LeftPanel(
                         viewModel = viewModel,
                         onBack = { navController.popBackStack() },
-                        modifier = Modifier.panelWeight(0.65f, 0.5f).fillMaxHeight()
+                        modifier = Modifier.panelWeight(0.65f, 0f).fillMaxHeight()
                     )
                     RightPanel(
                         viewModel = viewModel,
-                        modifier = Modifier.panelWeight(0.35f, 0.5f).fillMaxHeight()
+                        modifier = Modifier.panelWeight(0.35f, 1f).fillMaxHeight()
                     )
                 }
             }
@@ -138,18 +140,21 @@ private fun LeftPanel(
     Column(modifier = modifier) {
         BackButtonWithText(title = "Missing Word", onBackClick = onBack)
 
-        Spacer(modifier = Modifier.weight(1f))
+        val portrait = com.example.myapplication.main.common.isPortraitNow()
+        if (portrait) Spacer(modifier = Modifier.height(Dimens12)) else Spacer(modifier = Modifier.weight(1f))
 
         Column(
             verticalArrangement = Arrangement.spacedBy(Dimens16),
             modifier = Modifier.padding(horizontal = Dimens20)
         ) {
+            // upright the score sits centred above the question; beside it (landscape) it stays under the card
+            if (portrait) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ScoreView(viewModel.uiState.score) }
             ProgressBar(round = viewModel.uiState.round, total = viewModel.total)
             QuestionCard(viewModel)
-            ScoreView(viewModel.uiState.score)
+            if (!portrait) ScoreView(viewModel.uiState.score)
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        if (!portrait) Spacer(modifier = Modifier.weight(1f))
     }
 }
 
@@ -269,16 +274,17 @@ private fun RightPanel(viewModel: FirstSentencesMissingViewModel, modifier: Modi
         verticalArrangement = Arrangement.spacedBy(Dimens14),
         modifier = modifier.padding(horizontal = Dimens20, vertical = Dimens20)
     ) {
-        Spacer(modifier = Modifier.weight(1f))
-        viewModel.uiState.choices.forEach { word ->
-            ChoiceButton(viewModel, word)
+        val portrait = com.example.myapplication.main.common.isPortraitNow()
+        if (!portrait) Spacer(modifier = Modifier.weight(1f))
+        viewModel.uiState.choices.forEachIndexed { i, word ->
+            ChoiceButton(viewModel, word, i)
         }
-        Spacer(modifier = Modifier.weight(1f))
+        if (!portrait) Spacer(modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun ChoiceButton(viewModel: FirstSentencesMissingViewModel, word: String) {
+private fun ChoiceButton(viewModel: FirstSentencesMissingViewModel, word: String, index: Int = 0) {
     val uiState = viewModel.uiState
     val answered = uiState.chosen != null
     val selected = uiState.chosen == word
@@ -312,24 +318,36 @@ private fun ChoiceButton(viewModel: FirstSentencesMissingViewModel, word: String
         label = "choiceScale"
     )
 
+    // upright the choices are coloured pills, so they read as answers and not as a second copy of the question card
+    val candy = com.example.myapplication.main.common.isPortraitNow() && !answered
+    val tint = com.example.myapplication.main.common.PhonicsPlayPalette[index % com.example.myapplication.main.common.PhonicsPlayPalette.size]
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens6),
+        horizontalArrangement = if (candy) Arrangement.Center else Arrangement.spacedBy(Dimens6),
         modifier = Modifier
             .fillMaxWidth()
             .scale(scale)
-            .background(if (answered) fillColor else Color.Transparent, RoundedCornerShape(Dimens12))
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = borderColor)
-            .border(Dimens3, borderColor, RoundedCornerShape(Dimens12))
-            .clip(RoundedCornerShape(Dimens12))
+            .then(
+                if (candy) Modifier
+                    .padding(bottom = 5.dp)
+                    .drawBehind { drawRoundRect(androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.22f), androidx.compose.ui.geometry.Offset(0f, 5.dp.toPx()), size, androidx.compose.ui.geometry.CornerRadius(50.dp.toPx())) }
+                    .background(androidx.compose.ui.graphics.lerp(tint, Color.White, 0.80f), RoundedCornerShape(50))
+                    .border(3.dp, tint, RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(50))
+                else Modifier
+                    .background(if (answered) fillColor else Color.Transparent, RoundedCornerShape(Dimens12))
+                    .kidsGlassCard(cornerRadius = Dimens12, strokeColor = borderColor)
+                    .border(Dimens3, borderColor, RoundedCornerShape(Dimens12))
+                    .clip(RoundedCornerShape(Dimens12))
+            )
             .then(if (!answered) Modifier.clickable { viewModel.choose(word) } else Modifier)
-            .padding(horizontal = Dimens16, vertical = Dimens16)
+            .padding(horizontal = Dimens16, vertical = if (candy) Dimens10 else Dimens16)
     ) {
         Text(
             text = word,
             style = MaterialTheme.typography.displayMedium.scaled(),
             fontWeight = FontWeight.Bold,
-            color = textColor,
+            color = if (candy) androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.35f) else textColor,
             maxLines = 1
         )
         if (answered) {

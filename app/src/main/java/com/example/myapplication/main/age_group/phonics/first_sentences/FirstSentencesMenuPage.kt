@@ -112,7 +112,7 @@ fun FirstSentencesMenuPage(navController: NavController) {
             )
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(Dimens12, if (com.example.myapplication.main.common.isPortraitNow()) Alignment.Top else Alignment.CenterVertically),
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())

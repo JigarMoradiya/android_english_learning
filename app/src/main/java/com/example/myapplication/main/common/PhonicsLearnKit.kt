@@ -154,7 +154,7 @@ fun PhonicsLearnBoard(
             fun GroupTabs(modifier: Modifier) {
                 if (portrait) {
                     // upright there is a whole row for the tabs, so every one spells its name out (wrapping to a second line if needed)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier.fillMaxWidth()) {
                         groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, true) { audio.stop(); g = i; t = 0 } }
                     }
                 } else
@@ -163,8 +163,8 @@ fun PhonicsLearnBoard(
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                BackButtonWithText(title = title, expandWidth = false, modifier = Modifier.weight(1f, fill = false), onBackClick = onBack)
-                Spacer(Modifier.weight(1f))
+                BackButtonWithText(title = title, expandWidth = portrait, modifier = if (portrait) Modifier.weight(1f) else Modifier, onBackClick = onBack)
+                if (!portrait) Spacer(Modifier.weight(1f))
                 if (groups.size > 1 && !portrait) {
                     GroupTabs(Modifier.padding(top = Dimens16))
                     Spacer(Modifier.weight(1f))
@@ -236,7 +236,8 @@ fun PhonicsLearnBoard(
                     }
                     FlowRow(
                         maxItemsInEachRow = perRow,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         group.topics.forEachIndexed { i, tp ->

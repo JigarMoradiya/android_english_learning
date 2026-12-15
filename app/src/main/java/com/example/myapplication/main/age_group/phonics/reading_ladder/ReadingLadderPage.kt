@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import androidx.compose.foundation.layout.height
 import com.example.myapplication.main.common.wallFace
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.width
@@ -235,7 +236,7 @@ fun ReadingLadderPage(
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ladderRungs.forEachIndexed { index, rung ->
@@ -256,7 +257,9 @@ fun ReadingLadderPage(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                     if (index < ladderRungs.lastIndex) {
-                        Text("⬇", fontSize = 14.sp, color = Color(0xFFE5518A))
+                        androidx.compose.foundation.layout.Box(Modifier.height(12.dp), contentAlignment = Alignment.Center) {
+                            Text("⬇", fontSize = 10.sp, lineHeight = 10.sp, color = Color(0xFFE5518A))
+                        }
                     }
                 }
             } else Row(
