@@ -318,7 +318,7 @@ fun LetterRecognitionPage(
                         }
                     } else {
                         Text(
-                            text = stringResource(R.string.tap_a_letter),
+                            text = stringResource(R.string.tap_a_letter).let { if (isPortraitNow()) it.replace("👈", "👆") else it },
                             style = MaterialTheme.typography.titleLarge.baloo(),
                             fontSize = (cardH.value * 0.11f / fontScale).sp,
                             color = Color.White,

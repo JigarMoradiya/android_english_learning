@@ -120,10 +120,14 @@ fun PlayTableBackdrop(
         }
         // Garland across the top: two swags of little flags
         val flagColors = listOf(Color(0xFFFF6F91), Color(0xFFFFC233), Color(0xFF3CCF6E), Color(0xFF4DA3FF), Color(0xFFE67639), Color(0xFF9C5BD6))
-        val y0 = h * 0.02f
-        val sag = h * 0.06f
+        // Upright the screen is tall: size the flags from a landscape-like height, and hang the garland in the
+        // status-bar strip across the full width, clear of the header row
+        val upright = h > w
+        val hh = if (upright) w * 0.46f else h
+        val y0 = if (upright) 0f else h * 0.02f
+        val sag = hh * (if (upright) 0.05f else 0.06f)
         // starts to the right of the back button, so the top-left corner stays clean
-        val gx0 = w * 0.32f
+        val gx0 = if (upright) 0f else w * 0.32f
         for (sw in 0 until (if (garland) 2 else 0)) {
             val x0 = gx0 + (w - gx0) * sw / 2f
             val x1 = gx0 + (w - gx0) * (sw + 1) / 2f
@@ -136,8 +140,8 @@ fun PlayTableBackdrop(
                 val t = (i + 0.5f) / n
                 val px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1
                 val py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0
-                val fw = h * 0.034f
-                val fh = h * 0.07f
+                val fw = hh * 0.034f
+                val fh = hh * 0.07f
                 val flag = Path().apply {
                     moveTo(px - fw, py); lineTo(px + fw, py); lineTo(px, py + fh); close()
                 }

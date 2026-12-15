@@ -150,10 +150,11 @@ fun LetterPhonicsSoundPage(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Dimens8),
-                modifier = Modifier.padding(end = Dimens16).phonicsCard(24.dp).padding(horizontal = Dimens24, vertical = Dimens16)
+                modifier = Modifier.padding(end = if (isPortraitNow()) 0.dp else Dimens16).phonicsCard(24.dp).padding(horizontal = Dimens24, vertical = Dimens16)
             ) {
                 Text(
-                    text = stringResource(R.string.tap_a_letter),
+                    // the grid is ABOVE the card when held upright, so the hand points up instead of left
+                    text = stringResource(R.string.tap_a_letter).let { if (isPortraitNow()) it.replace("👈", "👆") else it },
                     style = MaterialTheme.typography.headlineLarge.scaled(),
                     fontWeight = FontWeight.Medium,
                     color = Color.DarkGray
@@ -204,8 +205,8 @@ fun LetterPhonicsSoundPage(
             }
             // the sound card for the picked letter fills the rest
             Box(
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16, vertical = Dimens8),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(start = Dimens16, end = Dimens16, top = Dimens24, bottom = Dimens8),
+                contentAlignment = Alignment.TopCenter
             ) { DetailArea() }
         } else Row(
             modifier = Modifier
