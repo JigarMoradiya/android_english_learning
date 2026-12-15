@@ -1,5 +1,12 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -189,14 +196,16 @@ private fun PortraitIntroCard(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = Dimens24, bottom = Dimens24)
+        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = 32.dp, bottom = Dimens24)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens12),
             modifier = Modifier
                 .fillMaxWidth()
-                .kidsGlassCard(cornerRadius = Dimens20, strokeColor = strokeColor)
+                                .drawBehind { drawRoundRect(Color(0xFF9FD3AE), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                .background(Color(0xFFEAF8EE), RoundedCornerShape(Dimens20))
+                .border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(Dimens20))
                 .padding(horizontal = Dimens16, vertical = Dimens14)
         ) {
             Row(

@@ -73,7 +73,7 @@ fun BackButtonWithText(
     Row(
         modifier = modifier
             .then(if (expandWidth) Modifier.fillMaxWidth() else Modifier.wrapContentWidth())
-            .padding(top = if (isPortraitNow()) 2.dp else DeviceInfo.screenTopPadding(), bottom = Dimens8, start = if (isPortraitNow()) Dimens12 else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
+            .padding(top = if (isPortraitNow()) 2.dp else DeviceInfo.screenTopPadding(), bottom = if (isPortraitNow()) Dimens16 else Dimens8, start = if (isPortraitNow()) Dimens12 else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
