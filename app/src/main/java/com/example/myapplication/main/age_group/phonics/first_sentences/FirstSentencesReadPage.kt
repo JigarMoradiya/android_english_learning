@@ -106,8 +106,7 @@ fun FirstSentencesReadPage(navController: NavController) {
                     onBackClick = { navController.popBackStack() }
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                // upright the title pill sits higher than the row's centre (its lip hangs below), so the count rides up to meet it
-                Box(Modifier.offset(y = if (isPortraitNow()) (-9).dp else 0.dp)) { CountView(index = uiState.index, total = viewModel.total) }
+                CountView(index = uiState.index, total = viewModel.total)
                 Spacer(modifier = Modifier.size(Dimens24))
             }
 

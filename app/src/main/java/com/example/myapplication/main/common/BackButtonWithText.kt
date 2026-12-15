@@ -70,10 +70,12 @@ fun BackButtonWithText(
     expandWidth: Boolean = true,
     onBackClick: () -> Unit
 ) {
+    // Upright the padding above and below is equal, so the back button sits at the row's centre and any pill placed
+    // beside it (counters, hearts, stats) lines up with it when the row centres its children.
     Row(
         modifier = modifier
             .then(if (expandWidth) Modifier.fillMaxWidth() else Modifier.wrapContentWidth())
-            .padding(top = if (isPortraitNow()) 2.dp else DeviceInfo.screenTopPadding(), bottom = if (isPortraitNow()) Dimens16 else Dimens8, start = if (isPortraitNow()) Dimens12 else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
+            .padding(top = if (isPortraitNow()) 9.dp else DeviceInfo.screenTopPadding(), bottom = if (isPortraitNow()) 9.dp else Dimens8, start = if (isPortraitNow()) Dimens12 else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
