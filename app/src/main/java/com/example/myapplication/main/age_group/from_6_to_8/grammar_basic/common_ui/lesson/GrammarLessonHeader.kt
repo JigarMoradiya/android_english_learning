@@ -27,23 +27,11 @@ fun GrammarLessonHeader(
 ) {
     if (isPortraitNow()) {
         // Upright there is no room for the long topic title and the button side by side:
-        // the title gets the full width and the Practice button sits on the line below, on the right.
+        // the title gets the full width; the Practice button moves down under the first note (see PracticeButtonUpright).
         Column(modifier = modifier.fillMaxWidth()) {
             BackButtonWithText(
                 title = title,
                 onBackClick = onBackClick
-            )
-
-            KidsActionButton(
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(end = Dimens16, bottom = Dimens16),
-                text = stringResource(R.string.practice_activity),
-                icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                type = if (themed) ButtonType.GREEN else ButtonType.BLUE,
-                onClick = onPracticeClick,
-                isSmall = true,
-                isIconStart = false
             )
         }
         return
@@ -65,6 +53,21 @@ fun GrammarLessonHeader(
             type = if (themed) ButtonType.GREEN else ButtonType.BLUE,
             onClick = onPracticeClick,
             isSmall = true,
+            isIconStart = false
+        )
+    }
+}
+/** Upright only: the Practice button, placed in the lesson list right under the first (yellow) note. */
+@Composable
+fun PracticeButtonUpright(onClick: () -> Unit, themed: Boolean = false) {
+    if (!isPortraitNow()) return
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        KidsActionButton(
+            text = stringResource(R.string.practice_activity),
+            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            type = if (themed) ButtonType.GREEN else ButtonType.BLUE,
+            onClick = onClick,
+            isSmall = false,
             isIconStart = false
         )
     }

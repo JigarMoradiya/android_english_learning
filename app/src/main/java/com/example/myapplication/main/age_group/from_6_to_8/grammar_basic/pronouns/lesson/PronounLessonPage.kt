@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.pronouns.lesson
 
+import com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.common_ui.lesson.PracticeButtonUpright
 import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.common.PlayWallBackdrop
 import com.example.myapplication.main.common.isPortraitNow
@@ -84,6 +85,8 @@ fun PronounLessonPage(
                 }
 
                 // Examples
+                item { PracticeButtonUpright(themed = true, onClick = { navController.navigate(RouteNavigation.GrammarBasicPronounsPractice.route) }) }
+
                 item {
                     GrammarExamplesSection(
                         themed = true,

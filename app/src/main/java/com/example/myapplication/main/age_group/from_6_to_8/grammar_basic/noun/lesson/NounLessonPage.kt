@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.noun.lesson
 
+import com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.common_ui.lesson.PracticeButtonUpright
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -82,6 +83,8 @@ fun NounLessonPage(
                 }
 
                 // Examples
+                item { PracticeButtonUpright(themed = true, onClick = { navController.navigate(RouteNavigation.GrammarBasicNounPractice.route) }) }
+
                 item {
                     GrammarExamplesSection(
                         themed = true,

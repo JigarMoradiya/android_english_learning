@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_5_to_7.singular_plural
 
+import com.example.myapplication.main.age_group.from_6_to_8.grammar_basic.common_ui.lesson.PracticeButtonUpright
 import androidx.compose.foundation.layout.Arrangement
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -80,6 +81,8 @@ fun SingularPluralPage(
                 }
 
                 // Explanation 1
+                item { PracticeButtonUpright(themed = true, onClick = { navController.navigate(RouteNavigation.SingularPluralActivities.route) }) }
+
                 item {
                     if (portrait) {
                         // Upright: everything in one column, full width

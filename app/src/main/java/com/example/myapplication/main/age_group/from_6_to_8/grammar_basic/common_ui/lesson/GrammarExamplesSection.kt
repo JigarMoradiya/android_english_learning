@@ -62,27 +62,28 @@ fun GrammarExamplesSection(
     if (isPortraitNow()) {
         // Upright: no sideways strip - the examples wrap into a grid so every one is visible, with bigger pictures
         BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-            val columns = if (examples.size <= 4) 2 else 3
-            val gap = Dimens6
+            val columns = 4
+            val gap = 4.dp
             // each card sits in a Dimens4 margin on both sides
             val cardWidth = (maxWidth - gap * (columns - 1) - Dimens4 * 2 * columns) / columns
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(gap),
-                maxItemsInEachRow = columns
-            ) {
-                examples.forEach { example ->
-                    GrammarExampleCard(
-                        example = example,
-                        cardColor = cardColor,
-                        size = cardWidth,
-                        padding = padding,
-                        isSmallText = isSmallText,
-                        themed = themed,
-                        modifier = Modifier.width(cardWidth + Dimens4 * 2),
-                        onExampleClick = onExampleClick
-                    )
+            // rows of exactly four equal cards (weights, so rounding can never push the fourth one down)
+            Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth()) {
+                examples.chunked(columns).forEach { rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth()) {
+                        rowItems.forEach { example ->
+                            GrammarExampleCard(
+                                example = example,
+                                cardColor = cardColor,
+                                size = cardWidth,
+                                padding = padding,
+                                isSmallText = isSmallText,
+                                themed = themed,
+                                modifier = Modifier.weight(1f),
+                                onExampleClick = onExampleClick
+                            )
+                        }
+                        repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }
