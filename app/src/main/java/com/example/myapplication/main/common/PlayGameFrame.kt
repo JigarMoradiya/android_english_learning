@@ -151,20 +151,21 @@ fun PlayGameFrame(
             val w = maxWidth
             val h = maxHeight
 
-            val split = theme.isSplit()
+            val portrait = h > w
+            val split = theme.isSplit() && !portrait
             if (question != null) {
-                val slotW = if (split) w * 0.46f else w * 0.52f
-                val centre = if (split) 0.26f else theme.restCenter()
+                val slotW = if (portrait) w * 0.92f else if (split) w * 0.46f else w * 0.52f
+                val centre = if (portrait) 0.5f else if (split) 0.26f else theme.restCenter()
                 // A fixed slot; the card inside only takes the width it needs
                 Box(
                     modifier = Modifier
-                        .offset(x = w * centre - slotW / 2, y = h * (if (split) 0.2f else 0.15f))
+                        .offset(x = w * centre - slotW / 2, y = h * (if (portrait) 0.15f else if (split) 0.2f else 0.15f))
                         .width(slotW),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Box(
                         modifier = Modifier
-                            .heightIn(max = h * (if (split) 0.36f else if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
+                            .heightIn(max = h * (if (portrait) 0.24f else if (split) 0.36f else if (theme == PlayTheme.TRAIN) 0.21f else 0.3f))
                             .shadow(8.dp, RoundedCornerShape(20.dp))
                             .background(Color(0xFFFFF8E8), RoundedCornerShape(20.dp))
                             .border(3.dp, Color(0xFFE9B949), RoundedCornerShape(20.dp))
@@ -177,9 +178,9 @@ fun PlayGameFrame(
 
             val n = optionCount.coerceAtLeast(1)
             // Split screen: the answers sit in the left half under the question
-            val rowW = if (split) w * 0.5f else w * 0.82f
-            val tileW = minOf(rowW * 0.96f / (n + 0.2f * (n - 1)), w * 0.22f)
-            val tileH = h * 0.15f
+            val rowW = if (portrait) w * 0.94f else if (split) w * 0.5f else w * 0.82f
+            val tileW = minOf(rowW * 0.96f / (n + 0.2f * (n - 1)), if (portrait) w * 0.3f else w * 0.22f)
+            val tileH = if (portrait) minOf(h * 0.12f, tileW * 0.8f) else h * 0.15f
             Row(
                 horizontalArrangement = Arrangement.spacedBy(tileW * 0.2f, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
@@ -193,6 +194,32 @@ fun PlayGameFrame(
 
         // Header: a small close button, the prompt (or the next-question countdown) in the centre,
         // and hearts + round progress on the right.
+        if (isPortraitNow()) {
+            // upright: close button and hearts on one line, the prompt (or the countdown) centred on the next
+            androidx.compose.foundation.layout.Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Box(Modifier.fillMaxWidth()) {
+                    PlayExitButton(onClick = onExit, modifier = Modifier.align(Alignment.CenterStart))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    ) {
+                        PlayHearts(lives = lives)
+                        PlayRoundProgress(done = done, total = total)
+                    }
+                }
+                Box(Modifier.padding(top = 6.dp)) {
+                    if (answered) PlayCountdownPill(count = countdown, label = countdownLabel)
+                    else PlayPromptPill(text = promptText, onClick = onPromptClick)
+                }
+            }
+        } else
         Box(
             modifier = Modifier
                 .fillMaxWidth()

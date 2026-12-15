@@ -123,12 +123,21 @@ private fun VehicleScene(
         }
 
         // Size of the vehicle box, and where it sits: ground vehicles stand on their surface
-        val (vw, vh) = when (theme) {
+        // Held upright the screen is tall and narrow: the vehicle keeps the proportions it has in landscape
+        // (about 2.5 : 1 for the bus) but is sized from the WIDTH, so it neither stretches nor shrinks to a sliver
+        val portrait = h > w
+        val (vw, vh) = if (portrait) when (theme) {
+            PlayTheme.BUS -> (w * 0.92f * scale).let { it to it / 2.5f }
+            PlayTheme.PARACHUTE -> (w * 0.78f * scale).let { it to it }
+            PlayTheme.BOAT -> (w * 0.78f * scale).let { it to it / 1.8f }
+            else -> (w * 0.9f * scale).let { it to it / 2.6f }
+        } else when (theme) {
             PlayTheme.BUS -> (w * 0.5f * scale) to (h * 0.42f * scale)
             PlayTheme.PARACHUTE -> (h * 0.62f * scale) to (h * 0.62f * scale)
             PlayTheme.BOAT -> (w * 0.4f * scale) to (h * 0.46f * scale)
             else -> (w * 0.5f * scale) to (h * 0.34f * scale)
         }
+        val restC = if (portrait) 0.5f else theme.restCenter()
         val shakeDp = (sin(shake * PI * 7).toFloat() * (1f - shake) * 8f).dp
         val moving = minOf(1f, abs(xFraction) * 4f)
         val bob = when (theme) {
@@ -138,7 +147,12 @@ private fun VehicleScene(
             PlayTheme.BOAT -> (sin(time * 2f) * 4f).dp
             else -> (sin(time * 1.6f) * 5f).dp
         }
-        val top = when (theme) {
+        val top = if (portrait) when (theme) {
+            PlayTheme.BUS -> h * 0.77f - vh
+            PlayTheme.BOAT -> h * 0.80f - vh
+            PlayTheme.PARACHUTE -> h * 0.5f - vh / 2
+            else -> h * 0.5f - vh / 2
+        } else when (theme) {
             PlayTheme.BUS -> h * 0.77f - vh
             PlayTheme.BOAT -> h * 0.80f - vh
             PlayTheme.PARACHUTE -> h * 0.58f - vh / 2
@@ -169,7 +183,7 @@ private fun VehicleScene(
         }
         Box(
             Modifier
-                .offset(x = w * theme.restCenter() - vw / 2 + w * dx + shakeDp, y = top + h * dy + bob)
+                .offset(x = w * restC - vw / 2 + w * dx + shakeDp, y = top + h * dy + bob)
                 .graphicsLayer {
                     rotationZ = tilt
                     // A parachute swings from its canopy, everything else turns about its centre

@@ -319,20 +319,20 @@ private fun ChoiceButton(viewModel: FirstSentencesMissingViewModel, word: String
     )
 
     // upright the choices are coloured pills, so they read as answers and not as a second copy of the question card
-    val candy = com.example.myapplication.main.common.isPortraitNow() && !answered
+    val candy = com.example.myapplication.main.common.isPortraitNow()
     val tint = com.example.myapplication.main.common.PhonicsPlayPalette[index % com.example.myapplication.main.common.PhonicsPlayPalette.size]
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (candy) Arrangement.Center else Arrangement.spacedBy(Dimens6),
+        horizontalArrangement = if (candy) Arrangement.spacedBy(Dimens10, Alignment.CenterHorizontally) else Arrangement.spacedBy(Dimens6),
         modifier = Modifier
             .fillMaxWidth()
             .scale(scale)
             .then(
                 if (candy) Modifier
                     .padding(bottom = 5.dp)
-                    .drawBehind { drawRoundRect(androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.22f), androidx.compose.ui.geometry.Offset(0f, 5.dp.toPx()), size, androidx.compose.ui.geometry.CornerRadius(50.dp.toPx())) }
-                    .background(androidx.compose.ui.graphics.lerp(tint, Color.White, 0.80f), RoundedCornerShape(50))
-                    .border(3.dp, tint, RoundedCornerShape(50))
+                    .drawBehind { drawRoundRect(if (answered) borderColor else androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.22f), androidx.compose.ui.geometry.Offset(0f, 5.dp.toPx()), size, androidx.compose.ui.geometry.CornerRadius(50.dp.toPx())) }
+                    .background(if (answered) fillColor else androidx.compose.ui.graphics.lerp(tint, Color.White, 0.80f), RoundedCornerShape(50))
+                    .border(3.dp, if (answered) borderColor else tint, RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
                 else Modifier
                     .background(if (answered) fillColor else Color.Transparent, RoundedCornerShape(Dimens12))
@@ -347,11 +347,11 @@ private fun ChoiceButton(viewModel: FirstSentencesMissingViewModel, word: String
             text = word,
             style = MaterialTheme.typography.displayMedium.scaled(),
             fontWeight = FontWeight.Bold,
-            color = if (candy) androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.35f) else textColor,
+            color = if (candy && !answered) androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.35f) else textColor,
             maxLines = 1
         )
         if (answered) {
-            Spacer(modifier = Modifier.weight(1f))
+            if (!candy) Spacer(modifier = Modifier.weight(1f))
             if (isCorrect) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,

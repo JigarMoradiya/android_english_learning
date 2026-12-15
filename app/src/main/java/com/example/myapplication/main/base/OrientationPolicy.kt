@@ -16,6 +16,13 @@ object OrientationPolicy {
 
     private val portraitReady: Set<String> = setOf(
         RouteNavigation.AgeCategories.route,
+        // ── Play-frame games (bus, rocket, boat, parachute, submarine, train scenes) ──
+        RouteNavigation.ArticleChoice.route,
+        RouteNavigation.ChooseOpposite.route,
+        RouteNavigation.ListenAndSelectWord.route,
+        RouteNavigation.ChooseSingularPluralForm.route,
+        RouteNavigation.SpotWrongPlural.route,
+        RouteNavigation.LetterSpeedGame.route,
         // ── App shell ──
         RouteNavigation.Onboarding.route,
         RouteNavigation.Settings.route,

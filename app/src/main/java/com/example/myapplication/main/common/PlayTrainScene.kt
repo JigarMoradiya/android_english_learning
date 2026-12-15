@@ -88,12 +88,14 @@ fun PlayTrainScene(
         PlayBackdrop(Modifier.fillMaxSize())
         TrackCanvas(Modifier.fillMaxSize())
 
-        val wagonW = (w * 0.36f).coerceAtMost(h * 1.5f) * scale
-        val wagonH = h * WAGON_H * scale
+        // upright: the whole train (wagon + loco, ~1.95 wagons long) is sized from the width and rests centred
+        val portrait = h > w
+        val wagonW = (if (portrait) w * 0.46f else (w * 0.36f).coerceAtMost(h * 1.5f)) * scale
+        val wagonH = if (portrait) wagonW / 1.6f else h * WAGON_H * scale
         val locoW = wagonW * 0.98f
         val locoH = wagonH * 1.14f
         val shakeDp = (sin(shake * PI * 7).toFloat() * (1f - shake) * 8f).dp
-        val wagonLeft = w * PLAY_TRAIN_REST_CENTER - wagonW / 2 + w * xFraction + shakeDp
+        val wagonLeft = (if (portrait) (w - wagonW * 1.95f) / 2 else w * PLAY_TRAIN_REST_CENTER - wagonW / 2) + w * xFraction + shakeDp
         val bottom = h * WAGON_BOTTOM
         val wheelR = wagonH * 0.24f
         // Slight bounce while the train is moving, none when it rests
