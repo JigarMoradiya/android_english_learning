@@ -224,7 +224,7 @@ fun PlayCannonFrame(
                 ) {
                     Box(
                         Modifier
-                            .wrapContentSize()
+                            .wrapContentSize(unbounded = true)
                             .graphicsLayer {
                                 alpha = dim
                                 val pop = if (pillGreen) 1f + 0.12f * sin(burst.value * PI.toFloat()) else 1f

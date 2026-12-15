@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -651,20 +655,46 @@ private fun PortraitWorldBoard(
             // the bear and his greeting scroll away with the road, so they are never cut by anything
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(heroH).padding(top = 4.dp)
             ) {
                 Image(painterResource(R.drawable._mascot_), null, contentScale = ContentScale.Fit, modifier = Modifier.size(104.dp))
+                // the greeting: a funky comic bubble that wraps its text, wobbles a little and has a curly tail joined to the card
+                val accent = when (theme.kind) { AgeWorldKind.Ocean -> Color(0xFF1FA8D6); AgeWorldKind.Sky -> Color(0xFFFF8A3D); else -> Color(0xFF8C5BE0) }
+                val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "greet")
+                val wobble by inf.animateFloat(-1.8f, 1.8f, androidx.compose.animation.core.infiniteRepeatable(tween(1500, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "wobble")
+                val pulse by inf.animateFloat(0.98f, 1.03f, androidx.compose.animation.core.infiniteRepeatable(tween(1100), androidx.compose.animation.core.RepeatMode.Reverse), label = "pulse")
+                // card and tail are ONE outline (a union of the two shapes), so the stroke runs around both and
+                // never cuts across the join
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .weight(1f)
-                        .drawBehind { drawRoundRect(Color(0xFFE2B98A), Offset(0f, 4.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
-                        .background(Color.White, RoundedCornerShape(22.dp))
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                        .offset(x = (-8).dp)
+                        .graphicsLayer { rotationZ = wobble; scaleX = pulse; scaleY = pulse; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
+                        .drawBehind {
+                            val tw = 22.dp.toPx(); val lip = 6.dp.toPx()
+                            val ch = size.height - lip
+                            val card = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(tw, 0f, size.width, ch, CornerRadius(26.dp.toPx()))) }
+                            val tail = Path().apply {
+                                val bx = tw + 10.dp.toPx()   // the base reaches well inside the card, so the two shapes overlap
+                                moveTo(bx, ch * 0.22f)
+                                cubicTo(tw * 0.62f, ch * 0.28f, tw * 0.28f, ch * 0.44f, 0f, ch * 0.60f)
+                                cubicTo(tw * 0.62f, ch * 0.66f, tw * 0.86f, ch * 0.78f, bx, ch * 0.82f)
+                                close()
+                            }
+                            val outline = Path.combine(androidx.compose.ui.graphics.PathOperation.Union, card, tail)
+                            translate(0f, lip) { drawPath(outline, lerp(accent, Color.Black, 0.25f)) }
+                            drawPath(outline, Brush.verticalGradient(listOf(Color.White, lerp(Color.White, accent, 0.2f)), endY = ch))
+                            drawPath(outline, accent, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round))
+                            // confetti dots
+                            drawCircle(accent.copy(alpha = 0.55f), 3.dp.toPx(), Offset(size.width - 14.dp.toPx(), 12.dp.toPx()))
+                            drawCircle(Color(0xFFFFC233), 2.5.dp.toPx(), Offset(size.width - 24.dp.toPx(), ch - 12.dp.toPx()))
+                            drawCircle(Color(0xFFFF6FA5), 2.5.dp.toPx(), Offset(tw + 14.dp.toPx(), ch - 11.dp.toPx()))
+                        }
+                        .padding(start = 22.dp + 18.dp, end = 18.dp, top = 12.dp, bottom = 12.dp + 6.dp)
                 ) {
                     Text(text = theme.greeting, color = PlayPalette.Ink, textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.titleMedium.scaled().baloo())
+                        style = MaterialTheme.typography.titleMedium.scaled().baloo().copy(fontWeight = FontWeight.ExtraBold))
                 }
             }
 
@@ -707,22 +737,29 @@ private fun PortraitWorldBoard(
                         }
                     }
                 }
-                // its name, on the side with room (toward the middle of the screen)
-                val labelW = W * 0.5f - 22.dp
-                Text(
-                    text = stringResource(activity.titleRes),
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    style = MaterialTheme.typography.labelLarge.scaled().baloo().copy(lineHeight = 17.sp),
+                // its name: a pill that wraps its text, snug against the icon, on the side with room
+                val labelW = W * 0.5f - 12.dp
+                val gap = 2.dp   // the icon art has its own margin, so the pill can sit this close
+                Box(
+                    contentAlignment = if (left) Alignment.CenterStart else Alignment.CenterEnd,
                     modifier = Modifier
-                        .offset(if (left) cx + tile / 2 + 10.dp else cx - tile / 2 - 10.dp - labelW, cy - 20.dp)
+                        .offset(if (left) cx + tile / 2 + gap else cx - tile / 2 - gap - labelW, cy - 24.dp)
                         .width(labelW)
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(activity) }
-                        .drawBehind { drawRoundRect(lerp(tint, Color.Black, 0.2f), Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f)) }
-                        .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                )
+                        .height(48.dp)
+                ) {
+                    Text(
+                        text = stringResource(activity.titleRes),
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        style = MaterialTheme.typography.labelLarge.scaled().baloo().copy(lineHeight = 17.sp),
+                        modifier = Modifier
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(activity) }
+                            .drawBehind { drawRoundRect(lerp(tint, Color.Black, 0.2f), Offset(0f, 3.dp.toPx()), size, CornerRadius(size.height / 2f)) }
+                            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), RoundedCornerShape(50))
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    )
+                }
             }
         }
     }
