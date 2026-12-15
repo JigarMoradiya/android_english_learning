@@ -72,7 +72,7 @@ fun IghGhIntroPage(navController: NavController) {
                 // ── LEFT ─────────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f, 0.66f)
+                        .panelWeight(0.54f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 16", onBackClick = { navController.popBackStack() })
@@ -162,7 +162,7 @@ fun IghGhIntroPage(navController: NavController) {
                         type  = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("ighGh")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 1f).fillMaxHeight()
                 )
             }
         }

@@ -187,9 +187,9 @@ private fun PortraitIntroCard(
     listenButton: PhonicsIntroBtnConfig?,
     modifier: Modifier,
 ) {
-    Box(
-        contentAlignment = Alignment.BottomCenter,
-        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = Dimens12)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = Dimens24, bottom = Dimens24)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

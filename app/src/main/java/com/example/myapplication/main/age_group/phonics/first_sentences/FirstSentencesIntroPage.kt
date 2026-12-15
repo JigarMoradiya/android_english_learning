@@ -85,7 +85,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f, 0.66f)
+                        .panelWeight(0.52f, 0f)
                         .fillMaxHeight()
                 ) {
                     // NOT "Level 5" — this is a milestone, and the back title has to say so
@@ -148,7 +148,7 @@ fun FirstSentencesIntroPage(navController: NavController) {
                         // doubled it
                         onClick = { navController.navigate(RouteNavigation.FirstSentencesMenu.route) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 1f).fillMaxHeight()
                 )
             }
         }

@@ -72,7 +72,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                 // ── LEFT: info panel ──────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f, 0.66f)
+                        .panelWeight(0.52f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(
@@ -204,7 +204,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("shortVowelRules")) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 1f).fillMaxHeight()
                 )
             }
         }

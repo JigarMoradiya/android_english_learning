@@ -86,7 +86,7 @@ fun LetterSoundsIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f, 0.66f)
+                        .panelWeight(0.52f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 1", onBackClick = { navController.popBackStack() })
@@ -193,7 +193,7 @@ fun LetterSoundsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("letterSounds")) } }
                     ),
-                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 1f).fillMaxHeight()
                 )
             }
         }

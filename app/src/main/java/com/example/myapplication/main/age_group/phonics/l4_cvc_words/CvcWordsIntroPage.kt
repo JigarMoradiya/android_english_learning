@@ -70,7 +70,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f, 0.66f)
+                        .panelWeight(0.52f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 4", onBackClick = { navController.popBackStack() })
@@ -173,7 +173,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("cvcWords")) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 1f).fillMaxHeight()
                 )
             }
         }

@@ -640,21 +640,33 @@ private sealed interface PortraitItem {
     data class Stone(val stone: PhonicsMilestoneItem) : PortraitItem
 }
 
+/** Splits [n] tiles into rows of at most three, as even as possible (4 -> 2+2, 7 -> 3+2+2). */
+private fun balancedRows(levels: List<PhonicsLevelItem>): List<List<PhonicsLevelItem>> {
+    if (levels.isEmpty()) return emptyList()
+    val rows = (levels.size + 2) / 3
+    val base = levels.size / rows
+    val extra = levels.size % rows
+    var at = 0
+    return List(rows) { r -> val size = base + if (r < extra) 1 else 0; levels.subList(at, at + size).also { at += size } }
+}
+
 private val portraitItems: List<PortraitItem> by lazy {
     val out = mutableListOf<PortraitItem>()
     for (zone in phonicsZoneItems) {
         out += PortraitItem.Zone(zone)
-        var row = mutableListOf<PhonicsLevelItem>()
+        // a milestone sits between two levels, so the tiles are balanced on either side of it
+        var segment = mutableListOf<PhonicsLevelItem>()
         for (n in zone.levelNumbers) {
             val level = phonicsLevelItems.firstOrNull { it.number == n } ?: continue
-            row += level
+            segment += level
             val stones = phonicsMilestoneItems.filter { it.afterLevel == n }
-            if (row.size == 3 || stones.isNotEmpty()) {
-                out += PortraitItem.Tiles(row.toList()); row = mutableListOf()
+            if (stones.isNotEmpty()) {
+                balancedRows(segment).forEach { out += PortraitItem.Tiles(it) }
+                segment = mutableListOf()
+                stones.forEach { out += PortraitItem.Stone(it) }
             }
-            stones.forEach { out += PortraitItem.Stone(it) }
         }
-        if (row.isNotEmpty()) out += PortraitItem.Tiles(row.toList())
+        balancedRows(segment).forEach { out += PortraitItem.Tiles(it) }
     }
     out
 }
@@ -699,7 +711,7 @@ private fun PortraitJourney(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    repeat(3 - item.levels.size) { Spacer(Modifier.weight(1f)) }
+                    if (item.levels.size == 1) repeat(2) { Spacer(Modifier.weight(1f)) }
                 }
                 is PortraitItem.Stone -> MilestoneCard(
                     stone = item.stone,

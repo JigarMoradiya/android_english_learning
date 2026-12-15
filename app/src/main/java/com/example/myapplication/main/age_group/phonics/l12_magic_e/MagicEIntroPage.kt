@@ -76,7 +76,7 @@ fun MagicEIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f, 0.66f)
+                        .panelWeight(0.54f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 12", onBackClick = { navController.popBackStack() })
@@ -184,7 +184,7 @@ fun MagicEIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("magicE")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 1f).fillMaxHeight()
                 )
             }
         }

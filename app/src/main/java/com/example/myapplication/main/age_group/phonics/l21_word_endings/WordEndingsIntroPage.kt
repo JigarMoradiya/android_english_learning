@@ -61,7 +61,7 @@ fun WordEndingsIntroPage(navController: NavController) {
                 // ── LEFT 54% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f, 0.66f)
+                        .panelWeight(0.54f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 21", onBackClick = { navController.popBackStack() })
@@ -127,7 +127,7 @@ fun WordEndingsIntroPage(navController: NavController) {
                         type    = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("wordEndings")) }
                     ),
-                    modifier       = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
+                    modifier       = Modifier.panelWeight(0.46f, 1f).fillMaxHeight()
                 )
             }
         }

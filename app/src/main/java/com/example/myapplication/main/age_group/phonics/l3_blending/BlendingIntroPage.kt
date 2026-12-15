@@ -87,7 +87,7 @@ fun BlendingIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.52f, 0.66f)
+                        .panelWeight(0.52f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 3", onBackClick = { navController.popBackStack() })
@@ -174,7 +174,7 @@ fun BlendingIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { gated { navController.navigate(RouteNavigation.PhonicsListen.createRoute("blending")) } }
                     ),
-                    modifier = Modifier.panelWeight(0.48f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.48f, 1f).fillMaxHeight()
                 )
             }
         }

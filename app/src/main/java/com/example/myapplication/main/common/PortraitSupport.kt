@@ -27,7 +27,7 @@ fun isPortraitNow(): Boolean = LocalConfiguration.current.orientation == Configu
 // children keep their identity (and their state) when the device is rotated.
 
 interface PanelScope {
-    /** Share of the width (landscape) or height (portrait) this panel takes. */
+    /** Share of the width (landscape) or height (portrait) this panel takes. A portrait weight of 0 wraps the content. */
     fun Modifier.panelWeight(weight: Float, portraitWeight: Float = weight): Modifier
 }
 
@@ -55,13 +55,18 @@ fun SplitPanels(
         val h = constraints.maxHeight
         val portrait = h > w
         val weights = measurables.map { m -> (m.parentData as? PanelWeightData)?.let { if (portrait) it.portraitWeight else it.weight } ?: 1f }
-        val total = weights.sum().coerceAtLeast(0.0001f)
         val gap = spacing.roundToPx()
         val gaps = gap * (measurables.size - 1).coerceAtLeast(0)
+        // a portrait weight of 0 means "as tall as its content", capped at 70% of the screen
+        val natural = measurables.mapIndexed { i, m ->
+            if (portrait && weights[i] <= 0f) m.maxIntrinsicHeight(w).coerceAtMost(((h - gaps) * 0.7f).toInt()) else 0
+        }
+        val total = weights.sum().coerceAtLeast(0.0001f)
+        val rest = (h - gaps - natural.sum()).coerceAtLeast(0)
         val placeables = measurables.mapIndexed { i, m ->
             val share = weights[i] / total
             val c = if (portrait) {
-                val ph = ((h - gaps) * share).toInt()
+                val ph = if (weights[i] <= 0f) natural[i] else (rest * share).toInt()
                 Constraints.fixed(w, ph)
             } else {
                 val pw = ((w - gaps) * share).toInt()

@@ -68,7 +68,7 @@ fun DiphthongsIntroPage(navController: NavController) {
                 // ── LEFT: info panel ─────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.54f, 0.66f)
+                        .panelWeight(0.54f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 14", onBackClick = { navController.popBackStack() })
@@ -175,7 +175,7 @@ fun DiphthongsIntroPage(navController: NavController) {
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("diphthongs")) }
                     ),
                     modifier = Modifier
-                        .panelWeight(0.46f, 0.34f)
+                        .panelWeight(0.46f, 1f)
                         .fillMaxHeight()
                 )
             }

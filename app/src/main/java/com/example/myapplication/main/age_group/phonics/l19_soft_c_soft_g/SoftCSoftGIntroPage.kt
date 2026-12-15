@@ -55,7 +55,7 @@ fun SoftCSoftGIntroPage(navController: NavController) {
             SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT ─────────────────────────────────────────────────────
-                Column(modifier = Modifier.panelWeight(0.54f, 0.66f).fillMaxHeight()) {
+                Column(modifier = Modifier.panelWeight(0.54f, 0f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 19", onBackClick = { navController.popBackStack() })
                     Column(
                         modifier = Modifier
@@ -121,7 +121,7 @@ fun SoftCSoftGIntroPage(navController: NavController) {
                         type  = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("softCSoftG")) }
                     ),
-                    modifier = Modifier.panelWeight(0.46f, 0.34f).fillMaxHeight()
+                    modifier = Modifier.panelWeight(0.46f, 1f).fillMaxHeight()
                 )
             }
         }

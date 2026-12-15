@@ -62,7 +62,7 @@ fun ContractionsIntroPage(navController: NavController) {
                 // ── LEFT 46% ──────────────────────────────────────────────────
                 Column(
                     modifier = Modifier
-                        .panelWeight(0.46f, 0.34f)
+                        .panelWeight(0.46f, 0f)
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 24", onBackClick = { navController.popBackStack() })
@@ -149,7 +149,7 @@ fun ContractionsIntroPage(navController: NavController) {
                         type    = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("contractions")) }
                     ),
-                    modifier       = Modifier.panelWeight(0.54f, 0.66f).fillMaxHeight()
+                    modifier       = Modifier.panelWeight(0.54f, 1f).fillMaxHeight()
                 )
             }
         }
