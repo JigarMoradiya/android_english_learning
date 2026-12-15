@@ -50,29 +50,31 @@ fun PlayPartyBackdrop(modifier: Modifier = Modifier) {
 private fun DrawScope.drawPartyBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // upright the screen is tall: decorations follow a landscape-like height so they are not giant
+    val hu = if (h > w) w * 0.9f else h
     drawRect(Brush.verticalGradient(listOf(Color(0xFF7FC6F5), Color(0xFFFFE0EE), Color(0xFFFFF3D6)), 0f, h))
     val sun = Offset(w * 0.9f, h * 0.2f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.34f), h * 0.34f, sun)
-    drawCircle(Color(0xFFFFE27A), h * 0.07f, sun)
-    val span = w + h * 0.9f
-    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
-    cloud(cx(0.05f, 1f), h * 0.3f, h * 0.07f)
-    cloud(cx(0.55f, 0.8f), h * 0.2f, h * 0.06f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, hu * 0.34f), hu * 0.34f, sun)
+    drawCircle(Color(0xFFFFE27A), hu * 0.07f, sun)
+    val span = w + hu * 0.9f
+    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - hu * 0.45f
+    cloud(cx(0.05f, 1f), h * 0.3f, hu * 0.07f)
+    cloud(cx(0.55f, 0.8f), h * 0.2f, hu * 0.06f)
     // Faint balloons drifting up in the distance
     for (i in 0 until 7) {
         val bx = w * (0.08f + 0.14f * i + hash(i) * 0.04f)
         val rise = (hash(i * 3) + time * (0.012f + 0.004f * (i % 3))) % 1f
         val by = h * (1.05f - rise * 1.2f)
-        val r = h * (0.035f + 0.012f * (i % 3))
+        val r = hu * (0.035f + 0.012f * (i % 3))
         val col = BalloonColors[i % BalloonColors.size].copy(alpha = 0.35f)
         drawOval(col, Offset(bx - r, by - r * 1.15f), Size(r * 2f, r * 2.3f))
-        drawLine(Color(0x33FFFFFF), Offset(bx, by + r * 1.15f), Offset(bx + sin(time + i) * r * 0.3f, by + r * 2.6f), h * 0.003f)
+        drawLine(Color(0x33FFFFFF), Offset(bx, by + r * 1.15f), Offset(bx + sin(time + i) * r * 0.3f, by + r * 2.6f), hu * 0.003f)
     }
     // Confetti specks
     for (i in 0 until 26) {
         val px = hash(i * 5 + 1) * w
         val py = hash(i * 7 + 2) * h * 0.7f
-        drawCircle(BalloonColors[i % BalloonColors.size].copy(alpha = 0.55f), h * 0.006f, Offset(px, py))
+        drawCircle(BalloonColors[i % BalloonColors.size].copy(alpha = 0.55f), hu * 0.006f, Offset(px, py))
     }
     // Land
     hills(h, h * 0.82f, h * 0.12f, 1.3f, 0.8f, Color(0xFF9ED98B))

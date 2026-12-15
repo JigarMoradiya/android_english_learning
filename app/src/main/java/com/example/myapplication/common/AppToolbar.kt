@@ -61,9 +61,11 @@ fun AppToolbarDropDownOnRight(
         }
 
         // RIGHT (FORCE SPACE)
+        // Upright the dropdown takes only the room it needs, so the title keeps its full size (an equal split shrank it)
+        val upright = com.example.myapplication.main.common.isPortraitNow()
         Box(
-            modifier = Modifier
-                .weight(1f).padding(top = DeviceInfo.screenTopPadding(), bottom = Dimens8, start = DeviceInfo.screenHorizontalPadding(), end = Dimens16),
+            modifier = (if (upright) Modifier else Modifier.weight(1f))
+                .padding(top = if (upright) 2.dp else DeviceInfo.screenTopPadding(), bottom = Dimens8, start = if (upright) 0.dp else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
             contentAlignment = Alignment.CenterEnd
         ) {
 

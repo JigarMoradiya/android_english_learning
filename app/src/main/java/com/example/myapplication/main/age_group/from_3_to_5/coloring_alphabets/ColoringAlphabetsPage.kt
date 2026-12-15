@@ -255,7 +255,7 @@ fun ColoringAlphabetsPage(
                     val infoH = (restP * 0.32f).coerceIn(92.dp, 170.dp)
                     val canvasHP = (restP - infoH).coerceAtLeast(120.dp)
                     val contentW = maxWidth - sidePad * 2
-                    val letterCellW = contentW * 0.5f
+                    val letterCellW = contentW * 0.58f
                     val wordCellW = contentW - letterCellW
 
                     // LEFT — letter (image or text), tap to play phonics sound
@@ -318,7 +318,9 @@ fun ColoringAlphabetsPage(
                                         text = viewModel.phonicsSound,
                                         color = phonicsColor,
                                         style = MaterialTheme.typography.bodyLarge.scaled(),
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        softWrap = false,
+                                        maxLines = 1
                                     )
                                 }
                             }

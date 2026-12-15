@@ -48,13 +48,14 @@ private fun DrawScope.drawGardenBackdrop(time: Float) {
     val w = size.width
     val h = size.height
     drawRect(Brush.verticalGradient(listOf(Color(0xFF86CCFA), Color(0xFFE6F6FF), Color(0xFFF3F9D8)), 0f, h * 0.75f))
+    val hs = if (h > w) w * 0.9f else h // sun and clouds follow a landscape-like height upright
     val sun = Offset(w * 0.08f, h * 0.2f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.34f), h * 0.34f, sun)
-    drawCircle(Color(0xFFFFE27A), h * 0.075f, sun)
-    val span = w + h * 0.9f
-    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
-    cloud(cx(0.1f, 1f), h * 0.2f, h * 0.07f)
-    cloud(cx(0.6f, 0.8f), h * 0.12f, h * 0.055f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, hs * 0.34f), hs * 0.34f, sun)
+    drawCircle(Color(0xFFFFE27A), hs * 0.075f, sun)
+    val span = w + hs * 0.9f
+    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - hs * 0.45f
+    cloud(cx(0.1f, 1f), h * 0.2f, hs * 0.07f)
+    cloud(cx(0.6f, 0.8f), h * 0.12f, hs * 0.055f)
     // Hills
     hills(h, h * 0.66f, h * 0.16f, 1.2f, 0.4f, Color(0xFFA9E08F))
     hills(h, h * 0.78f, h * 0.14f, 1.8f, 1.8f, Color(0xFF7BCB63))

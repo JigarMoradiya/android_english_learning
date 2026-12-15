@@ -123,7 +123,7 @@ fun FillBlankSetupScreen(navController: NavController) {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Dimens12),
-                        verticalArrangement = Arrangement.spacedBy(Dimens4),
+                        verticalArrangement = Arrangement.spacedBy(Dimens16),
                         maxItemsInEachRow = 2
                     ) {
                         BlankPosition.entries.forEach { position ->
