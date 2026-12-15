@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_5_to_7.article_choice
 
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,24 +65,28 @@ fun ArticleChoicePage(
             optionCount = 2,
             question = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
+                    val portrait = isPortraitNow()
+                    // Upright: the picture sits ABOVE the sentence, and the sentence stays on ONE line (its size follows the word length)
+                    val availDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.92f - 36f
+                    val lineFont = if (portrait) minOf(36f, availDp / ((state.currentWord.length + 5) * 0.62f)) else 36f
+                    val picture: @Composable () -> Unit = {
                         state.currentImageName?.let { rawName ->
                             getImageResFromWord(rawName.replace(" ", ""))?.let { res ->
                                 Image(
                                     painter = painterResource(id = res),
                                     contentDescription = null,
-                                    modifier = Modifier.height(66.dp)
+                                    modifier = Modifier.height(if (portrait) 92.dp else 66.dp)
                                 )
                             }
                         }
+                    }
+                    val sentence: @Composable () -> Unit = {
                         // The article the child picked fills the blank: green if right, red if not
                         Text(
                             text = state.selectedAnswer?.lowercase() ?: "___",
                             style = MaterialTheme.typography.titleLarge.baloo(),
-                            fontSize = 36.sp,
+                            fontSize = lineFont.sp,
+                            maxLines = 1, softWrap = false,
                             color = when {
                                 state.selectedAnswer == null -> PlayPalette.Ink.copy(alpha = 0.35f)
                                 state.isAnswerCorrect -> Color(0xFF22A04D)
@@ -91,10 +96,18 @@ fun ArticleChoicePage(
                         Text(
                             text = state.currentWord.lowercase(),
                             style = MaterialTheme.typography.titleLarge.baloo(),
-                            fontSize = 36.sp,
+                            fontSize = lineFont.sp,
+                            maxLines = 1, softWrap = false,
                             color = PlayPalette.Ink
                         )
                     }
+                    if (portrait) {
+                        picture()
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { sentence() }
+                    } else Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) { picture(); sentence() }
                     if (answered && state.answerExplanation != null) {
                         Text(
                             text = state.answerExplanation,

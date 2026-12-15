@@ -150,8 +150,9 @@ private fun VehicleScene(
             else -> (sin(time * 1.6f) * 5f).dp
         }
         val top = if (portrait) when (theme) {
-            PlayTheme.BUS -> h * 0.77f - vh
-            PlayTheme.BOAT -> h * 0.80f - vh
+            // upright the answers are a 2 x 2 block that starts at ~76% of the height, so the ground vehicles stand above it
+            PlayTheme.BUS -> h * 0.72f - vh
+            PlayTheme.BOAT -> h * 0.72f - vh
             PlayTheme.PARACHUTE -> h * 0.5f - vh / 2
             else -> h * 0.5f - vh / 2
         } else when (theme) {
@@ -489,14 +490,16 @@ fun PlaySeaBackdrop(modifier: Modifier = Modifier) {
 private fun DrawScope.drawRoadBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // sun, clouds and birds are sized from the width on a tall (upright) screen, so they do not balloon with the height
+    val hu = if (h > w) w else h
     drawRect(Brush.verticalGradient(listOf(Color(0xFF8ED0FF), Color(0xFFFFEBC9)), 0f, h * 0.55f), size = Size(w, h * 0.56f))
     val sun = Offset(w * 0.82f, h * 0.2f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x66FFF3B0), Color.Transparent), sun, h * 0.3f), h * 0.3f, sun)
-    drawCircle(Color(0xFFFFE27A), h * 0.075f, sun)
-    val span = w + h * 0.8f
-    fun cx(base: Float) = ((base * span + (time / 100f) * span) % span) - h * 0.4f
-    cloud(cx(0.1f), h * 0.18f, h * 0.07f)
-    cloud(cx(0.55f), h * 0.1f, h * 0.055f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x66FFF3B0), Color.Transparent), sun, hu * 0.3f), hu * 0.3f, sun)
+    drawCircle(Color(0xFFFFE27A), hu * 0.075f, sun)
+    val span = w + hu * 0.8f
+    fun cx(base: Float) = ((base * span + (time / 100f) * span) % span) - hu * 0.4f
+    cloud(cx(0.1f), h * 0.18f, hu * 0.07f)
+    cloud(cx(0.55f), h * 0.1f, hu * 0.055f)
     // Skyline of simple buildings
     var x = 0f
     var i = 0
@@ -587,15 +590,17 @@ private fun DrawScope.drawBus(wheelDeg: Float, hasCargo: Boolean) {
 private fun DrawScope.drawSkyBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // sun, clouds and birds are sized from the width on a tall (upright) screen, so they do not balloon with the height
+    val hu = if (h > w) w else h
     drawRect(Brush.verticalGradient(listOf(Color(0xFF66BDF5), Color(0xFFCDEBFF), Color(0xFFFFEFD2)), 0f, h))
     val sun = Offset(w * 0.14f, h * 0.2f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.34f), h * 0.34f, sun)
-    drawCircle(Color(0xFFFFE27A), h * 0.075f, sun)
-    val span = w + h * 0.9f
-    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
-    cloud(cx(0.05f, 1f), h * 0.22f, h * 0.075f)
-    cloud(cx(0.4f, 0.7f), h * 0.12f, h * 0.06f)
-    cloud(cx(0.72f, 0.9f), h * 0.36f, h * 0.07f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, hu * 0.34f), hu * 0.34f, sun)
+    drawCircle(Color(0xFFFFE27A), hu * 0.075f, sun)
+    val span = w + hu * 0.9f
+    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - hu * 0.45f
+    cloud(cx(0.05f, 1f), h * 0.22f, hu * 0.075f)
+    cloud(cx(0.4f, 0.7f), h * 0.12f, hu * 0.06f)
+    cloud(cx(0.72f, 0.9f), h * 0.36f, hu * 0.07f)
     // Birds
     for (b in 0 until 3) {
         val bx = ((hash(b * 9) + time * 0.012f * (1 + b * 0.2f)) % 1.2f - 0.1f) * w
@@ -721,15 +726,17 @@ private fun DrawScope.drawParachute(time: Float, hasCargo: Boolean) {
 private fun DrawScope.drawHarborBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // sun, clouds and birds are sized from the width on a tall (upright) screen, so they do not balloon with the height
+    val hu = if (h > w) w else h
     val horizon = h * 0.52f
     drawRect(Brush.verticalGradient(listOf(Color(0xFF5BB8F0), Color(0xFFD8F0FF)), 0f, horizon), size = Size(w, horizon + 2f))
     val sun = Offset(w * 0.84f, h * 0.24f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.32f), h * 0.32f, sun)
-    drawCircle(Color(0xFFFFE27A), h * 0.08f, sun)
-    val span = w + h * 0.8f
-    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.4f
-    cloud(cx(0.08f, 1f), h * 0.2f, h * 0.07f)
-    cloud(cx(0.5f, 0.8f), h * 0.1f, h * 0.055f)
+    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, hu * 0.32f), hu * 0.32f, sun)
+    drawCircle(Color(0xFFFFE27A), hu * 0.08f, sun)
+    val span = w + hu * 0.8f
+    fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - hu * 0.4f
+    cloud(cx(0.08f, 1f), h * 0.2f, hu * 0.07f)
+    cloud(cx(0.5f, 0.8f), h * 0.1f, hu * 0.055f)
     // Far shore with a lighthouse
     hills(horizon, horizon, h * 0.1f, 1.6f, 0.9f, Color(0xFF8FC9A6))
     val lx = w * 0.1f

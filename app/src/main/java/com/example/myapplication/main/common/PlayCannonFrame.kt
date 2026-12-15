@@ -78,7 +78,7 @@ private const val CANNON_X = 0.5f
 // Phones are wide and short, so the dock is a thin strip and the cannon sits low; tablets have height to
 // spare, so the cannon stands higher on a deeper dock
 private fun isTabletShape(aspect: Float) = aspect < 1.75f
-private fun cannonY(aspect: Float) = if (aspect < 1f) 0.84f else if (isTabletShape(aspect)) 0.78f else 0.88f
+private fun cannonY(aspect: Float) = if (aspect < 1f) 0.875f else if (isTabletShape(aspect)) 0.78f else 0.88f
 private fun dockDepth(aspect: Float) = if (isTabletShape(aspect)) 0.13f else 0.045f
 private const val CANNON_LEN = 0.19f
 
@@ -380,7 +380,7 @@ private fun PiratesBackdrop(time: Float) {
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6C8), Color.Transparent), Offset(w * 0.12f, h * 0.05f), h * 0.5f), h * 0.5f, Offset(w * 0.12f, h * 0.05f))
         // Palm island, bottom right, beside the dock
         // Mirrors the picture card on the left: same distance from the edge, same bottom line
-        val ix = if (h > w) w * 0.87f else w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
+        val ix = if (h > w) w * 0.9f else w - (w * 0.02f + min(h * 0.30f, w * 0.17f) / 2f)
         val iy = h * 0.97f - h * 0.06f
         // Waves: short rolling crests in staggered rows, drifting slowly and bobbing, like a drawn sea
         for (r in 0 until 4) {
@@ -408,8 +408,8 @@ private fun PiratesBackdrop(time: Float) {
         // The island is drawn over the waves so they roll behind it
         // upright the screen is tall, so the island and palms are sized from a landscape-like height, not the full one
         val hr = if (h > w) w * 0.56f else h
-        // upright, the island sits at the very bottom corner, so the palms grow from the bottom edge
-        val iy2 = if (h > w) h - hr * 0.07f else iy
+        // upright, the island sits in the bottom right corner, fully on screen and clear of the dock
+        val iy2 = if (h > w) h - hr * 0.22f else iy
         drawIsland(ix, iy2, hr)
         drawPalm(ix - hr * 0.05f, iy2 + hr * 0.025f, ix + hr * 0.06f, iy2 - hr * 0.12f, hr, bow = hr * 0.025f)
         drawPalm(ix + hr * 0.05f, iy2 + hr * 0.025f, ix - hr * 0.06f, iy2 - hr * 0.15f, hr, bow = -hr * 0.025f)
@@ -495,9 +495,12 @@ private fun DrawScope.drawDock() {
     val top = if (size.height > size.width)
         size.height * cannonY(size.width / size.height) + cannonLen(size.width, size.height) * 0.58f // wheels rest on the planks
     else size.height * (cannonY(size.width / size.height) + dockDepth(size.width / size.height))
-    val half = if (size.height > size.width) size.width * 0.31f else size.height * 0.46f
+    val portrait = size.height > size.width
+    val half = if (portrait) size.width * 0.27f else size.height * 0.46f
     val bottom = size.height + 400f
-    drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, bottom - top))
+    // Like landscape, the dock is a thin strip that runs off the bottom edge.
+    val deck = bottom
+    drawRect(Brush.verticalGradient(listOf(Color(0xFFD9985A), Color(0xFFA9662F)), top, size.height), Offset(cx - half, top), Size(half * 2, deck - top))
     drawRect(Color(0x55FFE9C4), Offset(cx - half, top), Size(half * 2, 4.dp.toPx()))
     var y = top + size.height * 0.07f
     while (y < size.height) {
@@ -506,8 +509,9 @@ private fun DrawScope.drawDock() {
     }
     for (side in listOf(-1f, 1f)) {
         val x = cx + side * half
-        val u = if (size.height > size.width) size.width * 0.55f else size.height // post sizes follow the narrow side upright
-        drawRoundRect(Color(0xFF7A4520), Offset(x - u * 0.03f, top - u * 0.07f), Size(u * 0.06f, bottom - top + u * 0.07f), CornerRadius(u * 0.02f))
+        val u = if (portrait) size.width * 0.55f else size.height // post sizes follow the narrow side upright
+        val postEnd = bottom
+        drawRoundRect(Color(0xFF7A4520), Offset(x - u * 0.03f, top - u * 0.07f), Size(u * 0.06f, postEnd - top + u * 0.07f), CornerRadius(u * 0.02f))
         drawRoundRect(Color(0xFF9A5E2E), Offset(x - u * 0.036f, top - u * 0.085f), Size(u * 0.072f, u * 0.03f), CornerRadius(u * 0.015f))
     }
 }

@@ -104,6 +104,8 @@ fun PlayGameFrame(
         flight.snapTo(0f)
         anchor.flying = false
         shake.snapTo(0f)
+        // After a wrong answer the vehicle never left, so the next question just keeps it where it is
+        if (vehicleX.value == 0f) return@LaunchedEffect
         vehicleX.snapTo(-1.3f)
         AudioPlayerManager.stopSoundTrain() // the departure sound must be gone before the next one
         vehicleX.animateTo(0f, tween(1100, easing = FastOutSlowInEasing))
@@ -125,7 +127,9 @@ fun PlayGameFrame(
                 delay(550)
             }
         } else {
+            // wrong: it only wiggles, it does not drive off
             shake.animateTo(1f, tween(500))
+            return@LaunchedEffect
         }
         when (theme) {
             PlayTheme.TRAIN -> AudioPlayerManager.playSoundTrainOut()

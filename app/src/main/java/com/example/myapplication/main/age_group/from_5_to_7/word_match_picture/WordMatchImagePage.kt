@@ -40,6 +40,14 @@ fun WordMatchImagePage(
         if (!uiState.showPopup) lives = 3
     }
 
+    // Each new picture says its word out loud once it has settled (the first one too, once the voice is ready)
+    LaunchedEffect(uiState.round, uiState.questionIndex) {
+        if (!uiState.showPopup) {
+            kotlinx.coroutines.delay(900)
+            viewModel.speakWord()
+        }
+    }
+
     fun shown(word: String) = word.replaceFirstChar { it.uppercase() }
 
     Box(modifier = Modifier.fillMaxSize()) {
