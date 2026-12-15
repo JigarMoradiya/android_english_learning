@@ -197,14 +197,14 @@ fun PhonicsLearnBoard(
                             Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
                         }
                         LazyVerticalGrid(
-                            columns = if (portrait) GridCells.Fixed(2) else GridCells.Adaptive(topic.tileDp.dp),
+                            columns = GridCells.Adaptive(topic.tileDp.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(if (portrait) 14.dp else 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->
                                 val k = key(topic, w)
-                                WordTile(w, accent, heard[k] == true, active == k, if (portrait) 150 else topic.tileDp, topic.wide, portrait) {
+                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false) {
                                     audio.playWord(w.speak)
                                     active = k
                                     if (heard[k] != true) {
@@ -224,14 +224,21 @@ fun PhonicsLearnBoard(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // every sound is visible at once: one row of up to five, or two balanced rows
-                    val perRow = if (group.topics.size <= 5) group.topics.size.coerceAtLeast(1) else (group.topics.size + 1) / 2
+                    val n = group.topics.size.coerceAtLeast(1)
+                    val longest = group.topics.maxOfOrNull { it.title.length } ?: 1
+                    // short names (A, sh, str) go five across; longer ones get fewer per row so nothing is clipped
+                    val perRow = when {
+                        longest <= 4 -> if (n <= 5) n else minOf(5, (n + 1) / 2)
+                        longest <= 8 -> minOf(n, 3)
+                        else -> minOf(n, 2)
+                    }
                     FlowRow(
                         maxItemsInEachRow = perRow,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         group.topics.forEachIndexed { i, tp ->
-                            RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, Modifier.weight(1f)) { audio.stop(); t = i }
+                            RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, perRow >= 4, Modifier.weight(1f)) { audio.stop(); t = i }
                         }
                     }
                     TopicColumn(Modifier.weight(1f).fillMaxWidth())
@@ -282,7 +289,7 @@ private fun GroupTab(gr: PhonicsLearnGroup, on: Boolean, showTitle: Boolean, onC
 
 /** Upright version of a sound tile: a small square with the letter big and its sound under it, so all of them fit across. */
 @Composable
-private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: Color, compact: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (on) 1.06f else 1f, spring(0.6f, 600f), label = "chip")
     Box(modifier = modifier.padding(bottom = 6.dp, top = 2.dp)) {
         Column(
@@ -296,8 +303,8 @@ private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
                 .background(if (on) Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))) else wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)), 0.93f))
                 .padding(horizontal = 4.dp, vertical = 8.dp)
         ) {
-            Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = fitFont(tp.title, 60f, 30f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
-            Text(tp.phonetic.substringBefore(" "), style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false)
+            Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = fitFont(tp.title, if (compact) 60f else 110f, 30f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
+            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false)
         }
         if (done) Text("⭐", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset(4.dp, (-3).dp))
     }
@@ -329,38 +336,34 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
 
 @Composable
 private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Unit, onLetter: (String) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 6.dp)
-            .contactShadow()
-            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
-            .clip(RoundedCornerShape(26.dp))
-            .background(wallFace(Color.White.copy(alpha = 0.94f)))
-            .padding(horizontal = 18.dp, vertical = 12.dp)
-    ) {
-        Box(modifier = Modifier.padding(bottom = 5.dp).playBob(3.dp, 3400)) {
+    // Upright, a long name ("Floss Rule") would squeeze the details into a sliver beside it, so the name sits on
+    // top and the details run underneath at full width. Short names (A, sh) keep the side-by-side layout.
+    val stacked = isPortraitNow() && topic.title.length > 3
+    @Composable
+    fun TitleTile(modifier: Modifier) {
+        Box(modifier = modifier.padding(bottom = 5.dp).playBob(3.dp, 3400)) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .phonicsPressBounce(onClick = onSound)
-                    .widthIn(min = 104.dp)
+                    .then(if (stacked) Modifier.fillMaxWidth() else Modifier.widthIn(min = 104.dp))
                     .heightIn(min = 80.dp)
                     .drawBehind { drawRoundRect(darker(accent, 0.3f), Offset(0f, 5.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
                     .clip(RoundedCornerShape(22.dp))
                     .background(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))))
                     .padding(horizontal = 16.dp)
             ) {
-                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = fitFont(topic.title, 250f, 46f).sp, color = Color.White, maxLines = 1, softWrap = false)
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = fitFont(topic.title, if (stacked) 250f else 250f, if (stacked) 40f else 46f).sp, color = Color.White, maxLines = 1, softWrap = false)
             }
             Box(
                 modifier = Modifier.align(Alignment.BottomEnd).offset(8.dp, 10.dp).size(28.dp).background(Color.White, CircleShape),
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = accent, modifier = Modifier.size(16.dp)) }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+    }
+    @Composable
+    fun Details(modifier: Modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 22.sp, color = darker(accent, 0.1f))
                 topic.parts.forEachIndexed { i, p ->
@@ -374,8 +377,27 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
                     ) { Text(p.uppercase(), style = MaterialTheme.typography.labelSmall.baloo(), color = darker(accent, 0.1f)) }
                 }
             }
-            Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B), maxLines = 2)
-            topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f), maxLines = 2) }
+            Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B), maxLines = if (stacked) 3 else 2)
+            topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f), maxLines = if (stacked) 3 else 2) }
+        }
+    }
+    val card = Modifier
+        .fillMaxWidth()
+        .padding(bottom = 6.dp)
+        .contactShadow()
+        .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
+        .clip(RoundedCornerShape(26.dp))
+        .background(wallFace(Color.White.copy(alpha = 0.94f)))
+        .padding(horizontal = 18.dp, vertical = 12.dp)
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = card) {
+            TitleTile(Modifier.fillMaxWidth())
+            Details(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = card) {
+            TitleTile(Modifier)
+            Details(Modifier.weight(1f))
         }
     }
 }
