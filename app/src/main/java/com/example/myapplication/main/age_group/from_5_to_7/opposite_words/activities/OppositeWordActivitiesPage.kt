@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.from_5_to_7.opposite_words.activities
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import com.example.myapplication.data.access.ModuleID
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,9 +80,9 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                 val size = min(cardWidth,cardHeight)
                 if (isPortraitNow()) {
                     // Upright: the two cards stacked, as big as the screen allows
-                    val stackedSize = min(maxWidth * 0.72f, (maxHeight - spacing * 3) / 2)
+                    val stackedSize = min(maxWidth * 0.58f, (maxHeight - spacing * 3) / 2)
                     Column(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically)
                     ) {

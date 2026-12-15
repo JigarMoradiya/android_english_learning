@@ -59,9 +59,9 @@ fun PortraitQuizStage(
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = stageH)
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 12.dp),
+                .padding(bottom = 56.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
+            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
         ) {
             if (hasImage) {
                 // room for the tape strip that sticks out above a photo frame

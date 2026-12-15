@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.common
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -171,6 +172,13 @@ fun StoryProgressPill(current: Int, total: Int, modifier: Modifier = Modifier) {
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Text("${minOf(current + 1, total)}/$total", color = Color(0xFF7A4519), style = MaterialTheme.typography.labelMedium.scaled().baloo())
+        if (com.example.myapplication.main.common.isPortraitNow()) {
+            // upright the pill shares the header line with the title, so progress is a short bar instead of a dot per question
+            val frac = (minOf(current + 1, total).toFloat() / maxOf(total, 1)).coerceIn(0f, 1f)
+            Box(Modifier.width(44.dp).height(8.dp).background(Color(0x33A0612B), CircleShape)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(Color(0xFFFF8A3D), CircleShape))
+            }
+        } else
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until maxOf(total, 1)) {
                 val c = when {

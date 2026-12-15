@@ -152,12 +152,18 @@ fun PhonicsLearnBoard(
             val portrait = isPortraitNow()
             @Composable
             fun GroupTabs(modifier: Modifier) {
+                if (portrait) {
+                    // upright there is a whole row for the tabs, so every one spells its name out (wrapping to a second line if needed)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
+                        groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, true) { audio.stop(); g = i; t = 0 } }
+                    }
+                } else
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
                     groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, groups.size <= 3) { audio.stop(); g = i; t = 0 } }
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
+                BackButtonWithText(title = title, expandWidth = false, modifier = Modifier.weight(1f, fill = false), onBackClick = onBack)
                 Spacer(Modifier.weight(1f))
                 if (groups.size > 1 && !portrait) {
                     GroupTabs(Modifier.padding(top = Dimens16))
@@ -166,7 +172,7 @@ fun PhonicsLearnBoard(
                 PhonicsStatPill("🎧", "${heard.size} / $totalWords", "⭐", accent)
             }
             if (groups.size > 1 && portrait) {
-                GroupTabs(Modifier.padding(horizontal = Dimens16).padding(top = 4.dp, bottom = 4.dp))
+                GroupTabs(Modifier.padding(horizontal = Dimens16).padding(top = 4.dp, bottom = 12.dp))
             }
 
             @Composable
@@ -180,19 +186,15 @@ fun PhonicsLearnBoard(
                         modifier = Modifier
                             .weight(1f, fill = !portrait)
                             .fillMaxWidth()
-                            .padding(bottom = 6.dp)
-                            .contactShadow()
-                            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
-                            .clip(RoundedCornerShape(26.dp))
-                            .background(wallFace(Color.White.copy(alpha = 0.8f)))
-                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                            // no white container: the word tiles are cards already, so they sit straight on the wall
+                            .padding(horizontal = 4.dp, vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 if (done) "You heard them all! ⭐" else "Tap a word to hear it",
                                 style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-                                color = if (done) Color(0xFF2E9E5B) else Color(0xFF6B7A8C)
+                                color = if (done) Color(0xFF2E9E5B) else Color(0xFF4A5A6E)
                             )
                             Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
                         }
@@ -384,11 +386,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
     val card = Modifier
         .fillMaxWidth()
         .padding(bottom = 6.dp)
-        .contactShadow()
-        .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 6.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
-        .clip(RoundedCornerShape(26.dp))
-        .background(wallFace(Color.White.copy(alpha = 0.94f)))
-        .padding(horizontal = 18.dp, vertical = 12.dp)
+        .padding(horizontal = 4.dp, vertical = 4.dp)   // no white container: the title tile and the details sit on the wall
     if (stacked) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = card) {
             TitleTile(Modifier.fillMaxWidth())

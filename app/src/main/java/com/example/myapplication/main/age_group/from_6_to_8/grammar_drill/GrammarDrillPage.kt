@@ -90,9 +90,10 @@ fun GrammarDrillPage(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(Dimens16),
-                        // upright: spread the pieces over the whole height instead of bunching them in the middle
-                        verticalArrangement = if (portrait) Arrangement.SpaceEvenly else Arrangement.spacedBy(Dimens16, Alignment.CenterVertically)
+                            .padding(Dimens16)
+                            // upright: the group sits a little above the middle (extra room below), not spread over the screen
+                            .padding(bottom = if (portrait) 64.dp else 0.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (portrait) 28.dp else Dimens16, Alignment.CenterVertically)
                     ) {
                         uiState.currentQuestion?.let { q ->
                             Text(

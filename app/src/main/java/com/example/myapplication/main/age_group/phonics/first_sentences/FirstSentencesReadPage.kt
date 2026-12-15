@@ -255,13 +255,26 @@ private fun SentenceCard(viewModel: FirstSentencesReadViewModel, pictureHeight: 
                 animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
                 label = "pictureFade"
             )
-            FirstSentencePicture(
-                sentence = viewModel.sentence,
-                height = pictureHeight,
-                // the glyph is sized FROM the slot, so it can never draw past it
-                emojiSize = (pictureHeight.value * 0.78f).sp,
-                modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade }
-            )
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(pictureHeight)) {
+                // until the picture is revealed the slot shows a "?" mystery box instead of a blank hole
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = 1f - fade }
+                        .background(readAccent.copy(alpha = 0.10f), RoundedCornerShape(Dimens20))
+                        .border(3.dp, readAccent.copy(alpha = 0.45f), RoundedCornerShape(Dimens20))
+                ) {
+                    Text(text = "?", fontSize = (pictureHeight.value * 0.5f).sp, fontWeight = FontWeight.ExtraBold, color = readAccent.copy(alpha = 0.55f))
+                }
+                FirstSentencePicture(
+                    sentence = viewModel.sentence,
+                    height = pictureHeight,
+                    // the glyph is sized FROM the slot, so it can never draw past it
+                    emojiSize = (pictureHeight.value * 0.78f).sp,
+                    modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade }
+                )
+            }
     }
     val cardModifier = Modifier
         .fillMaxWidth()

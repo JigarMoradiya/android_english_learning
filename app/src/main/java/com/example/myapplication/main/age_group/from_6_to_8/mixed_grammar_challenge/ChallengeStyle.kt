@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -162,14 +163,19 @@ private class ColumnStationScope(private val column: ColumnScope) : ChallengeSta
 @Composable
 fun ChallengeStationRow(sidePadding: androidx.compose.ui.unit.Dp = 0.dp, content: @Composable ChallengeStationScope.() -> Unit) {
     if (isPortraitNow()) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-                .padding(top = 4.dp, bottom = 8.dp)
-        ) {
-            ColumnStationScope(this).content()
+        // a few cards never need the whole screen: cap the stack's height and sit it a little above the middle
+        Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.BiasAlignment(0f, -0.2f)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .heightIn(max = 600.dp)
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 4.dp, bottom = 22.dp)
+            ) {
+                ColumnStationScope(this).content()
+            }
         }
     } else {
         Row(

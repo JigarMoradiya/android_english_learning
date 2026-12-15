@@ -45,9 +45,10 @@ fun GrammarPortraitBody(
                 .fillMaxWidth()
                 .heightIn(min = h)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
+                // the group is centred a little above the middle (more room below than above), not spread over the screen
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 64.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
+            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
         ) {
             content(w - 32.dp, h)
         }
