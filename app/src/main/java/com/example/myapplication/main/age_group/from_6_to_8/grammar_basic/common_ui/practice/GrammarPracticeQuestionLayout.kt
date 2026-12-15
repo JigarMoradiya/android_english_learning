@@ -226,7 +226,8 @@ private fun PortraitQuestion(
     footer: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val twoColumns = options.all { it.length <= 11 }
+    // an odd count (three) never leaves a lone orphan tile: those stack full width instead
+    val twoColumns = options.size % 2 == 0 && options.all { it.length <= 11 }
     GrammarPortraitBody(modifier) { w, h ->
         GrammarPortraitPhoto(imageRes, grammarPhotoFit(w, h, if (twoColumns) 420.dp else 560.dp))
 

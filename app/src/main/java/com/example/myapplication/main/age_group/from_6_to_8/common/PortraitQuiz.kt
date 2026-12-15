@@ -141,7 +141,7 @@ fun PortraitStoryOptionGrid(
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        options.chunked(2).forEachIndexed { rowIdx, rowItems ->
+        options.chunked(if (options.size == 3) 1 else 2).forEachIndexed { rowIdx, rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -165,7 +165,7 @@ fun PortraitStoryOptionGrid(
                             .heightIn(min = 64.dp)
                     )
                 }
-                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                if (rowItems.size == 1 && options.size != 3) Spacer(Modifier.weight(1f))
             }
         }
     }

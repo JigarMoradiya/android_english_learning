@@ -238,7 +238,8 @@ fun LetterRecognitionPage(
                 val panelH = maxHeight
                 val selIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
                 val cardColor = if (selIndex >= 0) blockColors[selIndex % blockColors.size] else Color(0xFF3674B5)
-                val cardH = if (portrait) panelH * 0.9f else screenH * 0.74f
+                // Upright, the empty "Tap a Letter" card is a short banner; once a letter is picked it grows to hold the picture
+                val cardH = if (portrait) (if (selIndex < 0) minOf(panelH * 0.9f, 150.dp) else panelH * 0.9f) else screenH * 0.74f
                 // Sizes follow the card, not the phone's font-size setting, so the card never overflows
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 Box(

@@ -1,4 +1,5 @@
 package com.example.myapplication.main.age_group.from_5_to_7.sight_words.components
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,8 @@ fun UseCaseCard(
 
     Column(
         modifier = Modifier
+            // upright the cards share one width instead of each hugging its own text
+            .then(if (com.example.myapplication.main.common.isPortraitNow()) Modifier.fillMaxWidth() else Modifier)
             .padding(bottom = 6.dp)
             // A flash card with an amber lip
             .flashCard(Color(0xFFFFB02E), 16.dp)

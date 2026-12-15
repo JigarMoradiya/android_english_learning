@@ -80,11 +80,12 @@ fun OppositeWordActivitiesPage(navController: NavController) {
                 val size = min(cardWidth,cardHeight)
                 if (isPortraitNow()) {
                     // Upright: the two cards stacked, as big as the screen allows
-                    val stackedSize = min(maxWidth * 0.58f, (maxHeight - spacing * 3) / 2)
+                    val stackedGap = 32.dp // room for each card's lip so the two never touch
+                    val stackedSize = min(maxWidth * 0.54f, (maxHeight - stackedGap * 3) / 2)
                     Column(
                         modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(stackedGap, Alignment.CenterVertically)
                     ) {
                         KidsActivityCard(
                             size = stackedSize,

@@ -64,11 +64,12 @@ fun SingularPluralActivitiesPage(navController: NavController) {
                 val size = min(cardWidth,cardHeight)
                 if (isPortraitNow()) {
                     // Upright: the three cards stacked, as big as the screen allows
-                    val stackedSize = min(maxWidth * 0.56f, (maxHeight - spacing * 4) / 3)
+                    val stackedGap = 28.dp // room for each card's lip so the cards never touch
+                    val stackedSize = min(maxWidth * 0.52f, (maxHeight - stackedGap * 4) / 3)
                     Column(
                         modifier = Modifier.fillMaxSize().padding(bottom = 56.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(stackedGap, Alignment.CenterVertically)
                     ) {
                         KidsActivityCard(
                             size = stackedSize,

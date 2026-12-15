@@ -123,14 +123,14 @@ fun ABCDWithImagesPage(
                     Box(
                         Modifier
                             .align(Alignment.TopStart)
-                            .offset(x = (maxWidth - cardSize) / 2 - 14.dp, y = (maxHeight - cardSize) / 2 - 14.dp)
-                            .phonicsTile(phonicsCandyFor(item.letter), 22.dp, 6.dp)
-                            .padding(horizontal = 18.dp, vertical = 2.dp),
+                            .offset(x = (maxWidth - cardSize) / 2 - 8.dp, y = (maxHeight - cardSize) / 2 - 8.dp)
+                            .phonicsTile(phonicsCandyFor(item.letter), 18.dp, 5.dp)
+                            .padding(horizontal = 14.dp, vertical = 0.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = item.letter,
-                            fontSize = (cardSize.value * 0.3f).sp,
+                            fontSize = (cardSize.value * 0.15f).sp,
                             fontWeight = FontWeight.Black,
                             color = Color.White
                         )

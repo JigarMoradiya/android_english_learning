@@ -234,7 +234,8 @@ fun PhonicsLearnBoard(
                         longest <= 8 -> minOf(n, 3)
                         else -> minOf(n, 2)
                     }
-                    FlowRow(
+                    // a group with a single sound has nothing to pick: its banner below already names it
+                    if (n > 1) FlowRow(
                         maxItemsInEachRow = perRow,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -307,7 +308,7 @@ private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
                 .padding(horizontal = 4.dp, vertical = 8.dp)
         ) {
             Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = fitFont(tp.title, if (compact) 60f else 110f, 30f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
-            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false)
+            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         if (done) Text("⭐", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset(4.dp, (-3).dp))
     }
