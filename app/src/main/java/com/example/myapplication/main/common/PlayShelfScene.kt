@@ -128,9 +128,11 @@ fun PlayTableBackdrop(
         val sag = hh * (if (upright) 0.05f else 0.06f)
         // starts to the right of the back button, so the top-left corner stays clean
         val gx0 = if (upright) 0f else w * 0.32f
+        // upright it runs the whole way across but stops ~100dp short of the right edge, leaving that corner clear
+        val gx1 = if (upright) w - 100.dp.toPx() else w
         for (sw in 0 until (if (garland) 2 else 0)) {
-            val x0 = gx0 + (w - gx0) * sw / 2f
-            val x1 = gx0 + (w - gx0) * (sw + 1) / 2f
+            val x0 = gx0 + (gx1 - gx0) * sw / 2f
+            val x1 = gx0 + (gx1 - gx0) * (sw + 1) / 2f
             val cx = (x0 + x1) / 2f
             val cy = y0 + sag * 2f
             val string = Path().apply { moveTo(x0, y0); quadraticBezierTo(cx, cy, x1, y0) }
