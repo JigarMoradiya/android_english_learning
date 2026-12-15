@@ -1,5 +1,11 @@
 package com.example.myapplication.main.age_group.from_5_to_7.sight_words.speed
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.sp
@@ -81,7 +87,7 @@ fun SightWordSpeedPage(
 
                 KidsLabel(txt = "${minOf(uiState.index + 1, uiState.words.size)}/${uiState.words.size}")
 
-                IconButton(onClick = { viewModel.togglePause() }) {
+                if (!portrait) IconButton(onClick = { viewModel.togglePause() }) {
                     Icon(
                         imageVector = if (uiState.isPaused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
                         contentDescription = if (uiState.isPaused) "Play" else "Pause",
@@ -99,6 +105,29 @@ fun SightWordSpeedPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Dimens20)
             ) {
+                // Upright, pause sits above the content as a round candy button (it was a bare icon in the corner)
+                if (portrait) {
+                    val face = if (uiState.isPaused) Color(0xFF3CCF6E) else Color(0xFFFFA726)
+                    val lip = if (uiState.isPaused) Color(0xFF22A04D) else Color(0xFFE67639)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .padding(bottom = 4.dp)
+                            .size(72.dp)
+                            .drawBehind { drawCircle(lip, size.minDimension / 2, androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2 + 5.dp.toPx())) }
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(face)
+                            .border(3.dp, Color.White.copy(alpha = 0.85f), androidx.compose.foundation.shape.CircleShape)
+                            .clickable { viewModel.togglePause() }
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.isPaused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                            contentDescription = if (uiState.isPaused) "Play" else "Pause",
+                            tint = Color.White,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(R.string.speed_mode_prompt),
                     style = MaterialTheme.typography.titleMedium,

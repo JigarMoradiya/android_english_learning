@@ -106,7 +106,8 @@ fun GrammarBasicPage(
             )
 
             if (isPortraitNow()) {
-                // Upright: the four topics as a 2 x 2 grid of big cards filling the space between header and challenge card
+                // Upright: the four topics as wide cards stacked in a column, picture on the left and the name button
+                // on the right (a tall 2 x 2 grid made each card a skinny pillar with a lot of empty white)
                 BoxWithConstraints(
                     modifier = Modifier
                         .weight(1f)
@@ -115,70 +116,59 @@ fun GrammarBasicPage(
                         .padding(top = 4.dp, bottom = Dimens16)
                 ) {
                     val gap = 14.dp
-                    val rowCount = ((activities_age_6_8_grammar_basics.size + 1) / 2).coerceAtLeast(1)
-                    val cellW = (maxWidth - gap) / 2
-                    val cellH = (maxHeight - gap * (rowCount - 1)) / rowCount
-                    val img = minOf(cellW * 0.74f, cellH - 96.dp).coerceAtLeast(48.dp)
+                    val count = activities_age_6_8_grammar_basics.size.coerceAtLeast(1)
+                    val cardH = ((maxHeight - gap * (count - 1)) / count).coerceIn(96.dp, 150.dp)
+                    val img = cardH - 24.dp
 
                     Column(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(gap)
+                        verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically)
                     ) {
-                        activities_age_6_8_grammar_basics.chunked(2).forEach { pair ->
+                        activities_age_6_8_grammar_basics.forEach { activity ->
+                            val tint = when (activity.titleRes) {
+                                R.string.nouns -> Color(0xFF3CCF6E)
+                                R.string.verbs -> Color(0xFFFF6F91)
+                                R.string.adjectives -> Color(0xFFFF8A3D)
+                                else -> Color(0xFF2FA3E6)
+                            }
                             Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(gap)
+                                    .fillMaxWidth()
+                                    .height(cardH)
+                                    .padding(bottom = 8.dp)
+                                    .flashCard(tint, corner = 24.dp, lipSize = 7.dp)
+                                    .clickable {
+                                        AudioPlayerManager.playSoundMenuClick()
+                                        scope.launch {
+                                            val allowed = if (activity.moduleId.isNotEmpty())
+                                                accessVM.checkAccess(activity.moduleId)
+                                            else true
+                                            if (allowed) navController.navigate(activity.destination)
+                                        }
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                pair.forEach { activity ->
-                                    val tint = when (activity.titleRes) {
-                                        R.string.nouns -> Color(0xFF3CCF6E)
-                                        R.string.verbs -> Color(0xFFFF6F91)
-                                        R.string.adjectives -> Color(0xFFFF8A3D)
-                                        else -> Color(0xFF2FA3E6)
-                                    }
-                                    Column(
+                                Image(
+                                    painter = painterResource(activity.img),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(img)
+                                )
+                                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = stringResource(activity.titleRes),
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                                         modifier = Modifier
-                                            .weight(1f)
-                                            .fillMaxHeight()
-                                            .padding(bottom = 8.dp)
-                                            .flashCard(tint, corner = 24.dp, lipSize = 7.dp)
-                                            .clickable {
-                                                AudioPlayerManager.playSoundMenuClick()
-                                                scope.launch {
-                                                    val allowed = if (activity.moduleId.isNotEmpty())
-                                                        accessVM.checkAccess(activity.moduleId)
-                                                    else true
-                                                    if (allowed) navController.navigate(activity.destination)
-                                                }
-                                            }
-                                            .padding(vertical = Dimens10),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
-                                    ) {
-                                        Image(
-                                            painter = painterResource(activity.img),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Fit,
-                                            modifier = Modifier.size(img)
-                                        )
-
-                                        Text(
-                                            text = stringResource(activity.titleRes),
-                                            color = Color.White,
-                                            textAlign = TextAlign.Center,
-                                            maxLines = 1,
-                                            style = MaterialTheme.typography.titleMedium.scaled().baloo(),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 10.dp)
-                                                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), CircleShape)
-                                                .padding(vertical = 6.dp)
-                                        )
-                                    }
+                                            .fillMaxWidth()
+                                            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint)), CircleShape)
+                                            .padding(vertical = 10.dp)
+                                    )
                                 }
-                                if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
