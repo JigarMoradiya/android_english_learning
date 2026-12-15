@@ -363,7 +363,8 @@ private fun DrawScope.drawSeaBackdrop(time: Float) {
     // Fish swimming across, far behind the submarine
     for (f in 0 until 3) {
         val fx = (((time * (0.018f + f * 0.006f) + f * 0.37f) % 1.3f) - 0.15f) * w
-        val fy = h * (0.2f + f * 0.17f)
+        // upright the fish keep clear of the submarine (it sits mid-screen): two just under the question, one low
+        val fy = if (h > w) h * (if (f == 0) 0.31f else if (f == 1) 0.37f else 0.7f) else h * (0.2f + f * 0.17f)
         val fs = h * (0.035f + 0.01f * f)
         val col = if (f % 2 == 0) Color(0xFFFF9F43) else Color(0xFFFF6F91)
         drawOval(col, Offset(fx - fs, fy - fs * 0.55f), Size(fs * 2f, fs * 1.1f))

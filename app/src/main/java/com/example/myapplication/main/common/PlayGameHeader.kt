@@ -162,6 +162,10 @@ enum class PlayChoiceState { Normal, Correct, Wrong }
  * Where the right answer's tile is on screen, and whether it has taken off. The train game (held upright)
  * flies that tile up onto the passenger car, so the tile reports its box here and hides while it is flying.
  */
+/** Upright, all the answer buttons of a question share ONE text size (the smallest any of them needs). */
+class ChoiceFontSync { val sizes = androidx.compose.runtime.mutableStateMapOf<String, Float>() }
+val LocalChoiceFont = androidx.compose.runtime.compositionLocalOf<ChoiceFontSync?> { null }
+
 class AnswerAnchor {
     var rect by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
     var flying by androidx.compose.runtime.mutableStateOf(false)
@@ -201,6 +205,15 @@ fun PlayChoiceButton(
     )
     val fontPx = min(height.value * 0.62f, width.value * 0.86f / (text.length.coerceAtLeast(1) * 0.74f))
     val anchor = LocalAnswerAnchor.current
+    val sync = LocalChoiceFont.current
+    var shownPx = fontPx
+    if (sync != null) {
+        androidx.compose.runtime.DisposableEffect(text, fontPx) {
+            sync.sizes[text] = fontPx
+            onDispose { sync.sizes.remove(text) }
+        }
+        shownPx = minOf(fontPx, sync.sizes.values.minOrNull() ?: fontPx)
+    }
     Box(
         modifier = modifier
             .size(width, height)
@@ -232,7 +245,7 @@ fun PlayChoiceButton(
         Text(
             text = text,
             style = MaterialTheme.typography.titleLarge.baloo(),
-            fontSize = fontPx.sp.scaled(),
+            fontSize = shownPx.sp.scaled(),
             maxLines = 1,
             color = if (reveal) Color.White else if (wood) Color(0xFF4A2812) else Color(0xFF4A2E12)
         )

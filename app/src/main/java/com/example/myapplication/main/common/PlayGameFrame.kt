@@ -195,16 +195,31 @@ fun PlayGameFrame(
             val n = optionCount.coerceAtLeast(1)
             // Split screen: the answers sit in the left half under the question
             val rowW = if (portrait) w * 0.94f else if (split) w * 0.5f else w * 0.82f
-            val tileW = minOf(rowW * 0.96f / (n + 0.2f * (n - 1)), if (portrait) w * 0.3f else w * 0.22f)
-            val tileH = if (portrait) minOf(h * 0.12f, tileW * 0.8f) else h * 0.15f
-            Row(
+            // Upright with four or more answers: a 2 x 2 grid of wide, low tiles that all share one text size
+            val grid = portrait && n >= 4
+            val tileW = if (grid) minOf((rowW - w * 0.04f) / 2f, w * 0.44f)
+                else minOf(rowW * 0.96f / (n + 0.2f * (n - 1)), if (portrait) w * 0.3f else w * 0.22f)
+            val tileH = if (grid) minOf(h * 0.075f, tileW * 0.42f)
+                else if (portrait) minOf(h * 0.12f, tileW * 0.8f) else h * 0.15f
+            val choiceSync = remember(portrait) { ChoiceFontSync() }
+            val place = Modifier
+                .then(if (split) Modifier.align(Alignment.BottomStart).width(w * 0.52f) else Modifier.align(Alignment.BottomCenter))
+                .padding(bottom = h * 0.07f)
+            if (grid) {
+                androidx.compose.foundation.layout.FlowRow(
+                    maxItemsInEachRow = 2,
+                    horizontalArrangement = Arrangement.spacedBy(w * 0.04f, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(h * 0.022f),
+                    modifier = place.width(rowW)
+                ) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalAnswerAnchor provides anchor, LocalChoiceFont provides choiceSync) { options(tileW, tileH) }
+                }
+            } else Row(
                 horizontalArrangement = Arrangement.spacedBy(tileW * 0.2f, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .then(if (split) Modifier.align(Alignment.BottomStart).width(w * 0.52f) else Modifier.align(Alignment.BottomCenter))
-                    .padding(bottom = h * 0.07f)
+                modifier = place
             ) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalAnswerAnchor provides anchor) { options(tileW, tileH) }
+                androidx.compose.runtime.CompositionLocalProvider(LocalAnswerAnchor provides anchor, LocalChoiceFont provides (if (portrait) choiceSync else null)) { options(tileW, tileH) }
             }
         }
 
