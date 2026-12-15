@@ -92,10 +92,10 @@ private fun DragDropScreen57Portrait(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val n = viewModel.dropped.size.coerceAtLeast(1)
-        val avail = maxWidth - 32.dp
-        val oneRow = (avail - Dimens12 * (n - 1)) / n >= 52.dp
-        val perRow = if (oneRow) n else (n + 1) / 2
-        val rows = if (oneRow) 1 else 2
+        val avail = maxWidth - 36.dp
+        // slots and letters each stay in ONE row; the tile size follows the letter count
+        val perRow = n
+        val rows = 1
         val tile = ((avail - Dimens12 * (perRow - 1)) / perRow).coerceAtMost(DragLetterBoxSize * 1.15f)
         val blockHeight = tile * rows + 16.dp * (rows - 1) + 8.dp
         // the success / hint text is drawn over the bottom of the page by DragDropWordPage57
@@ -128,7 +128,7 @@ private fun DragDropScreen57Portrait(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                DragDrop57TopSlots(viewModel, box = tile, wrapPerRow = perRow)
+                DragDrop57TopSlots(viewModel, box = tile)
             }
 
             // LETTER POOL (its height is fixed so the board does not jump when the pool empties)
@@ -136,7 +136,7 @@ private fun DragDropScreen57Portrait(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(blockHeight),
                 contentAlignment = Alignment.TopCenter
             ) {
-                DragDrop57BottomPool(viewModel, box = tile, wrapPerRow = perRow)
+                DragDrop57BottomPool(viewModel, box = tile)
             }
         }
     }

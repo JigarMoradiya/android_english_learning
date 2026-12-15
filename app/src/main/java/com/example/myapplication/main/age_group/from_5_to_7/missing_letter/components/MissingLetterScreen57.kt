@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_5_to_7.missing_letter.components
 
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -120,14 +121,15 @@ private fun MissingLetterScreenPortrait(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val n = viewModel.dropped.size.coerceAtLeast(1)
-        val avail = maxWidth - 32.dp
-        val oneRow = (avail - Dimens12 * (n - 1)) / n >= 48.dp
-        val perRow = if (oneRow) n else (n + 1) / 2
-        val rows = if (oneRow) 1 else 2
+        val avail = maxWidth - 36.dp
+        // the word slots always sit in ONE row; their size follows the letter count
+        val perRow = n
+        val rows = 1
         val slot = ((avail - Dimens12 * (perRow - 1)) / perRow).coerceAtMost(DragLetterBoxSizeTop * 1.15f)
-        // the spare letters keep the same size ratio as in landscape (slot = 85% of a pool tile)
-        val tile = slot / 0.85f
-        val poolPerRow = ((avail + Dimens12) / (tile + Dimens12)).toInt().coerceAtLeast(1)
+        // the spare letters are ONE row too, sized from their own count (kept for the whole word so the tiles do not
+        // jump as letters are dragged out); same size ratio as landscape (slot = 85% of a pool tile) when there is room
+        val poolCount = remember(viewModel.targetWord) { viewModel.letters.size.coerceAtLeast(1) }
+        val tile = minOf(slot / 0.85f, (avail - Dimens12 * (poolCount - 1)) / poolCount)
         val slotsHeight = (slot + 8.dp) * rows + 16.dp * (rows - 1)
         val poolHeight = tile + 8.dp
         val feedbackHeight = 84.dp
@@ -158,7 +160,7 @@ private fun MissingLetterScreenPortrait(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                WordTopSlots(viewModel, boxTop = slot, wrapPerRow = perRow)
+                WordTopSlots(viewModel, boxTop = slot)
             }
 
             // LETTER POOL (never shorter than one tile, so the board does not jump when it empties)
@@ -166,7 +168,7 @@ private fun MissingLetterScreenPortrait(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = poolHeight),
                 contentAlignment = Alignment.TopCenter
             ) {
-                LetterBottomPool(viewModel, box = tile, wrapPerRow = poolPerRow)
+                LetterBottomPool(viewModel, box = tile)
             }
 
             FeedbackText(
