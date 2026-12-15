@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.compare
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -156,6 +158,7 @@ fun ComparisonListPage(navController: NavController) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GroupSection(
     title: String,
@@ -166,8 +169,8 @@ private fun GroupSection(
     onTap: (PhonicsComparison) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens8)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
+            verticalArrangement = Arrangement.spacedBy(Dimens2),
             horizontalArrangement = Arrangement.spacedBy(Dimens6),
         ) {
             Text(

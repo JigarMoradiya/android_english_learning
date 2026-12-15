@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -114,7 +118,7 @@ fun FirstSentencesReadPage(navController: NavController) {
                 val available = maxHeight
                 // The picture slot is a SHARE of the height actually available, never a
                 // fixed 80/100/120dp — a fixed slot is what overflowed the short screen.
-                val pictureHeight: Dp = minOf(Dimens80, available * 0.46f)
+                val pictureHeight: Dp = if (isPortraitNow()) minOf(150.dp, available * 0.3f) else minOf(Dimens80, available * 0.46f)
 
                 Box(
                     contentAlignment = Alignment.Center,
@@ -166,14 +170,16 @@ private fun CountView(index: Int, total: Int) {
 // ── Groups ────────────────────────────────────────────────────────────────────
 
 /** the five vowels, the same chips as Build a Sentence so the two screens navigate alike */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GroupRow(selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens10, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(Dimens8),
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = Dimens8)
+            .padding(horizontal = Dimens12)
     ) {
         firstSentenceGroups.forEachIndexed { index, group ->
             val on = index == selected
@@ -210,20 +216,13 @@ private fun GroupRow(selected: Int, onSelect: (Int) -> Unit) {
  */
 @Composable
 private fun SentenceCard(viewModel: FirstSentencesReadViewModel, pictureHeight: Dp) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens16),
-        modifier = Modifier
-            .fillMaxWidth()
-            // the app's own glass card — hand-rolling shadow + background + border gave a
-            // black spot shadow (only ambientColor was tinted) clipped to the card
-            .kidsGlassCard(cornerRadius = Dimens24, strokeColor = readAccent)
-            .padding(horizontal = Dimens20, vertical = Dimens12)
-    ) {
+    val portrait = isPortraitNow()
+    @Composable
+    fun TextPart(modifier: Modifier) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens8),
-            modifier = Modifier.weight(1f)
+            modifier = modifier
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -240,36 +239,64 @@ private fun SentenceCard(viewModel: FirstSentencesReadViewModel, pictureHeight: 
 
             WordRow(viewModel)
         }
-
-        // the picture keeps its slot whether or not it is showing, so the card is the same
-        // size before and after "Hear it" — no jump, and nothing to overflow
-        val on = viewModel.uiState.revealed
-        val pop by animateFloatAsState(
-            targetValue = if (on) 1f else 0.7f,
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
-            label = "picturePop"
-        )
-        val fade by animateFloatAsState(
-            targetValue = if (on) 1f else 0f,
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
-            label = "pictureFade"
-        )
-        FirstSentencePicture(
-            sentence = viewModel.sentence,
-            height = pictureHeight,
-            // the glyph is sized FROM the slot, so it can never draw past it
-            emojiSize = (pictureHeight.value * 0.78f).sp,
-            modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade }
-        )
+    }
+    @Composable
+    fun PicturePart() {
+            // the picture keeps its slot whether or not it is showing, so the card is the same
+            // size before and after "Hear it" — no jump, and nothing to overflow
+            val on = viewModel.uiState.revealed
+            val pop by animateFloatAsState(
+                targetValue = if (on) 1f else 0.7f,
+                animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+                label = "picturePop"
+            )
+            val fade by animateFloatAsState(
+                targetValue = if (on) 1f else 0f,
+                animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+                label = "pictureFade"
+            )
+            FirstSentencePicture(
+                sentence = viewModel.sentence,
+                height = pictureHeight,
+                // the glyph is sized FROM the slot, so it can never draw past it
+                emojiSize = (pictureHeight.value * 0.78f).sp,
+                modifier = Modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = fade }
+            )
+    }
+    val cardModifier = Modifier
+        .fillMaxWidth()
+        // the app's own glass card — hand-rolling shadow + background + border gave a
+        // black spot shadow (only ambientColor was tinted) clipped to the card
+        .kidsGlassCard(cornerRadius = Dimens24, strokeColor = readAccent)
+    if (portrait) {
+        // upright the picture goes on top, big, with the line under it
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens16),
+            modifier = cardModifier.padding(horizontal = Dimens16, vertical = Dimens20)
+        ) {
+            PicturePart()
+            TextPart(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens16),
+            modifier = cardModifier.padding(horizontal = Dimens20, vertical = Dimens12)
+        ) {
+            TextPart(Modifier.weight(1f))
+            PicturePart()
+        }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WordRow(viewModel: FirstSentencesReadViewModel) {
     val uiState = viewModel.uiState
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens4, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(Dimens8),
         modifier = Modifier.fillMaxWidth()
     ) {
         viewModel.sentence.words.forEachIndexed { index, word ->

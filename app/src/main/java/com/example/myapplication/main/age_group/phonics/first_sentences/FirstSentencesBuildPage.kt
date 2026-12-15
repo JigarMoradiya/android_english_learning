@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.ui.theme.baloo
 import androidx.compose.ui.geometry.CornerRadius
@@ -119,14 +122,17 @@ fun FirstSentencesBuildPage(navController: NavController) {
  * scroller — a row that starts hard against the left edge under a centred stage reads as
  * misaligned even when nothing is cut.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GroupRow(selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+    // wraps to a second line on a narrow (upright) screen; on a wide one it is the same single row as before
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens10, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(Dimens8),
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = Dimens8, bottom = Dimens16)
+            .padding(horizontal = Dimens12)
     ) {
         firstSentenceGroups.forEachIndexed { index, group ->
             val on = index == selected
@@ -162,20 +168,24 @@ private fun GroupRow(selected: Int, onSelect: (Int) -> Unit) {
  * A third of the width could not hold a six-word sentence without wrapping it to two lines
  * and shrinking it, and a wrapped sentence stops looking like a sentence.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SentenceStrip(
     sentences: List<FirstSentence>,
     selected: Int,
     onSelect: (Int) -> Unit,
 ) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens10),
-        verticalAlignment = Alignment.CenterVertically,
+    // Upright, the lines stack as a wrapped list so every one is on screen; wide screens keep the scrolling strip.
+    val portrait = isPortraitNow()
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Dimens8),
+        verticalArrangement = Arrangement.spacedBy(Dimens8),
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = Dimens20)
-            .padding(bottom = Dimens10)
+            .then(if (portrait) Modifier else Modifier.horizontalScroll(rememberScrollState()))
+            .padding(horizontal = Dimens16)
+            .padding(bottom = Dimens10),
+        maxItemsInEachRow = if (portrait) 2 else Int.MAX_VALUE
     ) {
         sentences.forEachIndexed { index, item ->
             val on = index == selected
@@ -184,9 +194,10 @@ private fun SentenceStrip(
                 style = MaterialTheme.typography.labelMedium.scaled(),
                 fontWeight = FontWeight.Bold,
                 color = if (on) Color.White else Color(0xFF37474F),
-                maxLines = 1,
-                softWrap = false,
+                maxLines = if (portrait) 2 else 1,
+                softWrap = portrait,
                 modifier = Modifier
+                    .then(if (portrait) Modifier.weight(1f) else Modifier)
                     .background(
                         if (on) buildAccent else Color.White.copy(alpha = 0.92f),
                         RoundedCornerShape(Dimens12)
@@ -268,6 +279,7 @@ private fun Stage(viewModel: FirstSentencesBuildViewModel, modifier: Modifier) {
 }
 
 /** the words, arriving one at a time and then read with a travelling highlight */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WordRow(viewModel: FirstSentencesBuildViewModel) {
     val uiState = viewModel.uiState
@@ -276,9 +288,10 @@ private fun WordRow(viewModel: FirstSentencesBuildViewModel) {
 
     // one line, centred — six words never need to wrap, and a wrapped sentence stops
     // looking like a sentence
-    Row(
+    // one centred line when it fits; upright the words wrap onto a second line rather than shrink
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens4, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(Dimens8),
         modifier = Modifier.fillMaxWidth()
     ) {
         words.forEachIndexed { index, word ->

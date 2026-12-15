@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.first_sentences
 
+import com.example.myapplication.main.common.isPortraitNow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -108,9 +110,12 @@ fun FirstSentencesHelpersPage(navController: NavController) {
                 // wrapped onto two lines they read as two groups. Each card takes an equal
                 // share of the width instead of sizing to its own text, so "the" and "and"
                 // line up as a set rather than a ragged row.
-                Row(
+                // Upright there is not room for eight across, so the same set wraps into two even rows of four.
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    maxItemsInEachRow = if (isPortraitNow()) 4 else firstSentenceHelpers.size,
                     horizontalArrangement = Arrangement.spacedBy(Dimens8),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(Dimens8),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     firstSentenceHelpers.forEach { helper ->
