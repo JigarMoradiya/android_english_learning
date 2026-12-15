@@ -1,6 +1,8 @@
 package com.example.myapplication.main.age_group.from_5_to_7.missing_letter.components
 
 
+import com.example.myapplication.main.common.waterBob
+import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +76,9 @@ fun LetterBottomPool(viewModel: MissingLetterViewModel57, box: Dp = DragLetterBo
                     }
 
                     .zIndex(if (isDragging) 1f else 0f)
+
+                    // upright, the spare letters float like on water (landscape stays still)
+                    .waterBob(letters.indexOf(item), enabled = isPortraitNow() && !isDragging)
 
                     .jigsawTile(jigsawColorFor(item.letter, cool = true))
 
