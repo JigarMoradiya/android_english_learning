@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -229,11 +230,14 @@ fun PhonicsLearnBoard(
                     val n = group.topics.size.coerceAtLeast(1)
                     val longest = group.topics.maxOfOrNull { it.title.length } ?: 1
                     // short names (A, sh, str) go five across; longer ones get fewer per row so nothing is clipped
-                    val perRow = when {
+                    val maxPerRow = when {
                         longest <= 4 -> if (n <= 5) n else minOf(5, (n + 1) / 2)
                         longest <= 8 -> minOf(n, 3)
                         else -> minOf(n, 2)
                     }
+                    // balanced rows: four sounds make 2 + 2, not 3 + a lone chip
+                    val rowCount = (n + maxPerRow - 1) / maxPerRow
+                    val perRow = (n + rowCount - 1) / rowCount
                     // a group with a single sound has nothing to pick: its banner below already names it
                     if (n > 1) FlowRow(
                         maxItemsInEachRow = perRow,
@@ -307,7 +311,10 @@ private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
                 .background(if (on) Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))) else wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)), 0.93f))
                 .padding(horizontal = 4.dp, vertical = 8.dp)
         ) {
-            Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = fitFont(tp.title, if (compact) 60f else 110f, 30f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
+            // shrinks until the name really fits the chip (a rough width guess clipped "Hard C")
+            var shrink by remember(tp.title) { mutableFloatStateOf(1f) }
+            Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = (fitFont(tp.title, if (compact) 60f else 110f, 30f) * shrink).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false,
+                onTextLayout = { if (it.hasVisualOverflow && shrink > 0.4f) shrink *= 0.92f })
             Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         if (done) Text("⭐", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset(4.dp, (-3).dp))
