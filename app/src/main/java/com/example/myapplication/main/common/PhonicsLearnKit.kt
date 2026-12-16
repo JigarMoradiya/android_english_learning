@@ -240,12 +240,8 @@ fun PhonicsLearnBoard(
                     val per = when { lg <= 4 -> if (nn <= 5) nn else minOf(5, (nn + 1) / 2); lg <= 8 -> minOf(nn, 3); else -> minOf(nn, 2) }
                     (nn + per - 1) / per >= 4
                 }
-                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val flatCols = maxOf(1, ((maxWidth.value - 32f - 24f + 10f) / (topic.tileDp + 10f)).toInt())
                 Column(
-                    modifier = Modifier.fillMaxSize()
-                        .then(if (manyChips) Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()) else Modifier)
-                        .padding(horizontal = Dimens16).padding(bottom = 12.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // every sound is visible at once: one row of up to five, or two balanced rows
@@ -261,7 +257,25 @@ fun PhonicsLearnBoard(
                     val rowCount = (n + maxPerRow - 1) / maxPerRow
                     val perRow = (n + rowCount - 1) / rowCount
                     // a group with a single sound has nothing to pick: its banner below already names it
-                    if (n > 1) FlowRow(
+                    if (n > 1 && manyChips) {
+                        // many sounds (Vowel Teams): one row of small cards that scrolls sideways, so the words keep the room
+                        val chipListState = androidx.compose.foundation.lazy.rememberLazyListState()
+                        LaunchedEffect(t) { chipListState.animateScrollToItem(t) }
+                        androidx.compose.foundation.lazy.LazyRow(
+                            state = chipListState,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth().layout { m, c ->
+                                val extra = 32.dp.roundToPx()
+                                val p = m.measure(c.copy(minWidth = c.maxWidth + extra, maxWidth = c.maxWidth + extra))
+                                layout(c.maxWidth, p.height) { p.place(-16.dp.roundToPx(), 0) }
+                            },
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 22.dp)
+                        ) {
+                            itemsIndexed(group.topics) { i, tp ->
+                                RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, true, Modifier.width(112.dp)) { audio.stop(); t = i }
+                            }
+                        }
+                    } else if (n > 1) FlowRow(
                         maxItemsInEachRow = perRow,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -271,38 +285,7 @@ fun PhonicsLearnBoard(
                             RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, perRow >= 4, Modifier.weight(1f)) { audio.stop(); t = i }
                         }
                     }
-                    if (manyChips) {
-                        HeroCard(topic, accent, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
-                        val doneAll = heardCount(topic) == topic.words.size
-                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(
-                                if (doneAll) "You heard them all! ⭐" else "Tap a word to hear it",
-                                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-                                color = if (doneAll) Color(0xFF2E9E5B) else Color(0xFF4A5A6E)
-                            )
-                            Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
-                        }
-                        topic.words.chunked(flatCols).forEach { rowWords ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-                                rowWords.forEach { w ->
-                                    val k = key(topic, w)
-                                    Box(Modifier.weight(1f)) {
-                                        WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = 76.dp, onClick = {
-                                            audio.playWord(w.speak)
-                                            active = k
-                                            if (heard[k] != true) {
-                                                heard[k] = true
-                                                if (heardCount(topic) == topic.words.size) celebrate += 1
-                                            }
-                                        })
-                                    }
-                                }
-                                repeat(flatCols - rowWords.size) { Spacer(Modifier.weight(1f)) }
-                            }
-                        }
-                    } else
                     TopicColumn(Modifier.weight(1f).fillMaxWidth())
-                }
                 }
             } else Row(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
@@ -452,9 +435,8 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
                 }
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            if (shortTitle) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                BandTitle(); BandDetails(Modifier.weight(1f))
-            } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // every page lays the band out the same way: the sound on top, its explanation underneath
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 BandTitle(); BandDetails(Modifier.fillMaxWidth())
             }
             Text("✨", fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd))
