@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -73,6 +74,18 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
         ) {
             val screenH = maxHeight
 
+            if (isPortraitNow()) {
+                // upright: the header stays put; the info AND the start card scroll together, card right below the info
+                Column(modifier = Modifier.fillMaxSize()) {
+                    BackButtonWithText(title = "Level 5", onBackClick = { navController.popBackStack() })
+                    Spacer(Modifier.height(16.dp))
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        ShortVowelInfoColumn(Modifier)
+                        ShortVowelStartCard(navController, screenH, Modifier.fillMaxWidth().height(300.dp))
+                        Spacer(Modifier.height(24.dp))
+                    }
+                }
+            } else
             SplitPanels(modifier = Modifier.fillMaxSize()) {
 
                 // ── LEFT: info panel ──────────────────────────────────────────
@@ -88,12 +101,77 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                     // portrait gap under the header
                     if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
 
-                    Column(
-                        modifier = Modifier
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = Dimens20, vertical = Dimens12),
-                        verticalArrangement = Arrangement.spacedBy(Dimens12)
-                    ) {
+                    ShortVowelInfoColumn(Modifier.verticalScroll(rememberScrollState()))
+                }
+
+                ShortVowelStartCard(navController, screenH, Modifier.panelWeight(0.48f, 1f).fillMaxHeight())
+            }
+        }
+    }
+}
+
+@Composable
+private fun RuleBadge(
+    emoji: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens8),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = color.copy(alpha = 0.35f))
+            .background(color.copy(alpha = 0.08f), RoundedCornerShape(Dimens12))
+            .padding(horizontal = Dimens12, vertical = Dimens8)
+    ) {
+        Text(
+            text = emoji,
+            style = MaterialTheme.typography.headlineSmall
+        )
+        // first line = the rule name, second = its pattern (smaller, so it stays tidy)
+        Column {
+            Text(
+                text = label.substringBefore("\n"),
+                style = MaterialTheme.typography.bodyMedium.scaled(),
+                fontWeight = FontWeight.Bold,
+                color = color
+            )
+            if (label.contains("\n")) Text(
+                text = label.substringAfter("\n"),
+                style = MaterialTheme.typography.bodySmall.scaled(),
+                color = color
+            )
+        }
+    }
+}
+
+@Composable
+private fun BulletRow(icon: ImageVector, color: Color, text: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens10),
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(Dimens20).padding(top = Dimens2)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium.scaled(),
+            color = Color(0xFF0D47A1)
+        )
+    }
+}
+
+@Composable
+private fun ShortVowelInfoColumn(modifier: Modifier) {
+    Column(
+        modifier = modifier.padding(horizontal = Dimens20, vertical = Dimens12),
+        verticalArrangement = Arrangement.spacedBy(Dimens12)
+    ) {
                         Text(
                             text = "Short Vowel Spelling Rules",
                             style = MaterialTheme.typography.titleLarge.scaled(),
@@ -183,11 +261,12 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                                 text = "Memory tips and highlighted word endings for each rule"
                             )
                         }
-                    }
-                }
+                        }
+}
 
-                // ── RIGHT: start card ─────────────────────────────────────────
-                PhonicsIntroRightPanel(
+@Composable
+private fun ShortVowelStartCard(navController: NavController, screenH: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+    PhonicsIntroRightPanel(
                     screenHeight = screenH,
                     wallColor = Color(0xFFBFE3FA),
                     strokeColor = Color(0xFF0D47A1),
@@ -213,57 +292,6 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                         type = ButtonType.TEAL,
                         onClick = { navController.navigate(RouteNavigation.PhonicsListen.createRoute("shortVowelRules")) }
                     ),
-                    modifier = Modifier.panelWeight(0.48f, 1f).fillMaxHeight()
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RuleBadge(
-    emoji: String,
-    label: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .kidsGlassCard(cornerRadius = Dimens12, strokeColor = color.copy(alpha = 0.35f))
-            .background(color.copy(alpha = 0.08f), RoundedCornerShape(Dimens12))
-            .padding(horizontal = Dimens12, vertical = Dimens8)
-    ) {
-        Text(
-            text = emoji,
-            style = MaterialTheme.typography.headlineSmall
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium.scaled(),
-            fontWeight = FontWeight.Bold,
-            color = color
-        )
-    }
-}
-
-@Composable
-private fun BulletRow(icon: ImageVector, color: Color, text: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens10),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(Dimens20).padding(top = Dimens2)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium.scaled(),
-            color = Color(0xFF0D47A1)
-        )
-    }
+    )
 }
