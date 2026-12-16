@@ -110,7 +110,7 @@ fun KidsBottomSheet(
                             // message: the standard sheets get a height that fits their content (taller ones, like the paywall, keep theirs)
                             else if (portrait && heightFraction == SheetHeightFraction) Modifier.height(maxOf(maxHeight * 0.34f, 340.dp).coerceAtMost(maxHeight * 0.8f))
                             // the paywall holds two plan cards: taller than the others, but still fitted to its content
-                            else if (portrait && heightFraction == PaywallSheetHeightFraction) Modifier.height(maxOf(maxHeight * 0.52f, 500.dp).coerceAtMost(maxHeight * 0.85f))
+                            else if (portrait && heightFraction == PaywallSheetHeightFraction) Modifier.height(maxOf(maxHeight * 0.5f, 465.dp).coerceAtMost(maxHeight * 0.85f))
                             else Modifier.fillMaxHeight(heightFraction)
                         )
                         .drawBehind {

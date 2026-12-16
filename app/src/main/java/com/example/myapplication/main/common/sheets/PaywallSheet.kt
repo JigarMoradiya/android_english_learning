@@ -193,7 +193,8 @@ fun PaywallSheet(
         val plansHalf: @Composable (Modifier) -> Unit = { modifier ->
                 Column(
                     modifier = modifier
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = 20.dp), // room for the "Best Value / Save %" badge that overhangs the Yearly card
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -282,11 +283,12 @@ fun PaywallSheet(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = Dimens16, vertical = Dimens8),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center // branding and plans sit together in the middle of the panel
             ) {
                 brandingHalf(Modifier)
                 Spacer(modifier = Modifier.height(Dimens12))
-                plansHalf(Modifier.weight(1f).fillMaxWidth())
+                plansHalf(Modifier.weight(1f, fill = false).fillMaxWidth())
             }
         } else
         Row(
