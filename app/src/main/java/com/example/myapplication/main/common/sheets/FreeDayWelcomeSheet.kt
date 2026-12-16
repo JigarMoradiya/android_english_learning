@@ -103,8 +103,7 @@ fun FreeDayWelcomeSheet(onDismiss: () -> Unit) {
 
                 Text(
                     text = "Today everything is free, so you can try any activity.\n" +
-                        "After that, 1 activity is free every 24 hours.\n" +
-                        "Grown-ups: subscribe for unlimited access.",
+                        "After that, 1 activity is free every 24 hours.",
                     color = Color(0xFF6B5FA8),
                     style = MaterialTheme.typography.bodyMedium.scaled()
                 )
