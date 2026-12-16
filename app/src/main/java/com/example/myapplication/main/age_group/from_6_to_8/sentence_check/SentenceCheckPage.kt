@@ -371,7 +371,7 @@ private fun CheckExplanationCard(explanation: String, isCorrect: Boolean) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f)) {
             Text(
                 text = if (isCorrect) "Correct!" else "Not quite.",
                 style = MaterialTheme.typography.titleSmall.scaled().baloo(),

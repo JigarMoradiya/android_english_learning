@@ -316,7 +316,7 @@ private fun BuilderResultCard(result: Boolean, feedbackTextRes: Int, correctSent
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Text(if (result) "✓" else "!", color = if (result) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f)) {
             if (result) {
                 Text(stringResource(feedbackTextRes), color = Color(0xFF2E9E5B), style = MaterialTheme.typography.titleSmall.scaled().baloo())
             } else {

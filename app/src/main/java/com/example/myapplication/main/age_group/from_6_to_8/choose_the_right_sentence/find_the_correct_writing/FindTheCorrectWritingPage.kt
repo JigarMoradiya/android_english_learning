@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import com.example.myapplication.utils.extensions.scaled
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.main.common.flashCard
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Spacer
 import com.example.myapplication.main.common.isPortraitNow
@@ -317,25 +321,24 @@ private fun FindWritingNote(correction: Pair<String, String>?, explanation: Stri
             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF3265D3))) { append(ex.removePrefix(prefix)) }
         } else buildAnnotatedString { withStyle(SpanStyle(color = Color.Black)) { append(ex) } }
     }
-    Column(
+    val lip = if (isCorrect) Color(0xFF3CCF6E) else Color(0xFFFF8A3D)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens16))
-            .background(Color.White.copy(alpha = 0.85f))
-            .padding(Dimens16),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens12)
+            .padding(bottom = 5.dp)
+            .flashCard(lip, corner = 18.dp, lipSize = 5.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Text(
-            text = if (isCorrect) "🎉 Correct!" else "🤔 Not quite.",
-            color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFD32F2F),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp
-        )
-        Text(
-            text = styled,
-            textAlign = TextAlign.Center,
-            fontSize = 14.5.sp
-        )
+        Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (isCorrect) "Correct!" else "Not quite.",
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFC23B3B)
+            )
+            Text(text = styled, fontSize = 14.5.sp)
+        }
     }
 }
