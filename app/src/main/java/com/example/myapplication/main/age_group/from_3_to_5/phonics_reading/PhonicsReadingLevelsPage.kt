@@ -1475,7 +1475,9 @@ private fun ExtraButton(
             )
             .padding(vertical = Dimens6),
     ) {
-        Text(text = emoji, style = MaterialTheme.typography.titleSmall.scaled())
+        // a white badge: the icon stays clear on any button colour
+        Text(text = emoji, style = MaterialTheme.typography.titleSmall.scaled(),
+            modifier = Modifier.background(Color.White, CircleShape).padding(4.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.labelSmall.scaled(),

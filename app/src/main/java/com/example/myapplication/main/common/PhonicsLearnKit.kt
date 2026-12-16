@@ -198,7 +198,7 @@ fun PhonicsLearnBoard(
                             .weight(1f, fill = true)
                             .fillMaxWidth()
                             // no white container: the word tiles are cards already, so they sit straight on the wall
-                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = if (portrait) 4.dp else 14.dp),   // landscape: the word cards never touch the bottom of the card
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
