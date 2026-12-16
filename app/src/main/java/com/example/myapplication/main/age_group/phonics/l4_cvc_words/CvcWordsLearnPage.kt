@@ -413,6 +413,38 @@ private fun CvcAnimationPanel(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
                 // Rule line — what C·V·C means
+                if (com.example.myapplication.main.common.isPortraitNow()) {
+                    // upright (there is room): a bigger title, and the explanation as a slightly bigger sub text
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Dimens4),
+                        modifier = Modifier
+                            .background(Color(0xFF6A1B9A).copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+                            .padding(horizontal = Dimens16, vertical = Dimens10)
+                    ) {
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(color = Color(0xFF1565C0), fontWeight = FontWeight.Bold)) { append("C") }
+                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("onsonant · ") }
+                                withStyle(SpanStyle(color = Color(0xFFC62828), fontWeight = FontWeight.Bold)) { append("V") }
+                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("owel · ") }
+                                withStyle(SpanStyle(color = Color(0xFF1565C0), fontWeight = FontWeight.Bold)) { append("C") }
+                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("onsonant") }
+                            },
+                            style = MaterialTheme.typography.titleLarge.scaled(),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append("sound out each letter, then ") }
+                                withStyle(SpanStyle(color = Color(0xFF6A1B9A), fontWeight = FontWeight.Bold)) { append("blend") }
+                                withStyle(SpanStyle(color = Color(0xFF546E7A))) { append(" them into a word!") }
+                            },
+                            style = MaterialTheme.typography.bodyLarge.scaled(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                } else
                 Text(
                     text = buildAnnotatedString {
                         withStyle(SpanStyle(color = Color(0xFF1565C0), fontWeight = FontWeight.Bold)) { append("C") }
@@ -424,11 +456,10 @@ private fun CvcAnimationPanel(
                         withStyle(SpanStyle(color = Color(0xFF6A1B9A), fontWeight = FontWeight.Bold)) { append("blend") }
                         withStyle(SpanStyle(color = Color(0xFF546E7A))) { append(" them into a word!") }
                     },
-                    // upright: the info card text is bigger
-                    style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.labelMedium.scaled(),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
                     modifier = Modifier
                         .background(Color(0xFF6A1B9A).copy(alpha = 0.08f), RoundedCornerShape(Dimens12))
-                        .padding(horizontal = Dimens12, vertical = if (com.example.myapplication.main.common.isPortraitNow()) Dimens8 else Dimens4)
+                        .padding(horizontal = Dimens10, vertical = Dimens4)
                 )
                 Spacer(modifier = Modifier.height(Dimens12))
 
