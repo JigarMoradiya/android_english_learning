@@ -1309,7 +1309,20 @@ private fun CoachPill(text: String, accent: Color) {
         horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)
     ) {
         Text("👆", fontSize = (16f * k).sp)
-        Text(text, color = Color.White, fontFamily = customFonts, fontWeight = FontWeight.Black, fontSize = (15f * k).sp)
+        // the sound being taught ("sss!") is drawn bigger than the rest of the line
+        val big = Regex("(?i)\\b(\\w)\\1\\1+!?").find(text)
+        Text(
+            androidx.compose.ui.text.buildAnnotatedString {
+                if (big == null) append(text) else {
+                    append(text.substring(0, big.range.first))
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = (26f * k).sp))
+                    append(big.value)
+                    pop()
+                    append(text.substring(big.range.last + 1))
+                }
+            },
+            color = Color.White, fontFamily = customFonts, fontWeight = FontWeight.Black, fontSize = (15f * k).sp
+        )
     }
 }
 
