@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -226,7 +228,7 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
             size = Size(w, horizon + 2f)
         )
         val sun = Offset(w * 0.8f, h * 0.26f)
-        val sunR = h * 0.085f
+        val sunR = if (h > w) hu * 0.07f else h * 0.085f   // upright: sized from the width, like the clouds
         // Minor glow: a wide faint halo, a tighter warm one, then the disc
         drawCircle(Brush.radialGradient(listOf(Color(0x4DFFF3B0), Color.Transparent), sun, sunR * 3.4f), sunR * 3.4f, sun)
         drawCircle(Brush.radialGradient(listOf(Color(0x99FFE98A), Color.Transparent), sun, sunR * 1.9f), sunR * 1.9f, sun)
@@ -240,11 +242,25 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
         cloud(cx(0.38f), h * 0.1f, hu * 0.062f)
         cloud(cx(0.7f), h * 0.3f, hu * 0.056f)
 
-        hills(horizon, horizon - h * 0.02f, h * 0.2f, 1.3f, 0.4f, Color(0xFFB5DDC4))
-        hills(horizon, horizon, h * 0.16f, 2.1f, 1.7f, Color(0xFF8ECF8F))
-        hills(horizon, horizon + h * 0.02f, h * 0.1f, 3.2f, 3.1f, Color(0xFF6DB85A))
-        tree(w * 0.07f, horizon + h * 0.016f, h * 0.21f)
-        pine(w * 0.94f, horizon + h * 0.012f, h * 0.22f)
+        // upright the screen is tall: hills and trees follow the width so they stay small (landscape: unchanged)
+        val u = if (h > w) 0.55f else 1f
+        val hv = if (h > w) hu else h
+        // upright: a few birds flap across the open sky (landscape: unchanged)
+        if (h > w) {
+            val sec = t * 100f
+            fun bx(base: Float, speed: Float) = (((base + sec * speed) % 1.2f) - 0.1f) * w
+            fun fl(phase: Float) = sin((sec * 9f + phase).toDouble()).toFloat()
+            bird(bx(0.10f, 0.020f), h * 0.20f + sin(sec * 1.3f) * h * 0.004f, hu * 0.030f, fl(0f))
+            bird(bx(0.45f, 0.016f), h * 0.14f, hu * 0.024f, fl(1.7f))
+            bird(bx(0.75f, 0.022f), h * 0.27f, hu * 0.034f, fl(3.1f))
+            bird(bx(0.30f, 0.018f), h * 0.32f, hu * 0.022f, fl(4.6f))
+        }
+
+        hills(horizon, horizon - hv * 0.02f * u, hv * 0.2f * u, 1.3f, 0.4f, Color(0xFFB5DDC4))
+        hills(horizon, horizon, hv * 0.16f * u, 2.1f, 1.7f, Color(0xFF8ECF8F))
+        hills(horizon, horizon + hv * 0.02f * u, hv * 0.1f * u, 3.2f, 3.1f, Color(0xFF6DB85A))
+        tree(w * 0.07f, horizon + hv * 0.016f * u, hv * 0.21f * (if (h > w) 0.62f else 1f))
+        pine(w * 0.94f, horizon + hv * 0.012f * u, hv * 0.22f * (if (h > w) 0.62f else 1f))
 
         drawRect(
             Brush.verticalGradient(listOf(Color(0xFF86C74F), Color(0xFF5BA343)), horizon, h),
@@ -252,6 +268,17 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
             Size(w, h - horizon)
         )
     }
+}
+
+/** A little flying bird: two curved wings that flap (flap -1..1). */
+private fun DrawScope.bird(cx: Float, cy: Float, s: Float, flap: Float) {
+    val dy = s * 0.55f * flap
+    val path = Path().apply {
+        moveTo(cx - s, cy - dy)
+        quadraticBezierTo(cx - s * 0.45f, cy - dy * 0.2f - s * 0.25f, cx, cy)
+        quadraticBezierTo(cx + s * 0.45f, cy - dy * 0.2f - s * 0.25f, cx + s, cy - dy)
+    }
+    drawPath(path, Color(0xFF455A64), style = Stroke(width = s * 0.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 internal fun DrawScope.cloud(cx: Float, cy: Float, s: Float) {
