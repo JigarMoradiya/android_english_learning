@@ -84,6 +84,13 @@ fun WhichSentenceSoundRightPage(
                             type = if (uiState.timedMode) ButtonType.GREEN else ButtonType.DISABLE,
                             size = KidIconMedium
                         )
+                        // upright: say what the clock button does
+                        androidx.compose.material3.Text(
+                            text = if (uiState.timedMode) "Timer on" else "Timer off",
+                            color = com.example.myapplication.ui.theme.PlayPalette.Ink.copy(alpha = 0.75f),
+                            style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
                     },
                     end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") }
                 )
