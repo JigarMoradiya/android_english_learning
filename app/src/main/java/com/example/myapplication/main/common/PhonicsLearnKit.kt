@@ -61,6 +61,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -522,11 +523,19 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, tilt: Float = 0f, 
     }
 }
 
+/** The colour of the highlighted letters: the page's colour, unless that is a dark or grey one (Silent Letters),
+ *  which would look just like the dark word text; those use a clear red so the highlighted part stands out. */
+private fun markTint(accent: Color): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(accent.toArgb(), hsv)
+    return if (hsv[1] < 0.3f || hsv[2] < 0.4f) Color(0xFFE53935) else darker(accent, 0.05f)
+}
+
 @Composable
 private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit, rowH: androidx.compose.ui.unit.Dp = 50.dp) {
     val scale by animateFloatAsState(if (on) (if (wide) 1.03f else 1.1f) else 1f, spring(0.55f, 600f), label = "word")   // full-width rows grow only a little so they are never clipped
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
-    val face = if (on) accent.copy(alpha = 0.22f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
+    val face = if (on) darker(accent, 0.15f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
     Box(modifier = Modifier.padding(bottom = 4.dp, top = 4.dp, end = 4.dp)) {
         Box(
             contentAlignment = Alignment.Center,
@@ -535,7 +544,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .phonicsPressBounce(onClick = onClick)
                 .fillMaxWidth()
                 .height(rowH)
-                .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
+                .drawBehind { drawRoundRect(if (on) darker(accent, 0.4f) else lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
                 .clip(RoundedCornerShape(16.dp))
                 .background(wallFace())
                 .background(face)
@@ -545,9 +554,9 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 w.emoji?.let { Text(it, fontSize = 20.sp) }
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.lead) }
-                        withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
-                        withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
+                        withStyle(SpanStyle(color = if (on) Color.White else PlayPalette.Ink)) { append(w.lead) }
+                        withStyle(SpanStyle(color = if (on) Color(0xFFFFF1A8) else markTint(accent))) { append(w.mark) }   // tapped: white word, the highlighted part in soft yellow
+                        withStyle(SpanStyle(color = if (on) Color.White else PlayPalette.Ink)) { append(w.tail) }
                     },
                     style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
