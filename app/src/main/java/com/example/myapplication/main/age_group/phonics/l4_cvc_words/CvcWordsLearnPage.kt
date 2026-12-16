@@ -44,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -131,7 +132,23 @@ fun CvcWordsLearnPage(
                 LazyColumn(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = Dimens16),
+                        .padding(horizontal = Dimens16)
+                        // upright: the list fades out at its bottom edge instead of ending in a half-cut row
+                        .then(
+                            if (com.example.myapplication.main.common.isPortraitNow())
+                                Modifier
+                                    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                                    .drawWithContent {
+                                        drawContent()
+                                        drawRect(
+                                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                0.9f to Color.Black, 1f to Color.Transparent
+                                            ),
+                                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
+                                        )
+                                    }
+                            else Modifier
+                        ),
                     verticalArrangement = Arrangement.spacedBy(Dimens6)
                 ) {
                     cvcGroups.forEach { group ->
