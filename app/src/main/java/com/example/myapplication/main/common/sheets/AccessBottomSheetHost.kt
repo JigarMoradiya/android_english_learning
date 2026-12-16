@@ -126,6 +126,9 @@ fun AccessBottomSheetHost(
             )
         }
 
+        // Premium bought: balloons float up in front of the sheet
+        if (sheetState is AccessSheetState.PremiumCelebration) com.example.myapplication.main.common.CelebrationBalloons()
+
         // ── Free-day welcome (one time) ───────────────────────────────
         KidsBottomSheet(
             visible = sheetState is AccessSheetState.FreeDayWelcome,
