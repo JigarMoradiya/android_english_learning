@@ -107,12 +107,7 @@ fun SentenceCheckPage(
                     title = stringResource(R.string.sentenceCheck),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(centered = true, end = {
-                    StoryProgressPill(
-                        current = uiState.currentIndex,
-                        total = uiState.questions.size,
-)
-                })
+                
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -135,6 +130,10 @@ fun SentenceCheckPage(
                     // upright: photo on top, the statement, TRUE / FALSE as two big tiles side by side, the note, NEXT
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        top = { StoryProgressPill(
+                        current = uiState.currentIndex,
+                        total = uiState.questions.size,
+) },
                         hasImage = photoRes != null,
                         fallbackIcon = "🔍",
                         belowImage = { 110.dp + 92.dp + 112.dp + 66.dp },

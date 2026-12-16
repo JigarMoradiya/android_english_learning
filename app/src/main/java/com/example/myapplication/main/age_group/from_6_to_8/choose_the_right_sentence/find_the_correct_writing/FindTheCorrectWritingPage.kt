@@ -89,7 +89,7 @@ fun FindTheCorrectWritingPage(
                     title = stringResource(R.string.find_the_correct_writing),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(centered = true, end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") })
+                
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -111,6 +111,7 @@ fun FindTheCorrectWritingPage(
                     // upright: picture on top, answers full width, the "It is X, not Y" note, NEXT centred
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        top = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") },
                         hasImage = photoRes != null,
                         fallbackIcon = "✍️",
                         belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp + 104.dp },

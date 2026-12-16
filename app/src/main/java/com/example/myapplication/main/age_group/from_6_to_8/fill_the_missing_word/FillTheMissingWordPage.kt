@@ -100,12 +100,7 @@ fun FillTheMissingWordPage(
                     title = stringResource(R.string.fillTheMissingWord),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(centered = true, end = {
-                    StoryProgressPill(
-                        current = uiState.currentIndex,
-                        total = uiState.questions.size,
-)
-                })
+                
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -131,6 +126,10 @@ fun FillTheMissingWordPage(
                     // upright: the photo on top (as big as the height allows), question, answers two per line, NEXT centred
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        top = { StoryProgressPill(
+                        current = uiState.currentIndex,
+                        total = uiState.questions.size,
+) },
                         hasImage = photoRes != null,
                         fallbackIcon = "✏️",
                         belowImage = { 112.dp + 76.dp * ((uiState.options.size + 1) / 2) + 66.dp },

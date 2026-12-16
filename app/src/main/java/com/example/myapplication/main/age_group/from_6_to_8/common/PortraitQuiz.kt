@@ -47,6 +47,7 @@ import com.example.myapplication.ui.theme.ButtonType
 fun PortraitQuizStage(
     modifier: Modifier = Modifier,
     hasImage: Boolean = true,
+    top: (@Composable () -> Unit)? = null,   // progress / index card, sits right above the picture
     fallbackIcon: String? = null,   // shown in the picture's place when the question has no picture
     belowImage: (rowHeight: Dp) -> Dp,
     image: @Composable (side: Dp) -> Unit = {},
@@ -55,8 +56,8 @@ fun PortraitQuizStage(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val stageH = maxHeight
         val stageW = maxWidth
-        val rowH = (stageH * (if (hasImage) 0.095f else 0.13f)).coerceIn(46.dp, if (hasImage) 64.dp else 84.dp)
-        val side = (stageH - belowImage(rowH) - 30.dp).coerceIn(110.dp, (stageW - 40.dp).coerceAtLeast(110.dp))
+        val rowH = (stageH * (if (hasImage) 0.078f else 0.11f)).coerceIn(40.dp, if (hasImage) 52.dp else 68.dp)
+        val side = (stageH - belowImage(rowH) - 30.dp - (if (top != null) 48.dp else 0.dp)).coerceIn(110.dp, (stageW - 40.dp).coerceAtLeast(110.dp))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -67,6 +68,7 @@ fun PortraitQuizStage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
         ) {
+            if (top != null) Box(Modifier.padding(top = 4.dp, bottom = 10.dp)) { top() }
             if (hasImage) {
                 // room for the tape strip that sticks out above a photo frame
                 Box(Modifier.padding(top = 18.dp)) { image(side) }

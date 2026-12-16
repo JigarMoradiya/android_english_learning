@@ -118,12 +118,6 @@ fun SentenceBuilderPage(
                     title = stringResource(R.string.sentenceBuilder),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(centered = true, end = {
-                    StoryProgressPill(
-                        current = uiState.currentIndex,
-                        total = uiState.questions.size,
-)
-                })
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -159,6 +153,9 @@ fun SentenceBuilderPage(
                 verticalArrangement = Arrangement.spacedBy(if (portrait) 18.dp * fit else 14.dp)
             ) {
 
+                if (portrait) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    StoryProgressPill(current = uiState.currentIndex, total = uiState.questions.size)
+                }
                 // no picture on this page: a module icon stands in for it (upright only)
                 if (portrait) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { com.example.myapplication.main.age_group.from_6_to_8.common.ModuleIconCard("🧩", side = (110.dp * fit)) }
 
