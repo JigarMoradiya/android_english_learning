@@ -80,7 +80,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                 ) {
                     BackButtonWithText(title = "Level 4", onBackClick = { navController.popBackStack() })
                     // portrait gap under the header
-                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(4.dp))
 
                     // the content block sits in the middle of the space under the title bar (scrolls when it is taller)
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

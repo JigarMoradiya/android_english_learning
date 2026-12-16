@@ -75,7 +75,7 @@ fun SuffixesIntroPage(navController: NavController) {
                 ) {
                     BackButtonWithText(title = "Level 23", onBackClick = { navController.popBackStack() })
                     // portrait gap under the header
-                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(4.dp))
                     Column(
                         modifier = Modifier
                             .weight(1f)

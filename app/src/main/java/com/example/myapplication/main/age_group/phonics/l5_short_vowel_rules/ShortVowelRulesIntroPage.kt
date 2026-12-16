@@ -78,7 +78,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                 // upright: the header stays put; the info AND the start card scroll together, card right below the info
                 Column(modifier = Modifier.fillMaxSize()) {
                     BackButtonWithText(title = "Level 5", onBackClick = { navController.popBackStack() })
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(4.dp))
                     Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                         ShortVowelInfoColumn(Modifier)
                         ShortVowelStartCard(navController, screenH, Modifier.fillMaxWidth().height(300.dp))
@@ -99,7 +99,7 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                         onBackClick = { navController.popBackStack() }
                     )
                     // portrait gap under the header
-                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(4.dp))
 
                     ShortVowelInfoColumn(Modifier.verticalScroll(rememberScrollState()))
                 }
