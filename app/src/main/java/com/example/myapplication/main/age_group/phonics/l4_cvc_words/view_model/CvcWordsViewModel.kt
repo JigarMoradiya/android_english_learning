@@ -44,6 +44,11 @@ class CvcWordsViewModel @Inject constructor(
         audioManager.stop()
     }
 
+    /** Back to the empty state (the mascot hint), e.g. when another vowel tab is picked. */
+    fun resetSelection() {
+        uiState = CvcUiState()
+    }
+
     private suspend fun runSequence(word: CvcWordModel) {
         // 3 boxes drop in sequentially
         delay(100)

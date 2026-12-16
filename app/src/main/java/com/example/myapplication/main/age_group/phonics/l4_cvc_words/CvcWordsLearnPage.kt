@@ -112,6 +112,9 @@ fun CvcWordsLearnPage(
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFE3F3FF), bottom = Color(0xFFBFE3FA))
 
+        if (com.example.myapplication.main.common.isPortraitNow()) {
+            CvcPortraitBody(navController, uiState, viewModel)
+        } else
         SplitPanels(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -213,7 +216,7 @@ fun CvcWordsLearnPage(
 // ── Word row (iOS-matching style) ─────────────────────────────────────────────
 
 @Composable
-private fun WordRow(word: CvcWordModel, isSelected: Boolean, onClick: () -> Unit) {
+private fun WordRow(word: CvcWordModel, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1.02f else 1.0f,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
@@ -222,7 +225,7 @@ private fun WordRow(word: CvcWordModel, isSelected: Boolean, onClick: () -> Unit
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens6),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .background(
@@ -277,7 +280,7 @@ private fun WordRow(word: CvcWordModel, isSelected: Boolean, onClick: () -> Unit
         )
 
         // Word image thumbnail (iOS: shown always when hasImage)
-        if (word.hasImage) {
+        if (!compact && word.hasImage) {
             val resId = getImageResFromWord(word.word)
             if (resId != null) {
                 Image(
@@ -291,7 +294,7 @@ private fun WordRow(word: CvcWordModel, isSelected: Boolean, onClick: () -> Unit
             }
         }
 
-        if (isSelected) {
+        if (isSelected && !compact) {
             Icon(
                 imageVector = Icons.Default.VolumeUp,
                 contentDescription = null,
@@ -789,4 +792,71 @@ private fun wordToEmoji(word: String): String = when (word) {
     "dog" -> "🐶"; "hot" -> "🌶️"; "log" -> "🪵"; "pot" -> "🍯"
     "bug" -> "🐛"; "cup" -> "☕"; "run" -> "🏃"; "sun" -> "☀️"
     else -> "📖"
+}
+
+
+// ── Upright: vowel tabs, two-column word list (no scrolling), mascot / animation below ──────
+
+@Composable
+private fun CvcPortraitBody(navController: NavController, uiState: CvcUiState, viewModel: CvcWordsViewModel) {
+    var tab by remember { mutableStateOf(0) }
+    val group = cvcGroups[tab.coerceIn(0, cvcGroups.lastIndex)]
+    Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
+        BackButtonWithText(title = "CVC Words", onBackClick = { navController.popBackStack() })
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens8),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16, vertical = Dimens8)
+        ) {
+            cvcGroups.forEachIndexed { i, g ->
+                val on = tab == i
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(if (on) Color(0xFF3949AB) else Color.White.copy(alpha = 0.9f), RoundedCornerShape(14.dp))
+                        .border(1.5.dp, Color(0xFF3949AB).copy(alpha = if (on) 0f else 0.3f), RoundedCornerShape(14.dp))
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                            if (tab != i) { viewModel.stop(); viewModel.resetSelection(); tab = i }
+                        }
+                        .padding(vertical = Dimens8)
+                ) {
+                    Text(g.emoji, fontSize = 26.sp)
+                    Text(
+                        g.label.trim().split(" ").last(),
+                        style = MaterialTheme.typography.titleSmall.scaled(),
+                        fontWeight = FontWeight.Bold,
+                        color = if (on) Color.White else Color(0xFF1A237E)
+                    )
+                }
+            }
+        }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Dimens8),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16, vertical = Dimens12)
+        ) {
+            group.words.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { word ->
+                        WordRow(
+                            word = word,
+                            isSelected = uiState.selectedWord?.word == word.word,
+                            onClick = { viewModel.onWordTap(word) },
+                            modifier = Modifier.weight(1f),
+                            compact = true
+                        )
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+
+        // what is left of the page: the mascot hint / the animation of the tapped word
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val word = uiState.selectedWord
+            if (word != null) CvcAnimationPanel(word = word, uiState = uiState, viewModel = viewModel)
+            else PhonicsHintBubble(text = "Tap a word to\nsee it come alive!")
+        }
+    }
 }
