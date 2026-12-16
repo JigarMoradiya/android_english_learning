@@ -212,7 +212,7 @@ fun PhonicsLearnBoard(
                         // upright: a short list stretches its rows over the free height instead of leaving an empty band below
                         val cols = maxOf(1, ((maxWidth.value - 24f + 10f) / (topic.tileDp + 10f)).toInt())
                         val rows = maxOf(1, (topic.words.size + cols - 1) / cols)
-                        val rowH = if (portrait) 76.dp else 50.dp   // rows are NOT stretched: same height as before
+                        val rowH = if (portrait) 60.dp else 50.dp   // upright: slimmer word cards (less vertical padding)
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
