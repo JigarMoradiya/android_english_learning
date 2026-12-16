@@ -51,6 +51,7 @@ import com.example.myapplication.ui.theme.AppDimens.Dimens24
 import com.example.myapplication.ui.theme.AppDimens.DragHandleHeight
 import com.example.myapplication.ui.theme.AppDimens.DragHandleWidth
 import com.example.myapplication.ui.theme.AppDimens.SheetHeightFraction
+import com.example.myapplication.ui.theme.AppDimens.PaywallSheetHeightFraction
 import com.example.myapplication.ui.theme.AppDimens.SheetMaxWidth
 import com.example.myapplication.ui.theme.AppDimens.SheetWidthFraction
 
@@ -108,6 +109,8 @@ fun KidsBottomSheet(
                             // Upright the screen is tall, so the usual 58% would leave a big empty sheet around a short
                             // message: the standard sheets get a height that fits their content (taller ones, like the paywall, keep theirs)
                             else if (portrait && heightFraction == SheetHeightFraction) Modifier.height(maxOf(maxHeight * 0.34f, 340.dp).coerceAtMost(maxHeight * 0.8f))
+                            // the paywall holds two plan cards: taller than the others, but still fitted to its content
+                            else if (portrait && heightFraction == PaywallSheetHeightFraction) Modifier.height(maxOf(maxHeight * 0.52f, 500.dp).coerceAtMost(maxHeight * 0.85f))
                             else Modifier.fillMaxHeight(heightFraction)
                         )
                         .drawBehind {

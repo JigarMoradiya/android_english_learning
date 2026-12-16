@@ -59,6 +59,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.main.common.animations.ConfettiRainEffect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -244,7 +246,11 @@ fun ActivityCompletePopup(
             .background(PlayPalette.Ink.copy(alpha = 0.55f)),
         contentAlignment = Alignment.Center
     ) {
-        Box {
+        val upRight = isPortraitNow()
+        // Upright: balloons float up behind the card
+        if (upRight && !isPreview && isGoodResult) CelebrationBalloons()
+        var cardBounds by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+        Box(Modifier.onGloballyPositioned { cardBounds = it.boundsInRoot() }) {
         // Card: cream face, gold border and a cream lip underneath (prototype card)
         Column(
             modifier = Modifier
@@ -465,7 +471,13 @@ fun ActivityCompletePopup(
         )
         }
 
-        if (!isPreview && isGoodResult) ConfettiRainEffect()
+        // Upright: stars and confetti burst out of the trophy; landscape keeps the confetti rain
+        if (!isPreview && isGoodResult) {
+            if (upRight) {
+                if (cardBounds != androidx.compose.ui.geometry.Rect.Zero)
+                    CelebrationBurst(Offset(cardBounds.center.x, cardBounds.top + with(androidx.compose.ui.platform.LocalDensity.current) { 44.dp.toPx() }))
+            } else ConfettiRainEffect()
+        }
     }
 }
 
