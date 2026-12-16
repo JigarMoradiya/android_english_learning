@@ -202,7 +202,7 @@ fun PhonicsLearnBoard(
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp), // upright: rows sit closer
                             modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
@@ -317,7 +317,7 @@ private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
             var shrink by remember(tp.title) { mutableFloatStateOf(1f) }
             Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = (fitFont(tp.title, if (compact) 60f else 110f, 30f) * shrink).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false,
                 onTextLayout = { if (it.hasVisualOverflow && shrink > 0.4f) shrink *= 0.92f })
-            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic.substringBefore(" · "), style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 13.sp) // wraps instead of ending in …
         }
         if (done) Text("⭐", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset(4.dp, (-3).dp))
     }
@@ -413,7 +413,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
 
 @Composable
 private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit) {
-    val scale by animateFloatAsState(if (on) 1.1f else 1f, spring(0.55f, 600f), label = "word")
+    val scale by animateFloatAsState(if (on) (if (wide) 1.03f else 1.1f) else 1f, spring(0.55f, 600f), label = "word")   // full-width rows grow only a little so they are never clipped
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
     val face = if (on) accent.copy(alpha = 0.22f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
     Box(modifier = Modifier.padding(bottom = 4.dp, top = 4.dp, end = 4.dp)) {
