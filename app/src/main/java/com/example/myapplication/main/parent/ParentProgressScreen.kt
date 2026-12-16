@@ -44,6 +44,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import android.app.Activity
+import android.content.Intent
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -185,8 +189,9 @@ fun ParentProgressScreen(
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .weight(0.35f),
-                verticalArrangement = Arrangement.spacedBy(Dimens12)
+                    .weight(0.35f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Dimens8)
             ) {
                 BackButtonWithText(
                     title = stringResource(R.string.parent_report),
@@ -194,6 +199,7 @@ fun ParentProgressScreen(
                 )
                 StreakCard(viewModel)
                 WeekDotsCard(viewModel)
+                MoreAppsAdCard()
             }
 
             // RIGHT PANEL (65%)
@@ -276,6 +282,87 @@ private fun UpgradeCard() {
     }
 }
 
+// ── More apps from us (cross-promo, parent area only) ─────────────────────────
+// Play Families counts promoting our own app as an ad (code 19 was rejected for an
+// unlabeled one on the kids' Home). So it lives here, behind the parental gate, with a
+// visible "Ad" label and plain parent-style card instead of a game-style tile.
+
+private const val MINDMINGLE_PACKAGE = "com.vedaavi.mindmingle"
+
+@Composable
+private fun MoreAppsAdCard() {
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Dimens16)
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, Color(0xFFDDDAE8), shape)
+            .clickable {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$MINDMINGLE_PACKAGE".toUri()))
+                }.onFailure {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$MINDMINGLE_PACKAGE".toUri())
+                        )
+                    }
+                }
+            }
+            .padding(horizontal = Dimens12, vertical = Dimens4),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens8)
+    ) {
+        Image(
+            painter = painterResource(R.drawable._mindmingle_logo),
+            contentDescription = null,
+            modifier = Modifier
+                .size(28.dp.scaled())
+                .clip(RoundedCornerShape(7.dp))
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens6)
+            ) {
+                Text(
+                    text = "Ad",
+                    color = Color(0xFF6B6880),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 11.sp).scaled(),
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .border(1.dp, Color(0xFFB9B5CC), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 4.dp)
+                )
+                Text(
+                    text = "MindMingle",
+                    color = Color(0xFF2D2A3E),
+                    style = MaterialTheme.typography.labelLarge.scaled(),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "Get ›",
+                    color = Color(0xFF5532D2),
+                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            // Full card width under the title row (Get › sits up top) so it never truncates.
+            Text(
+                text = "Math brain games · more apps from us",
+                color = Color(0xFF6B6880),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 10.sp).scaled(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
 // ── Left panel ───────────────────────────────────────────────────────────────
 
 @Composable
@@ -289,7 +376,7 @@ private fun StreakCard(vm: ParentProgressViewModel) {
             .drawBehind { drawRoundRect(Color(0xFF3B1FA3), Offset(0f, 6.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF9C7CFF), Color(0xFF5532D2))))
-            .padding(Dimens16)
+            .padding(horizontal = Dimens16, vertical = Dimens8)
     ) {
         Text("🔥", style = MaterialTheme.typography.displaySmall.scaled())
         Text(
@@ -304,7 +391,7 @@ private fun StreakCard(vm: ParentProgressViewModel) {
             color = Color.White.copy(alpha = 0.85f)
         )
         HorizontalDivider(
-            modifier = Modifier.padding(vertical = Dimens8),
+            modifier = Modifier.padding(vertical = Dimens4),
             color = Color.White.copy(alpha = 0.3f)
         )
         Row(

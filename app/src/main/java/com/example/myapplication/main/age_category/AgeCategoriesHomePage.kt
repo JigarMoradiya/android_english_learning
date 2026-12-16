@@ -1,7 +1,5 @@
 package com.example.myapplication.main.age_category
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -32,10 +30,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -45,7 +41,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
@@ -63,7 +58,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.myapplication.R
@@ -77,7 +71,6 @@ import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.main.common.ComingSoonPopup
 import com.example.myapplication.main.common.HomePageBackground
 import com.example.myapplication.main.common.permission.NotificationPermissionHandler
-import com.example.myapplication.main.common.sheets.AccessSheetState
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.main.common.sheets.ParentalGateDialog
 import kotlinx.coroutines.launch
@@ -185,26 +178,17 @@ fun MainLearningAgesCategoriesScreen(
     val currentStreak by viewModel.currentStreak.collectAsState()
     val bestStreak by viewModel.bestStreak.collectAsState()
     val phonicsDone by viewModel.phonicsDone.collectAsState()
-    val context = LocalContext.current
     var showParentalGate by remember { mutableStateOf(false) }
-    // Links that leave the app go behind the parental gate (Families / Kids rules).
-    var showPromoGate by remember { mutableStateOf(false) }
     var showPhonicsComingSoon by remember { mutableStateOf(false) }
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
     val userState by accessVM.userState.collectAsState()
-    val trialAvailable by accessVM.isTrialEligible.collectAsState()
 
     LaunchedEffect(Unit) { viewModel.refresh() }
     // Back on Home: an activity that was opened but not really started costs nothing.
     LaunchedEffect(Unit) { accessVM.cancelArmedFreeWindow() }
     // First Home after onboarding: explain once that day one is free, then 1 activity per 24h.
     LaunchedEffect(Unit) { accessVM.showFreeDayWelcomeIfNeeded() }
-    // Free-day countdown for the tile; re-read every minute.
-    var freeDayLeftSec by remember { mutableStateOf(accessVM.freeDayRemainingSeconds()) }
-    LaunchedEffect(userState) {
-        while (true) { freeDayLeftSec = accessVM.freeDayRemainingSeconds(); kotlinx.coroutines.delay(60_000) }
-    }
     // Only ask the store while the child is on the free plan.
     LaunchedEffect(userState) { if (!userState.isPremium) accessVM.refreshTrialEligibility() }
 
@@ -457,7 +441,7 @@ fun MainLearningAgesCategoriesScreen(
                     }
                 }
 
-                // Footer: word of the day, premium tile, promo
+                // Footer: word of the day only. No purchase offers or cross-promo cards on kid screens (Play Families, code 19).
                 Column(
                     modifier = Modifier.padding(horizontal = hPad).padding(top = Dimens12, bottom = Dimens16),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -475,20 +459,6 @@ fun MainLearningAgesCategoriesScreen(
                             }
                         }
                     )
-                    if ((trialAvailable || accessVM.usesFreeWindow) && !userState.isPremium) {
-                        FreeTrialTile(
-                            label = when {
-                                accessVM.usesFreeWindow && freeDayLeftSec > 0 -> "Free day · ${(freeDayLeftSec + 3599) / 3600}h left"
-                                trialAvailable && !accessVM.usesFreeWindow -> "Try Premium free"
-                                else -> "Go Premium"
-                            },
-                            onClick = {
-                                com.example.myapplication.data.analytics.Analytics.log(com.example.myapplication.data.analytics.Analytics.Event.TRIAL_TILE_TAP)
-                                accessVM.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_home"))
-                            }
-                        )
-                    }
-                    MindMingleBanner(onClick = { showPromoGate = true })
                 }
             }
             PlayAwning(
@@ -601,7 +571,7 @@ fun MainLearningAgesCategoriesScreen(
                         .width(rightPanelW)
                         .fillMaxHeight()
                 ) {
-                    // Streak + today's letter
+                    // Streak + word of the day
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -615,12 +585,16 @@ fun MainLearningAgesCategoriesScreen(
                             bestStreak = bestStreak
                         )
                         Spacer(modifier = Modifier.width(Dimens12))
-                        PhonicsJourneyCard(
-                            doneCount = phonicsDone,
+                        TodayLetterCard(
+                            letter = viewModel.todayLetter,
                             onClick = {
                                 AudioPlayerManager.playSoundMenuClick()
-//                                showPhonicsComingSoon = true
-                                navController.navigate(RouteNavigation.PhonicsReadingLevels.route)
+                                scope.launch {
+                                    val allowed = accessVM.checkAccess(ModuleID.LETTER_PHONICS)
+                                    if (allowed) {
+                                        navController.navigate(RouteNavigation.LetterPhonicsSoundRoute.route)
+                                    }
+                                }
                             }
                         )
                     }
@@ -701,43 +675,24 @@ fun MainLearningAgesCategoriesScreen(
                         }
                     }
 
-                    // Footer — today's letter bottom-left, MindMingle promo bottom-right
+                    // Footer — Phonics Journey, centred. No purchase offers or cross-promo cards on
+                    // kid screens: Play Families rejected code 19 for offers that look like the game.
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = hPad)
                             .padding(bottom = Dimens8),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TodayLetterCard(
-                            letter = viewModel.todayLetter,
+                        PhonicsJourneyCard(
+                            doneCount = phonicsDone,
                             onClick = {
                                 AudioPlayerManager.playSoundMenuClick()
-                                scope.launch {
-                                    val allowed = accessVM.checkAccess(ModuleID.LETTER_PHONICS)
-                                    if (allowed) {
-                                        navController.navigate(RouteNavigation.LetterPhonicsSoundRoute.route)
-                                    }
-                                }
+//                                showPhonicsComingSoon = true
+                                navController.navigate(RouteNavigation.PhonicsReadingLevels.route)
                             }
                         )
-                        Spacer(modifier = Modifier.weight(1f))
-                        if ((trialAvailable || accessVM.usesFreeWindow) && !userState.isPremium) {
-                            FreeTrialTile(
-                                label = when {
-                                    accessVM.usesFreeWindow && freeDayLeftSec > 0 -> "Free day · ${(freeDayLeftSec + 3599) / 3600}h left"
-                                    trialAvailable && !accessVM.usesFreeWindow -> "Try Premium free"
-                                    else -> "Go Premium"
-                                },
-                                onClick = {
-                                    // Goes through the parental gate before the paywall, like Settings.
-                                    com.example.myapplication.data.analytics.Analytics.log(com.example.myapplication.data.analytics.Analytics.Event.TRIAL_TILE_TAP)
-                                    accessVM.requestState(AccessSheetState.Paywall(moduleId = "upgrade_from_home"))
-                                }
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                        MindMingleBanner(onClick = { showPromoGate = true })
                     }
                 }
             }
@@ -752,22 +707,6 @@ fun MainLearningAgesCategoriesScreen(
                     navController.navigate(RouteNavigation.ParentProgress.route)
                 },
                 onCancelled = { showParentalGate = false }
-            )
-        }
-
-        if (showPromoGate) {
-            ParentalGateDialog(
-                onPassed = {
-                    showPromoGate = false
-                    runCatching {
-                        val intent = Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://play.google.com/store/apps/details?id=com.vedaavi.mindmingle".toUri()
-                            addCategory(Intent.CATEGORY_BROWSABLE)
-                        }
-                        context.startActivity(intent)
-                    }
-                },
-                onCancelled = { showPromoGate = false }
             )
         }
 
@@ -1204,7 +1143,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit, modifier: Modifie
             .clickable(interactionSource = interactionSource, indication = null) {
                 audioVm.play(wotd.word)
             }
-            .padding(horizontal = Dimens12, vertical = 3.dp),
+            .padding(horizontal = Dimens12, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
@@ -1214,13 +1153,13 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit, modifier: Modifie
                 .background(Color.White.copy(alpha = 0.25f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "⭐", style = MindMingleTitleStyle.scaled())
+            Text(text = "⭐", style = FooterTitleStyle.scaled())
         }
         // The font's line spacing is trimmed, so the gap between the two rows is set here
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
             Text(
                 text = "Word of the Day ✨",
-                style = MindMingleTaglineStyle.scaled().trimmed(),
+                style = FooterTaglineStyle.scaled().trimmed(),
                 color = Color.White.copy(alpha = 0.92f)
             )
             Row(
@@ -1229,13 +1168,13 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit, modifier: Modifie
             ) {
                 Text(
                     text = wotd.word,
-                    style = MindMingleTitleStyle.copy(fontSize = 14.sp, lineHeight = 15.sp).scaled().trimmed(),
+                    style = FooterTitleStyle.copy(fontSize = 14.sp, lineHeight = 15.sp).scaled().trimmed(),
                     color = Color.White
                 )
-                Text(text = "🔊", style = MindMingleTaglineStyle.copy(fontSize = 9.sp).scaled().trimmed())
+                Text(text = "🔊", style = FooterTaglineStyle.copy(fontSize = 9.sp).scaled().trimmed())
                 if (!compact) Text(
                     text = "· ${wotd.rule}",
-                    style = MindMingleTaglineStyle.scaled().trimmed(),
+                    style = FooterTaglineStyle.scaled().trimmed(),
                     color = Color.White.copy(alpha = 0.85f),
                     maxLines = 1
                 )
@@ -1244,7 +1183,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit, modifier: Modifie
     }
 }
 
-// ── MindMingle Banner ─────────────────────────────────────────────────────────
+// ── Footer card text styles ───────────────────────────────────────────────────
 
 /** Drops Baloo's extra font padding and trims the line box to the glyphs. */
 private fun TextStyle.trimmed() = copy(
@@ -1252,137 +1191,14 @@ private fun TextStyle.trimmed() = copy(
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
 )
 
-// MindMingle's own game font (Baloo 2, OFL) — only for its cross-promo card.
-private val MindMingleTitleStyle = TextStyle(
+private val FooterTitleStyle = TextStyle(
     fontFamily = FontFamily(Font(R.font.font_extra_bold)),
     fontSize = 11.sp,
     lineHeight = 14.sp
 )
-private val MindMingleTaglineStyle = TextStyle(
+private val FooterTaglineStyle = TextStyle(
     fontFamily = FontFamily(Font(R.font.font_medium)),
     fontSize = 11.sp,
     lineHeight = 14.sp,
     shadow = Shadow(color = Color.Black.copy(alpha = 0.25f), offset = Offset(0f, 2f), blurRadius = 0f)
 )
-
-@Composable
-private fun FreeTrialTile(label: String, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "trialScale"
-    )
-    Row(
-        modifier = Modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .shadow(
-                elevation = Dimens4,
-                shape = RoundedCornerShape(Dimens12),
-                clip = false,
-                ambientColor = Color(0xFF2E9E5B).copy(alpha = 0.35f),
-                spotColor = Color(0xFF2E9E5B).copy(alpha = 0.35f)
-            )
-            .background(
-                brush = Brush.horizontalGradient(listOf(Color(0xFF5BDB8A), Color(0xFF2FBF6A))),
-                shape = RoundedCornerShape(Dimens12)
-            )
-            .drawWithContent {
-                drawContent()
-                drawRoundRect(
-                    color = Color.White.copy(alpha = 0.22f),
-                    cornerRadius = CornerRadius(Dimens12.toPx()),
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
-            .clickable(interactionSource = interactionSource, indication = null) {
-                AudioPlayerManager.playSoundMenuClick()
-                onClick()
-            }
-            .padding(horizontal = Dimens10, vertical = Dimens6),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens6)
-    ) {
-        Text(text = "👑", style = MindMingleTitleStyle.scaled())
-        Text(text = label, color = Color.White, maxLines = 1, style = MindMingleTitleStyle.scaled())
-    }
-}
-
-@Composable
-private fun MindMingleBanner(onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "bannerScale"
-    )
-
-    Row(
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .shadow(
-                elevation = Dimens4,
-                shape = RoundedCornerShape(Dimens12),
-                clip = false,
-                ambientColor = Color(0xFF6A3FC0).copy(alpha = 0.35f),
-                spotColor = Color(0xFF6A3FC0).copy(alpha = 0.35f)
-            )
-            .background(
-                brush = Brush.horizontalGradient(
-                    listOf(
-                        Color(0xFF6A3FC0),
-                        Color(0xFF9368E0)
-                    )
-                ),
-                shape = RoundedCornerShape(Dimens12)
-            )
-            .drawWithContent {
-                drawContent()
-                drawRoundRect(
-                    color = Color.White.copy(alpha = 0.22f),
-                    cornerRadius = CornerRadius(Dimens12.toPx()),
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
-            .clickable(interactionSource = interactionSource, indication = null) {
-                AudioPlayerManager.playSoundMenuClick()
-                onClick()
-            }
-            .padding(horizontal = Dimens10, vertical = Dimens6),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens6)
-    ) {
-        Image(
-            painter = painterResource(R.drawable._mindmingle_logo),
-            contentDescription = null,
-            modifier = Modifier
-                .size(24.dp.scaled())
-                .clip(RoundedCornerShape(6.dp))
-        )
-        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
-            Text(
-                text = if (compact) "Try MindMingle! 🧠" else "Also try: MindMingle! 🧠",
-                color = Color.White,
-                maxLines = 1,
-                style = MindMingleTitleStyle.scaled()
-            )
-            Text(
-                text = if (compact) "Brain math games" else "Train your brain with math",
-                color = Color(0xFFFFE27A),
-                maxLines = 1,
-                style = MindMingleTaglineStyle.scaled()
-            )
-        }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.7f),
-            modifier = Modifier.size(12.dp.scaled())
-        )
-    }
-}

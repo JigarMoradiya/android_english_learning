@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.data.access.AppRemoteConfig
@@ -126,13 +127,11 @@ fun DailyLimitSheet(
 
                     Text(
                         text = if (newModel) {
-                            "Your free day is over, and you've used today's 1 free activity.\n" +
-                                "Next free activity in ${countdownText(nextFree)}.\n" +
-                                "Grown-ups: subscribe for unlimited access."
+                            "You've used today's free activity.\n" +
+                                "Next free activity in ${countdownText(nextFree)}."
                         } else {
                             "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
-                                "New ones are ready tomorrow!\n" +
-                                if (isTrialEligible) "Grown-ups: try everything free, no limits." else "Grown-ups: unlock everything, no limits."
+                                "New ones are ready tomorrow!"
                         },
                         color = Color(0xFF6B5FA8),
                         style = MaterialTheme.typography.bodyMedium.scaled(),
@@ -141,18 +140,29 @@ fun DailyLimitSheet(
 
                     Spacer(modifier = Modifier.height(Dimens12))
 
-                    AdaptiveRow(portrait = centered, spacing = Dimens12) { _ ->
-                        KidsActionButton(
-                            text = if (newModel) "Grown-ups: Subscribe" else if (isTrialEligible) "Grown-ups: Try Free" else "Grown-ups: Unlock",
-                            type = ButtonType.ORANGE,
-                            onClick = onPremiumClick
-                        )
-                        KidsActionButton(
-                            text = if (newModel) "OK" else "See you tomorrow",
-                            type = ButtonType.BLUE,
-                            onClick = onDismiss
-                        )
-                    }
+                    // The only game-style button just closes the sheet. Play Families (code 19
+                    // rejection): purchase offers must not look like the game, so the offer is a
+                    // small, plainly labelled grown-ups link that opens the parental gate first.
+                    KidsActionButton(
+                        text = if (newModel) "OK" else "See you tomorrow",
+                        type = ButtonType.BLUE,
+                        onClick = onDismiss
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens8))
+
+                    Text(
+                        text = "For grown-ups: subscription options",
+                        color = Color(0xFF8E8AA3),
+                        style = MaterialTheme.typography.labelSmall.scaled(),
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .clickable(
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() }
+                            ) { onPremiumClick() }
+                            .padding(vertical = Dimens6)
+                    )
                 }
         }
 
