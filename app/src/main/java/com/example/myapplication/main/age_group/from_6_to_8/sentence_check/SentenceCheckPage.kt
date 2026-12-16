@@ -379,7 +379,7 @@ private fun CheckExplanationCard(explanation: String, isCorrect: Boolean) {
             )
             Text(
                 text = styled,
-                style = MaterialTheme.typography.bodyLarge.scaled()
+                style = MaterialTheme.typography.bodyLarge.scaled().let { it.copy(fontSize = (it.fontSize.value - 1.5f).sp) }
             )
         }
     }

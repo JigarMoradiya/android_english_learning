@@ -334,7 +334,8 @@ private fun FindWritingNote(correction: Pair<String, String>?, explanation: Stri
         )
         Text(
             text = styled,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            fontSize = 14.5.sp
         )
     }
 }

@@ -329,7 +329,7 @@ private fun BuilderResultCard(result: Boolean, feedbackTextRes: Int, correctSent
                             }
                             append(correctSentence)
                         },
-                        style = MaterialTheme.typography.labelLarge.scaled(),
+                        style = MaterialTheme.typography.labelLarge.scaled().let { it.copy(fontSize = (it.fontSize.value - 1.5f).sp) },
                         color = PlayPalette.Ink
                     )
                 }
