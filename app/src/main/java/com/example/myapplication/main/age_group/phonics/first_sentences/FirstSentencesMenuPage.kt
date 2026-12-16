@@ -114,7 +114,7 @@ fun FirstSentencesMenuPage(navController: NavController) {
 
             androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f)) {
             // upright: the five cards share the free height instead of leaving a big empty band below them
-            val rowH = if (com.example.myapplication.main.common.isPortraitNow()) ((maxHeight.value - 8f - 24f - 12f * 4) / 5f).coerceIn(74f, 130f).dp else 0.dp
+            val rowH = 0.dp   // rows keep their own height (not stretched)
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens12, if (com.example.myapplication.main.common.isPortraitNow()) Alignment.Top else Alignment.CenterVertically),
                 modifier = Modifier

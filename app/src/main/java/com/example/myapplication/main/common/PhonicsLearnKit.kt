@@ -203,13 +203,13 @@ fun PhonicsLearnBoard(
                         // upright: a short list stretches its rows over the free height instead of leaving an empty band below
                         val cols = maxOf(1, ((maxWidth.value - 24f + 10f) / (topic.tileDp + 10f)).toInt())
                         val rows = maxOf(1, (topic.words.size + cols - 1) / cols)
-                        val rowH = if (portrait) ((maxHeight.value - 16f - 8f * (rows - 1)) / rows).coerceIn(60f, 150f).dp else 50.dp
+                        val rowH = if (portrait) 76.dp else 50.dp   // rows are NOT stretched: same height as before
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(if (portrait) 8.dp else 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->

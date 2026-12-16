@@ -268,5 +268,5 @@ private fun PortraitIntroCard(
 fun phonicsIntroSpacing(base: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     if (cfg.screenHeightDp <= cfg.screenWidthDp) return base
-    return base + ((cfg.screenHeightDp - 700) * 0.07f).coerceIn(0f, 14f).dp
+    return base   // no extra space: spacing is exactly what it was
 }
