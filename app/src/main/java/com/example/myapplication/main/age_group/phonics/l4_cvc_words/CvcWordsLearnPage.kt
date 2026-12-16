@@ -120,7 +120,7 @@ fun CvcWordsLearnPage(
             // ── LEFT: group sections + word list (iOS style scroll) ───────────
             Column(
                 modifier = Modifier
-                    .panelWeight(0.38f, 0.46f)
+                    .panelWeight(0.38f, 0.5f)
                     .fillMaxHeight()
             ) {
                 BackButtonWithText(
@@ -173,7 +173,7 @@ fun CvcWordsLearnPage(
             // ── RIGHT: animation panel ────────────────────────────────────────
             Column(
                 modifier = Modifier
-                    .panelWeight(0.62f, 0.54f)
+                    .panelWeight(0.62f, 0.5f)
                     .fillMaxHeight()
             ) {
                 // Content: empty state or animation panel

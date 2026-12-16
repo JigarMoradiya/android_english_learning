@@ -31,10 +31,12 @@ fun PhonicsHintBubble(text: String, modifier: Modifier = Modifier) {
             .flashCard(Color(0xFFFF8A3D), corner = 22.dp, lipSize = 5.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
+        // upright the thing to tap is ABOVE the bubble, so the hand points up; landscape keeps pointing left
+        val upright = com.example.myapplication.main.common.isPortraitNow()
         Text(
-            "👈",
+            if (upright) "👆" else "👈",
             style = MaterialTheme.typography.titleLarge.scaled(),
-            modifier = Modifier.offset(x = (-abs(sin(time * 2.2f)) * 8f).dp)
+            modifier = Modifier.offset(x = if (upright) 0.dp else (-abs(sin(time * 2.2f)) * 8f).dp, y = if (upright) (-abs(sin(time * 2.2f)) * 8f).dp else 0.dp)
         )
         Text(
             text = text,
