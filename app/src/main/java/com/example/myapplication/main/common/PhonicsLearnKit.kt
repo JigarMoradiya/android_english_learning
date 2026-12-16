@@ -185,7 +185,7 @@ fun PhonicsLearnBoard(
                     val done = heardCount(topic) == topic.words.size
                     Column(
                         modifier = Modifier
-                            .weight(1f, fill = !portrait)
+                            .weight(1f, fill = true)
                             .fillMaxWidth()
                             // no white container: the word tiles are cards already, so they sit straight on the wall
                             .padding(horizontal = 4.dp, vertical = 4.dp),
@@ -199,17 +199,22 @@ fun PhonicsLearnBoard(
                             )
                             Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
                         }
+                        androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        // upright: a short list stretches its rows over the free height instead of leaving an empty band below
+                        val cols = maxOf(1, ((maxWidth.value - 24f + 10f) / (topic.tileDp + 10f)).toInt())
+                        val rows = maxOf(1, (topic.words.size + cols - 1) / cols)
+                        val rowH = if (portrait) ((maxHeight.value - 16f - 8f * (rows - 1)) / rows).coerceIn(60f, 150f).dp else 50.dp
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp), // upright: rows sit closer
-                            modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
+                            verticalArrangement = Arrangement.spacedBy(if (portrait) 8.dp else 12.dp),
+                            modifier = Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->
                                 val k = key(topic, w)
-                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = if (portrait) (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.09f).coerceIn(60f, 92f).dp else 50.dp, onClick = {
+                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = rowH, onClick = {
                                     audio.playWord(w.speak)
                                     active = k
                                     if (heard[k] != true) {
@@ -218,6 +223,7 @@ fun PhonicsLearnBoard(
                                     }
                                 })
                             }
+                        }
                         }
                     }
                 }
@@ -317,7 +323,7 @@ private fun RailChip(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
             var shrink by remember(tp.title) { mutableFloatStateOf(1f) }
             Text(tp.title, style = MaterialTheme.typography.titleLarge.baloo(), fontSize = (fitFont(tp.title, if (compact) 60f else 110f, 30f) * shrink).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false,
                 onTextLayout = { if (it.hasVisualOverflow && shrink > 0.4f) shrink *= 0.92f })
-            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic.substringBefore(" · "), style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 13.sp) // wraps instead of ending in …
+            Text(if (compact) tp.phonetic.substringBefore(" ") else tp.phonetic.substringBefore(" · "), style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.9f) else darker(accent, 0.12f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 13.sp) // wraps to as many lines as it needs
         }
         if (done) Text("⭐", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).offset(4.dp, (-3).dp))
     }
@@ -340,7 +346,7 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(tp.title, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = fitFont(tp.title, 96f, 24f).sp, color = if (on) Color.White else darker(accent, 0.12f), maxLines = 1, softWrap = false)
-                Text(tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.85f) else darker(accent, 0.12f), maxLines = 1)
+                Text(tp.phonetic, style = MaterialTheme.typography.labelSmall.baloo(), color = if (on) Color.White.copy(alpha = 0.85f) else darker(accent, 0.12f))
             }
             if (done) Text("⭐", fontSize = 16.sp)
         }
@@ -390,8 +396,8 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
                     ) { Text(p.uppercase(), style = MaterialTheme.typography.labelSmall.baloo(), color = darker(accent, 0.1f)) }
                 }
             }
-            Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B), maxLines = if (stacked) 3 else 2)
-            topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f), maxLines = if (stacked) 3 else 2) }
+            Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B))
+            topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f)) }
         }
     }
     val card = Modifier
@@ -423,7 +429,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .graphicsLayer { scaleX = scale; scaleY = scale; translationY = lift.dp.toPx() }
                 .phonicsPressBounce(onClick = onClick)
                 .fillMaxWidth()
-                .height(if (portrait) 76.dp else rowH)
+                .height(rowH)
                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
                 .clip(RoundedCornerShape(16.dp))
                 .background(wallFace())

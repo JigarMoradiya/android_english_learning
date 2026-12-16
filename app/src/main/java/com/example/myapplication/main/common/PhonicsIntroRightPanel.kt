@@ -235,8 +235,7 @@ private fun PortraitIntroCard(
                     Text(
                         text = if (descLine2.isNotEmpty()) "$descLine1 $descLine2" else descLine1,
                         style = MaterialTheme.typography.bodySmall.scaled(),
-                        color = Color.Gray,
-                        maxLines = 3
+                        color = Color.Gray
                     )
                 }
             }
