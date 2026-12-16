@@ -398,7 +398,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
         @Composable
         fun BandTitle() {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.phonicsPressBounce(onClick = onSound)) {
-                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (if (shortTitle) 56 else 44).sp, color = Color.White, maxLines = 1, softWrap = false)
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (if (shortTitle) 56 else 38).sp, color = Color.White, maxLines = 2, modifier = Modifier.widthIn(max = 140.dp))   // a long name wraps onto a second line beside the explanation
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(32.dp).background(Color.White, CircleShape)) {
                     Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = accent, modifier = Modifier.size(18.dp))
                 }
@@ -441,9 +441,9 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
                 }
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // every page lays the band out the same way: the sound on top, its explanation underneath
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BandTitle(); BandDetails(Modifier.fillMaxWidth())
+            // every page lays the band out the same way: the sound on the left, its explanation beside it
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                BandTitle(); BandDetails(Modifier.weight(1f))
             }
             Text("✨", fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd))
         }
