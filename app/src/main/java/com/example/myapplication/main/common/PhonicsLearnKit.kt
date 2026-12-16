@@ -216,7 +216,7 @@ fun PhonicsLearnBoard(
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp),
                             modifier = Modifier.fillMaxSize()
