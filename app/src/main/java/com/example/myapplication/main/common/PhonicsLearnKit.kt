@@ -188,7 +188,7 @@ fun PhonicsLearnBoard(
             @Composable
             fun TopicColumn(modifier: Modifier) {
                 Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    HeroCard(topic, accent, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
+                    HeroCard(topic, accent, needsVertical = group.topics.any { it.hint.length + (it.extra?.length ?: 0) > 80 }, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
     
                     // words
                     val done = heardCount(topic) == topic.words.size
@@ -388,7 +388,7 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
 }
 
 @Composable
-private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Unit, onLetter: (String) -> Unit) {
+private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, needsVertical: Boolean = false, onSound: () -> Unit, onLetter: (String) -> Unit) {
     // Upright, a long name ("Floss Rule") would squeeze the details into a sliver beside it, so the name sits on
     // top and the details run underneath at full width. Short names (A, sh) keep the side-by-side layout.
     val stacked = isPortraitNow() && topic.title.length > 3
@@ -398,7 +398,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
         @Composable
         fun BandTitle() {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.phonicsPressBounce(onClick = onSound)) {
-                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (if (shortTitle) 56 else 38).sp, color = Color.White, maxLines = 2, modifier = Modifier.widthIn(max = 140.dp))   // a long name wraps onto a second line beside the explanation
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (if (shortTitle) 56 else 38).sp, color = Color.White, maxLines = 2, modifier = if (needsVertical) Modifier else Modifier.widthIn(max = 140.dp))   // a long name wraps onto a second line beside the explanation
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(32.dp).background(Color.White, CircleShape)) {
                     Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = accent, modifier = Modifier.size(18.dp))
                 }
@@ -441,8 +441,10 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
                 }
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // every page lays the band out the same way: the sound on the left, its explanation beside it
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // sound on the left, explanation beside it; when the explanation is long it goes underneath (decided per page, so it never flips between tabs)
+            if (needsVertical) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BandTitle(); BandDetails(Modifier.fillMaxWidth())
+            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 BandTitle(); BandDetails(Modifier.weight(1f))
             }
             Text("✨", fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd))
