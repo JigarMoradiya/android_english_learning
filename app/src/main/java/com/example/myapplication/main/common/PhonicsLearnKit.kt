@@ -387,6 +387,7 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, needsVertical: Boolean = false, onSound: () -> Unit, onLetter: (String) -> Unit) {
     // Upright, a long name ("Floss Rule") would squeeze the details into a sliver beside it, so the name sits on
@@ -405,24 +406,31 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, needsVertical: Boo
             }
         }
         @Composable
-        fun BandDetails(modifier: Modifier) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 18.sp, color = darker(accent, 0.15f),
-                        modifier = Modifier.background(Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp))
-                    topic.parts.forEachIndexed { i, p ->
-                        if (i > 0) Text("+", style = MaterialTheme.typography.labelSmall.baloo(), color = Color.White.copy(alpha = 0.8f))
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.phonicsPressBounce { onLetter(p) }.size(28.dp).background(Color.White.copy(alpha = 0.25f), CircleShape)) {
-                            Text(p.uppercase(), style = MaterialTheme.typography.labelSmall.baloo(), color = Color.White)
-                        }
+        fun BandPills() {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 18.sp, color = darker(accent, 0.15f),
+                    modifier = Modifier.background(Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp))
+                topic.parts.forEachIndexed { i, p ->
+                    if (i > 0) Text("+", style = MaterialTheme.typography.labelSmall.baloo(), color = Color.White.copy(alpha = 0.8f))
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.phonicsPressBounce { onLetter(p) }.size(28.dp).background(Color.White.copy(alpha = 0.25f), CircleShape)) {
+                        Text(p.uppercase(), style = MaterialTheme.typography.labelSmall.baloo(), color = Color.White)
                     }
                 }
+            }
+        }
+        @Composable
+        fun BandText(modifier: Modifier) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
                 Text(topic.hint, style = MaterialTheme.typography.bodyMedium.baloo(), color = Color.White)
                 topic.extra?.let {
                     Text("⭐ $it", style = MaterialTheme.typography.labelMedium.baloo(), color = Color.White,
                         modifier = Modifier.background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 5.dp))
                 }
             }
+        }
+        @Composable
+        fun BandDetails(modifier: Modifier) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) { BandPills(); BandText(Modifier) }
         }
         Box(
             modifier = Modifier
@@ -443,7 +451,11 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, needsVertical: Boo
         ) {
             // sound on the left, explanation beside it; when the explanation is long it goes underneath (decided per page, so it never flips between tabs)
             if (needsVertical) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BandTitle(); BandDetails(Modifier.fillMaxWidth())
+                // the sound, its speaker and the pill (/tʃ/ · C + H) share the first row when they fit (wrapping under it otherwise); the text runs under them
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    BandTitle(); BandPills()
+                }
+                BandText(Modifier.fillMaxWidth())
             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 BandTitle(); BandDetails(Modifier.weight(1f))
             }
