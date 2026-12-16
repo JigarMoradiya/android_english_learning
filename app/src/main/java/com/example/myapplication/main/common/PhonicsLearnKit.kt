@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -230,8 +231,19 @@ fun PhonicsLearnBoard(
             }
 
             if (portrait) {
+                // many sounds (Vowel Teams): the sounds, the banner and the words scroll together, so the words get the whole screen
+                val manyChips = group.topics.size > 1 && run {
+                    val nn = group.topics.size
+                    val lg = group.topics.maxOfOrNull { it.title.length } ?: 1
+                    val per = when { lg <= 4 -> if (nn <= 5) nn else minOf(5, (nn + 1) / 2); lg <= 8 -> minOf(nn, 3); else -> minOf(nn, 2) }
+                    (nn + per - 1) / per >= 4
+                }
+                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                val flatCols = maxOf(1, ((maxWidth.value - 32f - 24f + 10f) / (topic.tileDp + 10f)).toInt())
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = 12.dp),
+                    modifier = Modifier.fillMaxSize()
+                        .then(if (manyChips) Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()) else Modifier)
+                        .padding(horizontal = Dimens16).padding(bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // every sound is visible at once: one row of up to five, or two balanced rows
@@ -257,7 +269,38 @@ fun PhonicsLearnBoard(
                             RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, perRow >= 4, Modifier.weight(1f)) { audio.stop(); t = i }
                         }
                     }
+                    if (manyChips) {
+                        HeroCard(topic, accent, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
+                        val doneAll = heardCount(topic) == topic.words.size
+                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(
+                                if (doneAll) "You heard them all! ⭐" else "Tap a word to hear it",
+                                style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                                color = if (doneAll) Color(0xFF2E9E5B) else Color(0xFF4A5A6E)
+                            )
+                            Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
+                        }
+                        topic.words.chunked(flatCols).forEach { rowWords ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                                rowWords.forEach { w ->
+                                    val k = key(topic, w)
+                                    Box(Modifier.weight(1f)) {
+                                        WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = 76.dp, onClick = {
+                                            audio.playWord(w.speak)
+                                            active = k
+                                            if (heard[k] != true) {
+                                                heard[k] = true
+                                                if (heardCount(topic) == topic.words.size) celebrate += 1
+                                            }
+                                        })
+                                    }
+                                }
+                                repeat(flatCols - rowWords.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                    } else
                     TopicColumn(Modifier.weight(1f).fillMaxWidth())
+                }
                 }
             } else Row(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
@@ -444,7 +487,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
                         withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow()) Int.MAX_VALUE else 1, softWrap = isPortraitNow(), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow() && w.emoji == null) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && w.emoji == null, textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
             }
         }
