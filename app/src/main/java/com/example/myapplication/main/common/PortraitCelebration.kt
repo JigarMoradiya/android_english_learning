@@ -64,8 +64,8 @@ fun CelebrationBalloons(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         val r = min(w * 0.075f, 34.dp.toPx())
-        for (i in 0 until 10) {
-            val p = (t - i * 0.22f) / (4.2f + celeHash(i * 5) * 1.6f)
+        for (i in 0 until 5) {
+            val p = (t - i * 0.45f) / (4.2f + celeHash(i * 5) * 1.6f)
             if (p <= 0f || p >= 1f) continue
             val baseX = w * (0.07f + 0.86f * celeHash(i * 3 + 1))
             val x = baseX + sin(t * 1.6f + i) * w * 0.02f
