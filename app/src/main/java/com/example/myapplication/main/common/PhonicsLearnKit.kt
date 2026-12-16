@@ -214,7 +214,9 @@ fun PhonicsLearnBoard(
                         val cols = maxOf(1, ((maxWidth.value - 24f + 10f) / (topic.tileDp + 10f)).toInt())
                         val rows = maxOf(1, (topic.words.size + cols - 1) / cols)
                         val rowH = if (portrait) 60.dp else 50.dp   // upright: slimmer word cards (less vertical padding)
+                        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
                         LazyVerticalGrid(
+                            state = gridState,
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
@@ -233,6 +235,22 @@ fun PhonicsLearnBoard(
                                     }
                                 })
                             }
+                        }
+                        // landscape: the word list sits on a card, so a slim grey bar on the right shows that it scrolls
+                        if (!portrait && (gridState.canScrollForward || gridState.canScrollBackward)) {
+                            val info = gridState.layoutInfo
+                            val total = info.totalItemsCount.coerceAtLeast(1)
+                            val visible = info.visibleItemsInfo.size.coerceAtLeast(1)
+                            val first = gridState.firstVisibleItemIndex.toFloat()
+                            Box(
+                                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 2.dp).fillMaxHeight().width(4.dp)
+                                    .drawBehind {
+                                        val thumb = (size.height * visible / total).coerceIn(24.dp.toPx(), size.height)
+                                        val travel = (total - visible).coerceAtLeast(1)
+                                        val y = (first / travel).coerceIn(0f, 1f) * (size.height - thumb)
+                                        drawRoundRect(Color(0xA68E9AA6), Offset(0f, y), androidx.compose.ui.geometry.Size(size.width, thumb), CornerRadius(2.dp.toPx()))
+                                    }
+                            )
                         }
                         }
                     }
