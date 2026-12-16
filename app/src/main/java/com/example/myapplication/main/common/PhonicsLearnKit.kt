@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
@@ -151,7 +153,11 @@ fun PhonicsLearnBoard(
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
 
-        Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
+        // upright: the word list runs down to the screen's bottom edge, so only the top and the sides keep the safe-area padding
+        val navBottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+        Column(modifier = Modifier
+            .windowInsetsPadding(if (isPortraitNow()) WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal) else WindowInsets.safeDrawing)
+            .fillMaxSize()) {
             // header: back, group tabs, heard counter. In portrait the tabs get their own row under the back bar.
             val portrait = isPortraitNow()
             @Composable
@@ -210,7 +216,7 @@ fun PhonicsLearnBoard(
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp),
                             modifier = Modifier.fillMaxSize()
@@ -531,7 +537,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
                         withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow() && w.emoji == null) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && w.emoji == null, textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
             }
         }
