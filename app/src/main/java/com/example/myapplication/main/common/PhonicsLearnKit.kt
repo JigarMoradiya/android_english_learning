@@ -224,7 +224,7 @@ fun PhonicsLearnBoard(
                             // room for the tapped tile to grow and lift without being clipped by the grid
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 6.dp),   // landscape: rows close together
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->
@@ -558,7 +558,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
     val face = if (on) darker(accent, 0.15f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
     Box(modifier = Modifier.padding(bottom = 4.dp, top = 4.dp, end = 4.dp)) {
-        Box(
+        androidx.compose.foundation.layout.BoxWithConstraints(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .graphicsLayer { scaleX = scale; scaleY = scale; translationY = lift.dp.toPx() }
@@ -571,6 +571,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .background(face)
                 .padding(horizontal = 8.dp)
         ) {
+            val tileW = maxWidth.value
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 w.emoji?.let { Text(it, fontSize = 20.sp) }
                 Text(
@@ -579,7 +580,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = if (on) Color(0xFFFFF1A8) else markTint(accent))) { append(w.mark) }   // tapped: white word, the highlighted part in soft yellow
                         withStyle(SpanStyle(color = if (on) Color.White else PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (if (portrait) tileFont(w, tileDp, wide) * 1.2f else tileFontFit(w, wide, tileW)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
             }
         }
@@ -593,6 +594,12 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
 }
 
 /** Compose has no auto-shrink, so the text size is worked out from the tile width and how long the text is. */
+/** landscape: the text size follows the tile's real width (a tile wider than its minimum no longer leaves the text tiny) */
+private fun tileFontFit(w: PhonicsLearnWord, wide: Boolean, tileWidthDp: Float): Float {
+    val avail = tileWidthDp - (if (w.emoji != null) 26f else 0f)
+    return (avail / (maxOf(1, w.text.length) * 0.6f)).coerceIn(12f, if (wide) 19f else 22f)
+}
+
 private fun tileFont(w: PhonicsLearnWord, tileDp: Int, wide: Boolean): Float {
     val avail = tileDp - 28 - (if (w.emoji != null) 26 else 0)
     val size = avail / (maxOf(1, w.text.length) * 0.62f)
