@@ -327,7 +327,7 @@ fun MainLearningAgesCategoriesScreen(
                         .width(rightPanelW)
                         .fillMaxHeight()
                 ) {
-                    // Streak + today's letter
+                    // Streak + word of the day
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -341,12 +341,16 @@ fun MainLearningAgesCategoriesScreen(
                             bestStreak = bestStreak
                         )
                         Spacer(modifier = Modifier.width(Dimens12))
-                        PhonicsJourneyCard(
-                            doneCount = phonicsDone,
+                        TodayLetterCard(
+                            letter = viewModel.todayLetter,
                             onClick = {
                                 AudioPlayerManager.playSoundMenuClick()
-//                                showPhonicsComingSoon = true
-                                navController.navigate(RouteNavigation.PhonicsReadingLevels.route)
+                                scope.launch {
+                                    val allowed = accessVM.checkAccess(ModuleID.LETTER_PHONICS)
+                                    if (allowed) {
+                                        navController.navigate(RouteNavigation.LetterPhonicsSoundRoute.route)
+                                    }
+                                }
                             }
                         )
                     }
@@ -427,25 +431,22 @@ fun MainLearningAgesCategoriesScreen(
                         }
                     }
 
-                    // Footer — today's letter only. No purchase offers or cross-promo cards on
+                    // Footer — Phonics Journey, centred. No purchase offers or cross-promo cards on
                     // kid screens: Play Families rejected code 19 for offers that look like the game.
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = hPad)
                             .padding(bottom = Dimens8),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TodayLetterCard(
-                            letter = viewModel.todayLetter,
+                        PhonicsJourneyCard(
+                            doneCount = phonicsDone,
                             onClick = {
                                 AudioPlayerManager.playSoundMenuClick()
-                                scope.launch {
-                                    val allowed = accessVM.checkAccess(ModuleID.LETTER_PHONICS)
-                                    if (allowed) {
-                                        navController.navigate(RouteNavigation.LetterPhonicsSoundRoute.route)
-                                    }
-                                }
+//                                showPhonicsComingSoon = true
+                                navController.navigate(RouteNavigation.PhonicsReadingLevels.route)
                             }
                         )
                     }
@@ -881,7 +882,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             Text(text = "⭐", style = FooterTitleStyle.scaled())
         }
         // The font's line spacing is trimmed, so the gap between the two rows is set here
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
             Text(
                 text = "Word of the Day ✨",
                 style = FooterTaglineStyle.scaled().trimmed(),
