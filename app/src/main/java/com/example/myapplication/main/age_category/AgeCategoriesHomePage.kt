@@ -869,7 +869,7 @@ private fun TodayLetterCard(letter: Char, onClick: () -> Unit) {
             .clickable(interactionSource = interactionSource, indication = null) {
                 audioVm.play(wotd.word)
             }
-            .padding(horizontal = Dimens12, vertical = 3.dp),
+            .padding(horizontal = Dimens12, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens6)
     ) {
