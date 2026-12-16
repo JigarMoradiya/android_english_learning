@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -111,31 +112,36 @@ fun FirstSentencesMenuPage(navController: NavController) {
                 onBackClick = { navController.popBackStack() }
             )
 
+            androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f)) {
+            // upright: the five cards share the free height instead of leaving a big empty band below them
+            val rowH = if (com.example.myapplication.main.common.isPortraitNow()) ((maxHeight.value - 8f - 24f - 12f * 4) / 5f).coerceIn(74f, 130f).dp else 0.dp
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens12, if (com.example.myapplication.main.common.isPortraitNow()) Alignment.Top else Alignment.CenterVertically),
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Dimens32, vertical = Dimens8)
             ) {
                 firstSentencesMenuItems.forEach { item ->
-                    MenuCard(item) {
+                    MenuCard(item, rowH) {
                         AudioPlayerManager.playSoundMenuClick()
                         navController.navigate(item.route)
                     }
                 }
+            }
             }
         }
     }
 }
 
 @Composable
-private fun MenuCard(item: FirstSentencesMenuItem, onClick: () -> Unit) {
+private fun MenuCard(item: FirstSentencesMenuItem, minHeight: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens16),
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = minHeight)
             .candyCard(item.color, face = Color.White, corner = 24.dp, lipSize = 6.dp)
             .clickable { onClick() }
             .padding(horizontal = Dimens16, vertical = 10.dp)
@@ -153,16 +159,12 @@ private fun MenuCard(item: FirstSentencesMenuItem, onClick: () -> Unit) {
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.titleMedium.scaled().baloo(),
-                color = Color(0xFF2A1B6B),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = Color(0xFF2A1B6B)
             )
             Text(
                 text = item.subtitle,
                 style = MaterialTheme.typography.labelMedium.scaled().baloo(),
-                color = Color(0xFF6B5FA8),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = Color(0xFF6B5FA8)
             )
         }
 
