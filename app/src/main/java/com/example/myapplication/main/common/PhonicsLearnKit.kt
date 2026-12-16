@@ -188,7 +188,7 @@ fun PhonicsLearnBoard(
             @Composable
             fun TopicColumn(modifier: Modifier) {
                 Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    HeroCard(topic, accent, onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
+                    HeroCard(topic, accent, tilt = listOf(-1.6f, 1.2f, -1.0f, 1.8f, -2.0f, 1.4f, -1.3f, 1.6f)[group.title.sumOf { it.code } % 8], onSound = { (topic.soundFile ?: topic.words.firstOrNull()?.text)?.let { audio.playWord(it) } }, onLetter = { audio.playLetter(it) })
     
                     // words
                     val done = heardCount(topic) == topic.words.size
@@ -389,7 +389,7 @@ private fun RailTile(tp: PhonicsLearnTopic, on: Boolean, done: Boolean, accent: 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Unit, onLetter: (String) -> Unit) {
+private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, tilt: Float = 0f, onSound: () -> Unit, onLetter: (String) -> Unit) {
     // Upright, a long name ("Floss Rule") would squeeze the details into a sliver beside it, so the name sits on
     // top and the details run underneath at full width. Short names (A, sh) keep the side-by-side layout.
     val stacked = isPortraitNow() && topic.title.length > 3
@@ -398,7 +398,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
         val shortTitle = topic.title.length <= 3
         @Composable
         fun BandTitle() {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.phonicsPressBounce(onClick = onSound)) {   // the speaker hugs the sound, no gap
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.phonicsPressBounce(onClick = onSound)) {   // a slight gap between the sound and its speaker
                 Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (if (shortTitle) 56 else 38).sp, color = Color.White, maxLines = 2)   // a long name wraps onto a second line beside the explanation
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(32.dp).background(Color.White, CircleShape)) {
                     Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = accent, modifier = Modifier.size(18.dp))
@@ -436,18 +436,19 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
             modifier = Modifier
                 // the band runs across the whole row: it grows past the 16dp page padding on both sides
                 .layout { m, c ->
-                    val extra = 32.dp.roundToPx()
+                    val extra = 104.dp.roundToPx()   // wider than the screen, so a tilted band still reaches both edges
                     val p = m.measure(c.copy(minWidth = c.maxWidth + extra, maxWidth = c.maxWidth + extra))
-                    layout(c.maxWidth, p.height) { p.place(-16.dp.roundToPx(), 0) }
+                    layout(c.maxWidth, p.height) { p.place(-(extra / 2), 0) }
                 }
-                .padding(bottom = 6.dp)
+                .padding(top = 6.dp, bottom = 4.dp)
+                .graphicsLayer { rotationZ = tilt }   // a slight tilt, different on every page
                 .drawBehind {
                     drawRect(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))))
                     drawCircle(Color.White.copy(alpha = 0.12f), 60.dp.toPx(), Offset(size.width - 20.dp.toPx(), 0f))
                     drawCircle(Color.White.copy(alpha = 0.08f), 30.dp.toPx(), Offset(60.dp.toPx(), size.height - 20.dp.toPx()))
                     drawRect(darker(accent, 0.35f), Offset(0f, size.height - 4.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, 4.dp.toPx()))
                 }
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .padding(horizontal = 20.dp + 36.dp, vertical = 14.dp)
         ) {
             // first row: the sound, its speaker and (when the row has the width) the pill + letter chips; the explanation always sits underneath
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
