@@ -444,7 +444,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = darker(accent, 0.05f))) { append(w.mark) }
                         withStyle(SpanStyle(color = PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = 1, softWrap = false
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (tileFont(w, tileDp, wide) * (if (portrait) 1.2f else 1f)).sp, maxLines = if (isPortraitNow()) Int.MAX_VALUE else 1, softWrap = isPortraitNow(), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
             }
         }
