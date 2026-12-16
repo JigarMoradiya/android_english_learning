@@ -4,6 +4,7 @@ import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -75,12 +76,13 @@ fun CvcWordsIntroPage(navController: NavController) {
                 ) {
                     BackButtonWithText(title = "Level 4", onBackClick = { navController.popBackStack() })
 
+                    // the content block sits in the middle of the space under the title bar (scrolls when it is taller)
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(
                         modifier = Modifier
-                            .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens24),
-                        verticalArrangement = Arrangement.spacedBy(Dimens20, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(Dimens20)
                     ) {
                         Text(
                             text = "CVC Words",
@@ -144,6 +146,7 @@ fun CvcWordsIntroPage(navController: NavController) {
                                 }
                             }
                         }
+                    }
                     }
                 }
 

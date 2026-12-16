@@ -143,7 +143,7 @@ fun PhonicsPickGame(
                 PhonicsStatPill("🧩", "${index + 1} / $total", "⭐ $score", accent)
             }
 
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.45f) else Alignment.Center) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.12f) else Alignment.Center) {
                 // the stage is ~270dp tall at full size (landscape); upright it is stacked, so it is ~520dp tall
                 // and ~520dp wide. Shrink it on short or narrow phones so nothing is cut off.
                 val portrait = maxHeight > maxWidth
@@ -503,7 +503,7 @@ fun PhonicsTapLetterGame(
                 PhonicsStatPill("👻", "${index + 1} / $total", "⭐ $score", accent)
             }
 
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.45f) else Alignment.Center) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.12f) else Alignment.Center) {
                 val portrait = maxHeight > maxWidth
                 val fit = if (portrait) minOf(maxHeight / 460.dp, maxWidth / 480.dp).coerceIn(0.5f, 1f)
                           else (maxHeight / 250.dp).coerceIn(0.55f, 1f)

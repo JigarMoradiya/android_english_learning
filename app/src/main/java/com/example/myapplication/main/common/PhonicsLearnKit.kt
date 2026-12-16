@@ -224,7 +224,8 @@ fun PhonicsLearnBoard(
             if (portrait) {
                 Column(
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    // upright: the whole stack sits in the middle of the page instead of hugging the top
+                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
                 ) {
                     // every sound is visible at once: one row of up to five, or two balanced rows
                     val n = group.topics.size.coerceAtLeast(1)
@@ -249,7 +250,7 @@ fun PhonicsLearnBoard(
                             RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, perRow >= 4, Modifier.weight(1f)) { audio.stop(); t = i }
                         }
                     }
-                    TopicColumn(Modifier.weight(1f).fillMaxWidth())
+                    TopicColumn(Modifier.fillMaxWidth())
                 }
             } else Row(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),

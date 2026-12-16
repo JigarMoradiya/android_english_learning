@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.filled.Star
+import com.example.myapplication.ui.theme.AppDimens.Dimens24
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -227,7 +230,35 @@ fun SentenceProgressPage(
                 }
 
                 if (summary.perModule.isEmpty()) {
-                    Text(
+                    if (isPortraitNow()) {
+                        // upright: a friendly empty state that fills the page instead of one lost line of text
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 320.dp)
+                                .candyCard(lip, corner = 22.dp, lipSize = 5.dp)
+                                .padding(Dimens24),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterVertically)
+                        ) {
+                            Text("📚", fontSize = 64.sp)
+                            Text("No activities yet", color = ink, style = MaterialTheme.typography.titleLarge.scaled().baloo(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text(
+                                "Play a sentence activity and your progress will show up here!",
+                                color = soft,
+                                style = MaterialTheme.typography.bodyLarge.scaled().baloo(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Spacer(Modifier.height(Dimens8))
+                            com.example.myapplication.main.common.buttons.KidsActionButton(
+                                text = "Let's play!",
+                                icon = androidx.compose.material.icons.Icons.Default.Star,
+                                type = com.example.myapplication.ui.theme.ButtonType.ORANGE,
+                                isIconStart = false,
+                                onClick = { navController.popBackStack() }
+                            )
+                        }
+                    } else Text(
                         "Play a sentence activity to see your progress here!",
                         color = ink,
                         style = MaterialTheme.typography.titleMedium.scaled().baloo(),
