@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
+import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitTimerToggle
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitChoiceButtons
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitNextButton
 import androidx.compose.foundation.layout.WindowInsets
@@ -76,22 +77,7 @@ fun WhichSentenceSoundRightPage(
                     onBackClick = { navController.popBackStack() }
                 )
                 PortraitHeaderRow(
-                    start = {
-                        // ⏱ Timed mode toggle (item 4.3)
-                        KidsIconButton(
-                            icon = Icons.Rounded.Timer,
-                            onClick = { viewModel.toggleTimedMode() },
-                            type = if (uiState.timedMode) ButtonType.GREEN else ButtonType.DISABLE,
-                            size = KidIconMedium
-                        )
-                        // upright: say what the clock button does
-                        androidx.compose.material3.Text(
-                            text = if (uiState.timedMode) "Timer on" else "Timer off",
-                            color = com.example.myapplication.ui.theme.PlayPalette.Ink.copy(alpha = 0.75f),
-                            style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    },
+                    start = { PortraitTimerToggle(on = uiState.timedMode, onToggle = { viewModel.toggleTimedMode() }) },
                     end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") }
                 )
             } else Row(
@@ -134,6 +120,11 @@ fun WhichSentenceSoundRightPage(
                     // upright: no picture, so the answer pills are made tall and spread over the whole height
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        bottomBar = { PortraitNextButton(
+                            enabled = uiState.selectedAnswer != null,
+                            onNext = { viewModel.next() }
+                        ) },
+                        scrollToEndKey = uiState.selectedAnswer,
                         hasImage = false,
                         fallbackIcon = "🔊",
                         belowImage = { 0.dp }
@@ -145,10 +136,7 @@ fun WhichSentenceSoundRightPage(
                             enabled = uiState.selectedAnswer == null,
                             onPick = { viewModel.selectAnswer(it) }
                         )
-                        PortraitNextButton(
-                            enabled = uiState.selectedAnswer != null,
-                            onNext = { viewModel.next() }
-                        )
+                        
                     }
                 } else Spacer(Modifier.weight(1f))
             } else {

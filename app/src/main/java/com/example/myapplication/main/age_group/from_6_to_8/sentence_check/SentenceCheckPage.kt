@@ -130,6 +130,11 @@ fun SentenceCheckPage(
                     // upright: photo on top, the statement, TRUE / FALSE as two big tiles side by side, the note, NEXT
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        bottomBar = { PortraitStoryNext(
+                                enabled = uiState.selectedAnswer != null,
+                                onClick = { viewModel.next() }
+                            ) },
+                        scrollToEndKey = uiState.selectedAnswer,
                         top = { StoryProgressPill(
                         current = uiState.currentIndex,
                         total = uiState.questions.size,
@@ -191,10 +196,7 @@ fun SentenceCheckPage(
                                     )
                                 }
 
-                            PortraitStoryNext(
-                                enabled = uiState.selectedAnswer != null,
-                                onClick = { viewModel.next() }
-                            )
+                            
                         }
                     }
                 }

@@ -3,6 +3,10 @@ package com.example.myapplication.main.age_group.from_6_to_8.common
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import com.example.myapplication.main.common.flashCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,11 +16,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,6 +53,8 @@ import com.example.myapplication.ui.theme.ButtonType
 fun PortraitQuizStage(
     modifier: Modifier = Modifier,
     hasImage: Boolean = true,
+    bottomBar: (@Composable () -> Unit)? = null,   // pinned under the scrolling content (the Next button), so it never scrolls out of sight
+    scrollToEndKey: Any? = null,                   // when this changes to a non-null value the content scrolls down to the feedback
     top: (@Composable () -> Unit)? = null,   // progress / index card, sits right above the picture
     fallbackIcon: String? = null,   // shown in the picture's place when the question has no picture
     belowImage: (rowHeight: Dp) -> Dp,
@@ -56,26 +64,36 @@ fun PortraitQuizStage(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val stageH = maxHeight
         val stageW = maxWidth
-        val rowH = (stageH * (if (hasImage) 0.078f else 0.11f)).coerceIn(40.dp, if (hasImage) 52.dp else 68.dp)
-        val side = (stageH - belowImage(rowH) - 30.dp - (if (top != null) 48.dp else 0.dp)).coerceIn(110.dp, (stageW - 40.dp).coerceAtLeast(110.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = stageH)
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 56.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
-        ) {
-            if (top != null) Box(Modifier.padding(top = 4.dp, bottom = 10.dp)) { top() }
-            if (hasImage) {
-                // room for the tape strip that sticks out above a photo frame
-                Box(Modifier.padding(top = 18.dp)) { image(side) }
-            } else if (fallbackIcon != null) {
-                ModuleIconCard(fallbackIcon, side = (stageH * 0.2f).coerceIn(96.dp, 150.dp))
+        val barH = if (bottomBar != null) 72.dp else 0.dp
+        val rowH = (stageH * (if (hasImage) 0.072f else 0.07f)).coerceIn(40.dp, 48.dp)
+        val side = (stageH - belowImage(rowH) - 30.dp - (if (top != null) 48.dp else 0.dp))
+            .coerceIn(110.dp, (stageW - 40.dp).coerceAtLeast(110.dp))
+        val scroll = rememberScrollState()
+        androidx.compose.runtime.LaunchedEffect(scrollToEndKey) {
+            if (scrollToEndKey != null) scroll.animateScrollTo(scroll.maxValue)
+        }
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(scroll)
+                    .heightIn(min = stageH - barH)
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = if (bottomBar != null) 8.dp else 56.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
+            ) {
+                if (top != null) Box(Modifier.padding(top = 4.dp, bottom = 10.dp)) { top() }
+                if (hasImage) {
+                    // room for the tape strip that sticks out above a photo frame
+                    Box(Modifier.padding(top = 18.dp)) { image(side) }
+                } else if (fallbackIcon != null) {
+                    ModuleIconCard(fallbackIcon, side = (stageH * 0.2f).coerceIn(96.dp, 150.dp))
+                }
+                content(rowH)
             }
-            content(rowH)
+            if (bottomBar != null) Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp)) { bottomBar() }
         }
     }
 }
@@ -209,5 +227,51 @@ fun ModuleIconCard(emoji: String, side: Dp, modifier: Modifier = Modifier) {
             .border(3.dp, androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
     ) {
         androidx.compose.material3.Text(emoji, fontSize = (side.value * 0.5f).sp)
+    }
+}
+
+
+/** "Timer" pill with a little on/off switch, so the clock button says what it does (upright only). */
+@Composable
+fun PortraitTimerToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val green = androidx.compose.ui.graphics.Color(0xFF3CCF6E)
+    val grey = androidx.compose.ui.graphics.Color(0xFFB4B8C4)
+    val accent = if (on) green else grey
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+            .padding(bottom = 4.dp)
+            .flashCard(accent, corner = 20.dp, lipSize = 4.dp)
+            .clickable(onClick = onToggle)
+            .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
+    ) {
+        androidx.compose.material3.Icon(
+            Icons.Rounded.Timer,
+            contentDescription = null,
+            tint = if (on) androidx.compose.ui.graphics.Color(0xFF1F9F4E) else androidx.compose.ui.graphics.Color(0xFF7A8090),
+            modifier = Modifier.size(22.dp)
+        )
+        androidx.compose.material3.Text(
+            "Timer",
+            color = androidx.compose.ui.graphics.Color(0xFF2A1B5E),
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge
+        )
+        // the switch: track + knob
+        Box(
+            Modifier
+                .width(44.dp).height(24.dp)
+                .background(accent, androidx.compose.foundation.shape.CircleShape)
+                .padding(3.dp),
+            contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart
+        ) {
+            Box(Modifier.size(18.dp).background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.CircleShape))
+        }
+        androidx.compose.material3.Text(
+            if (on) "ON" else "OFF",
+            color = if (on) androidx.compose.ui.graphics.Color(0xFF1F9F4E) else androidx.compose.ui.graphics.Color(0xFF7A8090),
+            style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(end = 4.dp)
+        )
     }
 }

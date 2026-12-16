@@ -126,6 +126,11 @@ fun FillTheMissingWordPage(
                     // upright: the photo on top (as big as the height allows), question, answers two per line, NEXT centred
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        bottomBar = { PortraitStoryNext(
+                                enabled = uiState.selectedAnswer != null,
+                                onClick = { viewModel.nextQuestion() }
+                            ) },
+                        scrollToEndKey = uiState.selectedAnswer,
                         top = { StoryProgressPill(
                         current = uiState.currentIndex,
                         total = uiState.questions.size,
@@ -154,10 +159,7 @@ fun FillTheMissingWordPage(
                                 answered = uiState.selectedAnswer != null,
                                 onPick = { viewModel.selectAnswer(it) }
                             )
-                            PortraitStoryNext(
-                                enabled = uiState.selectedAnswer != null,
-                                onClick = { viewModel.nextQuestion() }
-                            )
+                            
                         }
                     }
                 }

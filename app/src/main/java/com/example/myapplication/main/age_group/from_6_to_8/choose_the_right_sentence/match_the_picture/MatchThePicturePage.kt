@@ -103,6 +103,11 @@ fun MatchThePicturePage(
                     // upright: picture on top (as big as the height allows), answers full width below, NEXT centred
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        bottomBar = { PortraitNextButton(
+                            enabled = uiState.selectedAnswer != null,
+                            onNext = { viewModel.next() }
+                        ) },
+                        scrollToEndKey = uiState.selectedAnswer,
                         top = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") },
                         hasImage = photoRes != null,
                         fallbackIcon = "🖼️",
@@ -127,10 +132,7 @@ fun MatchThePicturePage(
                             enabled = uiState.selectedAnswer == null,
                             onPick = { viewModel.selectAnswer(it) }
                         )
-                        PortraitNextButton(
-                            enabled = uiState.selectedAnswer != null,
-                            onNext = { viewModel.next() }
-                        )
+                        
                     }
                 }
             } else Box(

@@ -111,6 +111,11 @@ fun FindTheCorrectWritingPage(
                     // upright: picture on top, answers full width, the "It is X, not Y" note, NEXT centred
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
+                        bottomBar = { PortraitNextButton(
+                            enabled = uiState.selectedAnswer != null,
+                            onNext = { viewModel.next() }
+                        ) },
+                        scrollToEndKey = uiState.selectedAnswer,
                         top = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") },
                         hasImage = photoRes != null,
                         fallbackIcon = "✍️",
@@ -142,10 +147,7 @@ fun FindTheCorrectWritingPage(
                                 isCorrect = uiState.selectedAnswer == uiState.correctAnswer
                             )
                         }
-                        PortraitNextButton(
-                            enabled = uiState.selectedAnswer != null,
-                            onNext = { viewModel.next() }
-                        )
+                        
                     }
                 }
             } else Box(
