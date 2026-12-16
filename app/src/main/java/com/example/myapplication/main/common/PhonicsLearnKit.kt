@@ -202,7 +202,7 @@ fun PhonicsLearnBoard(
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp), // upright: rows sit closer
                             modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
                         ) {
                             items(topic.words, key = { it.text }) { w ->
