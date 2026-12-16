@@ -113,10 +113,10 @@ fun ColoringAlphabetsPage(
                     title = stringResource(R.string.coloring_alphabet),
                     onBackClick = { navController.popBackStack() }
                 )
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(Dimens6)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens8),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens6, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     KidsActionButton(
                         text = stringResource(R.string.undo),
@@ -142,9 +142,10 @@ fun ColoringAlphabetsPage(
                     KidsActionButton(
                         text = stringResource(R.string.eraser),
                         icon = Icons.Default.AutoFixHigh,
-                        type = ButtonType.RED,
+                        // one row of four: the Eraser keeps its size and shows it is on by turning red
+                        type = if (state.isEraser) ButtonType.RED else ButtonType.ORANGE,
                         onClick = { viewModel.selectEraser() },
-                        isSmall = !state.isEraser
+                        isSmall = true
                     )
                 }
             } else {

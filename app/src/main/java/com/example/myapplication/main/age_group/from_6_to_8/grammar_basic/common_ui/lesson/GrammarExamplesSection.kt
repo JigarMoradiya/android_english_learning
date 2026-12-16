@@ -44,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.myapplication.data.model.GrammarExampleModel
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.AppDimens.Dimens10
@@ -186,7 +187,7 @@ private fun OneLineFitText(text: String, style: TextStyle) {
     var scale by remember(text) { mutableFloatStateOf(1f) }
     Text(
         text = text,
-        style = style.copy(fontSize = style.fontSize * scale),
+        style = style.copy(fontSize = (style.fontSize.value - 1f).sp * scale), // 1sp smaller so long words (Happy) keep a margin inside the card
         maxLines = 1,
         softWrap = false,
         onTextLayout = { if (it.hasVisualOverflow && scale > 0.55f) scale *= 0.92f },

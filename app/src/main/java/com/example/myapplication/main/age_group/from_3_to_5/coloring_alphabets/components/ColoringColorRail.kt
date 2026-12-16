@@ -6,6 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -128,17 +131,17 @@ fun ColoringColorRail(
     }
 
     @Composable
-    fun Swatch(brush: Brush) {
+    fun Swatch(brush: Brush, size: Dp = DimensColorCircles) {
         val isSelected = !isSelectedEraser && brush == selectedBrush
 
         val innerSize by animateDpAsState(
-            targetValue = if (isSelected) DimensColorCircles else Dimens28,
+            targetValue = if (isSelected) size else minOf(Dimens28, size - 6.dp),
             label = ""
         )
         val alphaValue = if (isSelectedEraser) 0.4f else 1f
 
         Box(
-            modifier = Modifier.size(DimensColorCircles),
+            modifier = Modifier.size(size),
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -195,20 +198,26 @@ fun ColoringColorRail(
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // brush types: one centred row, hugging its content
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(Dimens16, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ColorToolType.entries.forEach { tool -> ToolButton(tool, 40.dp, 22.dp) }
             }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalArrangement = Arrangement.spacedBy(Dimens2),
-                maxItemsInEachRow = 5
-            ) {
-                trayBrushes.forEach { brush -> Swatch(brush) }
+            // swatches: always one row, tightly spaced and centred; each dot shrinks so every colour fits the width
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gap = 2.dp
+                val dot = minOf(DimensColorCircles, (maxWidth - gap * (trayBrushes.size - 1)) / trayBrushes.size)
+                Row(
+                    modifier = Modifier
+                        .widthIn(min = maxWidth)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    trayBrushes.forEach { brush -> Swatch(brush, dot) }
+                }
             }
         }
     } else {

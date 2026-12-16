@@ -574,7 +574,7 @@ private fun StatCard(
 
 // ── Activity section ─────────────────────────────────────────────────────────
 
-private val ageFilters = listOf(/*"All",*/ "Age 3-5", "Age 5-7", "Age 6-8", "Phonics")
+private val ageFilters = listOf(/*"All",*/ "Phonics", "Age 3-5", "Age 5-7", "Age 6-8")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

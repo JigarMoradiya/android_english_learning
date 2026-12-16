@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -60,6 +61,39 @@ fun PhonicsGroupChip(
         val audioVm: PhonicsIntroAudioViewModel = hiltViewModel()
         Modifier.clickable { audioVm.play(tapAudio) }
     } else Modifier
+
+    if (isPortraitNow()) {
+        // Upright: the emoji sits above the words so a chip is narrow and three of them share one row
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier
+                .background(accentColor.copy(alpha = 0.10f), RoundedCornerShape(Dimens8))
+                .border(1.5.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(Dimens8))
+                .then(clickModifier)
+                .padding(horizontal = Dimens8, vertical = Dimens6)
+        ) {
+            Text(text = emoji, style = MaterialTheme.typography.titleMedium.scaled())
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium.scaled(),
+                fontWeight = FontWeight.ExtraBold,
+                color = accentColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall.scaled(),
+                    color = accentColor.copy(alpha = 0.80f),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            }
+        }
+        return
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

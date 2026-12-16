@@ -354,7 +354,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
                 style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Medium,
                 color = PlayPalette.Ink,
-                maxLines = 2,
+                maxLines = 3, // long names ("Grammar - Verbs, Adjectives, Pronouns") wrap instead of ending in "…"
                 overflow = TextOverflow.Ellipsis
             )
         }
