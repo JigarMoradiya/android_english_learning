@@ -38,6 +38,11 @@ data class ConfettiItem(
 )
 @Composable
 fun ConfettiRainEffect() {
+    // Upright: one burst of stars and confetti instead of rain falling over the whole screen
+    if (com.example.myapplication.main.common.isPortraitNow()) {
+        com.example.myapplication.main.common.CelebrationBurst(anchorY = 0.4f, single = true)
+        return
+    }
 
     val density = LocalDensity.current
     val confettiList = remember { mutableStateListOf<ConfettiItem>() }

@@ -175,6 +175,8 @@ fun PartyConfetti(play: Boolean, modifier: Modifier = Modifier) {
         } else t.snapTo(0f)
     }
     if (!play) return
+    // Upright: one burst of stars and confetti instead of confetti falling over the whole screen
+    if (isPortraitNow()) { CelebrationBurst(anchorY = 0.4f, single = true, modifier = modifier); return }
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height

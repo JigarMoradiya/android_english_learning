@@ -87,11 +87,12 @@ fun CelebrationBalloons(modifier: Modifier = Modifier) {
 
 /** Stars and confetti that shoot out of a point (the trophy) and fall back. Two bursts, the second a little wider. */
 @Composable
-fun CelebrationBurst(origin: Offset, modifier: Modifier = Modifier) {
+fun CelebrationBurst(origin: Offset = Offset.Unspecified, anchorY: Float = 0.5f, single: Boolean = false, modifier: Modifier = Modifier) {
     val t0 = rememberCeleTime()
     Canvas(modifier.fillMaxSize()) {
         val unit = min(size.width, 420.dp.toPx())
-        val bursts = listOf(Triple(0.25f, 38, 1.0f), Triple(1.5f, 28, 1.25f))
+        val o = if (origin == Offset.Unspecified) Offset(size.width / 2f, size.height * anchorY) else origin
+        val bursts = if (single) listOf(Triple(0.1f, 40, 1.15f)) else listOf(Triple(0.25f, 38, 1.0f), Triple(1.5f, 28, 1.25f))
         for ((b, burst) in bursts.withIndex()) {
             val t = t0 - burst.first
             if (t <= 0f || t > 2.3f) continue
@@ -100,7 +101,7 @@ fun CelebrationBurst(origin: Offset, modifier: Modifier = Modifier) {
                 val a = celeHash(id * 3 + 1) * 2f * PI.toFloat()
                 val v = unit * (0.45f + celeHash(id * 5 + 2) * 0.75f) * burst.third
                 val g = unit * 1.1f
-                val pos = Offset(origin.x + cos(a) * v * t, origin.y + sin(a) * v * t + 0.5f * g * t * t)
+                val pos = Offset(o.x + cos(a) * v * t, o.y + sin(a) * v * t + 0.5f * g * t * t)
                 val fade = ((2.3f - t) / 0.7f).coerceIn(0f, 1f)
                 val col = CeleColors[id % CeleColors.size].copy(alpha = fade)
                 val s = unit * (0.014f + 0.016f * celeHash(id * 7 + 3))
