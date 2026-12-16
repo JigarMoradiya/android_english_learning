@@ -164,7 +164,7 @@ fun PhonicsPickGame(
                     ) {
                         if (showPicture) PictureCard(imageName, emoji, accent, fit, onHear)
                         WordCard(lead, tail, prompt, accent, selected, isCorrect, shake, fit, wordSize)
-                        OptionRow(options, correct, selected, fit, optionSize, onPick)
+                        OptionRow(options, correct, selected, fit, optionSize, onPick, stack = !showPicture)
                     } else Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
                         horizontalArrangement = Arrangement.spacedBy(28.dp),
@@ -311,7 +311,16 @@ private fun Slot(selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Fl
 // ── Answer tiles ──────────────────────────────────────────────────────────────
 
 @Composable
-private fun OptionRow(options: List<String>, correct: String, selected: String?, fit: Float, optionSize: Int, onPick: (String) -> Unit) {
+private fun OptionRow(options: List<String>, correct: String, selected: String?, fit: Float, optionSize: Int, onPick: (String) -> Unit, stack: Boolean = false) {
+    if (isPortraitNow() && options.size >= 4 && stack) {
+        // no picture on the page (whole-word spelling games): the four answers stack full width, so the page isn't empty
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            options.forEachIndexed { i, option ->
+                OptionTile(option, PhonicsPlayPalette[i % PhonicsPlayPalette.size], correct, selected, fit, optionSize, onPick, Modifier.fillMaxWidth())
+            }
+        }
+        return
+    }
     if (isPortraitNow() && options.size >= 4) {
         // upright, four choices sit two by two so each word has room (a row of four squeezes and clips them)
         androidx.compose.foundation.layout.FlowRow(

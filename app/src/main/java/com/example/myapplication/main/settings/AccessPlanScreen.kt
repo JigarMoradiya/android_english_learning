@@ -232,8 +232,7 @@ private fun SectionBlock(section: PlanSection) {
             .drawBehind { drawRoundRect(colors.base, Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
             .clip(RoundedCornerShape(22.dp))
     ) {
-        // Header — title left, tier labels right. Upright there is not room for both on one line, so the title
-        // gets the full width and the tier labels sit under it, right-aligned over their columns.
+        // Header — title left, tier labels right, on one row in both orientations (upright the title may wrap to two lines)
         val portrait = isPortraitNow()
         @Composable
         fun TitleBlock(modifier: Modifier) {
@@ -250,7 +249,7 @@ private fun SectionBlock(section: PlanSection) {
                     color = Color.White,
                     style = MaterialTheme.typography.labelLarge.scaled().baloo(),
                     modifier = Modifier.weight(1f),
-                    maxLines = 1,
+                    maxLines = if (portrait) 2 else 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -262,30 +261,16 @@ private fun SectionBlock(section: PlanSection) {
                 TierLabel(icon = Icons.Filled.Star,          text = "Premium", subtitle = "Unlimited",         colWidth = tierColWidth)
             }
         }
-        if (portrait) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(brush = colors.gradient)
-                    .padding(horizontal = Dimens12, vertical = Dimens6),
-                verticalArrangement = Arrangement.spacedBy(Dimens4),
-                horizontalAlignment = Alignment.End
-            ) {
-                TitleBlock(Modifier.fillMaxWidth())
-                TierLabels()
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(brush = colors.gradient)
-                    .padding(horizontal = Dimens12, vertical = Dimens6),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TitleBlock(Modifier.weight(1f))
-                Spacer(Modifier.width(Dimens8))
-                TierLabels()
-            }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(brush = colors.gradient)
+                .padding(horizontal = Dimens12, vertical = Dimens6),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TitleBlock(Modifier.weight(1f))
+            Spacer(Modifier.width(Dimens8))
+            TierLabels()
         }
 
         // Rows — same horizontal = Dimens12 so badges stay aligned with header labels

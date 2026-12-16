@@ -101,7 +101,7 @@ fun BackButtonWithText(
                     contentAlignment = Alignment.CenterStart
                 ) {
                     // Auto-shrink so long titles never get cut in narrow panels
-                    val baseStyle = MaterialTheme.typography.titleSmall.scaled().baloo()
+                    val baseStyle = MaterialTheme.typography.titleSmall.scaled().baloo().let { st -> if (isPortraitNow()) st.copy(fontSize = st.fontSize * 1.1f, lineHeight = st.lineHeight * 1.1f) else st }
                     var fontScale by remember(title) { mutableFloatStateOf(1f) }
                     Text(
                         text = title,

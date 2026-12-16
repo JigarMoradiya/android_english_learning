@@ -233,18 +233,19 @@ fun LetterRecognitionPage(
                 modifier = Modifier
                     .panelWeight(1f, 0.45f)
                     .fillMaxHeight(),
-                contentAlignment = Alignment.BottomCenter
+                // Upright the card hangs right under the grid with a gap, not pinned to the bottom of the screen
+                contentAlignment = if (portrait) Alignment.TopCenter else Alignment.BottomCenter
             ) {
                 val panelH = maxHeight
                 val selIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
                 val cardColor = if (selIndex >= 0) blockColors[selIndex % blockColors.size] else Color(0xFF3674B5)
                 // Upright, the empty "Tap a Letter" card is a short banner; once a letter is picked it grows to hold the picture
-                val cardH = if (portrait) (if (selIndex < 0) minOf(panelH * 0.9f, 150.dp) else panelH * 0.9f) else screenH * 0.74f
+                val cardH = if (portrait) (if (selIndex < 0) minOf(panelH * 0.9f, 170.dp) else panelH - 48.dp) else screenH * 0.74f
                 // Sizes follow the card, not the phone's font-size setting, so the card never overflows
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 Box(
                     modifier = Modifier
-                        .padding(bottom = if (portrait) panelH * 0.04f else screenH * 0.1f)
+                        .padding(top = if (portrait) 28.dp else 0.dp, bottom = if (portrait) 0.dp else screenH * 0.1f)
                         .fillMaxWidth(0.9f)
                         .height(cardH)
                         .contactShadow()
@@ -318,14 +319,33 @@ fun LetterRecognitionPage(
                             }
                         }
                     } else {
-                        Text(
-                            text = stringResource(R.string.tap_a_letter).let { if (isPortraitNow()) it.replace("👈", "👆") else it },
-                            style = MaterialTheme.typography.titleLarge.baloo(),
-                            fontSize = (cardH.value * 0.11f / fontScale).sp,
-                            color = Color.White,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.padding(16.dp)
-                        )
+                        if (portrait) {
+                            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = stringResource(R.string.tap_a_letter).replace("👈", "👆"),
+                                    style = MaterialTheme.typography.titleLarge.baloo(),
+                                    fontSize = (30f / fontScale).sp,
+                                    color = Color.White,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                                Text(
+                                    text = stringResource(R.string.tap_a_letter_hint),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontSize = (16f / fontScale).sp,
+                                    color = Color.White.copy(alpha = 0.92f),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = stringResource(R.string.tap_a_letter),
+                                style = MaterialTheme.typography.titleLarge.baloo(),
+                                fontSize = (cardH.value * 0.11f / fontScale).sp,
+                                color = Color.White,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
                     }
                 }
             }

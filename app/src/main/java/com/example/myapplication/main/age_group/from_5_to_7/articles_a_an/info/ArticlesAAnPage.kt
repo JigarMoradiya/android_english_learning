@@ -167,7 +167,7 @@ fun ArticlesAAnPage(
                         modifier = Modifier
                             .padding(top = 6.dp)
                             // The guide is a sticky note taped on the page
-                            .stickyNote(Color(0xFFFFF3A8), tilt = -0.7f)
+                            .stickyNote(Color(0xFFFFF3A8), tilt = if (portrait) 0f else -0.7f)
                             .padding(Dimens16)
                     ) {
 
