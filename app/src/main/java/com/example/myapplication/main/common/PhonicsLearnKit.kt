@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -425,7 +426,18 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
     }
     @Composable
     fun Details(modifier: Modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
+        // upright: the explanation sits in a decorated card (soft accent tint, white edge, candy lip, little bulb badge)
+        val deco = if (isPortraitNow()) Modifier
+            .padding(bottom = 4.dp)
+            .drawBehind { drawRoundRect(accent.copy(alpha = 0.35f), Offset(0f, 4.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.7f))
+            .background(accent.copy(alpha = 0.12f))
+            .border(2.dp, Color.White, RoundedCornerShape(18.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+        else Modifier
+        Box(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().then(deco)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 22.sp, color = darker(accent, 0.1f))
                 topic.parts.forEachIndexed { i, p ->
@@ -441,6 +453,12 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
             }
             Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B))
             topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f)) }
+        }
+        if (isPortraitNow()) Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.align(Alignment.TopEnd).offset(6.dp, (-10).dp).size(28.dp)
+                .background(Color.White, CircleShape).border(1.5.dp, accent.copy(alpha = 0.35f), CircleShape)
+        ) { Text("💡", fontSize = 16.sp) }
         }
     }
     val card = Modifier
