@@ -1,5 +1,11 @@
 package com.example.myapplication.main.age_group.phonics.l5_short_vowel_rules
 
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.foundation.layout.height
+
+import androidx.compose.foundation.layout.Spacer
+
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -79,6 +85,8 @@ fun ShortVowelRulesIntroPage(navController: NavController) {
                         title = "Level 5",
                         onBackClick = { navController.popBackStack() }
                     )
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
 
                     Column(
                         modifier = Modifier

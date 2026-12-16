@@ -1,5 +1,7 @@
 package com.example.myapplication.main.age_group.from_3_to_5.letter_phonics_sound
 
+import androidx.compose.foundation.layout.height
+
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.main.common.SplitPanels
@@ -90,6 +92,8 @@ fun LetterSoundsIntroPage(navController: NavController) {
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 1", onBackClick = { navController.popBackStack() })
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
 
                     Spacer(modifier = Modifier.weight(1f))
 

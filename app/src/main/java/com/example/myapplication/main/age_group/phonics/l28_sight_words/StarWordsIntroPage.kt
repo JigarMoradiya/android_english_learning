@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.l28_sight_words
 
+import androidx.compose.foundation.layout.height
+
+import androidx.compose.foundation.layout.Spacer
+
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -63,6 +67,8 @@ fun StarWordsIntroPage(navController: NavController) {
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 28", onBackClick = { navController.popBackStack() })
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
                     Column(
                         modifier = Modifier
                             .weight(1f)

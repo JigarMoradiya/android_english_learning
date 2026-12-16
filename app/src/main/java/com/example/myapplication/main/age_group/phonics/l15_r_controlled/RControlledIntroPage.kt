@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.l15_r_controlled
 
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.foundation.layout.height
+
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.layout.Arrangement
@@ -73,6 +77,8 @@ fun RControlledIntroPage(navController: NavController) {
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 15", onBackClick = { navController.popBackStack() })
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
 
                     Column(
                         modifier = Modifier

@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.l11_open_syllable
 
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.foundation.layout.height
+
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -74,6 +78,8 @@ fun OpenSyllableIntroPage(navController: NavController) {
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 11", onBackClick = { navController.popBackStack() })
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
 
                     Column(
 

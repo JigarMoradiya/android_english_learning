@@ -198,9 +198,9 @@ private fun PortraitIntroCard(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        // upright: the card sits in the middle of the space left under the info, not glued to it
-        verticalArrangement = Arrangement.Center,
-        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = 16.dp, bottom = Dimens24)
+        // upright: the card sits right below the info content (a small gap), never pushed to the bottom
+        verticalArrangement = Arrangement.Top,
+        modifier = modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = 20.dp, bottom = Dimens24)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.l19_soft_c_soft_g
 
+import androidx.compose.foundation.layout.height
+
+import androidx.compose.foundation.layout.Spacer
+
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -57,6 +61,8 @@ fun SoftCSoftGIntroPage(navController: NavController) {
                 // ── LEFT ─────────────────────────────────────────────────────
                 Column(modifier = Modifier.panelWeight(0.54f, 0f).fillMaxHeight()) {
                     BackButtonWithText(title = "Level 19", onBackClick = { navController.popBackStack() })
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
                     Column(
                         modifier = Modifier
                             .weight(1f)

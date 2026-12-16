@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.l4_cvc_words
 
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.foundation.layout.height
+
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PlayWallBackdrop
 import androidx.compose.foundation.background
@@ -75,6 +79,8 @@ fun CvcWordsIntroPage(navController: NavController) {
                         .fillMaxHeight()
                 ) {
                     BackButtonWithText(title = "Level 4", onBackClick = { navController.popBackStack() })
+                    // portrait gap under the header
+                    if (com.example.myapplication.main.common.isPortraitNow()) Spacer(Modifier.height(16.dp))
 
                     // the content block sits in the middle of the space under the title bar (scrolls when it is taller)
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

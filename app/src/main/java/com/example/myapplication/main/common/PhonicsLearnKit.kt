@@ -201,6 +201,8 @@ fun PhonicsLearnBoard(
                         }
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(topic.tileDp.dp),
+                            // room for the tapped tile to grow and lift without being clipped by the grid
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 12.dp), // upright: rows sit closer
                             modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
@@ -224,8 +226,7 @@ fun PhonicsLearnBoard(
             if (portrait) {
                 Column(
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens16).padding(bottom = 12.dp),
-                    // upright: the whole stack sits in the middle of the page instead of hugging the top
-                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // every sound is visible at once: one row of up to five, or two balanced rows
                     val n = group.topics.size.coerceAtLeast(1)
@@ -250,7 +251,7 @@ fun PhonicsLearnBoard(
                             RailChip(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color, perRow >= 4, Modifier.weight(1f)) { audio.stop(); t = i }
                         }
                     }
-                    TopicColumn(Modifier.fillMaxWidth())
+                    TopicColumn(Modifier.weight(1f).fillMaxWidth())
                 }
             } else Row(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
