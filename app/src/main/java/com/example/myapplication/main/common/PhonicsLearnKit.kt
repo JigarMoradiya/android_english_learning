@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
@@ -402,6 +403,64 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
     // Upright, a long name ("Floss Rule") would squeeze the details into a sliver beside it, so the name sits on
     // top and the details run underneath at full width. Short names (A, sh) keep the side-by-side layout.
     val stacked = isPortraitNow() && topic.title.length > 3
+    if (isPortraitNow()) {
+        // upright: ONE full-width coloured band (edge to edge) holding the big sound and its explanation
+        val shortTitle = topic.title.length <= 3
+        @Composable
+        fun BandTitle() {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.phonicsPressBounce(onClick = onSound)) {
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = (if (shortTitle) 56 else 44).sp, color = Color.White, maxLines = 1, softWrap = false)
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(32.dp).background(Color.White, CircleShape)) {
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = accent, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        @Composable
+        fun BandDetails(modifier: Modifier) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 18.sp, color = darker(accent, 0.15f),
+                        modifier = Modifier.background(Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp))
+                    topic.parts.forEachIndexed { i, p ->
+                        if (i > 0) Text("+", style = MaterialTheme.typography.labelSmall.baloo(), color = Color.White.copy(alpha = 0.8f))
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.phonicsPressBounce { onLetter(p) }.size(28.dp).background(Color.White.copy(alpha = 0.25f), CircleShape)) {
+                            Text(p.uppercase(), style = MaterialTheme.typography.labelSmall.baloo(), color = Color.White)
+                        }
+                    }
+                }
+                Text(topic.hint, style = MaterialTheme.typography.bodyMedium.baloo(), color = Color.White)
+                topic.extra?.let {
+                    Text("⭐ $it", style = MaterialTheme.typography.labelMedium.baloo(), color = Color.White,
+                        modifier = Modifier.background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                // the band runs across the whole row: it grows past the 16dp page padding on both sides
+                .layout { m, c ->
+                    val extra = 32.dp.roundToPx()
+                    val p = m.measure(c.copy(minWidth = c.maxWidth + extra, maxWidth = c.maxWidth + extra))
+                    layout(c.maxWidth, p.height) { p.place(-16.dp.roundToPx(), 0) }
+                }
+                .padding(bottom = 6.dp)
+                .drawBehind {
+                    drawRect(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))))
+                    drawCircle(Color.White.copy(alpha = 0.12f), 60.dp.toPx(), Offset(size.width - 20.dp.toPx(), 0f))
+                    drawCircle(Color.White.copy(alpha = 0.08f), 30.dp.toPx(), Offset(60.dp.toPx(), size.height - 20.dp.toPx()))
+                    drawRect(darker(accent, 0.35f), Offset(0f, size.height - 4.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, 4.dp.toPx()))
+                }
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            if (shortTitle) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                BandTitle(); BandDetails(Modifier.weight(1f))
+            } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BandTitle(); BandDetails(Modifier.fillMaxWidth())
+            }
+            Text("✨", fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd))
+        }
+        return
+    }
     @Composable
     fun TitleTile(modifier: Modifier) {
         Box(modifier = modifier.padding(bottom = 5.dp).playBob(3.dp, 3400)) {
@@ -426,18 +485,8 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
     }
     @Composable
     fun Details(modifier: Modifier) {
-        // upright: the explanation sits in a decorated card (soft accent tint, white edge, candy lip, little bulb badge)
-        val deco = if (isPortraitNow()) Modifier
-            .padding(bottom = 4.dp)
-            .drawBehind { drawRoundRect(accent.copy(alpha = 0.35f), Offset(0f, 4.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.7f))
-            .background(accent.copy(alpha = 0.12f))
-            .border(2.dp, Color.White, RoundedCornerShape(18.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp)
-        else Modifier
         Box(modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().then(deco)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(topic.phonetic, style = MaterialTheme.typography.titleMedium.baloo(), fontSize = 22.sp, color = darker(accent, 0.1f))
                 topic.parts.forEachIndexed { i, p ->
@@ -454,11 +503,6 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
             Text(topic.hint, style = MaterialTheme.typography.labelMedium.baloo(), color = Color(0xFF4A5A6B))
             topic.extra?.let { Text(it, style = MaterialTheme.typography.labelMedium.baloo(), color = darker(accent, 0.15f)) }
         }
-        if (isPortraitNow()) Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.align(Alignment.TopEnd).offset(6.dp, (-10).dp).size(28.dp)
-                .background(Color.White, CircleShape).border(1.5.dp, accent.copy(alpha = 0.35f), CircleShape)
-        ) { Text("💡", fontSize = 16.sp) }
         }
     }
     val card = Modifier
