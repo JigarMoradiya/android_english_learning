@@ -188,7 +188,7 @@ fun LetterPhonicsSoundPage(
                 onBackClick = { navController.popBackStack() }
             )
             // the 26 letters, six to a row, across the top
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16)) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = 14.dp)) {
                 val cols = 6
                 val rows = (uiState.letters.size + cols - 1) / cols
                 val spacing = Dimens8
@@ -205,7 +205,7 @@ fun LetterPhonicsSoundPage(
             }
             // the sound card for the picked letter fills the rest
             Box(
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(start = Dimens16, end = Dimens16, top = Dimens24, bottom = Dimens8),
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(start = Dimens16, end = Dimens16, top = 32.dp, bottom = Dimens8),
                 contentAlignment = Alignment.TopCenter
             ) { DetailArea() }
         } else Row(
