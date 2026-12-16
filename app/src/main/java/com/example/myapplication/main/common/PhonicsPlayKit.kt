@@ -143,7 +143,7 @@ fun PhonicsPickGame(
                 PhonicsStatPill("🧩", "${index + 1} / $total", "⭐ $score", accent)
             }
 
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.12f) else Alignment.Center) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (isPortraitNow()) androidx.compose.ui.BiasAlignment(0f, -0.16f) else Alignment.Center) {
                 // the stage is ~270dp tall at full size (landscape); upright it is stacked, so it is ~520dp tall
                 // and ~520dp wide. Shrink it on short or narrow phones so nothing is cut off.
                 val portrait = maxHeight > maxWidth
@@ -160,7 +160,7 @@ fun PhonicsPickGame(
                     if (portrait) Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(18.dp * fit)
+                        verticalArrangement = Arrangement.spacedBy(18.dp * fit + ((maxHeight.value - 540f * fit).coerceAtLeast(0f) * 0.22f).coerceAtMost(70f).dp)   // free height is shared between the cards, not left as one empty band
                     ) {
                         if (showPicture) PictureCard(imageName, emoji, accent, fit, onHear)
                         WordCard(lead, tail, prompt, accent, selected, isCorrect, shake, fit, wordSize)
