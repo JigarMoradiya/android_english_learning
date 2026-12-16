@@ -22,9 +22,13 @@ fun WordEndingsLearnPage(navController: NavController) {
         backdropBottom = Color(0xFFFFE49C),
         groups = listOf(
             PhonicsLearnGroup("Word Endings", "🔧", Color(0xFFD99A00), wordEndingGroups.map { g ->
+                // the card shows the short meaning big; the longer "says /t/ …" detail moves into the explanation line
+                val cut = listOf(" · ", " — ").map { g.meaning.indexOf(it) to it.length }.filter { it.first >= 0 }.minByOrNull { it.first }
+                val shortMeaning = cut?.let { g.meaning.substring(0, it.first) } ?: g.meaning
+                val detail = cut?.let { g.meaning.substring(it.first + it.second) } ?: ""
                 PhonicsLearnTopic(
-                    title = g.suffix, phonetic = g.meaning,
-                    hint = "Add ${g.suffix} to the word - but watch the spelling trick!",
+                    title = g.suffix, phonetic = shortMeaning,
+                    hint = if (detail.isEmpty()) "Add ${g.suffix} to the word - but watch the spelling trick!" else "Add ${g.suffix} to the word. ${detail.replaceFirstChar { c -> c.uppercase() }}",
                     extra = "just add · double the last letter · drop the e · y → i",
                     color = g.accentColor, wide = true,
                     words = g.words.map { PhonicsLearnWord("${it.base} → " + it.derived.dropLast(g.suffixLen), it.derived.takeLast(g.suffixLen), "", audio = it.derived) }

@@ -209,14 +209,14 @@ fun PhonicsLearnBoard(
                         ) {
                             items(topic.words, key = { it.text }) { w ->
                                 val k = key(topic, w)
-                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false) {
+                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = if (portrait) (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.09f).coerceIn(60f, 92f).dp else 50.dp, onClick = {
                                     audio.playWord(w.speak)
                                     active = k
                                     if (heard[k] != true) {
                                         heard[k] = true
                                         if (heardCount(topic) == topic.words.size) celebrate += 1
                                     }
-                                }
+                                })
                             }
                         }
                     }
@@ -412,7 +412,7 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, onSound: () -> Uni
 }
 
 @Composable
-private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit) {
+private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit, rowH: androidx.compose.ui.unit.Dp = 50.dp) {
     val scale by animateFloatAsState(if (on) (if (wide) 1.03f else 1.1f) else 1f, spring(0.55f, 600f), label = "word")   // full-width rows grow only a little so they are never clipped
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
     val face = if (on) accent.copy(alpha = 0.22f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
@@ -423,7 +423,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                 .graphicsLayer { scaleX = scale; scaleY = scale; translationY = lift.dp.toPx() }
                 .phonicsPressBounce(onClick = onClick)
                 .fillMaxWidth()
-                .height(if (portrait) 76.dp else 50.dp)
+                .height(if (portrait) 76.dp else rowH)
                 .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 4.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
                 .clip(RoundedCornerShape(16.dp))
                 .background(wallFace())

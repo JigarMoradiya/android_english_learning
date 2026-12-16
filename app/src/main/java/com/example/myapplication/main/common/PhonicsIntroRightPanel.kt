@@ -83,7 +83,10 @@ fun PhonicsIntroRightPanel(
             verticalArrangement = Arrangement.spacedBy(Dimens20),
             modifier = Modifier
                 .heightIn(max = maxHeight)
-                .kidsGlassCard(cornerRadius = Dimens20, strokeColor = strokeColor)
+                // the same wall-tinted card as upright: face from the wall colour with a darker lip
+                .drawBehind { drawRoundRect(lerp(wallColor, Color.Black, 0.16f), Offset(0f, 5.dp.toPx()), size, CornerRadius(20.dp.toPx())) }
+                .background(lerp(wallColor, Color.White, 0.55f), RoundedCornerShape(Dimens20))
+                .border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(Dimens20))
                 .padding(Dimens24)
         ) {
             Image(
