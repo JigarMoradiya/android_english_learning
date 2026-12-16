@@ -186,13 +186,15 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         // Background runs edge to edge; content stays clear of the notch, cutout and system bars.
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             // Top: step pills + Skip
-            Box(
+            // The pills take the room left of Skip (they used to be centred under it, so the last step hid behind Skip)
+            Row(
                 Modifier
                     .fillMaxWidth()
                     .padding(top = AppDimens.Dimens16, start = AppDimens.Dimens16, end = AppDimens.Dimens16),
-                contentAlignment = Alignment.Center
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)
             ) {
-                StepPills(pages, index, doneStates)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StepPills(pages, index, doneStates) }
                 if (!isLast) {
                     Text(
                         "Skip",
@@ -201,7 +203,6 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         fontWeight = FontWeight.Bold,
                         fontSize = (15f * k).sp,
                         modifier = Modifier
-                            .align(Alignment.CenterEnd)
                             .clip(RoundedCornerShape(50))
                             .background(Color.White.copy(alpha = 0.65f))
                             .clickable {
@@ -244,7 +245,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             // Bottom: Previous + Next (Next locked until the page is done)
             val back: @Composable () -> Unit = {
                 if (index > 0) {
-                    GhostButton(text = "Back", accent = page.accentDark) {
+                    GhostButton(text = "Back", accent = page.accentDark, compact = !isLandscape) {
                         AudioPlayerManager.playSoundMenuClick()
                         goBack()
                     }
@@ -259,7 +260,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     accentDark = page.accentDark,
                     enabled = currentDone,
                     pulse = currentDone && !isLast,
-                    coach = currentDone && nextIdle
+                    coach = currentDone && nextIdle,
+                    width = if (isLandscape) 220.dp * k else 190.dp * k // upright: leaves room for Back beside the centred Next
                 ) {
                     AudioPlayerManager.playSoundMenuClick()
                     if (isLast) onFinish() else index++
@@ -283,10 +285,12 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         .fillMaxWidth()
                         .padding(horizontal = AppDimens.Dimens24, vertical = AppDimens.Dimens16),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    back()
+                    // Next sits in the exact middle; Back takes the left share and an empty share balances it on the right
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { back() }
                     next()
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -1031,6 +1035,7 @@ private fun ChunkyButton(
     enabled: Boolean,
     pulse: Boolean,
     coach: Boolean = false,
+    width: Dp = 220.dp * k,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1046,7 +1051,7 @@ private fun ChunkyButton(
 
     Box(
         Modifier
-            .width(220.dp * k)
+            .width(width)
             .height(h + 6.dp)
             .graphicsLayer { scaleX = scale; scaleY = scale }
     ) {
@@ -1071,25 +1076,27 @@ private fun ChunkyButton(
 }
 
 @Composable
-private fun GhostButton(text: String, accent: Color, onClick: () -> Unit) {
+private fun GhostButton(text: String, accent: Color, compact: Boolean = false, onClick: () -> Unit) {
     Text(
         text,
         color = accent,
         fontFamily = customFonts,
         fontWeight = FontWeight.Bold,
         fontSize = (15f * k).sp,
+        maxLines = 1,
+        softWrap = false,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.65f))
             .clickable { onClick() }
-            .padding(horizontal = AppDimens.Dimens20, vertical = AppDimens.Dimens12)
+            .padding(horizontal = if (compact) AppDimens.Dimens12 else AppDimens.Dimens20, vertical = AppDimens.Dimens12)
     )
 }
 
 /** Step pills: current = gold pill with number + label, completed = green check, upcoming = numbered circle. */
 @Composable
 private fun StepPills(pages: List<OnboardingPage>, index: Int, done: List<Boolean>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6), verticalAlignment = Alignment.CenterVertically) {
         pages.forEachIndexed { i, page ->
             val isCurrent = i == index
             val isDone = i < index

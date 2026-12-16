@@ -29,6 +29,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.example.myapplication.main.common.flashCard
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,14 +69,16 @@ fun GrammarExamplesSection(
     if (isPortraitNow()) {
         // Upright: no sideways strip - the examples wrap into a grid so every one is visible, with bigger pictures
         BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-            val columns = 4
+            // three or fewer examples get three wider cards instead of four narrow ones with an empty slot
+            val columns = if (examples.size <= 3) 3 else 4
             val gap = 4.dp
             // each card sits in a Dimens4 margin on both sides
             val cardWidth = (maxWidth - gap * (columns - 1) - Dimens4 * 2 * columns) / columns
             // rows of exactly four equal cards (weights, so rounding can never push the fourth one down)
             Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth()) {
                 examples.chunked(columns).forEach { rowItems ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth()) {
+                    // IntrinsicSize.Max + fillMaxHeight below: every card in a row is as tall as the tallest one
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                         rowItems.forEach { example ->
                             GrammarExampleCard(
                                 example = example,
@@ -78,7 +87,7 @@ fun GrammarExamplesSection(
                                 padding = padding,
                                 isSmallText = isSmallText,
                                 themed = themed,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                                 onExampleClick = onExampleClick
                             )
                         }
@@ -127,7 +136,7 @@ private fun GrammarExampleCard(
                 onExampleClick(example)
             }) {
         Column(
-            modifier = (if (themed) Modifier.padding(bottom = 6.dp).flashCard(cardColor, Dimens16)
+            modifier = (if (themed) Modifier.fillMaxHeight().padding(bottom = 6.dp).flashCard(cardColor, Dimens16)
             else Modifier
                 .clip(RoundedCornerShape(Dimens16))
                 .background(cardColor.copy(alpha = 0.30f)))
@@ -142,9 +151,11 @@ private fun GrammarExampleCard(
 
             Spacer(modifier = Modifier.height(Dimens8))
 
-            Text(
-                text = example.name, style = (if (isSmallText) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.titleMedium.scaled()).baloo()
-            )
+            val wordStyle = (if (isSmallText) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.titleMedium.scaled()).baloo()
+            if (isPortraitNow()) {
+                // Upright the cards are narrow: the word stays on one line and shrinks to fit instead of wrapping
+                OneLineFitText(example.name, wordStyle)
+            } else Text(text = example.name, style = wordStyle)
         }
 
         Box(
@@ -166,4 +177,19 @@ private fun GrammarExampleCard(
             )
         }
     }
+}
+
+
+/** A single line of text that shrinks (down to 55%) until it fits the width it is given. */
+@Composable
+private fun OneLineFitText(text: String, style: TextStyle) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    Text(
+        text = text,
+        style = style.copy(fontSize = style.fontSize * scale),
+        maxLines = 1,
+        softWrap = false,
+        onTextLayout = { if (it.hasVisualOverflow && scale > 0.55f) scale *= 0.92f },
+        modifier = Modifier.padding(horizontal = 4.dp)
+    )
 }

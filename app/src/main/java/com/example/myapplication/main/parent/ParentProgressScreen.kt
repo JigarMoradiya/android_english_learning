@@ -580,7 +580,41 @@ private val ageFilters = listOf(/*"All",*/ "Age 3-5", "Age 5-7", "Age 6-8", "Pho
 @Composable
 private fun ActivitySection(vm: ParentProgressViewModel, navController: NavController, portrait: Boolean = false) {
     Column(modifier = if (portrait) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),verticalArrangement = Arrangement.spacedBy(Dimens8)) {
-        // upright the title and the age chips get a line each, so the chips can wrap instead of squeezing the title
+        val ageChip: @Composable (String, Modifier) -> Unit = { filter, mod ->
+            val isSelected = vm.selectedAgeFilter == filter
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = mod
+                    .phonicsPressBounce { vm.selectAgeFilter(filter) }
+                    .candyCard(
+                        lip = if (isSelected) Color(0xFF3B1FA3) else Color(0xFFD5CBF7),
+                        face = if (isSelected) Color(0xFF5532D2) else Color.White,
+                        corner = 50.dp, lipSize = 3.dp
+                    )
+                    .padding(horizontal = if (portrait) Dimens4 else Dimens12, vertical = Dimens4)
+            ) {
+                Text(
+                    text = filter,
+                    style = MaterialTheme.typography.labelMedium.scaled().baloo(),
+                    color = if (isSelected) Color.White else Color(0xFF6B5FA8),
+                    maxLines = 1
+                )
+            }
+        }
+        if (portrait) {
+            // Upright: the title on its own line, then all four age chips in one row of equal width
+            Text(
+                "Activity Breakdown",
+                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+                color = PlayPalette.Ink
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Dimens6),
+                modifier = Modifier.fillMaxWidth().padding(bottom = Dimens4)
+            ) {
+                ageFilters.forEach { filter -> ageChip(filter, Modifier.weight(1f)) }
+            }
+        } else
         FlowRow(
             verticalArrangement = Arrangement.spacedBy(Dimens6),
             modifier = Modifier.fillMaxWidth()
