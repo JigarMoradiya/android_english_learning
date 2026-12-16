@@ -247,8 +247,6 @@ fun ActivityCompletePopup(
         contentAlignment = Alignment.Center
     ) {
         val upRight = isPortraitNow()
-        // Upright: balloons float up behind the card
-        if (upRight && !isPreview && isGoodResult) CelebrationBalloons()
         var cardBounds by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
         Box(Modifier.onGloballyPositioned { cardBounds = it.boundsInRoot() }) {
         // Card: cream face, gold border and a cream lip underneath (prototype card)
@@ -471,6 +469,8 @@ fun ActivityCompletePopup(
         )
         }
 
+        // Upright: balloons float up in front of the card
+        if (upRight && !isPreview && isGoodResult) CelebrationBalloons()
         // Upright: stars and confetti burst out of the trophy; landscape keeps the confetti rain
         if (!isPreview && isGoodResult) {
             if (upRight) {
