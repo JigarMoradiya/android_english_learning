@@ -237,7 +237,7 @@ fun PhonicsLearnBoard(
                             }
                         }
                         // landscape: the word list sits on a card, so a slim grey bar on the right shows that it scrolls
-                        if (!portrait && (gridState.canScrollForward || gridState.canScrollBackward)) {
+                        if (gridState.canScrollForward || gridState.canScrollBackward) {
                             val info = gridState.layoutInfo
                             val total = info.totalItemsCount.coerceAtLeast(1)
                             val visible = info.visibleItemsInfo.size.coerceAtLeast(1)
