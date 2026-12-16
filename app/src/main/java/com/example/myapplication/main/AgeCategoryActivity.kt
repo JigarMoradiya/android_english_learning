@@ -74,6 +74,10 @@ class AgeCategoryActivity : BaseActivity() {
             }
 
             if (debuggable) com.example.myapplication.main.base.nav.DebugNav.route = intent.getStringExtra("route")
+            if (debuggable) {
+                com.example.myapplication.main.base.nav.DebugNav.learnGroup = if (intent.hasExtra("learn_g")) intent.getIntExtra("learn_g", 0) else null
+                com.example.myapplication.main.base.nav.DebugNav.learnTopic = if (intent.hasExtra("learn_t")) intent.getIntExtra("learn_t", 0) else null
+            }
 
             // Show the first-launch tutorial only until the user has seen it once.
             val startDestination = if (prefs.isOnboardingSeen() && !com.example.myapplication.main.onboarding.OnboardingDebug.force) {

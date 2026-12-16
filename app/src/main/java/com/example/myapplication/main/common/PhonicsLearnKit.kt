@@ -135,8 +135,8 @@ fun PhonicsLearnBoard(
     onBack: () -> Unit,
     audio: PhonicsLearnAudioViewModel = hiltViewModel()
 ) {
-    var g by remember { mutableIntStateOf(0) }
-    var t by remember { mutableIntStateOf(0) }
+    var g by remember { mutableIntStateOf(com.example.myapplication.main.base.nav.DebugNav.learnGroup?.takeIf { it in groups.indices } ?: 0) }
+    var t by remember { mutableIntStateOf(com.example.myapplication.main.base.nav.DebugNav.learnTopic?.takeIf { it in (groups.getOrNull(g)?.topics?.indices ?: IntRange.EMPTY) } ?: 0) }
     val heard = remember { mutableStateMapOf<String, Boolean>() }
     var active by remember { mutableStateOf<String?>(null) }
     var celebrate by remember { mutableIntStateOf(0) }
