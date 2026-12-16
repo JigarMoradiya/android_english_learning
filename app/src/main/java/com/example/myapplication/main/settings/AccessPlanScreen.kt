@@ -215,7 +215,8 @@ fun AccessPlanScreen(navController: NavController) {
             // ── Scrollable content ───────────────────────────────────────
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Dimens16)
                     .padding(bottom = Dimens16),
@@ -225,6 +226,20 @@ fun AccessPlanScreen(navController: NavController) {
                 planSections.forEach { section ->
                     SectionBlock(section)
                 }
+            }
+
+            // ── Subscribe — opens the paywall sheet right here (through the parental gate) ──
+            val sheetViewModel = com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel.current
+            Box(Modifier.fillMaxWidth().padding(top = Dimens8, bottom = Dimens12), contentAlignment = Alignment.Center) {
+                com.example.myapplication.main.common.buttons.KidsActionButton(
+                    text = "Go Premium",
+                    icon = Icons.Filled.Star,
+                    type = ButtonType.PURPLE,
+                    onClick = {
+                        com.example.myapplication.utils.AudioPlayerManager.playSoundMenuClick()
+                        sheetViewModel.requestState(com.example.myapplication.main.common.sheets.AccessSheetState.Paywall(moduleId = "upgrade_from_access_plan"))
+                    }
+                )
             }
         }
     }

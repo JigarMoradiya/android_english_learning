@@ -187,14 +187,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             // Top: step pills + Skip
             // The pills take the room left of Skip (they used to be centred under it, so the last step hid behind Skip)
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = AppDimens.Dimens16, start = AppDimens.Dimens16, end = AppDimens.Dimens16),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)
-            ) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StepPills(pages, index, doneStates) }
+            val skip: @Composable () -> Unit = {
                 if (!isLast) {
                     Text(
                         "Skip",
@@ -211,6 +204,31 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             }
                             .padding(horizontal = AppDimens.Dimens16, vertical = AppDimens.Dimens8)
                     )
+                }
+            }
+            if (isLandscape) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = AppDimens.Dimens16, start = AppDimens.Dimens16, end = AppDimens.Dimens16),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StepPills(pages, index, doneStates) }
+                    skip()
+                }
+            } else {
+                // upright: the stepper gets the whole width (7 steps), Skip sits on its own line right under it
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = AppDimens.Dimens16, start = AppDimens.Dimens16, end = AppDimens.Dimens16),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)
+                ) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { StepPills(pages, index, doneStates) }
+                    // keep the line's height when Skip is hidden on the last page so the page doesn't jump
+                    if (isLast) Spacer(Modifier.height(36.dp * k)) else skip()
                 }
             }
 
@@ -1283,7 +1301,8 @@ private fun CoachPill(text: String, accent: Color) {
         Modifier
             .graphicsLayer { translationY = bounce.dp.toPx() }
             .shadow(4.dp, CircleShape, spotColor = accent, ambientColor = accent)
-            .background(accent, CircleShape)
+            // darkened accent so the white text reads clearly on every page colour
+            .background(androidx.compose.ui.graphics.lerp(accent, Color.Black, 0.4f), CircleShape)
             .border(2.dp, Color.White.copy(alpha = 0.8f), CircleShape)
             .padding(horizontal = AppDimens.Dimens16, vertical = AppDimens.Dimens8),
         verticalAlignment = Alignment.CenterVertically,

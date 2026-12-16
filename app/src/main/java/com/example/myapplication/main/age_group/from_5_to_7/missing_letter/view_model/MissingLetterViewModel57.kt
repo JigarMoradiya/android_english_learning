@@ -118,7 +118,7 @@ class MissingLetterViewModel57 @Inject constructor(
     }
 
     fun setupWord(word: String) {
-        val upper = word.uppercase().replace("-", "")
+        val upper = word.lowercase().replace("-", "")   // letters are shown in lower case
         targetWord = upper
         val length = upper.length
 
@@ -154,7 +154,7 @@ class MissingLetterViewModel57 @Inject constructor(
 
         val extraLetter = when (blankCount) { 1 -> 3; 2 -> 4; else -> 5 }
         while (pool.size < extraLetter) {
-            val r = ('A'..'Z').random().toString()
+            val r = ('a'..'z').random().toString()
             if (!upper.contains(r) && pool.none { it.letter == r }) { pool.add(LetterItem(r)) }
         }
 
