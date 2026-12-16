@@ -10,8 +10,15 @@ object DeviceInfo {
     var isTablet: Boolean = false
     var isLargeTablet: Boolean = false
 
+    /** True while the screen is taller than wide (the phone is held upright). */
+    private fun isUpright(): Boolean {
+        val m = android.content.res.Resources.getSystem().displayMetrics
+        return m.heightPixels > m.widthPixels
+    }
+
     fun screenHorizontalPadding() : Dp {
-        return if (hasNotch) {
+        // A notch sits at the side only in landscape, so only there can the padding be dropped
+        return if (hasNotch && !isUpright()) {
             0.dp
         } else {
             Dimens16

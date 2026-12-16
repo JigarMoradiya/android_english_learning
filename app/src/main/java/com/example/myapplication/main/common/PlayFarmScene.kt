@@ -41,14 +41,16 @@ fun PlayFarmBackdrop(modifier: Modifier = Modifier) {
 private fun DrawScope.drawFarmBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // upright the screen is tall: clouds follow a landscape-like height so they are not giant (landscape: unchanged)
+    val hu = if (h > w) w else h
     drawRect(Brush.verticalGradient(listOf(Color(0xFF86CCFA), Color(0xFFE6F6FF), Color(0xFFFFF6D6)), 0f, h * 0.62f), size = Size(w, h * 0.65f))
     val sun = Offset(w * 0.9f, h * 0.14f)
     drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.3f), h * 0.3f, sun)
     drawCircle(Color(0xFFFFE27A), h * 0.07f, sun)
     val span = w + h * 0.9f
     fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
-    cloud(cx(0.1f, 1f), h * 0.13f, h * 0.06f)
-    cloud(cx(0.55f, 0.8f), h * 0.2f, h * 0.05f)
+    cloud(cx(0.1f, 1f), h * 0.13f, hu * 0.06f)
+    cloud(cx(0.55f, 0.8f), h * 0.2f, hu * 0.05f)
     hills(h * 0.64f, h * 0.64f, h * 0.14f, 1.3f, 0.5f, Color(0xFFA9E08F))
     drawRect(Color(0xFF8ED45A), Offset(0f, h * 0.6f), Size(w, h * 0.4f)) // field behind the front hills, so no sky shows through
     // Soft, calm land: just gentle hills and a meadow, so the letters are what the eye lands on

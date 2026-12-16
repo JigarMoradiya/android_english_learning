@@ -46,6 +46,8 @@ const val POND_WATER_TOP = 0.34f
 private fun DrawScope.drawPondBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // upright the screen is tall: clouds follow a landscape-like height so they are not giant (landscape: unchanged)
+    val hu = if (h > w) w else h
     val waterY = h * POND_WATER_TOP
     drawRect(Brush.verticalGradient(listOf(Color(0xFF86CCFA), Color(0xFFDDF3FF)), 0f, waterY), size = Size(w, waterY + 2f))
     val sun = Offset(w * 0.86f, h * 0.14f)
@@ -53,8 +55,8 @@ private fun DrawScope.drawPondBackdrop(time: Float) {
     drawCircle(Color(0xFFFFE27A), h * 0.07f, sun)
     val span = w + h * 0.9f
     fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
-    cloud(cx(0.1f, 1f), h * 0.12f, h * 0.06f)
-    cloud(cx(0.6f, 0.8f), h * 0.2f, h * 0.05f)
+    cloud(cx(0.1f, 1f), h * 0.12f, hu * 0.06f)
+    cloud(cx(0.6f, 0.8f), h * 0.2f, hu * 0.05f)
     // Far shore: soft hills and a row of round trees
     hills(waterY, waterY, h * 0.1f, 1.6f, 0.9f, Color(0xFF9BD6A2))
     for (k in 0 until 9) {

@@ -217,6 +217,8 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
+        // upright the screen is tall: clouds follow a landscape-like height so they are not giant (landscape: unchanged)
+        val hu = if (h > w) w else h
         val horizon = h * HORIZON
 
         drawRect(
@@ -234,9 +236,9 @@ fun PlayBackdrop(modifier: Modifier = Modifier) {
         // so they keep their distance and never pass through each other.
         val span = w + h * 0.8f
         fun cx(base: Float) = ((base * span + t * span) % span) - h * 0.4f
-        cloud(cx(0.04f), h * 0.22f, h * 0.08f)
-        cloud(cx(0.38f), h * 0.1f, h * 0.062f)
-        cloud(cx(0.7f), h * 0.3f, h * 0.056f)
+        cloud(cx(0.04f), h * 0.22f, hu * 0.08f)
+        cloud(cx(0.38f), h * 0.1f, hu * 0.062f)
+        cloud(cx(0.7f), h * 0.3f, hu * 0.056f)
 
         hills(horizon, horizon - h * 0.02f, h * 0.2f, 1.3f, 0.4f, Color(0xFFB5DDC4))
         hills(horizon, horizon, h * 0.16f, 2.1f, 1.7f, Color(0xFF8ECF8F))

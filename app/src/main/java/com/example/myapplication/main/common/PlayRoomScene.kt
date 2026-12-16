@@ -45,6 +45,8 @@ fun PlayRoomBackdrop(modifier: Modifier = Modifier) {
 private fun DrawScope.drawRoomBackdrop(time: Float) {
     val w = size.width
     val h = size.height
+    // upright the screen is tall: clouds follow a landscape-like height so they are not giant (landscape: unchanged)
+    val hu = if (h > w) w else h
     val floorY = h * 0.78f
     // Wallpaper: warm cream with soft vertical stripes and little stars
     drawRect(Color(0xFFFFEFD2), Offset.Zero, Size(w, floorY))
@@ -68,7 +70,7 @@ private fun DrawScope.drawRoomBackdrop(time: Float) {
     drawRoundRect(Color(0xFFFFFFFF), Offset(wx - h * 0.02f, wy - h * 0.02f), Size(ww + h * 0.04f, wh + h * 0.04f), CornerRadius(h * 0.03f))
     drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF86CCFA), Color(0xFFE6F6FF)), wy, wy + wh), Offset(wx, wy), Size(ww, wh), CornerRadius(h * 0.02f))
     drawCircle(Color(0xFFFFE27A), h * 0.045f, Offset(wx + ww * 0.72f, wy + wh * 0.28f))
-    cloud(wx + ww * 0.34f + sin(time * 0.4f) * h * 0.01f, wy + wh * 0.4f, h * 0.045f)
+    cloud(wx + ww * 0.34f + sin(time * 0.4f) * h * 0.01f, wy + wh * 0.4f, hu * 0.045f)
     drawRect(Color(0xFFFFFFFF), Offset(wx + ww / 2 - h * 0.006f, wy), Size(h * 0.012f, wh))
     drawRect(Color(0xFFFFFFFF), Offset(wx, wy + wh / 2 - h * 0.006f), Size(ww, h * 0.012f))
     drawRoundRect(Color(0xFFE0B04A), Offset(wx - h * 0.03f, wy + wh + h * 0.01f), Size(ww + h * 0.06f, h * 0.02f), CornerRadius(h * 0.01f))
