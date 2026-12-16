@@ -99,12 +99,11 @@ fun OneWordAnswerPage(
                     title = stringResource(R.string.oneWordAnswer),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(end = {
+                PortraitHeaderRow(centered = true, end = {
                     StoryProgressPill(
                         current = uiState.currentIndex,
                         total = uiState.questions.size,
-                        modifier = Modifier.padding(end = 16.dp)
-                    )
+)
                 })
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -132,6 +131,7 @@ fun OneWordAnswerPage(
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
                         hasImage = photoRes != null,
+                        fallbackIcon = "💬",
                         belowImage = { 112.dp + 76.dp * (((uiState.currentQuestion?.options?.size ?: 4) + 1) / 2) + 66.dp },
                         image = { side ->
                             if (photoRes != null) {

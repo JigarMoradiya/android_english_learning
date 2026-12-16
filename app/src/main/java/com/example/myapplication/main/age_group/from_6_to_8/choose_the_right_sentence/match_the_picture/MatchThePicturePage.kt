@@ -81,7 +81,7 @@ fun MatchThePicturePage(
                     title = stringResource(R.string.match_the_picture),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") })
+                PortraitHeaderRow(centered = true, end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") })
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -104,6 +104,7 @@ fun MatchThePicturePage(
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
                         hasImage = photoRes != null,
+                        fallbackIcon = "🖼️",
                         belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp },
                         image = { side ->
                             if (photoRes != null) {

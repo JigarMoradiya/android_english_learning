@@ -176,6 +176,7 @@ fun ReadAndListenPage(
                 PortraitQuizStage(
                     modifier = Modifier.weight(1f),
                     hasImage = photoRes != null,
+                    fallbackIcon = "📖",
                     belowImage = { 76.dp },
                     image = { side ->
                         if (photoRes != null) {

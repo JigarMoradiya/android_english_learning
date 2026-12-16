@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.from_6_to_8.common
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -44,6 +47,7 @@ import com.example.myapplication.ui.theme.ButtonType
 fun PortraitQuizStage(
     modifier: Modifier = Modifier,
     hasImage: Boolean = true,
+    fallbackIcon: String? = null,   // shown in the picture's place when the question has no picture
     belowImage: (rowHeight: Dp) -> Dp,
     image: @Composable (side: Dp) -> Unit = {},
     content: @Composable ColumnScope.(rowHeight: Dp) -> Unit
@@ -66,6 +70,8 @@ fun PortraitQuizStage(
             if (hasImage) {
                 // room for the tape strip that sticks out above a photo frame
                 Box(Modifier.padding(top = 18.dp)) { image(side) }
+            } else if (fallbackIcon != null) {
+                ModuleIconCard(fallbackIcon, side = (stageH * 0.2f).coerceIn(96.dp, 150.dp))
             }
             content(rowH)
         }
@@ -76,8 +82,18 @@ fun PortraitQuizStage(
 @Composable
 fun PortraitHeaderRow(
     start: @Composable RowScope.() -> Unit = {},
+    centered: Boolean = false,
     end: @Composable RowScope.() -> Unit
 ) {
+    if (centered) {
+        // progress / index card: its own line above the content, centred across the width
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) { end() }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -176,5 +192,20 @@ fun PortraitStoryOptionGrid(
 fun PortraitStoryNext(enabled: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         StoryNextButton(text = stringResource(R.string.next), enabled = enabled, onClick = onClick)
+    }
+}
+
+
+/** A big soft card with the module's emoji, standing in for the picture when a question has none (upright only). */
+@Composable
+fun ModuleIconCard(emoji: String, side: Dp, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(side)
+            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.78f), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .border(3.dp, androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+    ) {
+        androidx.compose.material3.Text(emoji, fontSize = (side.value * 0.5f).sp)
     }
 }

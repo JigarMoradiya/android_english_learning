@@ -162,7 +162,7 @@ fun StoryNextButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 
 /** "3/8" with a row of dots: done = green, current = orange. */
 @Composable
-fun StoryProgressPill(current: Int, total: Int, modifier: Modifier = Modifier) {
+fun StoryProgressPill(current: Int, total: Int, modifier: Modifier = Modifier, emoji: String? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -171,6 +171,8 @@ fun StoryProgressPill(current: Int, total: Int, modifier: Modifier = Modifier) {
             .flashCard(Color(0xFFFF8A3D), corner = 20.dp, lipSize = 4.dp)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
+        // upright: a small icon of the module in front of the count
+        if (emoji != null && com.example.myapplication.main.common.isPortraitNow()) Text(emoji, fontSize = 16.sp)
         Text("${minOf(current + 1, total)}/$total", color = Color(0xFF7A4519), style = MaterialTheme.typography.labelMedium.scaled().baloo())
         if (com.example.myapplication.main.common.isPortraitNow()) {
             // upright the pill shares the header line with the title, so progress is a short bar instead of a dot per question

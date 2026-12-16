@@ -128,6 +128,7 @@ fun WhichSentenceSoundRightPage(
                     PortraitQuizStage(
                         modifier = Modifier.weight(1f),
                         hasImage = false,
+                        fallbackIcon = "🔊",
                         belowImage = { 0.dp }
                     ) { rowH ->
                         PortraitChoiceButtons(

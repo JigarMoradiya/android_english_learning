@@ -118,12 +118,11 @@ fun SentenceBuilderPage(
                     title = stringResource(R.string.sentenceBuilder),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(end = {
+                PortraitHeaderRow(centered = true, end = {
                     StoryProgressPill(
                         current = uiState.currentIndex,
                         total = uiState.questions.size,
-                        modifier = Modifier.padding(end = 16.dp)
-                    )
+)
                 })
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -159,6 +158,9 @@ fun SentenceBuilderPage(
                     .padding(horizontal = if (portrait) 16.dp else maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(if (portrait) 18.dp * fit else 14.dp)
             ) {
+
+                // no picture on this page: a module icon stands in for it (upright only)
+                if (portrait) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { com.example.myapplication.main.age_group.from_6_to_8.common.ModuleIconCard("🧩", side = (110.dp * fit)) }
 
                 // SENTENCE TRAY (the words you have placed)
                 Box(
