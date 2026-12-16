@@ -103,6 +103,7 @@ fun ThreeLetterBlendsIntroPage(navController: NavController) {
 
                 // ── RIGHT ────────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFBDEBEE),
                     screenHeight   = screenH,
                     strokeColor    = blendAccentColor,
                     title          = "Three letters,\none powerful sound!",

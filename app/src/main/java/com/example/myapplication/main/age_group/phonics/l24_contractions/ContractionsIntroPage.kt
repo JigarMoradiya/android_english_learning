@@ -125,6 +125,7 @@ fun ContractionsIntroPage(navController: NavController) {
 
                 // ── RIGHT 54% ─────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFFFE49C),
                     screenHeight   = totalH,
                     strokeColor    = ctPurple,
                     title          = "Remove letters, add an apostrophe to make a contraction!",

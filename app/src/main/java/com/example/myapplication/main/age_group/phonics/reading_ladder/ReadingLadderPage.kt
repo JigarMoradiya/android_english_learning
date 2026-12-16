@@ -202,7 +202,7 @@ fun ReadingLadderPage(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top,
             ) {
                 BackButtonWithText(
                     title = "Reading Ladder",

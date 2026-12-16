@@ -114,7 +114,7 @@ fun AgeGroup6to8Page(navController: NavController) {
                     type = ButtonType.PURPLE,
                     size = KidIconMedium,
                     // upright the back button carries top/bottom padding of its own; give the icon the same so both centre on one line
-                    modifier = Modifier.padding(end = Dimens16).then(if (com.example.myapplication.main.common.isPortraitNow()) Modifier.padding(top = 2.dp, bottom = Dimens16) else Modifier)
+                    modifier = Modifier.padding(end = Dimens16).then(if (com.example.myapplication.main.common.isPortraitNow()) Modifier.padding(vertical = 9.dp) else Modifier)
                 )
             }
 

@@ -103,6 +103,7 @@ fun WordEndingsIntroPage(navController: NavController) {
 
                 // ── RIGHT 46% ─────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFFFE49C),
                     screenHeight   = totalH,
                     strokeColor    = weGreen,
                     title          = "Add endings to change\nwhat a word means!",

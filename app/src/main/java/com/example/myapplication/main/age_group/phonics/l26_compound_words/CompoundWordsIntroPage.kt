@@ -117,6 +117,7 @@ fun CompoundWordsIntroPage(navController: NavController) {
 
                 // ── RIGHT 46% ─────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFFFE49C),
                     screenHeight   = totalH,
                     strokeColor    = cwAccent,
                     title          = "Two words become\none new word!",

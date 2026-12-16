@@ -138,7 +138,7 @@ fun PhonicsPickGame(
                 .fillMaxSize()
                 .padding(bottom = Dimens16)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top) {
                 BackButtonWithText(title = title, expandWidth = false, modifier = Modifier.weight(1f, fill = false), onBackClick = onBack)
                 PhonicsStatPill("🧩", "${index + 1} / $total", "⭐ $score", accent)
             }
@@ -498,7 +498,7 @@ fun PhonicsTapLetterGame(
                 .fillMaxSize()
                 .padding(bottom = Dimens16)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top) {
                 BackButtonWithText(title = title, expandWidth = false, modifier = Modifier.weight(1f, fill = false), onBackClick = onBack)
                 PhonicsStatPill("👻", "${index + 1} / $total", "⭐ $score", accent)
             }

@@ -94,6 +94,7 @@ fun YAsVowelIntroPage(navController: NavController) {
 
                 // ── RIGHT ────────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFBDEBEE),
                     screenHeight   = screenH,
                     strokeColor    = yAccentColor,
                     title          = "Y loves being\na vowel too!",

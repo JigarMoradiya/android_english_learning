@@ -101,6 +101,7 @@ fun SilentLettersIntroPage(navController: NavController) {
 
                 // ── RIGHT ────────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFBDEBEE),
                     screenHeight   = screenH,
                     strokeColor    = slAccent,
                     title          = "Some letters hide\nand stay quiet!",

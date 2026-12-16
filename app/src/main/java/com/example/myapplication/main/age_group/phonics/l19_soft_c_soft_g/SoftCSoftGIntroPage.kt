@@ -97,6 +97,7 @@ fun SoftCSoftGIntroPage(navController: NavController) {
 
                 // ── RIGHT ────────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFBDEBEE),
                     screenHeight   = screenH,
                     strokeColor    = softCGAccent,
                     title          = "C and G each\nhave two sides!",

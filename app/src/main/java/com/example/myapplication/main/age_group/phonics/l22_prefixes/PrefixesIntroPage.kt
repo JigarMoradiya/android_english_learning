@@ -108,6 +108,7 @@ fun PrefixesIntroPage(navController: NavController) {
 
                 // ── RIGHT 46% ─────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFFFE49C),
                     screenHeight   = totalH,
                     strokeColor    = pfBlue,
                     title          = "Add a prefix BEFORE the word to flip its meaning!",

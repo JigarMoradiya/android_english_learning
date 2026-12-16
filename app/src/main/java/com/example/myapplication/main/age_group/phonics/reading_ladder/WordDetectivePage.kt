@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.reading_ladder
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.wallFace
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -342,7 +343,7 @@ fun WordDetectivePage(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top,
             ) {
                 BackButtonWithText(
                     title = "Word Detective",

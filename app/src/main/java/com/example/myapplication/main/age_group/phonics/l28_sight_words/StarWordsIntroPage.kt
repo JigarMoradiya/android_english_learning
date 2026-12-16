@@ -117,6 +117,7 @@ fun StarWordsIntroPage(navController: NavController) {
 
                 // ── RIGHT 46% ─────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFFFC6D4),
                     screenHeight   = totalH,
                     strokeColor    = swAccent,
                     title          = "Know them the\nmoment you see them!",

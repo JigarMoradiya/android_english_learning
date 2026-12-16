@@ -65,7 +65,7 @@ fun AppToolbarDropDownOnRight(
         val upright = com.example.myapplication.main.common.isPortraitNow()
         Box(
             modifier = (if (upright) Modifier else Modifier.weight(1f))
-                .padding(top = if (upright) 2.dp else DeviceInfo.screenTopPadding(), bottom = Dimens8, start = if (upright) 0.dp else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
+                .padding(top = if (upright) 9.dp else DeviceInfo.screenTopPadding(), bottom = if (upright) 9.dp else Dimens8, start = if (upright) 0.dp else DeviceInfo.screenHorizontalPadding(), end = Dimens16),
             contentAlignment = Alignment.CenterEnd
         ) {
 

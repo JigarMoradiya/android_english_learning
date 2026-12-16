@@ -126,6 +126,7 @@ fun SuffixesIntroPage(navController: NavController) {
 
                 // ── RIGHT 46% ─────────────────────────────────────────────────
                 PhonicsIntroRightPanel(
+                    wallColor      = Color(0xFFFFE49C),
                     screenHeight   = totalH,
                     strokeColor    = sfBlue,
                     title          = "Add a suffix to the END\nto grow new meanings!",

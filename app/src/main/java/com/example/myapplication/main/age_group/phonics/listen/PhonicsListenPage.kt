@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.listen
 
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PhonicsStatPill
 import com.example.myapplication.main.common.wallFaceBrush
 import com.example.myapplication.main.common.wallFace
@@ -224,7 +225,7 @@ private fun ListenHeaderRow(title: String, wordIndex: Int, totalWords: Int, list
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
+        verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top
     ) {
         BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
         PhonicsStatPill("🎧", "${wordIndex + 1} / $totalWords", "⭐ $listenedCount", accent)

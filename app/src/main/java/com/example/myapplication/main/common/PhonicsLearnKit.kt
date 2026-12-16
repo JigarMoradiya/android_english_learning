@@ -163,7 +163,7 @@ fun PhonicsLearnBoard(
                     groups.forEachIndexed { i, gr -> GroupTab(gr, i == g, groups.size <= 3) { audio.stop(); g = i; t = 0 } }
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top) {
                 BackButtonWithText(title = title, expandWidth = portrait, modifier = if (portrait) Modifier.weight(1f) else Modifier, onBackClick = onBack)
                 if (!portrait) Spacer(Modifier.weight(1f))
                 if (groups.size > 1 && !portrait) {
