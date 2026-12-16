@@ -424,10 +424,11 @@ private fun CvcAnimationPanel(
                         withStyle(SpanStyle(color = Color(0xFF6A1B9A), fontWeight = FontWeight.Bold)) { append("blend") }
                         withStyle(SpanStyle(color = Color(0xFF546E7A))) { append(" them into a word!") }
                     },
-                    style = MaterialTheme.typography.labelMedium.scaled(),
+                    // upright: the info card text is bigger
+                    style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.bodyMedium.scaled() else MaterialTheme.typography.labelMedium.scaled(),
                     modifier = Modifier
                         .background(Color(0xFF6A1B9A).copy(alpha = 0.08f), RoundedCornerShape(Dimens12))
-                        .padding(horizontal = Dimens10, vertical = Dimens4)
+                        .padding(horizontal = Dimens12, vertical = if (com.example.myapplication.main.common.isPortraitNow()) Dimens8 else Dimens4)
                 )
                 Spacer(modifier = Modifier.height(Dimens12))
 
