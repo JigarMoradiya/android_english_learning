@@ -538,8 +538,18 @@ private fun PlayChoice(page: OnboardingPage, done: Boolean, onDone: () -> Unit) 
             // Prompt: a picture or a fill-the-blank sentence (Word missing letter / Grammar).
             if (page.promptEmoji.isNotEmpty()) {
                 val s = if (AppDimens.isLargeTablet) 118.dp else if (AppDimens.isTablet) 98.dp else 74.dp
-                ToyCircle(size = s, accent = page.accent, accentDark = page.accentDark) {
-                    Text(page.promptEmoji, fontSize = (s.value * 0.5f).sp)
+                // Phonics page: the circle is a speaker — it says the sound when the page opens and again on every tap.
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val phonics = remember { com.example.myapplication.utilities.AudioPhonicsManager(context.applicationContext) }
+                androidx.compose.runtime.DisposableEffect(Unit) { onDispose { phonics.stop() } }
+                if (page.promptSound.isNotEmpty()) LaunchedEffect(page.promptSound) {
+                    delay(600)
+                    phonics.playPhonicsSound("phonics_letter/sound_${page.promptSound}")
+                }
+                Box(Modifier.pointerTap(page.promptSound.isNotEmpty()) { phonics.playPhonicsSound("phonics_letter/sound_${page.promptSound}") }) {
+                    ToyCircle(size = s, accent = page.accent, accentDark = page.accentDark) {
+                        Text(page.promptEmoji, fontSize = (s.value * 0.5f).sp)
+                    }
                 }
             } else {
                 PromptCard(page, done)
@@ -632,7 +642,7 @@ private fun ChoiceTile(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)) {
             if (correct) Icon(Icons.Rounded.Check, null, Modifier.size(20.dp * k), tint = Color.White)
-            Text(text, color = Color.White, fontFamily = customFonts, fontWeight = FontWeight.Black, fontSize = (18f * k).sp)
+            Text(text, color = Color.White, fontFamily = customFonts, fontWeight = FontWeight.Black, fontSize = ((if (text.firstOrNull()?.code ?: 0 > 255) 30f else 18f) * k).sp)
         }
     }
     if (showHand) TapHand(page.accentDark, Modifier.pinAt(0.5f, 0.3f))

@@ -34,6 +34,7 @@ data class OnboardingPage(
     val letter: String = "A",          // TRACE / DRAG target
     val dragOptions: List<String> = emptyList(), // DRAG tiles, includes the target letter
     val promptEmoji: String = "",      // CHOICE picture prompt (Word Adventure)
+    val promptSound: String = "",     // CHOICE: letter sound played when the page opens / the prompt is tapped ("s" → phonics_letter/sound_s)
     val promptText: String = "",       // CHOICE sentence prompt with a "___" blank (Grammar)
     val choiceOptions: List<String> = emptyList(), // CHOICE answers to pick from
     val choiceAnswer: String = "",     // CHOICE correct answer
@@ -44,7 +45,7 @@ data class OnboardingPage(
     val deco: OnboardingDeco
 )
 
-/** The first-launch tutorial, in order: welcome → trace → drag → word → grammar → go. */
+/** The first-launch tutorial, in order: welcome → trace → phonics → drag → word → grammar → go. */
 val onboardingPages: List<OnboardingPage> = listOf(
     OnboardingPage(
         kind = OnbKind.INTRO,
@@ -72,6 +73,23 @@ val onboardingPages: List<OnboardingPage> = listOf(
         accent = Color(0xFF4C6FFF),
         accentDark = Color(0xFF2F4FD6),
         deco = OnboardingDeco.SPARKLES
+    ),
+    OnboardingPage(
+        kind = OnbKind.CHOICE,
+        stepLabel = "Phonics",
+        icon = "🔊",
+        title = "Sound It Out!",
+        subtitle = "Hear the sound, tap the picture 👂",
+        hint = "Tap the picture that starts with sss!",
+        promptEmoji = "🔊",
+        promptSound = "s",
+        choiceOptions = listOf("🐶", "🐍", "🍎"),
+        choiceAnswer = "🐍",
+        topColor = Color(0xFFE0F7FA),
+        bottomColor = Color(0xFFB2EBF2),
+        accent = Color(0xFF00ACC1),
+        accentDark = Color(0xFF00838F),
+        deco = OnboardingDeco.BUBBLES
     ),
     OnboardingPage(
         kind = OnbKind.DRAG,

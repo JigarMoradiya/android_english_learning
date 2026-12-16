@@ -39,6 +39,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Hearing
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Interests
 import androidx.compose.material.icons.filled.LooksOne
@@ -124,6 +126,16 @@ private data class PlanSection(
 )
 
 private val planSections = listOf(
+    PlanSection(
+        icon = Icons.Filled.Hearing,
+        title = "Phonics Journey · All Ages",
+        type = ButtonType.PURPLE,
+        rows = listOf(
+            PlanRow(Icons.Filled.Map,                        "Phonics map & level intros",         TierAccess.Full),
+            PlanRow(Icons.Filled.Headphones,                 "Levels 1-3 · Learn, Practice, Listen", TierAccess.Full),
+            PlanRow(Icons.Filled.School,                     "Levels 4-28 · every other level",    TierAccess.Premium),
+        )
+    ),
     PlanSection(
         icon = Icons.Filled.Stars,
         title = "Ages 3-5 · Little Explorers",
