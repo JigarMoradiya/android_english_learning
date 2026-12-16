@@ -85,7 +85,7 @@ fun RControlledIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens12),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "R-Controlled Vowels",

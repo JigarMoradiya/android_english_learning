@@ -70,11 +70,11 @@ fun SilentLettersIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "Silent Letters",
-                            style = MaterialTheme.typography.headlineMedium.scaled(),
+                            style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.ExtraBold,
                             color = slAccent
                         )
@@ -90,7 +90,7 @@ fun SilentLettersIntroPage(navController: NavController) {
                         ) {
                             silentLettersGroups.forEach { group -> SilentPatternChip(group) }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             IntroRow(Icons.Default.NotificationsOff, Color(0xFF455A64),
                                 "kn: knife, know, knee — K is silent!")
                             IntroRow(Icons.Default.Edit,             Color(0xFF37474F),

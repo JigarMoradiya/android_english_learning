@@ -79,11 +79,11 @@ fun PrefixesIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Prefixes",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = pfBlue
                         )
@@ -101,7 +101,7 @@ fun PrefixesIntroPage(navController: NavController) {
                             prefixGroups.forEach { group -> PFGroupChip(group) }
                         }
                         // Bullet rows — 5 separate rows matching iOS exactly
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             PFBulletRow(Icons.Default.Block,         Color(0xFF1565C0), "un- = NOT → unhappy, unlock, unfair")
                             PFBulletRow(Icons.Default.Refresh,       Color(0xFF2E7D32), "re- = AGAIN → replay, rewrite, refill")
                             PFBulletRow(Icons.Default.FirstPage,     Color(0xFFE65100), "pre- = BEFORE → preview, preheat, pretest")

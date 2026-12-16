@@ -91,7 +91,7 @@ fun VowelTeamsIntroPage(navController: NavController) {
 
                             .padding(horizontal = Dimens20, vertical = Dimens10),
 
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
 
                     ) {
                         Text(
@@ -132,7 +132,7 @@ fun VowelTeamsIntroPage(navController: NavController) {
                         }
 
                         // Bullet rows
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             bulletRow("🤝", Color(0xFFD32F2F),
                                 "AI/AY — rain, tail, day, play → long /ā/")
                             bulletRow("🤝", Color(0xFF00897B),

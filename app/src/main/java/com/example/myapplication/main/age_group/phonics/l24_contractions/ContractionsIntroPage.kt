@@ -77,11 +77,11 @@ fun ContractionsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Contractions",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = ctPurple
                         )
@@ -99,7 +99,7 @@ fun ContractionsIntroPage(navController: NavController) {
                             contractionGroups.forEach { group -> CTGroupChip(group) }
                         }
                         // Bullet rows — exact iOS wording
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             CTBulletRow(Icons.Default.Block,       Color(0xFFC62828), "not → do not = don't, can't, isn't")
                             CTBulletRow(Icons.Default.Person,      Color(0xFF2E7D32), "am/is/are → I am = I'm, you're, he's")
                             CTBulletRow(Icons.Default.FastForward, Color(0xFF1565C0), "will → I will = I'll, you'll, we'll")

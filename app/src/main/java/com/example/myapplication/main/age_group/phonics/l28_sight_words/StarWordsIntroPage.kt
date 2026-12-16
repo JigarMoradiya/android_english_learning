@@ -74,11 +74,11 @@ fun StarWordsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Sight Words",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = swAccent
                         )
@@ -96,7 +96,7 @@ fun StarWordsIntroPage(navController: NavController) {
                             swSets.forEach { set -> SWSetChip(set) }
                         }
                         // Bullet rows
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             SWBulletRow(Icons.Default.Star,        Color(0xFFD81B60), "Set 1 · the, was, said, they, because")
                             SWBulletRow(Icons.Default.AutoAwesome, Color(0xFF6A1B9A), "Set 2 · what, where, come, one, people")
                             SWBulletRow(Icons.Default.Stars,       Color(0xFF00838F), "Set 3 · there, here, want, very…")

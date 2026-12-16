@@ -76,11 +76,11 @@ fun ConsonantLeIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Consonant + -le",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = cleAccent
                         )
@@ -98,7 +98,7 @@ fun ConsonantLeIntroPage(navController: NavController) {
                             cleGroups.forEach { group -> CLEGroupChip(group) }
                         }
                         // Bullet rows matching iOS
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             CLEBulletRow(Icons.Default.WaterDrop,           Color(0xFFC62828), "-ble · ta·ble, bub·ble, sta·ble")
                             CLEBulletRow(Icons.Default.Spa,                 Color(0xFF0277BD), "-tle · lit·tle, tur·tle, bot·tle")
                             CLEBulletRow(Icons.Default.Nature,              Color(0xFF2E7D32), "-ple · ap·ple, sim·ple, pur·ple")

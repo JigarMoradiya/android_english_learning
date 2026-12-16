@@ -67,11 +67,11 @@ fun YAsVowelIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "Y as a Vowel",
-                            style = MaterialTheme.typography.headlineMedium.scaled(),
+                            style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFF006064)
                         )
@@ -87,7 +87,7 @@ fun YAsVowelIntroPage(navController: NavController) {
                         ) {
                             yAsVowelGroups.forEach { group -> YGroupChip(group) }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             IntroRow(Icons.Default.NightlightRound, yAccentColor,
                                 "Y = /ī/ at end of 1-syllable words: fly, sky, cry")
                             IntroRow(Icons.Default.EmojiEmotions, Color(0xFF00838F),

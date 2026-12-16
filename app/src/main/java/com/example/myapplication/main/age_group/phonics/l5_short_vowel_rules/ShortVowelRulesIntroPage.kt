@@ -174,7 +174,7 @@ private fun ShortVowelInfoColumn(modifier: Modifier) {
     ) {
                         Text(
                             text = "Short Vowel Spelling Rules",
-                            style = MaterialTheme.typography.titleLarge.scaled(),
+                            style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.titleLarge.scaled(),
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFF0D47A1)
                         )

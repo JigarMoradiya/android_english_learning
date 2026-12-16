@@ -74,11 +74,11 @@ fun CompoundWordsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Compound Words",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = cwAccent
                         )
@@ -96,7 +96,7 @@ fun CompoundWordsIntroPage(navController: NavController) {
                             cwGroups.forEach { group -> CWGroupChip(group) }
                         }
                         // Bullet rows
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             CWBulletRow(Icons.Default.WbSunny,         Color(0xFF2E7D32), "Nature · rain+bow, sun+flower, snow+flake")
                             CWBulletRow(Icons.Default.Home,             Color(0xFF1565C0), "Home · bed+room, tooth+brush, door+bell")
                             CWBulletRow(Icons.Default.Pets,             Color(0xFF7B1FA2), "Animals · butter+fly, lady+bug, sea+horse")

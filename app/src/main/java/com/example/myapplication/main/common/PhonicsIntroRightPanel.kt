@@ -260,3 +260,13 @@ private fun PortraitIntroCard(
         }
     }
 }
+
+
+/** Spacing inside an intro's info column: as before in landscape; upright it grows a little on tall phones so the
+ *  info fills the page instead of leaving a big empty band under the start card (text sizes never change). */
+@androidx.compose.runtime.Composable
+fun phonicsIntroSpacing(base: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+    if (cfg.screenHeightDp <= cfg.screenWidthDp) return base
+    return base + ((cfg.screenHeightDp - 700) * 0.07f).coerceIn(0f, 14f).dp
+}

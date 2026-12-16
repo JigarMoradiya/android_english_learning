@@ -76,11 +76,11 @@ fun WordEndingsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Word Endings",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = weGreen
                         )
@@ -98,7 +98,7 @@ fun WordEndingsIntroPage(navController: NavController) {
                             wordEndingGroups.forEach { group -> WEGroupChip(group) }
                         }
                         // Bullet rows
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             WEBulletRow(Icons.Default.PlayArrow,   weGreen,           "-ing: jump → jumping — what's happening now")
                             WEBulletRow(Icons.Default.History,     Color(0xFF1565C0), "-ed: jump → jumped — what happened in the past")
                             WEBulletRow(Icons.Default.BarChart,    Color(0xFFE65100), "-er: tall → taller — comparing two things")

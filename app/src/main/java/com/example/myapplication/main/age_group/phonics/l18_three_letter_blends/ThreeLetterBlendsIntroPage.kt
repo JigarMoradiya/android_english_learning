@@ -70,11 +70,11 @@ fun ThreeLetterBlendsIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "3-Letter Blends",
-                            style = MaterialTheme.typography.headlineMedium.scaled(),
+                            style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.ExtraBold,
                             color = blendAccentColor
                         )
@@ -90,7 +90,7 @@ fun ThreeLetterBlendsIntroPage(navController: NavController) {
                         ) {
                             threeLetterBlendsGroups.forEach { group -> BlendGroupChip(group) }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             IntroRow(Icons.Default.FitnessCenter, Color(0xFFF9A825),
                                 "str — strong, street, string, strip")
                             IntroRow(Icons.Default.WaterDrop,    Color(0xFFEF6C00),

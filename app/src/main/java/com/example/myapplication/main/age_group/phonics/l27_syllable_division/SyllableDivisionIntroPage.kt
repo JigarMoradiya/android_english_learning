@@ -74,11 +74,11 @@ fun SyllableDivisionIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text       = "Syllable Division",
-                            style      = MaterialTheme.typography.headlineMedium.scaled(),
+                            style      = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.Bold,
                             color      = sdAccent
                         )
@@ -96,7 +96,7 @@ fun SyllableDivisionIntroPage(navController: NavController) {
                             sdGroups.forEach { group -> SDGroupChip(group) }
                         }
                         // Bullet rows
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             SDBulletRow(Icons.Default.ContentCut,            Color(0xFF2E7D32), "VC/CV · two consonants? chop between: rab-bit")
                             SDBulletRow(Icons.AutoMirrored.Filled.VolumeUp,  Color(0xFF1565C0), "V/CV · first vowel says its name: ti-ger")
                             SDBulletRow(Icons.Default.Bolt,                  Color(0xFF7B1FA2), "VC/V · first vowel is short: cam-el")

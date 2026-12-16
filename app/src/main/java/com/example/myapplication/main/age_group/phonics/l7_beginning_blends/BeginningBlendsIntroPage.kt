@@ -95,7 +95,7 @@ fun BeginningBlendsIntroPage(navController: NavController) {
 
                             .padding(horizontal = Dimens20, vertical = Dimens10),
 
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
 
                     ) {
                         Text(

@@ -68,11 +68,11 @@ fun SoftCSoftGIntroPage(navController: NavController) {
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = Dimens20, vertical = Dimens10),
-                        verticalArrangement = Arrangement.spacedBy(Dimens14, if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens14), if (isPortraitNow()) Alignment.Top else Alignment.CenterVertically)
                     ) {
                         Text(
                             text = "Soft C & Soft G",
-                            style = MaterialTheme.typography.headlineMedium.scaled(),
+                            style = if (com.example.myapplication.main.common.isPortraitNow()) MaterialTheme.typography.headlineLarge.scaled() else MaterialTheme.typography.headlineMedium.scaled(),
                             fontWeight = FontWeight.ExtraBold,
                             color = softCGAccent
                         )
@@ -88,7 +88,7 @@ fun SoftCSoftGIntroPage(navController: NavController) {
                         ) {
                             softCSoftGGroups.forEach { group -> SoftCGGroupChip(group) }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens10)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(com.example.myapplication.main.common.phonicsIntroSpacing(Dimens10))) {
                             IntroRow(Icons.Default.GraphicEq, softCGAccent,
                                 "Soft C: city, cent, cycle, ice, face → /s/")
                             IntroRow(Icons.Default.Pets,       Color(0xFF546E7A),
