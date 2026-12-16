@@ -217,7 +217,10 @@ fun PhonicsLearnBoard(
                         val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
                         LazyVerticalGrid(
                             state = gridState,
-                            columns = GridCells.Adaptive(topic.tileDp.dp),
+                            // a list with a word too long for a narrow column (phantom, phonics) gets two per row instead of a word on two lines
+                            columns = if (portrait && !topic.wide && topic.words.any { w ->
+                                    w.emoji == null && w.text.length * 0.55f * 22f * 1.2f > (maxWidth.value - 24f - 10f * (cols - 1)) / cols - 16f
+                                }) GridCells.Fixed(2) else GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
