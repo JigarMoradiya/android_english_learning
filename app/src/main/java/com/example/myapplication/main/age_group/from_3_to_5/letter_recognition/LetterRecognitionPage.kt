@@ -135,7 +135,7 @@ fun LetterRecognitionPage(
         val screenH = maxHeight
         // A pale blue wall and a table for the big card to stand on (no garland: the letter grid needs the room)
         val portrait = isPortraitNow()
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = if (portrait) 0.9f else 0.80f, garland = false)
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = if (portrait) 0.72f else 0.80f, garland = false)
         // Side by side when wide; upright the letter grid sits on top and the big card stands underneath it
         SplitPanels(
             modifier = Modifier
