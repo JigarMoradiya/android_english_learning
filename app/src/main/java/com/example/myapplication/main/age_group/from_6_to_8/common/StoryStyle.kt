@@ -59,20 +59,23 @@ private fun Modifier.playPress(source: MutableInteractionSource): Modifier {
 /** A tilted white photo frame with a strip of tape on top; [content] is the picture. */
 @Composable
 fun StoryPhotoFrame(modifier: Modifier = Modifier, tilt: Float = -1.2f, content: @Composable () -> Unit) {
-    Box(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier
             .rotate(tilt)
             .contactShadow()
             .background(Color.White, RoundedCornerShape(16.dp))
             .padding(8.dp)
     ) {
+        // the tape shrinks with a small frame so it never looks bigger than the picture
+        val tapeW = (maxWidth * 0.4f).coerceIn(30.dp, 64.dp)
+        val tapeH = tapeW * 0.28f
         Box(Modifier.clip(RoundedCornerShape(10.dp))) { content() }
         Box(
             Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-17).dp)
+                .offset(y = -(8.dp + tapeH / 2))
                 .rotate(-3f)
-                .size(64.dp, 18.dp)
+                .size(tapeW, tapeH)
                 .background(Color(0xBFFFC233))
         )
     }
