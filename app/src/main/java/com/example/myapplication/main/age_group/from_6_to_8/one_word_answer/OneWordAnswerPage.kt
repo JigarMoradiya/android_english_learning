@@ -204,7 +204,7 @@ fun OneWordAnswerPage(
                     }
 
                     if (!uiState.showResult) {
-                        Column(modifier = Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(modifier = Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             uiState.currentQuestion?.let{ currentQuestion ->
 
                                 StoryQuestionCard(text = currentQuestion.question)

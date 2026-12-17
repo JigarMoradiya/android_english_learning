@@ -205,7 +205,7 @@ fun FillTheMissingWordPage(
                     }
 
                     if (!uiState.showResult) {
-                        Column(modifier = Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(modifier = Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             uiState.currentQuestion?.let{ currentQuestion ->
 
                                 StoryQuestionCard(text = uiState.displaySentence, tint = Color(0xFFFF6F91), icon = "Aa")
