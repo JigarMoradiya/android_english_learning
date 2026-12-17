@@ -187,7 +187,7 @@ fun PortraitStoryOptionGrid(
     onPick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.chunked(if (options.size == 3) 1 else 2).forEachIndexed { rowIdx, rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -209,7 +209,7 @@ fun PortraitStoryOptionGrid(
                         onClick = { onPick(word) },
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 64.dp)
+                            .heightIn(min = 52.dp)
                     )
                 }
                 if (rowItems.size == 1 && options.size != 3) Spacer(Modifier.weight(1f))

@@ -77,10 +77,9 @@ fun WhichSentenceSoundRightPage(
                     title = stringResource(R.string.which_sentence_sounds_right),
                     onBackClick = { navController.popBackStack() }
                 )
-                PortraitHeaderRow(
-                    start = { PortraitTimerToggle(on = uiState.timedMode, onToggle = { viewModel.toggleTimedMode() }) },
-                    end = { }
-                )
+                PortraitHeaderRow(centered = true) {
+                    PortraitTimerToggle(on = uiState.timedMode, onToggle = { viewModel.toggleTimedMode() })
+                }
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
