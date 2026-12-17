@@ -9,6 +9,7 @@ import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.common.PlayWallBackdrop
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryQuestionCard
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
+import com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
@@ -117,10 +118,18 @@ fun SentenceCheckPage(
                     modifier = Modifier.weight(1f),
                     onBackClick = { navController.popBackStack() }
                 )
-                StoryProgressPill(
+                val headerMod = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                // a picture is the page's hero; without one the icon + progress block stands in for it
+                if (getImageResForSentence(uiState.currentQuestion?.imageName) != null) StoryProgressPill(
                     current = uiState.currentIndex,
                     total = uiState.questions.size,
-                    modifier = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                    modifier = headerMod
+                ) else QuizHero(
+                    emoji = "🔍",
+                    index = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    portrait = false,
+                    modifier = headerMod
                 )
             }
 
@@ -135,12 +144,11 @@ fun SentenceCheckPage(
                                 onClick = { viewModel.next() }
                             ) },
                         scrollToEndKey = uiState.selectedAnswer,
-                        top = { StoryProgressPill(
+                        top = { if (photoRes != null) StoryProgressPill(
                         current = uiState.currentIndex,
                         total = uiState.questions.size,
-) },
+                    ) else QuizHero("🔍", uiState.currentIndex, uiState.questions.size, portrait = true) },
                         hasImage = photoRes != null,
-                        fallbackIcon = "🔍",
                         belowImage = { 110.dp + 92.dp + 112.dp + 66.dp },
                         image = { side ->
                             if (photoRes != null) {
