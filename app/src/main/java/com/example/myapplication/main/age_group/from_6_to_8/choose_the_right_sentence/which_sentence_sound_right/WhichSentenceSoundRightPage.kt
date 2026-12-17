@@ -92,13 +92,11 @@ fun WhichSentenceSoundRightPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                // ⏱ Timed mode toggle (item 4.3)
-                KidsIconButton(
-                    icon = Icons.Rounded.Timer,
-                    onClick = { viewModel.toggleTimedMode() },
-                    type = if (uiState.timedMode) ButtonType.GREEN else ButtonType.DISABLE,
-                    size = KidIconMedium,
-                    modifier = Modifier.padding(end = Dimens8)
+                // ⏱ Timed mode toggle (item 4.3) - the same "Timer  ON/OFF" switch as upright
+                PortraitTimerToggle(
+                    on = uiState.timedMode,
+                    onToggle = { viewModel.toggleTimedMode() },
+                    modifier = Modifier.padding(end = Dimens16)
                 )
             }
 

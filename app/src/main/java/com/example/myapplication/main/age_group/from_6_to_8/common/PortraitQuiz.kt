@@ -242,7 +242,7 @@ fun ModuleIconCard(emoji: String, side: Dp, modifier: Modifier = Modifier) {
 }
 
 
-/** "Timer" pill with a little on/off switch, so the clock button says what it does (upright only). */
+/** "Timer" pill with a little on/off switch, so the clock button says what it does (upright and landscape). */
 @Composable
 fun PortraitTimerToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val green = androidx.compose.ui.graphics.Color(0xFF3CCF6E)
