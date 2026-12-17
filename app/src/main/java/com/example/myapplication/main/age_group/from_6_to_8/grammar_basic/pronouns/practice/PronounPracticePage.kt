@@ -13,6 +13,7 @@ import com.example.myapplication.ui.theme.PlayPalette
 import com.example.myapplication.utils.extensions.appScale
 import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionTile
+import com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryOptionState
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryProgressPill
 import com.example.myapplication.main.age_group.from_6_to_8.common.StoryNextButton
@@ -103,7 +104,8 @@ fun PronounPracticePage(
                     modifier = Modifier.weight(1f)
                 )
 
-                StoryProgressPill(
+                // upright, the counter moves above the content (icon + Question n / N + progress)
+                if (!portrait) StoryProgressPill(
                     current = uiState.currentIndex,
                     total = uiState.questions.size,
                     modifier = Modifier.padding(end = 12.dp)
@@ -124,6 +126,7 @@ fun PronounPracticePage(
                 // Upright: the sentence in a card (wrapping, blank in line), the four pronouns as a 2 x 2 grid,
                 // the instruction, feedback and Next - spread over the whole height
                 GrammarPortraitBody(Modifier.weight(1f)) { _, _ ->
+                    QuizHero("🧑‍🤝‍🧑", uiState.currentIndex, uiState.questions.size, portrait = true)
                     uiState.currentQuestion?.let { question ->
                         PortraitBlankSentence(
                             sentence = question.question,
