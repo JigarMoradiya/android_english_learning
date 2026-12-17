@@ -490,14 +490,14 @@ private fun HeroCard(topic: PhonicsLearnTopic, accent: Color, tilt: Float = 0f, 
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .phonicsPressBounce(onClick = onSound)
-                    .then(if (stacked) Modifier.fillMaxWidth() else Modifier.widthIn(min = 104.dp))
-                    .heightIn(min = 80.dp)
+                    .then(if (stacked) Modifier.fillMaxWidth() else Modifier.widthIn(min = 84.dp))
+                    .heightIn(min = 58.dp)   // landscape: a smaller sound tile, so it no longer dominates the explanation row
                     .drawBehind { drawRoundRect(darker(accent, 0.3f), Offset(0f, 5.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
                     .clip(RoundedCornerShape(22.dp))
                     .background(Brush.verticalGradient(listOf(accent, darker(accent, 0.2f))))
                     .padding(horizontal = 16.dp)
             ) {
-                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = fitFont(topic.title, if (stacked) 250f else 250f, if (stacked) 40f else 46f).sp, color = Color.White, maxLines = 1, softWrap = false)
+                Text(topic.title, style = MaterialTheme.typography.displaySmall.baloo(), fontSize = fitFont(topic.title, if (stacked) 250f else 250f, if (stacked) 40f else 32f).sp, color = Color.White, maxLines = 1, softWrap = false)
             }
             Box(
                 modifier = Modifier.align(Alignment.BottomEnd).offset(8.dp, 10.dp).size(28.dp).background(Color.White, CircleShape),
