@@ -129,9 +129,11 @@ fun SentenceBuilderPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                StoryProgressPill(
-                    current = uiState.currentIndex,
+                com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero(
+                    emoji = "🧩",
+                    index = uiState.currentIndex,
                     total = uiState.questions.size,
+                    portrait = false,
                     modifier = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
                 )
             }
