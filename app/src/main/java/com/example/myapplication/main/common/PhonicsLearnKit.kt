@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -201,13 +203,29 @@ fun PhonicsLearnBoard(
                             .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = if (portrait) 4.dp else 14.dp),   // landscape: the word cards never touch the bottom of the card
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        // no card: a coloured tap badge + bold prompt on the left, a big progress count with a star on the right, a slim progress line under both
+                        val heardNow = heardCount(topic)
+                        val total = maxOf(1, topic.words.size)
+                        val progress by androidx.compose.animation.core.animateFloatAsState(heardNow.toFloat() / total, label = "heardProgress")
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(26.dp).background(accent.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+                                Text(if (done) "⭐" else "👆", fontSize = 14.sp)
+                            }
+                            Spacer(Modifier.width(8.dp))
                             Text(
-                                if (done) "You heard them all! ⭐" else "Tap a word to hear it",
+                                if (done) "You heard them all!" else "Tap a word to hear it",
                                 style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-                                color = if (done) Color(0xFF2E9E5B) else Color(0xFF4A5A6E)
+                                color = if (done) Color(0xFF2E9E5B) else darker(accent, 0.25f),
+                                fontWeight = FontWeight.ExtraBold
                             )
-                            Text("${heardCount(topic)} / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = darker(accent, 0.1f))
+                            Spacer(Modifier.weight(1f))
+                            Text("$heardNow", style = MaterialTheme.typography.titleMedium.scaled().baloo(), color = darker(accent, 0.1f), fontWeight = FontWeight.ExtraBold)
+                            Text(" / ${topic.words.size}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFF6B7A8C))
+                            Spacer(Modifier.width(4.dp))
+                            Text("⭐", fontSize = 14.sp, modifier = Modifier.alpha(if (done) 1f else 0.45f))
+                        }
+                        Box(Modifier.fillMaxWidth().height(5.dp).background(accent.copy(alpha = 0.18f), CircleShape)) {
+                            Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(accent, CircleShape))
                         }
                         androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         // upright: a short list stretches its rows over the free height instead of leaving an empty band below
