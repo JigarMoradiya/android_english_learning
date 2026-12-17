@@ -157,7 +157,7 @@ fun PhonicsLearnBoard(
         // upright: the word list runs down to the screen's bottom edge, so only the top and the sides keep the safe-area padding
         val navBottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
         Column(modifier = Modifier
-            .windowInsetsPadding(if (isPortraitNow()) WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal) else WindowInsets.safeDrawing)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))
             .fillMaxSize()) {
             // header: back, group tabs, heard counter. In portrait the tabs get their own row under the back bar.
             val portrait = isPortraitNow()
@@ -222,7 +222,7 @@ fun PhonicsLearnBoard(
                                     w.emoji == null && w.text.length * 0.55f * 22f * 1.2f > (maxWidth.value - 24f - 10f * (cols - 1)) / cols - 16f
                                 }) GridCells.Fixed(2) else GridCells.Adaptive(topic.tileDp.dp),
                             // room for the tapped tile to grow and lift without being clipped by the grid
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp + (if (portrait) navBottom else 0.dp)),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp + navBottom),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(if (portrait) 2.dp else 6.dp),   // landscape: rows close together
                             modifier = Modifier.fillMaxSize()
@@ -316,11 +316,11 @@ fun PhonicsLearnBoard(
                     TopicColumn(Modifier.weight(1f).fillMaxWidth())
                 }
             } else Row(
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24).padding(bottom = Dimens16),
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24),
                 horizontalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 // left rail: pick a sound
-                LazyColumn(modifier = Modifier.width(138.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(modifier = Modifier.width(138.dp).fillMaxHeight(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 8.dp + navBottom), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     itemsIndexed(group.topics) { i, tp ->
                         RailTile(tp, i == t, heardCount(tp) == tp.words.size, tp.color ?: group.color) { audio.stop(); t = i }
                     }
@@ -580,7 +580,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = if (on) Color(0xFFFFF1A8) else markTint(accent))) { append(w.mark) }   // tapped: white word, the highlighted part in soft yellow
                         withStyle(SpanStyle(color = if (on) Color.White else PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (if (portrait) tileFont(w, tileDp, wide) * 1.2f else tileFontFit(w, wide, tileW)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (if (portrait && !wide) tileFont(w, tileDp, wide) * 1.2f else tileFontFit(w, wide, tileW, if (portrait) 22f else 19f)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
             }
         }
@@ -595,9 +595,9 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
 
 /** Compose has no auto-shrink, so the text size is worked out from the tile width and how long the text is. */
 /** landscape: the text size follows the tile's real width (a tile wider than its minimum no longer leaves the text tiny) */
-private fun tileFontFit(w: PhonicsLearnWord, wide: Boolean, tileWidthDp: Float): Float {
+private fun tileFontFit(w: PhonicsLearnWord, wide: Boolean, tileWidthDp: Float, wideMax: Float = 19f): Float {
     val avail = tileWidthDp - (if (w.emoji != null) 26f else 0f)
-    return (avail / (maxOf(1, w.text.length) * 0.6f)).coerceIn(12f, if (wide) 19f else 22f)
+    return (avail / (maxOf(1, w.text.length) * 0.6f)).coerceIn(12f, if (wide) wideMax else 22f)
 }
 
 private fun tileFont(w: PhonicsLearnWord, tileDp: Int, wide: Boolean): Float {
