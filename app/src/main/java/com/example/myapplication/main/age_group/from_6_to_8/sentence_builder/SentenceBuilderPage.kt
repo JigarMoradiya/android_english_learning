@@ -154,10 +154,8 @@ fun SentenceBuilderPage(
             ) {
 
                 if (portrait) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    StoryProgressPill(current = uiState.currentIndex, total = uiState.questions.size)
+                    com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero("🧩", uiState.currentIndex, uiState.questions.size, portrait = true)
                 }
-                // no picture on this page: a module icon stands in for it (upright only)
-                if (portrait) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { com.example.myapplication.main.age_group.from_6_to_8.common.ModuleIconCard("🧩", side = (110.dp * fit)) }
 
                 // SENTENCE TRAY (the words you have placed)
                 Box(

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitStoryOptionGrid
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitStoryNext
@@ -131,12 +132,11 @@ fun FillTheMissingWordPage(
                                 onClick = { viewModel.nextQuestion() }
                             ) },
                         scrollToEndKey = uiState.selectedAnswer,
-                        top = { StoryProgressPill(
+                        top = { if (photoRes != null) StoryProgressPill(
                         current = uiState.currentIndex,
                         total = uiState.questions.size,
-) },
+                    ) else QuizHero("✏️", uiState.currentIndex, uiState.questions.size, portrait = true) },
                         hasImage = photoRes != null,
-                        fallbackIcon = "✏️",
                         belowImage = { 112.dp + 76.dp * ((uiState.options.size + 1) / 2) + 66.dp },
                         image = { side ->
                             if (photoRes != null) {
