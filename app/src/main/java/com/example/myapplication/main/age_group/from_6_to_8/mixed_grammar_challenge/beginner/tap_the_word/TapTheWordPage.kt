@@ -70,6 +70,7 @@ import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.main.common.buttons.KidsLabel
 import com.example.myapplication.main.common.getImageResForSentence
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
+import com.example.myapplication.ui.theme.AppDimens.Dimens10
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens6
@@ -271,7 +272,7 @@ fun TapTheWordPage(
                                     .align(Alignment.Center)
                                     .padding(horizontal = Dimens12),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(Dimens16)
+                                verticalArrangement = Arrangement.spacedBy(Dimens10)
                             ) {
                                 Spacer(Modifier.weight(1f))
 

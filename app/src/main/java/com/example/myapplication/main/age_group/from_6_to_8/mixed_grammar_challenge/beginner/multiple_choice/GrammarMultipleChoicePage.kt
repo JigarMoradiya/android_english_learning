@@ -265,7 +265,7 @@ fun GrammarMultipleChoicePage(
                                 .weight(0.5f)
                                 .fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Dimens16)
+                            verticalArrangement = Arrangement.spacedBy(Dimens10)
                         ) {
                             Spacer(Modifier.weight(1f))
 
