@@ -192,7 +192,7 @@ fun FillTheMissingWordPage(
                             }
                             Modifier.size(screenHeight * 0.5f) // 50% of screen height
                         } else{
-                            Modifier.aspectRatio(1f) // perfect square
+                            Modifier.padding(top = 14.dp).aspectRatio(1f)  // keeps the tape clear of the header // perfect square
                         }
                         StoryPhotoFrame(modifier = modifier, tilt = 1.2f) {
                             Image(

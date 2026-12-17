@@ -248,7 +248,7 @@ fun TapTheWordPage(
                             verticalArrangement = Arrangement.Center
                         ) {
                             getImageResForSentence(q.imageName)?.let {
-                                StoryPhotoFrame(modifier = Modifier.fillMaxHeight(0.7f).aspectRatio(1f)) {
+                                StoryPhotoFrame(modifier = Modifier.fillMaxHeight(0.78f).aspectRatio(1f)) {
                                     Image(
                                         painter = painterResource(it),
                                         contentDescription = q.imageName,

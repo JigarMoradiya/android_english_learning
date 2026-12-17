@@ -2,6 +2,7 @@ package com.example.myapplication.main.age_group.from_6_to_8.choose_the_right_se
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFrame
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -114,14 +115,14 @@ fun MatchThePicturePage(
                         belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp },
                         image = { side ->
                             if (photoRes != null) {
-                                Image(
-                                    painter = painterResource(photoRes),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(side)
-                                        .clip(RoundedCornerShape(Dimens16))
-                                )
+                                StoryPhotoFrame(modifier = Modifier.size(side), tilt = -1.2f) {
+                                    Image(
+                                        painter = painterResource(photoRes),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
                         }
                     ) { rowH ->
@@ -158,15 +159,16 @@ fun MatchThePicturePage(
                             }
                             Modifier.size(screenHeight * 0.5f)
                         } else{
-                            Modifier.aspectRatio(1f)
+                            Modifier.padding(top = 14.dp).aspectRatio(1f)  // keeps the tape clear of the header
                         }
-                        Image(
-                            painter = painterResource(resId),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = modifier
-                                .clip(RoundedCornerShape(Dimens16))
-                        )
+                        StoryPhotoFrame(modifier = modifier) {
+                            Image(
+                                painter = painterResource(resId),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
 
                     if (!uiState.showResult) {

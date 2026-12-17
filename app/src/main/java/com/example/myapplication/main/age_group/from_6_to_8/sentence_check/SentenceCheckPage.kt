@@ -229,7 +229,7 @@ fun SentenceCheckPage(
                             }
                             Modifier.size(screenHeight * 0.5f)
                         } else {
-                            Modifier.aspectRatio(1f)
+                            Modifier.padding(top = 14.dp).aspectRatio(1f)  // keeps the tape clear of the header
                         }
                         StoryPhotoFrame(modifier = modifier) {
                             Image(

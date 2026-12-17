@@ -63,21 +63,25 @@ fun StoryPhotoFrame(modifier: Modifier = Modifier, tilt: Float = -1.2f, content:
         modifier
             .rotate(tilt)
             .contactShadow()
-            .background(Color.White, RoundedCornerShape(16.dp))
-            .padding(8.dp)
     ) {
-        // the tape shrinks with a small frame so it never looks bigger than the picture
+        // the white border, corners and tape all scale with the frame, so a small picture
+        // never gets a thick border or a tape strip bigger than itself
+        val pad = (maxWidth * 0.055f).coerceIn(3.dp, 8.dp)
+        val outer = (maxWidth * 0.1f).coerceIn(8.dp, 16.dp)
         val tapeW = (maxWidth * 0.4f).coerceIn(30.dp, 64.dp)
         val tapeH = tapeW * 0.28f
-        Box(Modifier.clip(RoundedCornerShape(10.dp))) { content() }
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = -(8.dp + tapeH / 2))
-                .rotate(-3f)
-                .size(tapeW, tapeH)
-                .background(Color(0xBFFFC233))
-        )
+        Box(Modifier.matchParentSize().background(Color.White, RoundedCornerShape(outer)))
+        Box(Modifier.padding(pad)) {
+            Box(Modifier.clip(RoundedCornerShape(outer * 0.65f))) { content() }
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = -(pad + tapeH / 2))
+                    .rotate(-3f)
+                    .size(tapeW, tapeH)
+                    .background(Color(0xBFFFC233))
+            )
+        }
     }
 }
 
