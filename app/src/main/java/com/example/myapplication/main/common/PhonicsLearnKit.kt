@@ -224,8 +224,8 @@ fun PhonicsLearnBoard(
                             Spacer(Modifier.width(4.dp))
                             Text("⭐", fontSize = 14.sp, modifier = Modifier.alpha(if (done) 1f else 0.45f))
                         }
-                        Box(Modifier.fillMaxWidth().height(4.dp).background(Color(0xFF8A96A3).copy(alpha = 0.16f), CircleShape)) {
-                            Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(Color(0xFF8A96A3).copy(alpha = 0.55f), CircleShape))
+                        Box(Modifier.fillMaxWidth().height(4.dp).background(accent.copy(alpha = 0.10f), CircleShape)) {
+                            Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(accent.copy(alpha = 0.40f), CircleShape))
                         }
                         androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         // upright: a short list stretches its rows over the free height instead of leaving an empty band below
