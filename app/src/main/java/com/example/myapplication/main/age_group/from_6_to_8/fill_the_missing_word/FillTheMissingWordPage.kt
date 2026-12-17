@@ -113,10 +113,18 @@ fun FillTheMissingWordPage(
                     onBackClick = { navController.popBackStack() }
                 )
 
-                StoryProgressPill(
+                val headerMod = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                // a picture is the page's hero; without one the icon + progress block stands in for it
+                if (getImageResForSentence(uiState.lessonData?.imageName) != null) StoryProgressPill(
                     current = uiState.currentIndex,
                     total = uiState.questions.size,
-                    modifier = Modifier.padding(end = maxOf(DeviceInfo.screenHorizontalPadding(), 16.dp) + 8.dp, top = DeviceInfo.screenTopPadding())
+                    modifier = headerMod
+                ) else QuizHero(
+                    emoji = "✏️",
+                    index = uiState.currentIndex,
+                    total = uiState.questions.size,
+                    portrait = false,
+                    modifier = headerMod
                 )
             }
 
