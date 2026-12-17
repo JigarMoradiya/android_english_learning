@@ -1,6 +1,15 @@
 package com.example.myapplication.main.age_group.from_6_to_8.grammar_drill
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +58,6 @@ import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
 import com.example.myapplication.main.common.buttons.KidsActionButton
-import com.example.myapplication.main.common.buttons.KidsLabel
 import com.example.myapplication.main.common.buttons.KidsOptionButton
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
@@ -82,20 +90,39 @@ fun GrammarDrillPage(
                     modifier = Modifier.weight(1f),
                     onBackClick = { navController.popBackStack() }
                 )
-                KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}")
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                 if (!uiState.showResult) {
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val viewportHeight = maxHeight
+                    val nextButton: @Composable () -> Unit = {
+                        KidsActionButton(
+                            text = stringResourceNext(),
+                            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            type = if (uiState.selectedAnswer == null) ButtonType.DISABLE else ButtonType.ORANGE,
+                            isIconStart = false,
+                            onClick = { if (uiState.selectedAnswer != null) viewModel.next() }
+                        )
+                    }
                     Column(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = viewportHeight)
                             .padding(Dimens16)
                             // upright: the group sits a little above the middle (extra room below), not spread over the screen
                             .padding(bottom = if (portrait) 64.dp else 0.dp),
                         verticalArrangement = Arrangement.spacedBy(if (portrait) 28.dp else Dimens16, Alignment.CenterVertically)
                     ) {
                         uiState.currentQuestion?.let { q ->
+                            GrammarDrillHero(
+                                emoji = if (uiState.type == GrammarDrillType.HAS_HAVE) "🎒" else "🙋",
+                                index = uiState.currentIndex,
+                                total = uiState.questions.size,
+                                portrait = portrait,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
                             Text(
                                 text = q.promptWithBlank,
                                 modifier = Modifier
@@ -173,17 +200,15 @@ fun GrammarDrillPage(
                                 }
                             }
 
-                            Row {
+                            // upright: Next ends the column; landscape: it is pinned to the bottom-right (below)
+                            if (portrait) Row {
                                 Spacer(Modifier.weight(1f))
-                                KidsActionButton(
-                                    text = stringResourceNext(),
-                                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                    type = if (uiState.selectedAnswer == null) ButtonType.DISABLE else ButtonType.ORANGE,
-                                    isIconStart = false,
-                                    onClick = { if (uiState.selectedAnswer != null) viewModel.next() }
-                                )
+                                nextButton()
                             }
                         }
+                    }
+                    // Landscape is short: with the explanation showing the column would push Next off the screen, so it stays pinned
+                    if (!portrait) Box(modifier = Modifier.align(Alignment.BottomEnd).padding(Dimens16)) { nextButton() }
                     }
                 }
             }
@@ -244,6 +269,57 @@ private fun styledRule(text: String, type: GrammarDrillType): AnnotatedString {
                 withStyle(SpanStyle(color = Color(0xFF2A1B6B))) { append(token) }
             }
             if (i < tokens.size - 1) append(" ")
+        }
+    }
+}
+
+/** The icon, "Question n / N" and a progress bar above the content. Upright they stack and centre; in landscape they share one
+ *  compact line so the prompt, answers and explanation keep their room. Same as iOS GrammarDrillHero. */
+@Composable
+private fun GrammarDrillHero(emoji: String, index: Int, total: Int, portrait: Boolean, modifier: Modifier = Modifier) {
+    val accent = Color(0xFF7C5CE0)
+    val shown = index + 1
+    val progress by animateFloatAsState(
+        targetValue = (shown.coerceAtMost(total).toFloat() / total.coerceAtLeast(1)),
+        label = "drillProgress"
+    )
+    val badgeSize = if (portrait) 84.dp else 46.dp
+    val barWidth = if (portrait) 220.dp else 200.dp
+    val barHeight = if (portrait) 10.dp else 8.dp
+    val label = "Question ${shown.coerceAtMost(total)} / $total"
+
+    @Composable
+    fun Badge() = Box(
+        modifier = Modifier
+            .size(badgeSize)
+            .clip(CircleShape)
+            .background(accent.copy(alpha = 0.15f))
+            .border(if (portrait) 3.dp else 2.dp, accent.copy(alpha = 0.35f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) { Text(text = emoji, fontSize = if (portrait) 44.sp else 24.sp) }
+
+    @Composable
+    fun Label() = Text(
+        text = label,
+        style = (if (portrait) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).scaled().baloo(),
+        color = Color(0xFF2A1B6B)
+    )
+
+    @Composable
+    fun Bar() = Box(
+        modifier = Modifier.width(barWidth).height(barHeight).clip(CircleShape).background(accent.copy(alpha = 0.18f))
+    ) {
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(accent, CircleShape))
+    }
+
+    if (portrait) {
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Badge(); Label(); Bar()
+        }
+    } else {
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Badge()
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Label(); Bar() }
         }
     }
 }
