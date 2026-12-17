@@ -316,7 +316,8 @@ fun PhonicsLearnBoard(
                     TopicColumn(Modifier.weight(1f).fillMaxWidth())
                 }
             } else Row(
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = Dimens24),
+                // landscape: the sound list lines up with the back button's left edge, the words with the counter's right edge
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 2.dp, end = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 // left rail: pick a sound
