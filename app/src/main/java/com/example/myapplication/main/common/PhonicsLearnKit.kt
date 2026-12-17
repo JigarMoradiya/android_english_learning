@@ -229,7 +229,7 @@ fun PhonicsLearnBoard(
                         ) {
                             items(topic.words, key = { it.text }) { w ->
                                 val k = key(topic, w)
-                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = rowH, onClick = {
+                                WordTile(w, accent, heard[k] == true, active == k, topic.tileDp, topic.wide, false, rowH = rowH, longestLen = topic.words.maxOf { it.text.length }, onClick = {
                                     audio.playWord(w.speak)
                                     active = k
                                     if (heard[k] != true) {
@@ -553,7 +553,7 @@ private fun markTint(accent: Color): Color {
 }
 
 @Composable
-private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit, rowH: androidx.compose.ui.unit.Dp = 50.dp) {
+private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: Boolean, tileDp: Int, wide: Boolean, portrait: Boolean, onClick: () -> Unit, rowH: androidx.compose.ui.unit.Dp = 50.dp, longestLen: Int = 0) {
     val scale by animateFloatAsState(if (on) (if (wide) 1.03f else 1.1f) else 1f, spring(0.55f, 600f), label = "word")   // full-width rows grow only a little so they are never clipped
     val lift by animateFloatAsState(if (on) -4f else 0f, spring(0.55f, 600f), label = "wordLift")
     val face = if (on) darker(accent, 0.15f) else if (isHeard) accent.copy(alpha = 0.10f) else Color.White
@@ -580,7 +580,7 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
                         withStyle(SpanStyle(color = if (on) Color(0xFFFFF1A8) else markTint(accent))) { append(w.mark) }   // tapped: white word, the highlighted part in soft yellow
                         withStyle(SpanStyle(color = if (on) Color.White else PlayPalette.Ink)) { append(w.tail) }
                     },
-                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (if (portrait && !wide) tileFont(w, tileDp, wide) * 1.2f else tileFontFit(w, wide, tileW, if (portrait) 22f else 19f)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
+                    style = MaterialTheme.typography.titleMedium.baloo(), fontSize = (if (portrait && !wide) tileFont(w, tileDp, wide) * 1.2f else tileFontFit(w, wide, tileW, if (portrait) 22f else 19f, if (wide) 0 else longestLen)).sp, maxLines = if (isPortraitNow() && (w.emoji == null || wide)) Int.MAX_VALUE else 1, softWrap = isPortraitNow() && (w.emoji == null || wide), textAlign = androidx.compose.ui.text.style.TextAlign.Center   // upright: long words wrap, never cut
                 )
             }
         }
@@ -595,9 +595,9 @@ private fun WordTile(w: PhonicsLearnWord, accent: Color, isHeard: Boolean, on: B
 
 /** Compose has no auto-shrink, so the text size is worked out from the tile width and how long the text is. */
 /** landscape: the text size follows the tile's real width (a tile wider than its minimum no longer leaves the text tiny) */
-private fun tileFontFit(w: PhonicsLearnWord, wide: Boolean, tileWidthDp: Float, wideMax: Float = 19f): Float {
+private fun tileFontFit(w: PhonicsLearnWord, wide: Boolean, tileWidthDp: Float, wideMax: Float = 19f, longestLen: Int = 0): Float {
     val avail = tileWidthDp - (if (w.emoji != null) 26f else 0f)
-    return (avail / (maxOf(1, w.text.length) * 0.6f)).coerceIn(12f, if (wide) wideMax else 22f)
+    return (avail / (maxOf(1, w.text.length, longestLen) * (if (wide) 0.6f else 0.7f))).coerceIn(12f, if (wide) wideMax else 22f)   // plain words use wide letters (m, w): a safer width estimate so the word is never cut
 }
 
 private fun tileFont(w: PhonicsLearnWord, tileDp: Int, wide: Boolean): Float {
