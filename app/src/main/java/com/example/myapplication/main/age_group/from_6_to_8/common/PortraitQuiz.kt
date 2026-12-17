@@ -1,5 +1,16 @@
 package com.example.myapplication.main.age_group.from_6_to_8.common
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.extensions.scaled
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
@@ -273,5 +284,56 @@ fun PortraitTimerToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = 
             style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(end = 4.dp)
         )
+    }
+}
+
+/** The icon, "Question n / N" and a progress bar above the content. Upright they stack and centre; in landscape they share one
+ *  compact line so the prompt, answers and explanation keep their room. Same as iOS QuizHero. Used by the sparse quiz pages (the grammar drills, Which Sentence Sounds Right). */
+@Composable
+fun QuizHero(emoji: String, index: Int, total: Int, portrait: Boolean, modifier: Modifier = Modifier) {
+    val accent = Color(0xFF7C5CE0)
+    val shown = index + 1
+    val progress by animateFloatAsState(
+        targetValue = (shown.coerceAtMost(total).toFloat() / total.coerceAtLeast(1)),
+        label = "drillProgress"
+    )
+    val badgeSize = if (portrait) 84.dp else 46.dp
+    val barWidth = if (portrait) 220.dp else 200.dp
+    val barHeight = if (portrait) 10.dp else 8.dp
+    val label = "Question ${shown.coerceAtMost(total)} / $total"
+
+    @Composable
+    fun Badge() = Box(
+        modifier = Modifier
+            .size(badgeSize)
+            .clip(CircleShape)
+            .background(accent.copy(alpha = 0.15f))
+            .border(if (portrait) 3.dp else 2.dp, accent.copy(alpha = 0.35f), CircleShape),
+        contentAlignment = Alignment.Center
+    ) { Text(text = emoji, fontSize = if (portrait) 44.sp else 24.sp) }
+
+    @Composable
+    fun Label() = Text(
+        text = label,
+        style = (if (portrait) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).scaled().baloo(),
+        color = Color(0xFF2A1B6B)
+    )
+
+    @Composable
+    fun Bar() = Box(
+        modifier = Modifier.width(barWidth).height(barHeight).clip(CircleShape).background(accent.copy(alpha = 0.18f))
+    ) {
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(accent, CircleShape))
+    }
+
+    if (portrait) {
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Badge(); Label(); Bar()
+        }
+    } else {
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Badge()
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Label(); Bar() }
+        }
     }
 }

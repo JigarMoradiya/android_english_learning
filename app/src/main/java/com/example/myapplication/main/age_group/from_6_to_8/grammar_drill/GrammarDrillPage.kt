@@ -49,6 +49,7 @@ import androidx.navigation.NavController
 import com.example.myapplication.R
 import com.example.myapplication.data.generation.loader.GrammarDrillType
 import com.example.myapplication.main.age_group.from_6_to_8.grammar_drill.view_model.GrammarDrillViewModel
+import com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero
 import com.example.myapplication.main.common.ActivityCompletePopup
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.isPortraitNow
@@ -116,7 +117,7 @@ fun GrammarDrillPage(
                         verticalArrangement = Arrangement.spacedBy(if (portrait) 28.dp else Dimens16, Alignment.CenterVertically)
                     ) {
                         uiState.currentQuestion?.let { q ->
-                            GrammarDrillHero(
+                            QuizHero(
                                 emoji = if (uiState.type == GrammarDrillType.HAS_HAVE) "🎒" else "🙋",
                                 index = uiState.currentIndex,
                                 total = uiState.questions.size,
@@ -269,57 +270,6 @@ private fun styledRule(text: String, type: GrammarDrillType): AnnotatedString {
                 withStyle(SpanStyle(color = Color(0xFF2A1B6B))) { append(token) }
             }
             if (i < tokens.size - 1) append(" ")
-        }
-    }
-}
-
-/** The icon, "Question n / N" and a progress bar above the content. Upright they stack and centre; in landscape they share one
- *  compact line so the prompt, answers and explanation keep their room. Same as iOS GrammarDrillHero. */
-@Composable
-private fun GrammarDrillHero(emoji: String, index: Int, total: Int, portrait: Boolean, modifier: Modifier = Modifier) {
-    val accent = Color(0xFF7C5CE0)
-    val shown = index + 1
-    val progress by animateFloatAsState(
-        targetValue = (shown.coerceAtMost(total).toFloat() / total.coerceAtLeast(1)),
-        label = "drillProgress"
-    )
-    val badgeSize = if (portrait) 84.dp else 46.dp
-    val barWidth = if (portrait) 220.dp else 200.dp
-    val barHeight = if (portrait) 10.dp else 8.dp
-    val label = "Question ${shown.coerceAtMost(total)} / $total"
-
-    @Composable
-    fun Badge() = Box(
-        modifier = Modifier
-            .size(badgeSize)
-            .clip(CircleShape)
-            .background(accent.copy(alpha = 0.15f))
-            .border(if (portrait) 3.dp else 2.dp, accent.copy(alpha = 0.35f), CircleShape),
-        contentAlignment = Alignment.Center
-    ) { Text(text = emoji, fontSize = if (portrait) 44.sp else 24.sp) }
-
-    @Composable
-    fun Label() = Text(
-        text = label,
-        style = (if (portrait) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).scaled().baloo(),
-        color = Color(0xFF2A1B6B)
-    )
-
-    @Composable
-    fun Bar() = Box(
-        modifier = Modifier.width(barWidth).height(barHeight).clip(CircleShape).background(accent.copy(alpha = 0.18f))
-    ) {
-        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(accent, CircleShape))
-    }
-
-    if (portrait) {
-        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Badge(); Label(); Bar()
-        }
-    } else {
-        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Badge()
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { Label(); Bar() }
         }
     }
 }

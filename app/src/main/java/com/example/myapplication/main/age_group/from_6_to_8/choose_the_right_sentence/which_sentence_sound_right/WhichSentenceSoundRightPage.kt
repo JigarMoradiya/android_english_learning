@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitQuizStage
+import com.example.myapplication.main.age_group.from_6_to_8.common.QuizHero
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitHeaderRow
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitTimerToggle
 import com.example.myapplication.main.age_group.from_6_to_8.common.PortraitChoiceButtons
@@ -78,7 +79,7 @@ fun WhichSentenceSoundRightPage(
                 )
                 PortraitHeaderRow(
                     start = { PortraitTimerToggle(on = uiState.timedMode, onToggle = { viewModel.toggleTimedMode() }) },
-                    end = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") }
+                    end = { }
                 )
             } else Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -99,8 +100,6 @@ fun WhichSentenceSoundRightPage(
                     size = KidIconMedium,
                     modifier = Modifier.padding(end = Dimens8)
                 )
-
-                KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}",)
             }
 
             // ⏱ Drain bar (item 4.3)
@@ -126,7 +125,7 @@ fun WhichSentenceSoundRightPage(
                         ) },
                         scrollToEndKey = uiState.selectedAnswer,
                         hasImage = false,
-                        fallbackIcon = "🔊",
+                        top = { QuizHero("🔊", uiState.currentIndex, uiState.questions.size, portrait = true) },
                         belowImage = { 0.dp }
                     ) { rowH ->
                         PortraitChoiceButtons(
@@ -152,6 +151,13 @@ fun WhichSentenceSoundRightPage(
                     Column(
                         verticalArrangement = Arrangement.spacedBy(Dimens12)
                     ) {
+                        QuizHero(
+                            emoji = "🔊",
+                            index = uiState.currentIndex,
+                            total = uiState.questions.size,
+                            portrait = false,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
                         uiState.options.forEach { word ->
 
                             KidsOptionButton(
