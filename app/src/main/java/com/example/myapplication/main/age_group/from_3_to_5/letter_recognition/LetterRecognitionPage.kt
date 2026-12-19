@@ -138,7 +138,12 @@ fun LetterRecognitionPage(
         val screenH = maxHeight
         // A pale blue wall and a table for the big card to stand on (no garland: the letter grid needs the room)
         val portrait = isPortraitNow()
-        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = if (portrait) 0.72f else 0.80f, garland = false)
+        // Upright, once a letter is picked the table rises so the whole letter / picture / word set stands on it
+        val tableTopAnim by animateFloatAsState(
+            targetValue = if (portrait) (if (selectedItem != null) 0.56f else 0.72f) else 0.80f,
+            animationSpec = tween(350), label = "tableTop"
+        )
+        PlayTableBackdrop(Modifier.fillMaxSize(), top = Color(0xFFEAF4FF), bottom = Color(0xFFD6E8FB), tableTop = tableTopAnim, garland = false)
         // Side by side when wide; upright the letter grid sits on top and the big card stands underneath it
         SplitPanels(
             modifier = Modifier
@@ -246,18 +251,18 @@ fun LetterRecognitionPage(
                     .panelWeight(1f, 0.45f)
                     .fillMaxHeight(),
                 // Upright the card hangs right under the grid with a gap, not pinned to the bottom of the screen
-                contentAlignment = if (portrait) Alignment.TopCenter else Alignment.BottomCenter
+                contentAlignment = if (portrait && selectedItem == null) Alignment.TopCenter else Alignment.BottomCenter
             ) {
                 val panelH = maxHeight
                 val selIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
                 val cardColor = if (selIndex >= 0) blockColors[selIndex % blockColors.size] else Color(0xFF3674B5)
                 // Upright, the empty "Tap a Letter" card is a short banner; once a letter is picked it grows to hold the picture
-                val cardH = if (portrait) (if (selIndex < 0) minOf(panelH * 0.9f, 170.dp) else panelH - 48.dp) else screenH * 0.74f
+                val cardH = if (portrait) (if (selIndex < 0) minOf(panelH * 0.9f, 170.dp) else minOf(panelH, screenH * 0.44f) - 14.dp) else screenH * (if (selIndex < 0) 0.74f else 0.88f)
                 // Sizes follow the card, not the phone's font-size setting, so the card never overflows
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 Box(
                     modifier = Modifier
-                        .padding(top = if (portrait) 28.dp else 0.dp, bottom = if (portrait) 0.dp else screenH * 0.1f)
+                        .padding(top = if (portrait && selectedItem == null) 28.dp else 0.dp, bottom = if (portrait) 0.dp else screenH * (if (selectedItem == null) 0.1f else 0.04f))
                         .fillMaxWidth(0.9f)
                         .height(cardH)
                         // Only the empty "Tap a Letter" banner is a card; once a letter is picked its details float without it
@@ -277,48 +282,76 @@ fun LetterRecognitionPage(
                         val sound = selectedItem.third
                         // Every part gets a fixed share of the card's height, so nothing can overflow
                         val inner = cardH - 24.dp
-                        val letterH = inner * 0.40f
-                        val saysH = inner * 0.13f
-                        val picH = inner * 0.30f
-                        val wordH = inner * 0.14f
+                        val letterH = inner * 0.34f
+                        val saysH = inner * 0.14f
+                        val picH = inner * 0.29f
+                        val wordH = inner * 0.11f
 
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.fillMaxSize().padding(vertical = 12.dp)
                         ) {
-                            Box(Modifier.height(letterH), contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = letter,
-                                    style = MaterialTheme.typography.titleLarge.baloo(),
-                                    fontSize = (letterH.value * 0.72f / fontScale).sp,
-                                    lineHeight = (letterH.value * 0.8f / fontScale).sp,
-                                    color = letterColor,
-                                    modifier = Modifier.graphicsLayer { scaleX = letterScale; scaleY = letterScale }
-                                )
+                            // The letter stands on its own candy tile (same colour as its block in the grid)
+                            val tileInk by animateColorAsState(
+                                targetValue = if (uiState.spokenSegment == LetterRecognitionSegment.LETTER) lerp(cardColor, Color.Black, 0.6f) else Color.White,
+                                animationSpec = colorSpec, label = "tileInk"
+                            )
+                            Box(Modifier.height(letterH).zIndex(1f), contentAlignment = Alignment.Center) {
+                                val tile = letterH - 22.dp
+                                Box(
+                                    modifier = Modifier
+                                        .size(tile)
+                                        .graphicsLayer { scaleX = letterScale; scaleY = letterScale }
+                                        .drawBehind { drawRoundRect(lerp(cardColor, Color.Black, 0.28f), Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+                                        .clip(RoundedCornerShape(22.dp))
+                                        .background(Brush.verticalGradient(listOf(lerp(cardColor, Color.White, 0.22f), cardColor))),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = letter,
+                                        style = MaterialTheme.typography.titleLarge.baloo(),
+                                        fontSize = (tile.value * 0.64f / fontScale).sp,
+                                        lineHeight = (tile.value * 0.8f / fontScale).sp,
+                                        color = tileInk,
+                                    )
+                                }
                             }
-                            Row(Modifier.height(saysH), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "says",
-                                    style = MaterialTheme.typography.titleLarge.baloo(),
-                                    fontSize = (saysH.value * 0.62f / fontScale).sp,
-                                    lineHeight = (saysH.value * 0.8f / fontScale).sp,
-                                    color = saysColor,
-                                    modifier = Modifier.graphicsLayer { scaleX = saysScale; scaleY = saysScale }
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = sound.lowercase(),
-                                    style = MaterialTheme.typography.titleLarge.baloo(),
-                                    fontSize = (saysH.value * 0.62f / fontScale).sp,
-                                    lineHeight = (saysH.value * 0.8f / fontScale).sp,
-                                    color = soundColor,
-                                    modifier = Modifier.graphicsLayer { scaleX = soundScale; scaleY = soundScale }
-                                )
+                            // "says puh" on a white pill
+                            Box(Modifier.height(saysH + 10.dp), contentAlignment = Alignment.Center) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .height(saysH)
+                                        .drawBehind { drawRoundRect(Color(0x33000000), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2)) }
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color.White)
+                                        .padding(horizontal = 18.dp)
+                                ) {
+                                    Text(
+                                        text = "says",
+                                        style = MaterialTheme.typography.titleLarge.baloo(),
+                                        fontSize = (saysH.value * 0.6f / fontScale).sp,
+                                        lineHeight = (saysH.value * 0.7f / fontScale).sp,
+                                        color = saysColor,
+                                        modifier = Modifier.graphicsLayer { scaleX = saysScale; scaleY = saysScale }
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = sound.lowercase(),
+                                        style = MaterialTheme.typography.titleLarge.baloo(),
+                                        fontSize = (saysH.value * 0.6f / fontScale).sp,
+                                        lineHeight = (saysH.value * 0.7f / fontScale).sp,
+                                        color = soundColor,
+                                        modifier = Modifier.graphicsLayer { scaleX = soundScale; scaleY = soundScale }
+                                    )
+                                }
                             }
-                            Box(Modifier.height(picH), contentAlignment = Alignment.Center) {
+                            Box(Modifier.height(picH + 10.dp).padding(top = 6.dp), contentAlignment = Alignment.Center) {
                                 getImageResFromWord(word)?.let {
                                     Box(
-                                        Modifier.size(picH * 0.96f).clip(RoundedCornerShape(16.dp)).background(Color.White),
+                                        Modifier.size(picH * 0.96f)
+                                            .drawBehind { drawRoundRect(Color(0x33000000), Offset(0f, 5.dp.toPx()), size, CornerRadius(18.dp.toPx())) }
+                                            .clip(RoundedCornerShape(18.dp)).background(Color.White),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Image(painter = painterResource(id = it), contentDescription = word, modifier = Modifier.size(picH * 0.8f))

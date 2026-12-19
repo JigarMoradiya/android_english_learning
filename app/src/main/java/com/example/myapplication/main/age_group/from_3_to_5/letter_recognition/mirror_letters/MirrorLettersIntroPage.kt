@@ -101,7 +101,7 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
     // A soft clack each time the card turns over (at the edge-on point, where the letter swaps)
     var firstFrame by remember { mutableStateOf(true) }
     LaunchedEffect(isPastHalfway) {
-        if (firstFrame) firstFrame = false else AudioPlayerManager.playThemeSound("room_clack")
+        if (firstFrame) firstFrame = false else AudioPlayerManager.playThemeSound("card_flip")
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
