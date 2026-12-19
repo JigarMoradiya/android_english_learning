@@ -50,6 +50,9 @@ private const val LOW_VOLUME = 0.30f
 /** The media volume the "Turn up" button raises to. */
 private const val RAISED_VOLUME = 0.6f
 
+/** The pill is shown once per app run (then it stays out of the way on every other screen). */
+private object VolumeNudgeState { var announced = false }
+
 /**
  * A small pill that appears at the bottom of a sound-led screen when the phone's media volume is muted or under 30%,
  * asks the child (or parent) to turn it up, and goes away by itself the moment the volume is back up.
@@ -65,13 +68,22 @@ fun VolumeNudge() {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         return audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
     }
-    var low by remember { mutableStateOf(level() < LOW_VOLUME) }
-    var dismissed by remember { mutableStateOf(false) }
+    // Only the first screen that finds the volume low shows the pill; after that it is not repeated on every page.
+    val mayShow = remember { !VolumeNudgeState.announced }
+    var low by remember { mutableStateOf(mayShow && level() < LOW_VOLUME) }
+    var dismissed by remember { mutableStateOf(!mayShow) }
+    LaunchedEffect(low) {
+        if (low && !dismissed) {
+            VolumeNudgeState.announced = true
+            delay(7000)          // hides itself after a few seconds if nobody touches it
+            dismissed = true
+        }
+    }
 
     // Volume changes have no cheap listener in Compose, so look again every second; the check is a single binder call.
     LaunchedEffect(Unit) {
         while (true) {
-            val nowLow = level() < LOW_VOLUME
+            val nowLow = mayShow && level() < LOW_VOLUME
             if (nowLow != low) low = nowLow
             delay(1000)
         }
