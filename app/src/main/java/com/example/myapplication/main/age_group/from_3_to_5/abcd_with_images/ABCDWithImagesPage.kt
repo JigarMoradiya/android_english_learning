@@ -109,31 +109,36 @@ fun ABCDWithImagesPage(
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val cardSize = min(maxWidth, maxHeight)
-                    getImageResFromWord(uiState.currentWord)?.let {
-                        PinnedCard(Modifier.size(cardSize), tilt = -1.5f, corner = 28.dp) {
-                            Image(
-                                painter = painterResource(it),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize().padding(Dimens16)
+                    // The letter is a badge on the picture's top-left corner: its centre sits on the corner, so it hangs
+                    // half outside the card, and the card is made that much smaller so the badge never leaves the area.
+                    val room = min(maxWidth, maxHeight)
+                    val badge = (room * 0.17f).coerceAtMost(56.dp)
+                    val cardSize = room - badge / 2
+                    Box(Modifier.size(room)) {
+                        getImageResFromWord(uiState.currentWord)?.let {
+                            PinnedCard(Modifier.align(Alignment.BottomEnd).size(cardSize), tilt = -1.5f, corner = 28.dp) {
+                                Image(
+                                    painter = painterResource(it),
+                                    contentDescription = null,
+                                    // the picture keeps clear of the badge
+                                    modifier = Modifier.fillMaxSize().padding(maxOf(Dimens16, badge / 2))
+                                )
+                            }
+                        }
+                        Box(
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .size(badge)
+                                .phonicsTile(phonicsCandyFor(item.letter), badge * 0.3f, 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = item.letter,
+                                fontSize = (badge.value * 0.62f).sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White
                             )
                         }
-                    }
-                    // the letter, as a candy tile pinned on the top-left corner of the picture
-                    Box(
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .offset(x = (maxWidth - cardSize) / 2 - 8.dp, y = (maxHeight - cardSize) / 2 - 8.dp)
-                            .phonicsTile(phonicsCandyFor(item.letter), 18.dp, 5.dp)
-                            .padding(horizontal = 14.dp, vertical = 0.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = item.letter,
-                            fontSize = (cardSize.value * 0.15f).sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
                     }
                 }
 
@@ -190,29 +195,43 @@ fun ABCDWithImagesPage(
                     )
                 }
 
-                // the other pictures of this letter: tap one to swap it with the big one (three per line)
+                // the other pictures of this letter: tap one to swap it with the big one. Always two rows (the first row
+                // gets the extra picture when the count is odd, e.g. 3 = 2 + 1), each row centred.
                 BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                     val thumb = ((maxWidth - 24.dp) / 3).coerceAtMost(112.dp)
-                    FlowRow(
+                    val matches = uiState.currentMatches
+                    val firstRowCount = if (matches.size >= 2) (matches.size + 1) / 2 else matches.size
+                    val rows = listOf(matches.take(firstRowCount), matches.drop(firstRowCount)).filter { it.isNotEmpty() }
+                    Column(
                         modifier = Modifier.fillMaxWidth().padding(bottom = Dimens12),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        maxItemsInEachRow = 3
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        uiState.currentMatches.forEachIndexed { index, match ->
-                            getImageResFromWord(match)?.let {
-                                PinnedCard(
-                                    Modifier.padding(bottom = 6.dp),
-                                    tilt = if (index % 2 == 0) -2f else 2f, corner = 14.dp, pin = false,
-                                    onClick = { viewModel.swapWithMain(match) }
-                                ) {
-                                    Image(
-                                        painter = painterResource(it),
-                                        contentDescription = match,
-                                        modifier = Modifier.size(thumb).padding(6.dp)
-                                    )
+                        var shown = 0
+                        rows.forEach { rowMatches ->
+                            val rowStart = shown
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                rowMatches.forEachIndexed { c, match ->
+                                    val index = rowStart + c
+                                    getImageResFromWord(match)?.let {
+                                        PinnedCard(
+                                            Modifier.padding(bottom = 6.dp),
+                                            tilt = if (index % 2 == 0) -2f else 2f, corner = 14.dp, pin = false,
+                                            onClick = { viewModel.swapWithMain(match) }
+                                        ) {
+                                            Image(
+                                                painter = painterResource(it),
+                                                contentDescription = match,
+                                                modifier = Modifier.size(thumb).padding(6.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
+                            shown += rowMatches.size
                         }
                     }
                 }

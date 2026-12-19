@@ -111,7 +111,7 @@ class SightWordChoiceViewModel @Inject constructor(
         )
 
         if (isCorrect) {
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // The activity's theme sound (played by its game frame) is the correct-answer sound
         } else {
             AudioPlayerManager.playSoundWrongAnswer()
         }

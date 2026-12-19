@@ -36,6 +36,7 @@ data class OnboardingPage(
     val promptEmoji: String = "",      // CHOICE picture prompt (Word Adventure)
     val promptSound: String = "",     // CHOICE: letter sound played when the page opens / the prompt is tapped ("s" → phonics_letter/sound_s)
     val promptText: String = "",       // CHOICE sentence prompt with a "___" blank (Grammar)
+    val promptPicture: String = "",    // CHOICE: picture emoji shown big beside a short word prompt (Word Adventure)
     val choiceOptions: List<String> = emptyList(), // CHOICE answers to pick from
     val choiceAnswer: String = "",     // CHOICE correct answer
     val topColor: Color,
@@ -113,7 +114,8 @@ val onboardingPages: List<OnboardingPage> = listOf(
         title = "Word Adventure!",
         subtitle = "Tap the missing letter 🔤",
         hint = "Tap the missing letter!",
-        promptText = "🐱   c ___ t",
+        promptPicture = "🐱",
+        promptText = "c ___ t",
         choiceOptions = listOf("a", "o", "u"),
         choiceAnswer = "a",
         topColor = Color(0xFFFFE9F0),

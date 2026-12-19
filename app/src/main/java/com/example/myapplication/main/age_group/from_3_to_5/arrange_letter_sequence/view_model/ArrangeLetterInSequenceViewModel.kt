@@ -59,9 +59,11 @@ class ArrangeLetterInSequenceViewModel @Inject constructor(
         val sequence = alphabets.subList(startIndex, startIndex + size)
 
         currentRoundHadWrong = false
+        val shuffled = sequence.shuffled()
         uiState = uiState.copy(
             topSlots = List<String?>(size) { null },
-            bottomOptions = sequence.shuffled(),
+            bottomOptions = shuffled,
+            optionOrder = shuffled,
             fullSequence = sequence,
             showSuccess = false,
             showError = false,
@@ -103,7 +105,7 @@ class ArrangeLetterInSequenceViewModel @Inject constructor(
         val correct = uiState.fullSequence.joinToString("")
 
         if (formed == correct) {
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // The frog's ribbit (theme sound, played by the page) is the correct-answer sound here
             if (!currentRoundHadWrong) correctSequencesInBatch.add(correct)
             uiState = uiState.copy(
                 showSuccess = true,

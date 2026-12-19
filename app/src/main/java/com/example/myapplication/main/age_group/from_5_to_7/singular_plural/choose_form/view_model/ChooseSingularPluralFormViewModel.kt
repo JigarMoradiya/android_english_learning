@@ -80,7 +80,7 @@ class ChooseSingularPluralFormViewModel @Inject constructor(
         val isCorrect = answer == state.correctAnswer
 
         if (isCorrect) {
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // The activity's theme sound (played by its game frame) is the correct-answer sound
             sessionCorrect.add(state.currentImageName)
         } else {
             AudioPlayerManager.playSoundWrongAnswer()

@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -89,6 +90,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.ui.theme.AppDimens
 import com.example.myapplication.ui.theme.customFonts
 import com.example.myapplication.utils.AudioPlayerManager
@@ -206,6 +208,18 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     )
                 }
             }
+            // Back sits top-left in the same row as Skip (top-right); the first page has no Back, so an
+            // empty slot of the same size keeps the row (and the pills) steady from page to page.
+            val back: @Composable () -> Unit = {
+                if (index > 0) {
+                    RoundBackButton(accentDark = page.accentDark) {
+                        AudioPlayerManager.playSoundBtnBack()
+                        goBack()
+                    }
+                } else {
+                    Spacer(Modifier.size(44.dp * k))
+                }
+            }
             if (isLandscape) {
                 Row(
                     Modifier
@@ -214,25 +228,30 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)
                 ) {
+                    back()
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StepPills(pages, index, doneStates) }
                     skip()
                 }
             } else {
-                // upright: the stepper gets the whole width (7 steps), Skip sits on its own line right under it
+                // upright: the stepper gets the whole width (7 steps), Back (left) and Skip (right) share the line right under it
                 Column(
                     Modifier
                         .fillMaxWidth()
                         .padding(top = AppDimens.Dimens16, start = AppDimens.Dimens16, end = AppDimens.Dimens16),
-                    horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)
                 ) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { StepPills(pages, index, doneStates) }
-                    // keep the line's height when Skip is hidden on the last page so the page doesn't jump
-                    if (isLast) Spacer(Modifier.height(36.dp * k)) else skip()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        back()
+                        // Skip is hidden on the last page; the row keeps Back's height so the page doesn't jump
+                        skip()
+                    }
                 }
             }
 
-            // Middle: the page, sliding in from the side
+            // Middle: the page, sliding in from the side. The volume pill floats at the bottom of this
+            // area (above Next), so it never covers the Next button.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             AnimatedContent(
                 targetState = index,
                 transitionSpec = {
@@ -241,9 +260,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     (slideInHorizontally { w -> dir * w } + fadeIn()) togetherWith
                         (slideOutHorizontally { w -> -dir * w } + fadeOut())
                 },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxSize(),
                 label = "obPage"
             ) { i ->
                 CompositionLocalProvider(LocalTouchClock provides clock) {
@@ -259,18 +276,11 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     )
                 }
             }
-
-            // Bottom: Previous + Next (Next locked until the page is done)
-            val back: @Composable () -> Unit = {
-                if (index > 0) {
-                    GhostButton(text = "Back", accent = page.accentDark, compact = !isLandscape) {
-                        AudioPlayerManager.playSoundMenuClick()
-                        goBack()
-                    }
-                } else {
-                    Spacer(Modifier.width(1.dp))
-                }
+            // Sound-led tutorial: asks the child to turn the volume up when it is muted or under 30%.
+            VolumeNudge()
             }
+
+            // Bottom: Next (locked until the page is done); Back lives in the top row next to Skip
             val next: @Composable () -> Unit = {
                 ChunkyButton(
                     text = if (isLast) "Let's Start! 🚀" else "Next",
@@ -279,14 +289,14 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     enabled = currentDone,
                     pulse = currentDone && !isLast,
                     coach = currentDone && nextIdle,
-                    width = if (isLandscape) 220.dp * k else 190.dp * k // upright: leaves room for Back beside the centred Next
+                    width = if (isLandscape) 220.dp * k else 190.dp * k
                 ) {
                     AudioPlayerManager.playSoundMenuClick()
                     if (isLast) onFinish() else index++
                 }
             }
             if (isLandscape) {
-                // Same columns as the page body: Back under the text, Next centred under the play area.
+                // Same columns as the page body: Next centred under the play area.
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -294,7 +304,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens24),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.weight(LEFT_WEIGHT)) { back() }
+                    Spacer(Modifier.weight(LEFT_WEIGHT))
                     Box(Modifier.weight(RIGHT_WEIGHT), contentAlignment = Alignment.Center) { next() }
                 }
             } else {
@@ -305,10 +315,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    // Next sits in the exact middle; Back takes the left share and an empty share balances it on the right
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { back() }
+                    // Next sits in the exact middle
                     next()
-                    Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -600,24 +608,42 @@ private fun PlayChoice(page: OnboardingPage, done: Boolean, onDone: () -> Unit) 
     }
 }
 
-/** The grammar sentence card; the blank fills in with the answer (in colour) once solved. */
+/** The prompt card; the blank fills in with the answer (in colour) once solved. Word Adventure shows a big picture beside a big "c _ t". */
 @Composable
 private fun PromptCard(page: OnboardingPage, done: Boolean) {
-    val shown = if (done) page.promptText.replace("___", page.choiceAnswer) else page.promptText
+    val word = page.promptPicture.isNotEmpty()
+    // The word card writes the blank as a single "_" so the three letters stay big and close together.
+    val shown = if (done) page.promptText.replace("___", page.choiceAnswer)
+                else if (word) page.promptText.replace("___", "_") else page.promptText
     Box(
         Modifier
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White.copy(alpha = 0.95f))
             .border(3.dp, page.accent, RoundedCornerShape(20.dp))
-            .padding(horizontal = AppDimens.Dimens24, vertical = AppDimens.Dimens16)
+            .padding(horizontal = AppDimens.Dimens24, vertical = if (word) AppDimens.Dimens12 else AppDimens.Dimens16)
     ) {
-        Text(
-            shown,
-            color = if (done) page.accentDark else TITLE_COLOR,
-            fontFamily = customFonts,
-            fontWeight = FontWeight.Black,
-            fontSize = (22f * k).sp
-        )
+        if (word) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens16)) {
+                Text(page.promptPicture, fontSize = (52f * k).sp)
+                Text(
+                    shown,
+                    color = if (done) page.accentDark else TITLE_COLOR,
+                    fontFamily = customFonts,
+                    fontWeight = FontWeight.Black,
+                    fontSize = (48f * k).sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        } else {
+            Text(
+                shown,
+                color = if (done) page.accentDark else TITLE_COLOR,
+                fontFamily = customFonts,
+                fontWeight = FontWeight.Black,
+                fontSize = (22f * k).sp
+            )
+        }
     }
 }
 
@@ -816,7 +842,7 @@ private fun LetterTile(letter: String, size: Dp, accent: Color, accentDark: Colo
             .border(3.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(22.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Text(letter, color = Color.White, fontFamily = customFonts, fontWeight = FontWeight.Black, fontSize = (size.value * 0.5f).sp)
+        Text(letter, color = Color.White, fontFamily = customFonts, fontWeight = FontWeight.Black, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 0.72f).toSp() })
     }
 }
 
@@ -846,7 +872,7 @@ private fun DropTarget(letter: String, size: Dp, accent: Color, accentDark: Colo
             color = if (filled) accentDark else accent.copy(alpha = 0.28f),
             fontFamily = customFonts,
             fontWeight = FontWeight.Black,
-            fontSize = (size.value * 0.6f).sp
+            fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 0.82f).toSp() }
         )
     }
 }
@@ -1103,22 +1129,30 @@ private fun ChunkyButton(
     }
 }
 
+/** The app's round candy back button: an arrow on a white circle with a tinted lip, sinks when pressed. */
 @Composable
-private fun GhostButton(text: String, accent: Color, compact: Boolean = false, onClick: () -> Unit) {
-    Text(
-        text,
-        color = accent,
-        fontFamily = customFonts,
-        fontWeight = FontWeight.Bold,
-        fontSize = (15f * k).sp,
-        maxLines = 1,
-        softWrap = false,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.65f))
-            .clickable { onClick() }
-            .padding(horizontal = if (compact) AppDimens.Dimens12 else AppDimens.Dimens20, vertical = AppDimens.Dimens12)
-    )
+private fun RoundBackButton(accentDark: Color, onClick: () -> Unit) {
+    val size = 44.dp * k
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Box(
+        Modifier
+            .size(size)
+            .graphicsLayer { translationY = if (pressed) 3.dp.toPx() else 0f }
+            .shadow(4.dp, CircleShape, clip = false, ambientColor = accentDark.copy(alpha = 0.3f), spotColor = accentDark.copy(alpha = 0.3f))
+            .drawBehind { translate(top = 3.dp.toPx()) { drawCircle(accentDark.copy(alpha = 0.45f)) } }
+            .background(Color.White, CircleShape)
+            .clip(CircleShape)
+            .clickable(interactionSource = interaction, indication = null) { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+            contentDescription = "Back",
+            tint = accentDark,
+            modifier = Modifier.size(26.dp * k)
+        )
+    }
 }
 
 /** Step pills: current = gold pill with number + label, completed = green check, upcoming = numbered circle. */

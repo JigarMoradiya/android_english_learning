@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.from_3_to_5.missing_letter.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -26,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -42,6 +46,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.example.myapplication.main.age_group.from_3_to_5.missing_letter.view_model.LetterItem
@@ -53,6 +58,9 @@ import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.rememberSceneTime
 import com.example.myapplication.utils.AudioPlayerManager
+import kotlinx.coroutines.flow.first
+import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 
 // Missing Letter on the shared "balloon party" look: the word hangs as pennant flags on a bunting
@@ -133,7 +141,7 @@ fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                 ) {
                     viewModel.letters.forEachIndexed { i, item ->
-                        PoolBalloon(viewModel, item, i, balloonP, time)
+                        key(item.id) { PoolBalloon(viewModel, item, i, balloonP, time) }
                     }
                 }
             }
@@ -190,7 +198,7 @@ fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier
                     modifier = Modifier.padding(bottom = h * 0.06f)
                 ) {
                     viewModel.letters.forEachIndexed { i, item ->
-                        PoolBalloon(viewModel, item, i, balloon, time)
+                        key(item.id) { PoolBalloon(viewModel, item, i, balloon, time) }
                     }
                 }
             }
@@ -291,22 +299,53 @@ private fun PoolBalloon(
 ) {
     val density = LocalDensity.current
     var boxPos by remember { mutableStateOf(Offset.Zero) }
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
     val isDragging = viewModel.dragging == item
     val balloonPx = with(density) { balloon.toPx() }
 
+    // A wrong letter that was sent back from its flag: it flies from the flag down to this spot in the tray, then
+    // wiggles and pops a little so the child sees where it went.
+    val from = remember(item.id) { viewModel.returnFrom[item.id] }
+    val fly = remember(item.id) { Animatable(if (from != null) 1f else 0f) }
+    val pulse = remember(item.id) { Animatable(0f) }
+    var shown by remember(item.id) { mutableStateOf(from == null) }
+    LaunchedEffect(item.id) {
+        if (from == null) return@LaunchedEffect
+        viewModel.clearReturn(item.id)
+        snapshotFlow { boxSize }.first { it != IntSize.Zero } // wait until the tray has placed it
+        shown = true
+        fly.animateTo(0f, tween(650, easing = FastOutSlowInEasing))
+        repeat(2) {
+            pulse.animateTo(1f, tween(130))
+            pulse.animateTo(-1f, tween(130))
+        }
+        pulse.animateTo(0f, tween(100))
+    }
+
     Box(
         Modifier
-            .onGloballyPositioned { boxPos = it.positionInRoot() }
+            .onGloballyPositioned {
+                boxPos = it.positionInRoot()
+                boxSize = it.size
+            }
             .offset {
                 val dp = viewModel.dragPosition
                 if (isDragging && dp != null) {
                     IntOffset((dp.x - boxPos.x - balloonPx / 2).toInt(), (dp.y - boxPos.y - balloonPx / 2).toInt())
                 } else {
                     // Floats gently while waiting to be picked
-                    IntOffset(0, (sin(time * 1.6f + index * 1.3f) * 5.dp.toPx()).toInt())
+                    var x = 0
+                    var y = (sin(time * 1.6f + index * 1.3f) * 5.dp.toPx()).toInt()
+                    if (from != null && fly.value > 0f) {
+                        val cx = boxPos.x + boxSize.width / 2f
+                        val cy = boxPos.y + boxSize.height / 2f
+                        x += ((from.x - cx) * fly.value).toInt()
+                        y += ((from.y - cy) * fly.value - sin(fly.value * PI.toFloat()) * 36.dp.toPx()).toInt()
+                    }
+                    IntOffset(x, y)
                 }
             }
-            .zIndex(if (isDragging) 2f else 0f)
+            .zIndex(if (isDragging || fly.value > 0f) 2f else 0f)
             .pointerInput(item) {
                 detectDragGestures(
                     onDragStart = { touch ->
@@ -331,6 +370,13 @@ private fun PoolBalloon(
                         viewModel.clearDrag()
                     }
                 )
+            }
+            .graphicsLayer {
+                alpha = if (shown) 1f else 0f
+                val pop = 1f + 0.2f * abs(pulse.value)
+                scaleX = pop
+                scaleY = pop
+                rotationZ = pulse.value * 9f
             }
     ) {
         PartyBalloon(item.letter, balloon, colorIndex = item.letter.firstOrNull()?.code ?: index)

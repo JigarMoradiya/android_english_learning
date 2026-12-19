@@ -192,7 +192,8 @@ fun ActivityCompletePopup(
     )
     val starScales = listOf(star0Scale, star1Scale, star2Scale)
 
-    val isGoodResult = total == 0 || score.toDouble() / total.toDouble() >= 0.7
+    // Celebration (confetti / balloons / mascot jump) and the clap come ONLY with 3 stars, in every activity
+    val isGoodResult = stars >= 3
 
     LaunchedEffect(Unit) {
         cardVisible = true

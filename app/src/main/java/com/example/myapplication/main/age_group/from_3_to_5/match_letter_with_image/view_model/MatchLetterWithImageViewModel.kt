@@ -34,6 +34,7 @@ class MatchLetterWithImageViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val batchSize = 5
+    private val mainPairingRounds = 5
     private val wrongTriesBeforeHint = 2
     private val matchChimeDelayMs = 400L
 
@@ -62,10 +63,18 @@ class MatchLetterWithImageViewModel @Inject constructor(
     // MARK: - Load
 
     fun loadNewBatch() {
-        val letters = LetterRepository.all.shuffled().take(batchSize)
-        val batch = letters.map {
-            val allWords = listOf(it.mainWord) + it.altWords
-            it.letter to allWords.random()
+        val all = LetterRepository.all
+        val batch = if (uiState.round <= mainPairingRounds && all.isNotEmpty()) {
+            // The first rounds of a session use the MAIN pairings from the data list, in list order
+            // (round 1: A-E, round 2: F-J ... each with its main word, e.g. A-Apple, B-Ball).
+            val start = ((uiState.round - 1) * batchSize) % all.size
+            List(batchSize) { all[(start + it) % all.size] }.map { it.letter to it.mainWord }
+        } else {
+            // After that: any random letters, each with a random one of its words
+            all.shuffled().take(batchSize).map {
+                val allWords = listOf(it.mainWord) + it.altWords
+                it.letter to allWords.random()
+            }
         }
 
         wrongAttemptsInBatch = mutableMapOf()

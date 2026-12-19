@@ -65,6 +65,16 @@ class MissingLetterViewModel35 @Inject constructor(
         private set
 
     var dragFromIndex by mutableStateOf<Int?>(null)
+
+    // Wrong letters sent back to the tray: letter id -> where its flag was (root coordinates), so the tray can
+    // fly the balloon back from there. Each entry is consumed by the balloon that animates it.
+    var returnFrom by mutableStateOf<Map<String, Offset>>(emptyMap())
+        private set
+
+    fun clearReturn(id: String) {
+        if (returnFrom.containsKey(id)) returnFrom = returnFrom - id
+    }
+
     private val _difficulty = MutableStateFlow(DifficultyLevel.EASY)
     val difficulty = _difficulty.asStateFlow()
     fun setDifficulty(level: DifficultyLevel) {
@@ -210,11 +220,34 @@ class MissingLetterViewModel35 @Inject constructor(
         // 4. RESET STATE
         // ----------------------------
         clearDrag()
+        returnFrom = emptyMap()
 
         uiState = uiState.copy(
             showError = false,
             showSuccess = false
         )
+    }
+
+    /**
+     * After a wrong word the wrong letters go back to the tray on their own (the flags shake first), so the
+     * child sees them travel back and knows to pick again from the bottom.
+     */
+    private fun returnWrongToPool(slots: Set<Int>) {
+        val from = returnFrom.toMutableMap()
+        val newDropped = dropped.toMutableList()
+        val back = mutableListOf<LetterItem>()
+        slots.forEach { i ->
+            if (fixedIndices.contains(i)) return@forEach
+            val item = newDropped.getOrNull(i) ?: return@forEach
+            slotRects[i]?.let { from[item.id] = it.center }
+            newDropped[i] = null
+            back.add(item)
+        }
+        if (back.isEmpty()) return
+        returnFrom = from
+        dropped = newDropped
+        letters = letters + back.filter { !letters.contains(it) }
+        uiState = uiState.copy(showError = false, wrongSlots = emptySet())
     }
 
     fun clearDrag() {
@@ -274,7 +307,7 @@ class MissingLetterViewModel35 @Inject constructor(
         if (!dropped.contains(null)) {
 
             if (word == targetWord) {
-                AudioPlayerManager.playSoundCorrectAnswer()
+                // The balloon burst (theme sound, played by the page) is the correct-answer sound here
                 if (!currentRoundHadWrong) {
                     correctAttemptsInBatch.add(targetWord)
                 }
@@ -314,6 +347,16 @@ class MissingLetterViewModel35 @Inject constructor(
                     feedbackSubTextRes = feedbackMissingLetterSubTitleForWrong.random(),
                     wrongSlots = badSlots,
                 )
+                val roundNow = uiState.round
+                val wordNow = targetWord
+                viewModelScope.launch {
+                    delay(1000) // the wrong flags shake first
+                    if (targetWord == wordNow && uiState.round == roundNow && uiState.showError &&
+                        uiState.wrongSlots == badSlots && dragging == null
+                    ) {
+                        returnWrongToPool(badSlots)
+                    }
+                }
             }
         }else{
             AudioPlayerManager.playSoundDragItem()

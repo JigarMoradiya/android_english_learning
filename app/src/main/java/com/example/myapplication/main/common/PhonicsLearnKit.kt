@@ -352,6 +352,7 @@ fun PhonicsLearnBoard(
         key(g, t) {
             PlayReactionLayer(isCorrect = if (celebrate == 0) null else true, token = "$g-$t-$celebrate", badgeTop = 14.dp)
         }
+        VolumeNudge()
     }
 }
 

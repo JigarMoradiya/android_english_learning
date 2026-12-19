@@ -413,7 +413,7 @@ fun MainLearningAgesCategoriesScreen(
                         contentScale = ContentScale.Fit,
                         modifier = modifier
                             .aspectRatio(882f / 670f)
-                            .playPopIn(index)
+                            .playPopIn(index, menuKey = "categories")
                             .graphicsLayer { scaleX = scale; scaleY = scale }
                             .clickable(interactionSource = interactionSource, indication = null) {
                                 AudioPlayerManager.playSoundMenuClick()
@@ -662,7 +662,7 @@ fun MainLearningAgesCategoriesScreen(
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .playPopIn(index)
+                                    .playPopIn(index, menuKey = "categories")
                                     .graphicsLayer { scaleX = scale; scaleY = scale }
                                     .clickable(
                                         interactionSource = interactionSource,

@@ -43,6 +43,7 @@ import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.pre
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.AlphabetTracingViewModel
 import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.LetterMode
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
@@ -232,5 +233,7 @@ fun LetterPracticePage(
                 }
             )
         }
+
+        VolumeNudge()
     }
 }

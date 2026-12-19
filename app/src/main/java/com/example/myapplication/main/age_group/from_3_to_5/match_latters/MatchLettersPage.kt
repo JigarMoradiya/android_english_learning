@@ -46,6 +46,7 @@ import com.example.myapplication.main.common.PartyConfetti
 import com.example.myapplication.main.common.PlayExitButton
 import com.example.myapplication.main.common.PlayShelf
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
@@ -239,5 +240,7 @@ fun MatchLettersPage(
                 }
             )
         }
+
+        VolumeNudge()
     }
 }

@@ -157,7 +157,7 @@ class FillBlankLettersViewModel @Inject constructor(
             val correct = uiState.fullSequence.joinToString("")
 
             if (formed == correct) {
-                AudioPlayerManager.playSoundCorrectAnswer()
+                // The garden chirp (theme sound, played by the page) is the correct-answer sound here
                 correctAttemptsInBatch.addAll(uiState.correctLetters)
                 uiState = uiState.copy(
                     showNext = true,

@@ -145,6 +145,8 @@
     <string name="back">Back</string>
     <string name="clear">CLEAR</string>
     <string name="next">NEXT</string>
+    <string name="volume_low_message">Turn the volume up to hear the sounds</string>
+    <string name="volume_turn_up">Turn up</string>
     <string name="previous">PREVIOUS</string>
     <string name="tap_a_letter">👈 Tap a Letter</string>
     <string name="tap_a_letter_hint">Pick any letter to see its picture and hear its name and its sound!</string>

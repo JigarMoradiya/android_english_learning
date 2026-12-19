@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -147,42 +148,54 @@ fun LeftLetterView(
         label = "phonicsScale"
     )
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier.fillMaxHeight(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // "Aa" / "Bb" (lowercase mode) has no arrow picture and is two glyphs wide: size the text to the width the card
+        // really has (minus its 18dp side padding) and keep it on one line, so the two letters never wrap onto each other.
+        val letterText = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex)
+        val widthCapSp = ((maxWidth - 36.dp - 8.dp).value / (if (letterText.length > 1) 1.5f else 0.9f)).coerceAtLeast(24f)
+        val letterSize = minOf(AlphabetTracingLetterSize.value * scale, widthCapSp).sp
+        // The phonics sound is a badge sitting on the bottom edge of the letter card, centred; half of it hangs below
+        Box(
+            modifier = Modifier.padding(bottom = BadgeOverhang),
+            contentAlignment = Alignment.BottomCenter
+        ) {
             TracingCard {
                 if (arrowImageRes != null) {
                     Image(
                         painter = painterResource(id = arrowImageRes),
-                        contentDescription = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
+                        contentDescription = letterText,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.height(AlphabetTracingArrowImageHeight * scale)
                     )
                 } else {
                     Text(
-                        text = viewModel.uiState.mode.displayString(viewModel.uiState.currentIndex),
+                        text = letterText,
                         color = Color.Black,
-                        fontSize = AlphabetTracingLetterSize * scale,
-                        fontWeight = FontWeight.Bold
+                        fontSize = letterSize,
+                        lineHeight = letterSize * 1.15f,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
-            Spacer(Modifier.height(Dimens16))
-            Box(
-                modifier = Modifier.height(Dimens50).graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale),
-                contentAlignment = Alignment.Center
-            ) {
-                // Lit in the letter's colour while its sound plays, quiet grey otherwise
-                TracingPill(
-                    text = viewModel.phonicsSound,
-                    color = if (highlighted) phonicsColor else Color(0xFFB9B2A3)
-                )
-            }
+            // Lit in the letter's colour while its sound plays, quiet grey otherwise
+            TracingPill(
+                text = viewModel.phonicsSound,
+                color = if (highlighted) phonicsColor else Color(0xFFB9B2A3),
+                modifier = Modifier
+                    .offset(y = BadgeOverhang)
+                    .graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
+            )
         }
     }
 }
+
+/** How far the phonics badge hangs below the bottom edge of the letter card (about half the badge's height). */
+private val BadgeOverhang = 18.dp
 
 @Composable
 fun CenterTracingView(

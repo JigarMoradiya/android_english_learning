@@ -163,7 +163,7 @@ fun PlayPictureCard(
         Text(
             text = word.replaceFirstChar { it.uppercase() },
             style = MaterialTheme.typography.titleMedium,
-            fontSize = (size.value * 0.2f).sp,
+            fontSize = (size.value * 0.165f).sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color(0xFF2B2B2B),
             maxLines = 1,

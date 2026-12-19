@@ -85,7 +85,7 @@ class SpotWrongPluralViewModel @Inject constructor(
         val isCorrect = answer == state.wrongOption
 
         if (isCorrect) {
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // The activity's theme sound (played by its game frame) is the correct-answer sound
             sessionCorrect.add(state.wrongOption)
         } else {
             AudioPlayerManager.playSoundWrongAnswer()

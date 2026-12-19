@@ -14,6 +14,8 @@ data class ArrangeLetterInSequenceUiState(
     val round: Int = 1,
     val topSlots: List<String?> = emptyList(),
     val bottomOptions: List<String> = emptyList(),
+    // The tray's letters in their starting order: the tray keeps these slots (empty ones stay empty) as letters leave
+    val optionOrder: List<String> = emptyList(),
     val fullSequence: List<String> = emptyList(),
 
     val selectedLetter: String? = null,

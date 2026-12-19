@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +49,10 @@ import com.example.myapplication.main.common.PartyConfetti
 import com.example.myapplication.main.common.PlayCountdownPill
 import com.example.myapplication.main.common.PlayExitButton
 import com.example.myapplication.main.common.PlayHearts
+import com.example.myapplication.main.common.POND_WATER_TOP
+import com.example.myapplication.main.common.POND_WATER_TOP_PORTRAIT
 import com.example.myapplication.main.common.PlayPondBackdrop
+import com.example.myapplication.main.common.PondMound
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
 import com.example.myapplication.main.common.PondFrog
@@ -102,7 +108,7 @@ fun ArrangeLetterInSequencePage(
     }
 
     Box(Modifier.fillMaxSize()) {
-        PlayPondBackdrop()
+        PlayPondBackdrop(waterTop = if (isPortraitNow()) POND_WATER_TOP_PORTRAIT else POND_WATER_TOP)
 
         // Content stays inside the safe area; only the backdrop fills the whole screen
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -112,16 +118,24 @@ fun ArrangeLetterInSequencePage(
             val count = n.coerceAtLeast(1)
             // Upright: the path is a zig-zag down the pond (bank at the top, far bank at the bottom) and the
             // letters to pick wrap into rows of three at the bottom. Landscape keeps the original left-to-right path.
+            // The tray keeps its starting slots as letters are picked (optionOrder, not bottomOptions), so nothing in
+            // the scene ever resizes or moves while a round is played.
             val headerH = 118.dp
             val optPad = if (portrait) minOf(w * 0.27f, h * 0.15f) else minOf(h * 0.2f, w * 0.1f)
-            val optRows = if (portrait) ((ui.bottomOptions.size + 2) / 3).coerceAtLeast(1) else 1
+            val optRows = if (portrait) ((ui.optionOrder.size + 2) / 3).coerceAtLeast(1) else 1
             val optGap = optPad * 0.2f
             val optBottom = if (portrait) h * 0.03f else h * 0.07f
             val optZone = optPad * 0.8f * optRows + optGap * (optRows - 1) + optBottom
-            val pathTop = headerH + 60.dp  // room for the frog sitting on the near bank above the first pad
+            // Upright the whole path (and the frog's bank) has to sit inside the water, which starts at POND_WATER_TOP_PORTRAIT
+            // of the full screen height (the content is inside the safe area, so take its insets off).
+            val safe = WindowInsets.safeDrawing.asPaddingValues()
+            val topInset = safe.calculateTopPadding()
+            val fullH = h + topInset + safe.calculateBottomPadding()
+            val waterY = fullH * POND_WATER_TOP_PORTRAIT - topInset
+            val pathTop = if (portrait) maxOf(headerH + 20.dp, waterY + w * 0.27f * 0.95f * 0.55f) else headerH + 60.dp
             val pathBottom = h - optZone - 18.dp
             val stepY = (pathBottom - pathTop) / (count + 1)
-            val pad = if (portrait) minOf(w * 0.27f, stepY * 1.55f) else minOf(h * 0.22f, w * 0.78f / (count + 0.1f * count))
+            val pad = if (portrait) minOf(w * 0.27f, stepY * 2.1f) else minOf(h * 0.22f, w * 0.78f / (count + 0.1f * count))
             val stepX = (w * 0.66f - pad) / (count - 1).coerceAtLeast(1)
             val startX = w * 0.17f
             val rowY = h * 0.46f
@@ -148,6 +162,15 @@ fun ArrangeLetterInSequencePage(
             val fx = from.first + (to.first - from.first) * t
             val fy = from.second + (to.second - from.second) * t - arc
             val idleBob = if (t == 0f) (sin(time * 2.4f) * 2f).dp else 0.dp
+
+            // Upright: a small grassy bank for the frog at each end of the path
+            if (portrait) {
+                val bankW = frogSize * 1.7f
+                for (k in listOf(0, n + 1)) {
+                    val c = spot(k)
+                    Box(Modifier.offset(x = c.first - bankW / 2, y = c.second - bankW * 0.34f * 0.35f)) { PondMound(bankW) }
+                }
+            }
 
             // Pads for the slots, forming the path across the pond
             ui.topSlots.forEachIndexed { index, letter ->
@@ -181,7 +204,12 @@ fun ArrangeLetterInSequencePage(
             // Lily pads with the letters to pick from, floating in the foreground
             @Composable
             fun OptionPads() {
-                ui.bottomOptions.forEachIndexed { index, letter ->
+                ui.optionOrder.forEachIndexed { index, letter ->
+                    if (!ui.bottomOptions.contains(letter)) {
+                        // This letter is on the path: keep its slot in the tray empty so the others stay put
+                        Spacer(Modifier.size(optPad, optPad * 0.8f))
+                        return@forEachIndexed
+                    }
                     Box(
                         Modifier
                             .offset(y = (sin(time * 1.7f + index * 1.2f) * 4f).dp)

@@ -62,6 +62,7 @@ import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.c
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.components.LetterPickerRow
 import com.example.myapplication.main.age_group.from_3_to_5.coloring_alphabets.view_model.ColoringAlphabetsViewModel
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.main.common.buttons.KidsActionButton
 import com.example.myapplication.main.common.getImageResForAlphabet
 import com.example.myapplication.main.common.isPortraitNow
@@ -84,6 +85,9 @@ import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.KidsGradientBackground
 
+
+/** How far the phonics badge hangs below the bottom edge of the letter card (about half the badge's height). */
+private val ColoringBadgeOverhang = 14.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -278,65 +282,22 @@ fun ColoringAlphabetsPage(
                             .then(if (portrait) Modifier.height(infoH) else Modifier.fillMaxHeight()),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (portrait) {
-                            // letter card with its sound beside it
-                            val arrowResP = getImageResForLetterArrow("${item.letter.lowercase()}_arrow")
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.clickable(
+                        val arrowRes = getImageResForLetterArrow("${item.letter.lowercase()}_arrow")
+                        // The letter guide on a white card; its sound is a badge on the card's bottom edge, centred
+                        Box(
+                            modifier = Modifier
+                                .padding(bottom = ColoringBadgeOverhang)
+                                .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
-                                ) { viewModel.playPhonicsSound() }
-                            ) {
-                                Box(
-                                    Modifier.coloringCard(20.dp, 6.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (arrowResP != null) {
-                                        Image(
-                                            painter = painterResource(id = arrowResP),
-                                            contentDescription = item.letter,
-                                            contentScale = ContentScale.Fit,
-                                            modifier = Modifier.height((infoH - 28.dp).coerceAtMost(AlphabetTracingArrowImageHeight))
-                                        )
-                                    } else {
-                                        Text(
-                                            text = item.letter,
-                                            color = Color.Black,
-                                            fontSize = AlphabetTracingLetterSize * ((infoH.value - 28f) / 120f).coerceIn(0.5f, 1f),
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                                Box(
-                                    Modifier
-                                        .graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
-                                        .coloringCard(50.dp, 4.dp)
-                                        .padding(horizontal = 16.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = viewModel.phonicsSound,
-                                        color = phonicsColor,
-                                        style = MaterialTheme.typography.bodyLarge.scaled(),
-                                        fontWeight = FontWeight.Bold,
-                                        softWrap = false,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        } else
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { viewModel.playPhonicsSound() }
+                                ) { viewModel.playPhonicsSound() },
+                            contentAlignment = Alignment.BottomCenter
                         ) {
-                            val arrowRes = getImageResForLetterArrow("${item.letter.lowercase()}_arrow")
-                            // The letter guide on a white card, its sound on a pill below
                             Box(
-                                Modifier.coloringCard(20.dp, 6.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                                Modifier.coloringCard(20.dp, 6.dp).padding(
+                                    horizontal = if (portrait) 12.dp else 14.dp,
+                                    vertical = if (portrait) 8.dp else 10.dp
+                                ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (arrowRes != null) {
@@ -344,34 +305,35 @@ fun ColoringAlphabetsPage(
                                         painter = painterResource(id = arrowRes),
                                         contentDescription = item.letter,
                                         contentScale = ContentScale.Fit,
-                                        modifier = Modifier.height(AlphabetTracingArrowImageHeight)
+                                        modifier = Modifier.height(
+                                            if (portrait) (infoH - 28.dp - ColoringBadgeOverhang).coerceAtLeast(40.dp).coerceAtMost(AlphabetTracingArrowImageHeight)
+                                            else AlphabetTracingArrowImageHeight
+                                        )
                                     )
                                 } else {
                                     Text(
                                         text = item.letter,
                                         color = Color.Black,
-                                        fontSize = AlphabetTracingLetterSize,
+                                        fontSize = if (portrait) AlphabetTracingLetterSize * ((infoH.value - 28f - ColoringBadgeOverhang.value) / 120f).coerceIn(0.5f, 1f) else AlphabetTracingLetterSize,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
                             Box(
-                                modifier = Modifier.height(Dimens50).padding(top = 10.dp),
-                                contentAlignment = Alignment.Center
+                                Modifier
+                                    .offset(y = ColoringBadgeOverhang)
+                                    .graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
+                                    .coloringCard(50.dp, 4.dp)
+                                    .padding(horizontal = 16.dp, vertical = 2.dp)
                             ) {
-                                Box(
-                                    Modifier
-                                        .graphicsLayer(scaleX = phonicsScale, scaleY = phonicsScale)
-                                        .coloringCard(50.dp, 4.dp)
-                                        .padding(horizontal = 16.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = viewModel.phonicsSound,
-                                        color = phonicsColor,
-                                        style = MaterialTheme.typography.bodyLarge.scaled(),
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                Text(
+                                    text = viewModel.phonicsSound,
+                                    color = phonicsColor,
+                                    style = MaterialTheme.typography.bodyLarge.scaled(),
+                                    fontWeight = FontWeight.Bold,
+                                    softWrap = false,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
@@ -479,7 +441,7 @@ fun ColoringAlphabetsPage(
                             modifier = Modifier
                                 .coloringCard(50.dp, 4.dp)
                                 .clickable { showLetterPicker = true }
-                                .padding(horizontal = 22.dp, vertical = 8.dp)
+                                .padding(horizontal = 22.dp, vertical = 4.dp)
                         )
                     } else {
                         LetterPickerRow(
@@ -511,5 +473,7 @@ fun ColoringAlphabetsPage(
                 onDismiss = { showLetterPicker = false }
             )
         }
+
+        VolumeNudge()
     }
 }

@@ -17,6 +17,7 @@ import com.example.myapplication.main.common.PlayChoiceButton
 import com.example.myapplication.main.common.PlayChoiceState
 import com.example.myapplication.main.common.PlayGameFrame
 import com.example.myapplication.main.common.PlayTheme
+import com.example.myapplication.main.common.VolumeNudge
 
 // "Find the Letter Fast" — a 5-round batch: one question on screen at a time, tap an answer, a
 // 3-2-1 countdown before the next one, then a result popup. Only 3 letters ever show at once
@@ -98,5 +99,7 @@ fun LetterSpeedGamePage(
                 }
             )
         }
+
+        VolumeNudge()
     }
 }

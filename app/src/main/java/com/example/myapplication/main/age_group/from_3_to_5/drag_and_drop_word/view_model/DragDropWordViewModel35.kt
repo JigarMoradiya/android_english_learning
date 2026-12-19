@@ -210,7 +210,7 @@ class DragDropWordViewModel35 @Inject constructor(
                     correctAttemptsInBatch.add(targetWord)
                 }
                 val newCorrectCount = if (!currentRoundHadWrong) uiState.correctCount + 1 else uiState.correctCount
-                AudioPlayerManager.playSoundCorrectAnswer()
+                // The block "clack" (theme sound, played on every drop) is the correct-answer sound here
                 uiState = uiState.copy(
                     showSuccess = true,
                     feedbackTextRes = feedbackTitles.random(),

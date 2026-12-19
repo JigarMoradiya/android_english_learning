@@ -110,7 +110,7 @@ class ListenAndSelectWordViewModel @Inject constructor(
                 showError = false,
                 countdown = 3
             )
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // The activity's theme sound (played by its game frame) is the correct-answer sound
             batchIndex++
 
             if (batchIndex >= uiState.totalQuestions) {

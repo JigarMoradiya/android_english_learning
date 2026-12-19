@@ -101,15 +101,28 @@ fun MascotStage(modifier: Modifier = Modifier) {
     }
 }
 
+/** Menus whose cards have already popped in during this app run, so coming BACK to a menu shows it as it was. */
+object MenuEntrance {
+    private val shown = mutableSetOf<String>()
+    fun played(key: String) = key in shown
+    fun markPlayed(key: String) { shown.add(key) }
+}
+
 /**
  * Pops a card in with a little overshoot, staggered by [index], then lets it float
  * gently up and down so a grid never sits perfectly still.
+ *
+ * Pass [menuKey] on a menu's cards: the pop-in then plays only the FIRST time that menu opens in this app run, so
+ * backing out of an activity does not make the whole menu load again.
  */
-fun Modifier.playPopIn(index: Int, float: Boolean = true): Modifier = composed {
-    val pop = remember { Animatable(0f) }
+fun Modifier.playPopIn(index: Int, float: Boolean = true, menuKey: String? = null): Modifier = composed {
+    val skip = remember { menuKey != null && MenuEntrance.played(menuKey) }
+    val pop = remember { Animatable(if (skip) 1f else 0f) }
     LaunchedEffect(Unit) {
+        if (skip) return@LaunchedEffect
         delay(60L * index.coerceAtMost(10))
         pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+        if (menuKey != null) MenuEntrance.markPlayed(menuKey)
     }
     val bob = if (float) {
         val t = rememberInfiniteTransition(label = "cardFloat")
@@ -125,5 +138,9 @@ fun Modifier.playPopIn(index: Int, float: Boolean = true): Modifier = composed {
         scaleY = pop.value
         alpha = pop.value.coerceIn(0f, 1f)
         translationY = (bob?.value ?: 0f) * 3.dp.toPx()
+        // A fading card is drawn in an off-screen layer that is clipped to its own bounds, which cut off anything
+        // sticking out of the card (the number badge, the lip under it) until the fade finished. Modulating alpha
+        // per draw call keeps the badge whole all the way through.
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
     }
 }

@@ -187,6 +187,7 @@ fun PhonicsPickGame(
         key(index) {
             PlayReactionLayer(isCorrect = isCorrect, token = "$index-$selected-$isCorrect", badgeTop = 14.dp)
         }
+        VolumeNudge()
     }
 }
 

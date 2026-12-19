@@ -47,6 +47,8 @@ class LetterSpeedGameViewModel @Inject constructor(
     private var batchStartTime = System.currentTimeMillis()
     private val correctLetters = mutableListOf<String>()
     private val wrongAttempts = mutableSetOf<Char>()
+    // Letters already asked in this round: a new target is never one of these (so never twice in a row either)
+    private val askedTargets = mutableSetOf<Char>()
 
     fun loadNewBatch() {
         countdownJob?.cancel()
@@ -57,6 +59,7 @@ class LetterSpeedGameViewModel @Inject constructor(
         batchStartTime = System.currentTimeMillis()
         correctLetters.clear()
         wrongAttempts.clear()
+        askedTargets.clear()
         loadWord()
     }
 
@@ -72,7 +75,10 @@ class LetterSpeedGameViewModel @Inject constructor(
     private fun loadWord() {
         countdownJob?.cancel()
         setPool(poolLevel)
-        val target = uiState.pool.randomOrNull()
+        // From the current pool, skipping letters already asked; only if the pool has none left, from the whole alphabet
+        val target = (uiState.pool.filter { it !in askedTargets }.ifEmpty { allLetters.filter { it !in askedTargets } }.ifEmpty { allLetters })
+            .randomOrNull()
+        target?.let { askedTargets.add(it) }
         uiState = uiState.copy(
             targetLetter = target,
             selectedAnswer = null,
@@ -111,7 +117,7 @@ class LetterSpeedGameViewModel @Inject constructor(
         if (isCorrect) {
             correctLetters.add(letter.toString())
             correctStreak += 1
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // no extra "correct" ding: the train's own whistle (played with the take-off) is this game's correct sound
             uiState = uiState.copy(correctCount = uiState.correctCount + 1)
 
             // Every 3 in a row, the pool grows — easy → medium → full alphabet.
@@ -130,6 +136,8 @@ class LetterSpeedGameViewModel @Inject constructor(
         if (batchIndex >= uiState.totalQuestions) {
             viewModelScope.launch {
                 delay(500)
+                // let the train sound finish before the result popup (and its jingle) comes up
+                delay(AudioPlayerManager.trainSoundRemainingMs())
                 showBatchComplete()
             }
         } else {
@@ -145,6 +153,9 @@ class LetterSpeedGameViewModel @Inject constructor(
                 uiState = uiState.copy(countdown = i)
             }
             delay(1000)
+            // never cut the train sound off for the next letter: wait for it, so its end and the next
+            // letter's phonics sound can never overlap
+            delay(AudioPlayerManager.trainSoundRemainingMs())
             loadWord()
         }
     }

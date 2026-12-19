@@ -115,10 +115,12 @@ fun PlayGameFrame(
     LaunchedEffect(questionKey, answered) {
         if (!answered) return@LaunchedEffect
         if (isCorrect) {
-            if (theme == PlayTheme.TRAIN && portraitNow) {
-                // upright: the right tile flies up from the row onto the passenger car, lands with a squash
+            if (theme == PlayTheme.TRAIN) {
+                // the right tile flies up from the row onto the passenger car, lands with a squash
                 delay(60) // lets the tile report where it is
                 anchor.flying = true
+                // the whistle and chuffs start with the take-off, so the whole 2.2 s sound is over before the next letter
+                AudioPlayerManager.playSoundTrainOut()
                 flight.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
                 launch { carPop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) }
                 delay(500)
@@ -132,7 +134,7 @@ fun PlayGameFrame(
             return@LaunchedEffect
         }
         when (theme) {
-            PlayTheme.TRAIN -> AudioPlayerManager.playSoundTrainOut()
+            PlayTheme.TRAIN -> Unit // already started with the take-off above
             PlayTheme.ROCKET -> AudioPlayerManager.playThemeSound("rocket_launch")
             PlayTheme.SUBMARINE -> AudioPlayerManager.playThemeSound("sub_ping")
             PlayTheme.BUS -> AudioPlayerManager.playThemeSound("bus_horn")

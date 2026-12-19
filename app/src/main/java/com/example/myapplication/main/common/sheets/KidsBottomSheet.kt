@@ -156,7 +156,7 @@ fun SheetCloseButton(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(34.dp)
-            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onDismiss() }
+            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { com.example.myapplication.utils.AudioPlayerManager.playSoundBtnBack(); onDismiss() }
             .padding(bottom = 3.dp)
             .drawBehind { drawCircle(Color(0xFFC9B8FF), radius = size.minDimension / 2f, center = Offset(size.width / 2f, size.height / 2f + 3.dp.toPx())) }
             .background(Color.White, CircleShape),

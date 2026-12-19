@@ -35,6 +35,7 @@ import com.example.myapplication.main.common.PlayHearts
 import com.example.myapplication.main.common.PlayTableBackdrop
 import com.example.myapplication.main.common.PlayPromptPill
 import com.example.myapplication.main.common.PlayRoundProgress
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.main.common.isPortraitNow
 
 // Match with Image (3-5): drag a line from each letter to its picture. Big letters, big pictures, and a
@@ -123,5 +124,7 @@ fun MatchLetterWithImagePage(
                 }
             )
         }
+
+        VolumeNudge()
     }
 }

@@ -98,7 +98,7 @@ class ChooseCorrectOppositeViewModel @Inject constructor(
         val isAlternative = OppositeAlternatives.isAlternative(state.currentWord, answer, state.correctAnswer)
 
         if (isCorrect) {
-            AudioPlayerManager.playSoundCorrectAnswer()
+            // The activity's theme sound (played by its game frame) is the correct-answer sound
             sessionCorrect.add(state.currentWord)
         } else {
             AudioPlayerManager.playSoundWrongAnswer()

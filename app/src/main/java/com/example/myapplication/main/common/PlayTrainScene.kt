@@ -65,6 +65,8 @@ private const val TRACK_TOP = 0.665f
 private const val TRACK_H = 0.075f
 private const val WAGON_BOTTOM = 0.71f // wheels sit on the front rail
 private const val WAGON_H = 0.47f
+private const val DECK_TOP = 0.52f // where the wagon's deck starts, as a fraction of the wagon's height
+private const val CAR_H = 0.30f // the passenger car's height as a fraction of the wagon's (no slot inside it for the letter)
 
 /** Where the wagon (and so the question card above it) rests, as a fraction of the width. */
 const val PLAY_TRAIN_REST_CENTER = 0.34f
@@ -117,52 +119,32 @@ fun PlayTrainScene(
             Canvas(Modifier.fillMaxSize()) { drawWagon(wheelDeg) }
             if (cargo != null) {
                 val carW = wagonW * 0.9f
-                val carH = wagonH * 0.47f
+                val carH = wagonH * CAR_H
                 Box(
                     Modifier
-                        .offset(x = (wagonW - carW) / 2, y = wagonH * 0.52f - carH)
+                        .offset(x = (wagonW - carW) / 2, y = wagonH * DECK_TOP - carH)
                         .size(carW, carH)
                         .graphicsLayer {
-                            val cp = if (portrait) flight else cargoPop
-                            scaleY = cp
-                            alpha = cp.coerceIn(0f, 1f)
+                            scaleY = flight
+                            alpha = flight.coerceIn(0f, 1f)
                             transformOrigin = TransformOrigin(0.5f, 1f)
-                        },
-                    contentAlignment = Alignment.BottomCenter
+                        }
                 ) {
                     Canvas(Modifier.fillMaxSize()) { drawPassengerCar() }
-                    if (!portrait) Box(
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .offset(x = carW * 0.2f, y = carH * 0.38f)
-                            .size(carW * 0.6f, carH * 0.52f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = cargo,
-                            style = TextStyle(
-                                fontSize = (carH.value * 0.5f * (if (cargo.length <= 2) 1f else (2.2f / cargo.length).coerceAtLeast(0.32f))).sp,
-                                color = PlayPalette.Ink
-                            ).baloo(),
-                            // Never clip the glyph to the plaque-sized box (it cut the bottom off)
-                            softWrap = false,
-                            overflow = TextOverflow.Visible,
-                            modifier = Modifier.wrapContentSize(unbounded = true)
-                        )
-                    }
                 }
             }
         }
-        // Upright, the answer tile (the same green block the child tapped) flies up from the answer row in an arc
-        // and lands on the passenger car with a squash
-        if (portrait && cargo != null && !flightFrom.isEmpty) {
-            val badge = wagonW * 0.5f
+        // The answer tile (the same green block the child tapped) flies up from the answer row in an arc
+        // and lands on top of the passenger car with a squash (the same in both orientations)
+        if (cargo != null && !flightFrom.isEmpty) {
+            val badge = minOf(wagonW * 0.5f, h * 0.15f)
             val sx = with(density) { flightFrom.center.x.toDp() }
             val sy = with(density) { flightFrom.center.y.toDp() }
             val sw = with(density) { flightFrom.width.toDp() }
             val sh = with(density) { flightFrom.height.toDp() }
             val ex = wagonLeft + wagonW / 2
-            val ey = bottom - wagonH + bob + wagonH * 0.05f - badge / 2 - 10.dp
+            // the tile ends up standing right on the car's roof
+            val ey = bottom - wagonH + bob + wagonH * (DECK_TOP - CAR_H) - badge / 2 - 6.dp
             val t = flight.coerceIn(0f, 1f)
             // quadratic arc: the control point is up and between the two ends
             val cx = (sx + ex) / 2
@@ -436,35 +418,44 @@ private fun DrawScope.drawWagon(wheelDeg: Float) {
     spokeWheel(Offset(w * 0.78f, h - r), r, wheelDeg)
 }
 
-/** Red passenger car riding on the wagon. The answer plaque is a Text laid over the middle. */
+/** Red passenger car riding on the wagon: roof, a row of windows and a door at each end (no slot for the answer). */
 private fun DrawScope.drawPassengerCar() {
     val w = size.width
     val h = size.height
-    val corner = h * 0.16f
+    val corner = h * 0.2f
     clipRect(0f, 0f, w, h) {
         drawRoundRect(
             Brush.verticalGradient(listOf(Color(0xFFD94545), Color(0xFFA82A2A)), 0f, h),
             Offset.Zero, Size(w, h + corner), CornerRadius(corner)
         )
     }
-    // Cream roof edge and trim lines
-    drawRoundRect(Color(0xFFF6E3B8), Offset(-w * 0.01f, 0f), Size(w * 1.02f, h * 0.09f), CornerRadius(h * 0.04f))
-    drawRect(Color(0xFFF6E3B8), Offset(w * 0.02f, h * 0.93f), Size(w * 0.96f, h * 0.025f))
-    // Window row
+    // Cream roof edge and trim line
+    val cream = Color(0xFFF6E3B8)
+    drawRoundRect(cream, Offset(-w * 0.01f, 0f), Size(w * 1.02f, h * 0.12f), CornerRadius(h * 0.05f))
+    drawRect(cream, Offset(w * 0.02f, h * 0.9f), Size(w * 0.96f, h * 0.04f))
     val win = Color(0xFF2B3A52)
     val winLight = Color(0x33FFFFFF)
-    for (x in listOf(0.3f, 0.45f, 0.6f)) {
-        drawRoundRect(win, Offset(w * x, h * 0.16f), Size(w * 0.12f, h * 0.2f), CornerRadius(h * 0.03f))
-        drawRect(winLight, Offset(w * x + w * 0.012f, h * 0.17f), Size(w * 0.02f, h * 0.18f))
+    // End doors (sized from the height, so they keep their shape however long the car is)
+    val doorW = h * 0.5f
+    val doorX = h * 0.25f
+    for (x in listOf(doorX, w - doorX - doorW)) {
+        drawRoundRect(cream, Offset(x, h * 0.2f), Size(doorW, h * 0.68f), CornerRadius(h * 0.06f))
+        drawRoundRect(win, Offset(x + doorW * 0.12f, h * 0.27f), Size(doorW * 0.76f, h * 0.34f), CornerRadius(h * 0.05f))
     }
-    // End doors
-    for (x in listOf(0.06f, 0.82f)) {
-        drawRoundRect(Color(0xFFF6E3B8), Offset(w * x, h * 0.15f), Size(w * 0.12f, h * 0.76f), CornerRadius(h * 0.04f))
-        drawRoundRect(win, Offset(w * x + w * 0.012f, h * 0.2f), Size(w * 0.096f, h * 0.36f), CornerRadius(h * 0.03f))
+    // Window row, evenly spread between the two doors
+    val winW = h * 0.55f
+    val winH = h * 0.4f
+    val gap = h * 0.3f
+    val from = doorX + doorW + gap
+    val to = w - doorX - doorW - gap
+    val n = (((to - from) + gap) / (winW + gap)).toInt().coerceAtLeast(1)
+    val total = n * winW + (n - 1) * gap
+    val start = from + ((to - from) - total) / 2
+    for (k in 0 until n) {
+        val x = start + k * (winW + gap)
+        drawRoundRect(win, Offset(x, h * 0.28f), Size(winW, winH), CornerRadius(h * 0.06f))
+        drawRect(winLight, Offset(x + winW * 0.1f, h * 0.3f), Size(winW * 0.14f, winH * 0.85f))
     }
-    // Answer plaque: cream with a gold rim so the letter is the thing the eye lands on
-    drawRoundRect(Color(0xFFE9B949), Offset(w * 0.2f - h * 0.03f, h * 0.38f - h * 0.03f), Size(w * 0.6f + h * 0.06f, h * 0.52f + h * 0.06f), CornerRadius(h * 0.12f))
-    drawRoundRect(Color(0xFFFFFBEF), Offset(w * 0.2f, h * 0.38f), Size(w * 0.6f, h * 0.52f), CornerRadius(h * 0.1f))
 }
 
 /** Steam locomotive facing right: cab, boiler, stack, dome, cowcatcher, drivers and steam puffs. */

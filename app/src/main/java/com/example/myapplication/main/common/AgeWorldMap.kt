@@ -445,7 +445,7 @@ fun AgeWorldMap(
             } else Offset(p.x - tile.toPx() * 1.45f, p.y + tile.toPx() * 0.16f)
         }
 
-        var bearIndex by remember { mutableIntStateOf(0) }
+        var bearIndex by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
         var traveling by remember { mutableStateOf(false) }
         var from by remember { mutableStateOf(Offset.Zero) }
         var to by remember { mutableStateOf(Offset.Zero) }
@@ -515,7 +515,7 @@ fun AgeWorldMap(
                         .offset { IntOffset((p.x - boxW.toPx() / 2f).roundToInt(), (p.y - tile.toPx() / 2f).roundToInt()) }
                         .width(boxW)
                         .playFloat(i)
-                        .playPopIn(i)
+                        .playPopIn(i, menuKey = theme.kind.name)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tapStop(i) }
                 ) {
                     Box(
@@ -708,7 +708,7 @@ private fun PortraitWorldBoard(
                     modifier = Modifier
                         .offset(cx - tile / 2, cy - tile / 2)
                         .size(tile)
-                        .playPopIn(i)
+                        .playPopIn(i, menuKey = theme.kind.name)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(activity) }
                 ) {
                     Image(painterResource(activity.img), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())

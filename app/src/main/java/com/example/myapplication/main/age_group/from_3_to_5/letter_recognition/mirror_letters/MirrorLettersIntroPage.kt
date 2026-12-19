@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,7 +32,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,8 +97,12 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
     }
 
     val color = pair.accentColor
-    val lip = lerp(color, Color.Black, 0.28f)
-    val top = lerp(color, Color.White, 0.3f)
+
+    // A soft clack each time the card turns over (at the edge-on point, where the letter swaps)
+    var firstFrame by remember { mutableStateOf(true) }
+    LaunchedEffect(isPastHalfway) {
+        if (firstFrame) firstFrame = false else AudioPlayerManager.playThemeSound("room_clack")
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenH = maxHeight
@@ -105,7 +113,11 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
         // Upright the card is taller than wide: the flipping letter on top, its picture and word underneath
         val cardW = if (portrait) (maxWidth * 0.86f).coerceAtMost(380.dp) else (maxWidth * 0.56f).coerceAtMost(460.dp)
         val cardH = if (portrait) (screenH * 0.56f).coerceAtMost(cardW * 1.25f) else (screenH * 0.46f).coerceAtMost(210.dp)
-        val cardBottom = if (portrait) screenH * 0.8f else screenH * 0.82f
+        // No card behind the content: it floats a little above the middle of the screen (never under the prompt)
+        val topInset = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
+        val promptBottom = topInset + (if (portrait) 76.dp else screenH * 0.2f) + 48.dp
+        val halfContent = if (portrait) cardH / 2 else cardH * 0.37f
+        val centerY = maxOf(screenH * 0.45f, promptBottom + 8.dp + halfContent)
 
         // The flipping letter on its own cream block
         @Composable
@@ -150,7 +162,7 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
                         style = MaterialTheme.typography.titleLarge.baloo(),
                         // long words ('Watermelon') shrink instead of being cut off
                         fontSize = minOf(maxFont, textBudget / (word.length.coerceAtLeast(1) * 0.66f)).sp,
-                        color = Color.White,
+                        color = color,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
@@ -159,16 +171,12 @@ fun MirrorLettersIntroPage(navController: NavController, pair: MirrorLetterPair)
             }
         }
 
-        // The card stands on the table
+        // The content area (no background panel)
         val cardModifier = Modifier
             .align(Alignment.TopCenter)
-            .offset(y = cardBottom - cardH)
+            .offset(y = centerY - cardH / 2)
             .width(cardW)
             .height(cardH)
-            .contactShadow()
-            .drawBehind { drawRoundRect(lip, Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
-            .clip(RoundedCornerShape(28.dp))
-            .background(Brush.verticalGradient(listOf(top, color)))
         if (portrait) {
             Column(
                 modifier = cardModifier.padding(horizontal = 16.dp, vertical = 14.dp),

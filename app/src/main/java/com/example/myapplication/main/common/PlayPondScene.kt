@@ -35,20 +35,23 @@ import kotlin.math.sin
 
 /** Sunny pond: sky, hills, pond with ripples, reeds on the banks, a dragonfly and water lilies. */
 @Composable
-fun PlayPondBackdrop(modifier: Modifier = Modifier) {
+fun PlayPondBackdrop(modifier: Modifier = Modifier, waterTop: Float = POND_WATER_TOP) {
     val time by rememberSceneTime()
-    Canvas(modifier.fillMaxSize()) { drawPondBackdrop(time) }
+    Canvas(modifier.fillMaxSize()) { drawPondBackdrop(time, waterTop) }
 }
 
 /** Where the water starts, as a fraction of the height. */
 const val POND_WATER_TOP = 0.34f
 
-private fun DrawScope.drawPondBackdrop(time: Float) {
+/** Upright the screen is tall, so the water starts higher and the lily-pad path has room inside it. */
+const val POND_WATER_TOP_PORTRAIT = 0.27f
+
+private fun DrawScope.drawPondBackdrop(time: Float, waterTop: Float) {
     val w = size.width
     val h = size.height
     // upright the screen is tall: clouds follow a landscape-like height so they are not giant (landscape: unchanged)
     val hu = if (h > w) w else h
-    val waterY = h * POND_WATER_TOP
+    val waterY = h * waterTop
     drawRect(Brush.verticalGradient(listOf(Color(0xFF86CCFA), Color(0xFFDDF3FF)), 0f, waterY), size = Size(w, waterY + 2f))
     val sun = Offset(w * 0.86f, h * 0.14f)
     drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, h * 0.3f), h * 0.3f, sun)
@@ -57,15 +60,13 @@ private fun DrawScope.drawPondBackdrop(time: Float) {
     fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - h * 0.45f
     cloud(cx(0.1f, 1f), h * 0.12f, hu * 0.06f)
     cloud(cx(0.6f, 0.8f), h * 0.2f, hu * 0.05f)
-    // Far shore: soft hills and a row of round trees
+    // Far shore: soft hills and, only at the far left and far right, a couple of real trees (so the frog is never hidden)
     hills(waterY, waterY, h * 0.1f, 1.6f, 0.9f, Color(0xFF9BD6A2))
-    for (k in 0 until 9) {
-        val tx = w * (0.04f + 0.115f * k) + hash(k) * w * 0.02f
-        val r = h * (0.035f + 0.015f * hash(k * 3))
-        drawRect(Color(0xFF7A4B26), Offset(tx - r * 0.1f, waterY - r * 0.9f), Size(r * 0.2f, r * 0.9f))
-        drawCircle(Color(0xFF3E9A4E), r, Offset(tx, waterY - r * 1.5f))
-        drawCircle(Color(0xFF63BE6B), r * 0.65f, Offset(tx - r * 0.25f, waterY - r * 1.75f))
-    }
+    val ts = hu * 0.2f
+    pondTree(w * 0.15f, waterY - h * 0.006f, ts * 0.7f)
+    pondTree(w * 0.05f, waterY, ts)
+    pondTree(w * 0.85f, waterY - h * 0.006f, ts * 0.65f)
+    pondTree(w * 0.95f, waterY, ts * 0.9f)
     // Pond water, light at the far end, deeper in front
     drawRect(Brush.verticalGradient(listOf(Color(0xFF8FE3DD), Color(0xFF39B5C9), Color(0xFF1F8FB5)), waterY, h), Offset(0f, waterY), Size(w, h - waterY))
     // Soft reflections of the sun
@@ -220,5 +221,39 @@ fun PondSplash(progress: Float, size: Dp, modifier: Modifier = Modifier) {
             val up = abs(sin(progress * PI.toFloat())) * this.size.width * 0.25f
             drawCircle(Color.White.copy(alpha = a), this.size.width * 0.02f, Offset(this.size.width / 2 + cos(ang) * d, this.size.height / 2 - up + sin(ang) * d * 0.3f))
         }
+    }
+}
+
+/** Broadleaf tree: ground shadow, tapered trunk with two branches, layered shaded foliage. */
+private fun DrawScope.pondTree(x: Float, baseY: Float, s: Float) {
+    drawOval(Color(0x33264D1A), Offset(x - s * 0.4f, baseY - s * 0.035f), Size(s * 0.8f, s * 0.11f))
+    val bark = Color(0xFF6E4524)
+    val trunk = Path().apply {
+        moveTo(x - s * 0.075f, baseY)
+        lineTo(x - s * 0.035f, baseY - s * 0.55f)
+        lineTo(x + s * 0.035f, baseY - s * 0.55f)
+        lineTo(x + s * 0.075f, baseY)
+        close()
+    }
+    drawPath(trunk, Brush.horizontalGradient(listOf(Color(0xFF5C381C), Color(0xFF8F5E34), Color(0xFF5C381C)), x - s * 0.075f, x + s * 0.075f))
+    drawLine(bark, Offset(x, baseY - s * 0.4f), Offset(x - s * 0.17f, baseY - s * 0.58f), s * 0.04f, StrokeCap.Round)
+    drawLine(bark, Offset(x, baseY - s * 0.32f), Offset(x + s * 0.18f, baseY - s * 0.52f), s * 0.04f, StrokeCap.Round)
+    // Foliage: dark back layer, mid layer, then lighter highlights toward the sun (up-left)
+    val blobs = listOf(
+        Triple(-0.26f, 0.64f, 0.27f), Triple(0.26f, 0.63f, 0.27f), Triple(0f, 0.66f, 0.3f),
+        Triple(-0.2f, 0.84f, 0.24f), Triple(0.2f, 0.83f, 0.24f), Triple(0f, 0.96f, 0.26f)
+    )
+    for ((dx, dy, r) in blobs) drawCircle(Color(0xFF357F31), s * (r + 0.02f), Offset(x + dx * s + s * 0.02f, baseY - dy * s + s * 0.03f))
+    for ((dx, dy, r) in blobs) drawCircle(Color(0xFF55A83D), s * r, Offset(x + dx * s, baseY - dy * s))
+    for ((dx, dy, r) in blobs) drawCircle(Color(0xFF86D15A), s * r * 0.55f, Offset(x + dx * s - s * 0.06f, baseY - dy * s - s * 0.07f))
+}
+
+/** A small grassy bank the frog sits on at the start and the end of the path (upright, where the pond has no side banks). */
+@Composable
+fun PondMound(width: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(width, width * 0.34f)) {
+        drawOval(Color(0x33000000), Offset(size.width * 0.02f, size.height * 0.18f), Size(size.width * 0.96f, size.height * 0.82f))
+        drawOval(Color(0xFF4FA84F), Offset(0f, 0f), Size(size.width, size.height * 0.86f))
+        drawOval(Color(0xFF7CCB5A), Offset(size.width * 0.07f, size.height * 0.04f), Size(size.width * 0.86f, size.height * 0.6f))
     }
 }

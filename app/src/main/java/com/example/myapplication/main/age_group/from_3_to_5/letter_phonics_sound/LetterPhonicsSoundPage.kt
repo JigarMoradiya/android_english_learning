@@ -80,6 +80,7 @@ import com.example.myapplication.data.access.ModuleID
 import com.example.myapplication.main.common.KidsFloatingShape
 import com.example.myapplication.main.common.KidsGradient
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
 import com.example.myapplication.ui.theme.AppDimens.FillBlankLetterBoxSize
@@ -187,18 +188,21 @@ fun LetterPhonicsSoundPage(
                 title = stringResource(R.string.menu_letter_phonics_sound),
                 onBackClick = { navController.popBackStack() }
             )
-            // the 26 letters, six to a row, across the top
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16).padding(top = 14.dp)) {
+            // the 26 letters, six to a row, across the top. The grid keeps a small inner margin so the picked
+            // letter (it grows) is never clipped by the grid's edge - the outer padding is reduced by the same amount.
+            val gridEdge = 6.dp
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16 - gridEdge).padding(top = 14.dp - gridEdge)) {
                 val cols = 6
                 val rows = (uiState.letters.size + cols - 1) / cols
                 val spacing = Dimens8
-                val boxSize = (maxWidth - spacing * (cols - 1)) / cols
+                val boxSize = (maxWidth - gridEdge * 2 - spacing * (cols - 1)) / cols
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(cols),
                     verticalArrangement = Arrangement.spacedBy(spacing),
                     horizontalArrangement = Arrangement.spacedBy(spacing),
+                    contentPadding = PaddingValues(gridEdge),
                     userScrollEnabled = false,
-                    modifier = Modifier.fillMaxWidth().height((boxSize + spacing) * rows)
+                    modifier = Modifier.fillMaxWidth().height(boxSize * rows + spacing * (rows - 1) + gridEdge * 2)
                 ) {
                     itemsIndexed(uiState.letters) { _, item -> LetterCell(item, boxSize) }
                 }
@@ -231,22 +235,26 @@ fun LetterPhonicsSoundPage(
                     contentAlignment = Alignment.Center
                 ) {
                     BoxWithConstraints(
-                        modifier = Modifier.padding(start = DeviceInfo.screenHorizontalPadding())
+                        // 10.dp less, because the grid keeps its own 10.dp inner margin (edgeH below)
+                        modifier = Modifier.padding(start = maxOf(DeviceInfo.screenHorizontalPadding() - 10.dp, 0.dp))
                     ) {
                         val totalCols = if (isTablet) 6 else 7
                         val totalRows = if (isTablet) 5 else 4
                         val spacing = Dimens8
+                        // inner margin all round, so the picked letter (it grows) is never clipped at the grid's edge
+                        val edgeH = 10.dp
+                        val edgeV = Dimens24
 
                         val boxSize = min(
-                            (maxWidth - spacing * (totalCols - 1)) / totalCols,
-                            (maxHeight - spacing * (totalRows - 1)) / totalRows
+                            (maxWidth - edgeH * 2 - spacing * (totalCols - 1)) / totalCols,
+                            (maxHeight - edgeV * 2 - spacing * (totalRows - 1)) / totalRows
                         )
 
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(totalCols),
                             verticalArrangement = Arrangement.spacedBy(spacing),
                             horizontalArrangement = Arrangement.spacedBy(spacing),
-                            contentPadding = PaddingValues(vertical = Dimens24),
+                            contentPadding = PaddingValues(horizontal = edgeH, vertical = edgeV),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             itemsIndexed(uiState.letters) { _, item ->
@@ -271,6 +279,8 @@ fun LetterPhonicsSoundPage(
                 DetailArea()
             }
         }
+
+        VolumeNudge()
     }
 }
 

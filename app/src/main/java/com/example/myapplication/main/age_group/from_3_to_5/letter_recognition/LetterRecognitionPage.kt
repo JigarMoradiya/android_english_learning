@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -94,9 +95,11 @@ fun LetterRecognitionPage(
     // Lit up while that part is spoken: yellow, except on the warm yellow/orange cards where yellow would
     // vanish into the card, so those get a deep ink instead
     val litIndex = letters.indexOfFirst { it.first == uiState.selectedLetter }
-    val onWarmCard = litIndex >= 0 && (litIndex % blockColors.size == 0 || litIndex % blockColors.size == blockColors.size - 1)
-    val highlightPurple = if (onWarmCard) Color(0xFF2E1F5E) else Color(0xFFFFE27A)
-    val dimBlack = Color.White.copy(alpha = 0.75f)
+    // The picked letter's details float on the table (no card behind them), so the text is ink, and the
+    // part being spoken lights up in a deep shade of that letter's own colour
+    val litBase = if (litIndex >= 0) blockColors[litIndex % blockColors.size] else Color(0xFF3674B5)
+    val highlightPurple = lerp(litBase, Color.Black, 0.3f)
+    val dimBlack = Color(0xFF3A4766).copy(alpha = 0.6f)
     val colorSpec = tween<Color>(durationMillis = 200, easing = FastOutSlowInEasing)
     val scaleSpec = tween<Float>(durationMillis = 200, easing = FastOutSlowInEasing)
 
@@ -166,18 +169,26 @@ fun LetterRecognitionPage(
                         val totalRows = if (portrait) 5 else if (isTablet) 5 else 4
 
                         val spacing = Dimens8
+                        // Room around the grid for the tapped block, which grows 15% (and has a lip under it):
+                        // without it the first row is clipped at the top and the last row at the bottom
+                        val padH = 8.dp
+                        val padV = 12.dp
 
                         val boxSize = min(
-                            (maxWidth - spacing * (totalCols - 1)) / totalCols,
-                            (maxHeight - spacing * (totalRows - 1)) / totalRows
+                            (maxWidth - padH * 2 - spacing * (totalCols - 1)) / totalCols,
+                            (maxHeight - padV * 2 - spacing * (totalRows - 1)) / totalRows
                         )
 
+                        // The grid is exactly as big as its rows, so every row is on screen when the page opens
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(totalCols),
                             verticalArrangement = Arrangement.spacedBy(spacing),
                             horizontalArrangement = Arrangement.spacedBy(spacing),
-                            contentPadding = PaddingValues(vertical = if (portrait) 0.dp else Dimens24),
-                            modifier = Modifier.fillMaxWidth()
+                            contentPadding = PaddingValues(horizontal = padH, vertical = padV),
+                            userScrollEnabled = false,
+                            modifier = Modifier
+                                .width(boxSize * totalCols + spacing * (totalCols - 1) + padH * 2)
+                                .height(boxSize * totalRows + spacing * (totalRows - 1) + padV * 2)
                         ) {
 
                             itemsIndexed(letters) { index, item ->
@@ -193,6 +204,7 @@ fun LetterRecognitionPage(
                                 Box(
                                     modifier = Modifier
                                         .size(boxSize) // FIXED SIZE (VERY IMPORTANT)
+                                        .zIndex(if (isSelected) 1f else 0f) // the grown block draws over its neighbours
                                         .graphicsLayer {
                                             scaleX = scale
                                             scaleY = scale
@@ -248,10 +260,15 @@ fun LetterRecognitionPage(
                         .padding(top = if (portrait) 28.dp else 0.dp, bottom = if (portrait) 0.dp else screenH * 0.1f)
                         .fillMaxWidth(0.9f)
                         .height(cardH)
-                        .contactShadow()
-                        .drawBehind { drawRoundRect(lerp(cardColor, Color.Black, 0.28f), Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(Brush.verticalGradient(listOf(lerp(cardColor, Color.White, 0.3f), cardColor))),
+                        // Only the empty "Tap a Letter" banner is a card; once a letter is picked its details float without it
+                        .then(
+                            if (selectedItem == null) Modifier
+                                .contactShadow()
+                                .drawBehind { drawRoundRect(lerp(cardColor, Color.Black, 0.28f), Offset(0f, 8.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(Brush.verticalGradient(listOf(lerp(cardColor, Color.White, 0.3f), cardColor)))
+                            else Modifier
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (selectedItem != null) {
@@ -314,7 +331,7 @@ fun LetterRecognitionPage(
                                     style = MaterialTheme.typography.titleLarge.baloo(),
                                     fontSize = (wordH.value * 0.66f / fontScale).sp,
                                     lineHeight = (wordH.value * 0.8f / fontScale).sp,
-                                    color = Color.White
+                                    color = Color(0xFF3A4766)
                                 )
                             }
                         }

@@ -66,11 +66,20 @@ object AudioPlayerManager {
     }
 
     private var trainStreamId = 0
+    private var trainStartedAt = 0L
+    private const val TRAIN_SOUND_MS = 2200L // length of train_out.wav
 
     /** Whistle and chuffs as the train pulls away (only when it leaves, never when it arrives). */
     fun playSoundTrainOut() {
         val soundId = soundMap["train_out"] ?: return
         trainStreamId = soundPool?.play(soundId, 1f, 1f, 1, 0, 1f) ?: 0
+        trainStartedAt = android.os.SystemClock.elapsedRealtime()
+    }
+
+    /** How long the train sound still has to play (0 when it is not playing), so the next sound can wait for it. */
+    fun trainSoundRemainingMs(): Long {
+        if (trainStreamId == 0) return 0L
+        return (trainStartedAt + TRAIN_SOUND_MS + 100L - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L)
     }
 
     /** Cuts the train sound off, so it can never run into the next question's letter sound. */

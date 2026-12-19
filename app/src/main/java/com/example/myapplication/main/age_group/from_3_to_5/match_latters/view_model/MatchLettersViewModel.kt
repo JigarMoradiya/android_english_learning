@@ -16,6 +16,7 @@ import com.example.myapplication.utils.AudioPlayerManager
 import com.example.myapplication.utils.FeedbackConstant.feedbackMatchLetterSubtitles
 import com.example.myapplication.utils.FeedbackConstant.feedbackTitles
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,6 +31,12 @@ class MatchLettersViewModel @Inject constructor(
     private val allLetters = ('A'..'Z').toList()
     private val batchSize = 5
     private val maxWeakSlotsPerBatch = 2
+
+    private companion object {
+        // Lengths of the farm tap sounds (farm_peep.wav 0.42 s, farm_cluck.wav 0.8 s)
+        const val PEEP_MS = 450L
+        const val CLUCK_MS = 700L
+    }
 
     private var didSpeakThisTurn = false
     private var wrongAttemptsInBatch = mutableSetOf<Char>()
@@ -79,20 +86,28 @@ class MatchLettersViewModel @Inject constructor(
 
     fun selectUpper(letter: Char) {
         uiState = uiState.copy(selectedUpper = letter)
-        speakOnce(letter)
+        speakOnce(letter, CLUCK_MS)
         checkMatch()
     }
 
     fun selectLower(letter: Char) {
         uiState = uiState.copy(selectedLower = letter)
-        speakOnce(letter)
+        speakOnce(letter, PEEP_MS)
         checkMatch()
     }
 
-    private fun speakOnce(letter: Char) {
+    // The tap sound (cluck for a hen, peep for a chick) plays first; the letter sound starts only
+    // after it has finished, so the two never mix.
+    private var speakJob: Job? = null
+
+    private fun speakOnce(letter: Char, afterTapSoundMs: Long) {
         if (didSpeakThisTurn) return
-        ttsManager.speak("$letter.")
         didSpeakThisTurn = true
+        speakJob?.cancel()
+        speakJob = viewModelScope.launch {
+            delay(afterTapSoundMs)
+            ttsManager.speak("$letter.")
+        }
     }
 
     // MARK: - Match Logic
@@ -126,7 +141,7 @@ class MatchLettersViewModel @Inject constructor(
                 didSpeakThisTurn = false
                 return
             } else {
-                AudioPlayerManager.playSoundCorrectAnswer()
+                // The farm "match" theme sound (played by the page) is the correct-answer sound here
                 uiState = uiState.copy(matchedPairs = newMatched)
             }
         } else {

@@ -1,0 +1,129 @@
+package com.example.myapplication.main.common
+
+import android.content.Context
+import android.media.AudioManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.R
+import com.example.myapplication.ui.theme.PlayPalette
+import kotlinx.coroutines.delay
+
+/** Media volume below this share of the maximum counts as "too quiet to hear the lesson sounds". */
+private const val LOW_VOLUME = 0.30f
+
+/** The media volume the "Turn up" button raises to. */
+private const val RAISED_VOLUME = 0.6f
+
+/**
+ * A small pill that appears at the bottom of a sound-led screen when the phone's media volume is muted or under 30%,
+ * asks the child (or parent) to turn it up, and goes away by itself the moment the volume is back up.
+ * "Turn up" raises the media volume to 60% itself, which also un-mutes a muted phone.
+ *
+ * Drop it as the LAST child of the screen's root Box; it fills the Box but never takes touches away from the screen.
+ */
+@Composable
+fun VolumeNudge() {
+    val context = LocalContext.current
+    val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    fun level(): Float {
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        return audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
+    }
+    var low by remember { mutableStateOf(level() < LOW_VOLUME) }
+    var dismissed by remember { mutableStateOf(false) }
+
+    // Volume changes have no cheap listener in Compose, so look again every second; the check is a single binder call.
+    LaunchedEffect(Unit) {
+        while (true) {
+            val nowLow = level() < LOW_VOLUME
+            if (nowLow != low) low = nowLow
+            delay(1000)
+        }
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 12.dp),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        AnimatedVisibility(
+            visible = low && !dismissed,
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 }
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .shadow(6.dp, RoundedCornerShape(50))
+                    .background(Color.White, RoundedCornerShape(50))
+                    .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
+            ) {
+                Text("🔊", fontSize = 20.sp)
+                Text(
+                    stringResource(R.string.volume_low_message),
+                    color = PlayPalette.Ink,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(PlayPalette.Purple)
+                        .clickable {
+                            try {
+                                val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                                audio.setStreamVolume(AudioManager.STREAM_MUSIC, (max * RAISED_VOLUME).toInt().coerceAtLeast(1), AudioManager.FLAG_SHOW_UI)
+                            } catch (_: SecurityException) { /* Do Not Disturb can refuse; the pill stays until they raise it by hand */ }
+                            low = level() < LOW_VOLUME
+                        }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(stringResource(R.string.volume_turn_up), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Box(
+                    modifier = Modifier.size(32.dp).clip(CircleShape).clickable { dismissed = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = null, tint = PlayPalette.Ink.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+}

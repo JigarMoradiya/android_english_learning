@@ -25,6 +25,7 @@ import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.vie
 import com.example.myapplication.main.base.nav.RouteNavigation
 import androidx.compose.ui.graphics.Color
 import com.example.myapplication.main.common.PlayTableBackdrop
+import com.example.myapplication.main.common.VolumeNudge
 import com.example.myapplication.main.common.getImageResForLetterArrow
 import com.example.myapplication.main.common.getImageResFromWord
 import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
@@ -107,6 +108,8 @@ fun AlphabetTracingPage(
                 }
             )
         }
+
+        VolumeNudge()
     }
 }
 //@Preview(

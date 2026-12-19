@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
@@ -60,7 +61,7 @@ fun PlayExitButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .size(44.dp)
             .candyPill()
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .clickable { AudioPlayerManager.playSoundBtnBack(); onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Rounded.Close, contentDescription = null, tint = PlayPalette.Purple, modifier = Modifier.size(24.dp))
