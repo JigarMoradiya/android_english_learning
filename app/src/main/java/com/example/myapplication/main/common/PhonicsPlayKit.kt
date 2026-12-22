@@ -85,6 +85,11 @@ val PhonicsPlayPalette = listOf(Color(0xFFFF6F91), Color(0xFF2FA3E6), Color(0xFF
 internal fun darker(c: Color, f: Float = 0.12f) = lerp(c, Color.Black, f)
 internal fun lipOf(c: Color) = lerp(c, Color.White, 0.1f)
 
+/** The quieter look (Short Vowels only for now): white cards, soft lips and tinted letters instead of candy blocks. */
+internal val LocalCalmLook = androidx.compose.runtime.staticCompositionLocalOf { false }
+internal val CalmLip = Color.Black.copy(alpha = 0.08f)
+internal val CalmEdge = Color(0xFFD5E3DA)
+
 /** A springy press: squishes a little under the finger and pops back. */
 @Composable
 internal fun Modifier.phonicsPressBounce(enabled: Boolean = true, onClick: () -> Unit): Modifier {
@@ -127,8 +132,10 @@ fun PhonicsPickGame(
     showPicture: Boolean = true,
     /** size of the word and the answer in the slot; smaller for spelling games with long words */
     wordSize: Int = 62,
-    optionSize: Int = 44
+    optionSize: Int = 44,
+    calm: Boolean = false
 ) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalCalmLook provides calm) {
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = backdropTop, bottom = backdropBottom)
 
@@ -189,12 +196,14 @@ fun PhonicsPickGame(
         }
         VolumeNudge()
     }
+    }
 }
 
 /** The picture (or a sound orb): tap it to hear the whole word. */
 @Composable
 private fun PictureCard(imageName: String?, emoji: String?, accent: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
+    val calm = LocalCalmLook.current
     val imgId = remember(imageName) { if (imageName == null) 0 else ctx.resources.getIdentifier(PhonicsStandIn.drawableName(imageName), "drawable", ctx.packageName) }
     val hasPicture = imageName != null && (imgId != 0 || PhonicsStandIn.has(imageName))
     Box(
@@ -207,7 +216,7 @@ private fun PictureCard(imageName: String?, emoji: String?, accent: Color, fit: 
             modifier = Modifier
                 .size(170.dp * fit)
                 .contactShadow()
-                .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                .drawBehind { drawRoundRect(if (calm) CalmLip else lipOf(accent), Offset(0f, (if (calm) 4.dp else 7.dp).toPx()), size, CornerRadius(28.dp.toPx())) }
                 .clip(RoundedCornerShape(28.dp))
                 .background(Color.White),
             contentAlignment = Alignment.Center
@@ -237,6 +246,7 @@ private fun PictureCard(imageName: String?, emoji: String?, accent: Color, fit: 
 
 @Composable
 private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, selected: String?, isCorrect: Boolean?, shake: Boolean, fit: Float, wordSize: Int) {
+    val calm = LocalCalmLook.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp * fit),
@@ -244,9 +254,9 @@ private fun WordCard(lead: String, tail: String, prompt: String, accent: Color, 
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .contactShadow()
-            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .drawBehind { drawRoundRect(if (calm) CalmLip else lipOf(accent), Offset(0f, (if (calm) 4.dp else 7.dp).toPx()), size, CornerRadius(28.dp.toPx())) }
             .clip(RoundedCornerShape(28.dp))
-            .background(wallFace(Color.White.copy(alpha = 0.92f)))
+            .background(if (calm) Color.White else wallFace(Color.White.copy(alpha = 0.92f)))
             .padding(horizontal = 24.dp, vertical = 16.dp * fit)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -353,10 +363,12 @@ private fun OptionTile(option: String, tint: Color, correct: String, selected: S
     val isRight = option == correct
     val showGreen = answered && isRight
     val showCoral = answered && isPicked && !isRight
-    val lip = if (showGreen) Color(0xFF2E9E5B) else if (showCoral) Color(0xFFD84A3F) else lipOf(tint)
+    val calm = LocalCalmLook.current
+    val lip = if (showGreen) Color(0xFF2E9E5B) else if (showCoral) Color(0xFFD84A3F) else if (calm) CalmEdge else lipOf(tint)
     val face = when {
         showGreen -> Brush.verticalGradient(listOf(Color(0xFF57DD8B), Color(0xFF3CCF6E)))
         showCoral -> Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFFF6B5E)))
+        calm -> lerp(Color.White, tint, 0.14f).let { Brush.verticalGradient(listOf(it, it)) }
         else -> wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)))
     }
     val scale by animateFloatAsState(if (showGreen) 1.05f else 1f, spring(0.6f, 600f), label = "tileScale")

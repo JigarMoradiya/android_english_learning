@@ -95,6 +95,10 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.Listen
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenUiState
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenViewModel
 import com.example.myapplication.main.common.BackButtonWithText
+import com.example.myapplication.main.common.CalmEdge
+import com.example.myapplication.main.common.CalmLip
+import com.example.myapplication.main.common.LocalCalmLook
+import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenLevelKey
 import com.example.myapplication.main.common.PhonicsStandIn
 import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.PlayWallBackdrop
@@ -137,13 +141,15 @@ fun PhonicsListenPage(
     viewModel: PhonicsListenViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
-    val accent = viewModel.config.accentColor
-    val shadow = viewModel.config.shadowColor
+    val calm = viewModel.config.levelKey == PhonicsListenLevelKey.shortVowels
+    val accent = if (calm) Color(0xFF2FBF65) else viewModel.config.accentColor
+    val shadow = if (calm) Color(0xFF1F9249) else viewModel.config.shadowColor
     var celebrate by remember { mutableIntStateOf(0) }
 
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
     LaunchedEffect(uiState.wordDone) { if (uiState.wordDone) celebrate += 1 }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalCalmLook provides calm) {
     Box(modifier = Modifier.fillMaxSize()) {
         PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
 
@@ -158,7 +164,7 @@ fun PhonicsListenPage(
                 wordIndex = viewModel.wordIndex,
                 totalWords = viewModel.totalWords,
                 listenedCount = viewModel.listenedCount,
-                accent = accent,
+                accent = if (calm) CalmEdge else accent,
                 onBack = { navController.popBackStack() }
             )
 
@@ -216,6 +222,7 @@ fun PhonicsListenPage(
             )
         }
     }
+    }
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
@@ -267,6 +274,7 @@ private fun ListenStage(
 @Composable
 private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
+    val calm = LocalCalmLook.current
     val imgId = remember(word) { ctx.resources.getIdentifier(com.example.myapplication.main.common.PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
     val hasPicture = imgId != 0 || PhonicsStandIn.has(word)
     Box(
@@ -279,7 +287,7 @@ private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Colo
             modifier = Modifier
                 .size(170.dp * fit)
                 .contactShadow()
-                .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+                .drawBehind { drawRoundRect(if (calm) CalmLip else lipOf(accent), Offset(0f, (if (calm) 4.dp else 7.dp).toPx()), size, CornerRadius(28.dp.toPx())) }
                 .clip(RoundedCornerShape(28.dp))
                 .background(Color.White),
             contentAlignment = Alignment.Center
@@ -346,6 +354,7 @@ private fun WordCard(
         }
         out
     }
+    val calm = LocalCalmLook.current
     val n = maxOf(1, tiles.size)
     val extra = tiles.sumOf { it.size - 1 } * 0.55f // a two-letter card is wider than a one-letter card
 
@@ -355,9 +364,9 @@ private fun WordCard(
         modifier = modifier
             .padding(bottom = 8.dp)
             .contactShadow()
-            .drawBehind { drawRoundRect(lipOf(accent), Offset(0f, 7.dp.toPx()), size, CornerRadius(28.dp.toPx())) }
+            .drawBehind { drawRoundRect(if (calm) CalmLip else lipOf(accent), Offset(0f, (if (calm) 4.dp else 7.dp).toPx()), size, CornerRadius(28.dp.toPx())) }
             .clip(RoundedCornerShape(28.dp))
-            .background(wallFace(Color.White.copy(alpha = 0.92f)))
+            .background(if (calm) Color.White else wallFace(Color.White.copy(alpha = 0.92f)))
             .padding(horizontal = 28.dp, vertical = 20.dp * fit)
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit)) {
@@ -417,6 +426,9 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
     val active = segIdx >= 0 && st.segmentIndex == segIdx
     val heard = segIdx >= 0 && segIdx in st.playedSegments
     val lit = active || st.wordDone
+    // calm: a tile is softly tinted until it speaks, then it fills with its colour
+    val soft = LocalCalmLook.current && !active
+    val calm = LocalCalmLook.current
     val scale by animateFloatAsState(if (active) 1.12f else 1f, spring(0.55f, 600f), label = "tileScale")
     val lift by animateFloatAsState(if (active) -10f else if (st.wordDone) -6f else 0f, spring(0.5f, 500f), label = "tileLift")
     val ring = rememberInfiniteTransition(label = "ring")
@@ -438,7 +450,7 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
                 .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
                 .size(tileW, size * 1.12f)
                 .drawBehind {
-                    drawRoundRect(darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, 6.dp.toPx()), this.size, CornerRadius(corner.toPx()))
+                    drawRoundRect(if (calm) CalmLip else darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, (if (calm) 4.dp else 6.dp).toPx()), this.size, CornerRadius(corner.toPx()))
                     if (active) {
                         val sc = 1f + 0.4f * rp
                         drawRoundRect(
@@ -449,16 +461,19 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
                     }
                 }
                 .clip(RoundedCornerShape(corner))
-                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, if (lit) 0.1f else 0.18f), color))),
+                .background(
+                    if (soft) lerp(Color.White, color, 0.16f).let { Brush.verticalGradient(listOf(it, it)) }
+                    else Brush.verticalGradient(listOf(lerp(color, Color.White, if (lit) 0.1f else 0.18f), color))
+                ),
             contentAlignment = Alignment.Center
         ) {
             // a glossy highlight so the tile reads as a candy block
-            Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).fillMaxWidth(0.62f).height(size * 0.1f).background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(50)))
+            if (!calm) Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).fillMaxWidth(0.62f).height(size * 0.1f).background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(50)))
             Text(
                 text = ch,
                 style = MaterialTheme.typography.displaySmall.baloo(),
                 fontSize = (size.value * 0.66f).sp,
-                color = Color.White,
+                color = if (soft) darker(color, 0.2f) else Color.White,
                 textDecoration = if (silent) TextDecoration.LineThrough else null
             )
             if (heard && !active && !silent) {
@@ -549,8 +564,9 @@ private fun RoundArrow(forward: Boolean, enabled: Boolean, pulse: Boolean, accen
     val t = rememberInfiniteTransition(label = "pulse")
     val ph by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "pulseP")
     val s = if (pulse) 1f + 0.08f * sin(ph) else 1f
-    val face = if (!enabled) Color(0xFFE3E8EB) else if (pulse) Color(0xFF3CCF6E) else accent
-    val lip = if (!enabled) Color(0xFFCFD6DA) else if (pulse) Color(0xFF2E9E5B) else shadow
+    val plain = LocalCalmLook.current && enabled && !pulse
+    val face = if (!enabled) Color(0xFFE3E8EB) else if (pulse) Color(0xFF3CCF6E) else if (plain) Color.White else accent
+    val lip = if (!enabled) Color(0xFFCFD6DA) else if (pulse) Color(0xFF2E9E5B) else if (plain) Color(0xFFC3D6CA) else shadow
     Box(
         modifier = Modifier
             .padding(bottom = 5.dp)
@@ -561,6 +577,6 @@ private fun RoundArrow(forward: Boolean, enabled: Boolean, pulse: Boolean, accen
             .background(face, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Icon(if (forward) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowLeft, null, tint = if (enabled) Color.White else Color(0xFFB0BEC5), modifier = Modifier.size(34.dp))
+        Icon(if (forward) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowLeft, null, tint = if (plain) PlayPalette.Ink else if (enabled) Color.White else Color(0xFFB0BEC5), modifier = Modifier.size(34.dp))
     }
 }

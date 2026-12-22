@@ -56,7 +56,8 @@ fun ShortVowelsPracticePage(
             shake = uiState.shakeWrong,
             onPick = { viewModel.onAnswerTap(it) },
             onHear = { viewModel.hearWord(q.word) },
-            onBack = { navController.popBackStack() }
+            onBack = { navController.popBackStack() },
+            calm = true
         )
     }
 }
