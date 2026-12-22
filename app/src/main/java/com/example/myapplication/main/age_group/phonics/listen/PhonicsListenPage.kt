@@ -396,10 +396,12 @@ private fun WordCard(
                         }
                         return x
                     }
-                    val top = (this.size.height - blockH.toPx()) / 2f + 4.dp.toPx()
+                    // the ends sit just above the small letters; the top still clears a tall one between (cake, hole)
+                    val columnTop = (this.size.height - blockH.toPx()) / 2f
+                    val y = columnTop + u.toPx() * (if (word.word[arcSeg.indices.min()] == 'i') 0.18f else 0.36f) // higher for the dot of an i
                     val path = Path().apply {
-                        moveTo(cx(arcSeg.indices.min()), top)
-                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, top - 60.dp.toPx() * fit, cx(arcSeg.indices.max()), top)
+                        moveTo(cx(arcSeg.indices.min()), y)
+                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, columnTop - u.toPx() * 0.12f, cx(arcSeg.indices.max()), y)
                     }
                     drawPath(path, arcColor, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
                 }
