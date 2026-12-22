@@ -3,7 +3,6 @@ package com.example.myapplication.main.age_group.phonics.listen
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PhonicsStatPill
 import com.example.myapplication.main.common.wallFaceBrush
-import com.example.myapplication.main.common.wallFace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -98,13 +97,9 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.Listen
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenUiState
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenViewModel
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.CalmEdge
-import com.example.myapplication.main.common.CalmLip
-import com.example.myapplication.main.common.LocalCalmLook
-import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenLevelKey
 import com.example.myapplication.main.common.PhonicsStandIn
+import com.example.myapplication.main.common.PlayGardenBackdrop
 import com.example.myapplication.main.common.PlayReactionLayer
-import com.example.myapplication.main.common.PlayWallBackdrop
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.flashCard
 import com.example.myapplication.main.common.playBob
@@ -115,6 +110,13 @@ import com.example.myapplication.ui.theme.baloo
 import com.example.myapplication.utils.extensions.scaled
 import kotlin.math.PI
 import kotlin.math.sin
+
+// the garden board look: one warm orange for the buttons (it stands out on the grass), wood for the boards
+private val ListenAccent = Color(0xFFFF8A3D)
+private val ListenShadow = Color(0xFFD9661F)
+private val Wood = Color(0xFFC58B52)
+private val WoodEdge = Color(0xFF8A5A30)
+private val Cream = Color(0xFFFFF4DC)
 
 /** One colour per sound, so a blend or digraph reads as one unit. */
 private val SoundPalette = listOf(Color(0xFFFF6F91), Color(0xFF2FA3E6), Color(0xFF3CCF6E), Color(0xFFFFB020), Color(0xFF9C6BFF), Color(0xFFFF8A3D))
@@ -145,17 +147,15 @@ fun PhonicsListenPage(
     viewModel: PhonicsListenViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
-    val calm = viewModel.config.levelKey == PhonicsListenLevelKey.shortVowels
-    val accent = if (calm) Color(0xFF2FBF65) else viewModel.config.accentColor
-    val shadow = if (calm) Color(0xFF1F9249) else viewModel.config.shadowColor
+    val accent = ListenAccent
+    val shadow = ListenShadow
     var celebrate by remember { mutableIntStateOf(0) }
 
     DisposableEffect(Unit) { onDispose { viewModel.stop() } }
     LaunchedEffect(uiState.wordDone) { if (uiState.wordDone) celebrate += 1 }
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalCalmLook provides calm) {
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
+        PlayGardenBackdrop()
 
         Column(
             modifier = Modifier
@@ -168,7 +168,7 @@ fun PhonicsListenPage(
                 wordIndex = viewModel.wordIndex,
                 totalWords = viewModel.totalWords,
                 listenedCount = viewModel.listenedCount,
-                accent = if (calm) CalmEdge else accent,
+                accent = Wood,
                 onBack = { navController.popBackStack() }
             )
 
@@ -176,8 +176,8 @@ fun PhonicsListenPage(
             // ~70dp of the stage (chips, hint, lip) never shrinks, the other ~220dp scales to what is left
             val portrait = maxHeight > maxWidth
             // upright, the picture sits above the word card, so the stage is about 470dp tall and 440dp wide
-            val fit = if (portrait) minOf((maxHeight - 90.dp) / 400.dp, maxWidth / 440.dp).coerceIn(0.5f, 1f)
-                      else ((maxHeight - 70.dp) / 240.dp).coerceIn(0.5f, 1f)
+            val fit = if (portrait) minOf((maxHeight - 120.dp) / 400.dp, maxWidth / 440.dp).coerceIn(0.5f, 1f)
+                      else ((maxHeight - 90.dp) / 240.dp).coerceIn(0.5f, 1f)
             AnimatedContent(
                 targetState = viewModel.wordIndex,
                 modifier = Modifier.fillMaxWidth().clipToBounds(),
@@ -226,7 +226,6 @@ fun PhonicsListenPage(
             )
         }
     }
-    }
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
@@ -264,14 +263,14 @@ private fun ListenStage(
         verticalArrangement = Arrangement.spacedBy(18.dp * fit)
     ) {
         HeroCard(word.word, uiState.isPlaying, accent, shadow, fit, onHearWord)
-        WordCard(word, uiState, accent, useFallback, fit, onSegmentTap, Modifier.fillMaxWidth())
+        WordCard(word, uiState, accent, useFallback, fit, portrait, onSegmentTap, Modifier.fillMaxWidth())
     } else Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
         horizontalArrangement = Arrangement.spacedBy(28.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         HeroCard(word.word, uiState.isPlaying, accent, shadow, fit, onHearWord)
-        WordCard(word, uiState, accent, useFallback, fit, onSegmentTap, Modifier.weight(1f))
+        WordCard(word, uiState, accent, useFallback, fit, portrait, onSegmentTap, Modifier.weight(1f))
     }
 }
 
@@ -279,7 +278,6 @@ private fun ListenStage(
 @Composable
 private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
-    val calm = LocalCalmLook.current
     val imgId = remember(word) { ctx.resources.getIdentifier(com.example.myapplication.main.common.PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
     val hasPicture = imgId != 0 || PhonicsStandIn.has(word)
     Box(
@@ -288,13 +286,17 @@ private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Colo
             .playBob(4.dp, 3400)
             .pressBounce(onClick = onClick)
     ) {
+        // a wooden picture frame
         Box(
             modifier = Modifier
-                .size(170.dp * fit)
+                .size(180.dp * fit)
                 .contactShadow()
-                .drawBehind { drawRoundRect(if (calm) CalmLip else lipOf(accent), Offset(0f, (if (calm) 4.dp else 7.dp).toPx()), size, CornerRadius(28.dp.toPx())) }
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color.White),
+                .drawBehind { drawRoundRect(WoodEdge, Offset(0f, 6.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
+                .clip(RoundedCornerShape(24.dp))
+                .background(Wood)
+                .padding(10.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Cream),
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -342,6 +344,7 @@ private fun WordCard(
     accent: Color,
     useFallback: Boolean,
     fit: Float,
+    portrait: Boolean,
     onSegmentTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -359,7 +362,6 @@ private fun WordCard(
         }
         out
     }
-    val calm = LocalCalmLook.current
     val n = maxOf(1, tiles.size)
     val letters = maxOf(1, word.word.length)
 
@@ -367,12 +369,33 @@ private fun WordCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp * fit),
         modifier = modifier
-            .padding(bottom = 8.dp)
+            .padding(bottom = if (portrait) 34.dp else 8.dp)
+            .drawBehind {
+                // upright the board stands on two posts in the grass
+                if (portrait) {
+                    val post = Size(16.dp.toPx(), 40.dp.toPx())
+                    val top = size.height - 6.dp.toPx()
+                    listOf(34.dp.toPx(), size.width - 34.dp.toPx() - post.width).forEach { x ->
+                        drawRoundRect(WoodEdge, Offset(x, top), post, CornerRadius(5.dp.toPx()))
+                    }
+                }
+            }
             .contactShadow()
-            .drawBehind { drawRoundRect(if (calm) CalmLip else lipOf(accent), Offset(0f, (if (calm) 4.dp else 7.dp).toPx()), size, CornerRadius(28.dp.toPx())) }
-            .clip(RoundedCornerShape(28.dp))
-            .background(if (calm) Color.White else wallFace(Color.White.copy(alpha = 0.92f)))
-            .padding(horizontal = 28.dp, vertical = 20.dp * fit)
+            .drawBehind { drawRoundRect(WoodEdge, Offset(0f, 7.dp.toPx()), size, CornerRadius(26.dp.toPx())) }
+            .clip(RoundedCornerShape(26.dp))
+            .background(Wood)
+            // four little nail heads in the corners of the wooden rim
+            .drawBehind {
+                val r = 3.5.dp.toPx()
+                val inset = 8.5.dp.toPx()
+                listOf(inset, size.width - inset).forEach { x ->
+                    listOf(inset, size.height - inset).forEach { y -> drawCircle(WoodEdge, r, Offset(x, y)) }
+                }
+            }
+            .padding(10.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Cream)
+            .padding(horizontal = 24.dp, vertical = 14.dp * fit)
     ) {
         // above the hint, so the speaking sound's ring is never hidden under it
         BoxWithConstraints(Modifier.fillMaxWidth().height(200.dp * fit).zIndex(1f)) {
@@ -578,9 +601,9 @@ private fun RoundArrow(forward: Boolean, enabled: Boolean, pulse: Boolean, accen
     val t = rememberInfiniteTransition(label = "pulse")
     val ph by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "pulseP")
     val s = if (pulse) 1f + 0.08f * sin(ph) else 1f
-    val plain = LocalCalmLook.current && enabled && !pulse
-    val face = if (!enabled) Color(0xFFE3E8EB) else if (pulse) Color(0xFF3CCF6E) else if (plain) Color.White else accent
-    val lip = if (!enabled) Color(0xFFCFD6DA) else if (pulse) Color(0xFF2E9E5B) else if (plain) Color(0xFFC3D6CA) else shadow
+    val plain = enabled && !pulse
+    val face = if (!enabled) Color(0xFFE3E8EB) else if (pulse) Color(0xFFFFB020) else Color.White
+    val lip = if (!enabled) Color(0xFFCFD6DA) else if (pulse) Color(0xFFD98A00) else Color(0xFFB9C7BE)
     Box(
         modifier = Modifier
             .padding(bottom = 5.dp)
