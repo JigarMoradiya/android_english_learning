@@ -48,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -136,8 +135,9 @@ fun PlayFishFrame(
     Box(modifier = modifier.fillMaxSize()) {
         PlaySeaBackdrop()
 
-        // Fish and the sentence stay inside the safe area; only the sea behind them fills the whole screen
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).clipToBounds()
+        // The sentence stays inside the safe area. The fish are not clipped to it: they swim in from the
+        // real edge of the screen instead of vanishing at an invisible line beside the notch.
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
             .onGloballyPositioned { origin = it.positionInRoot() }) {
             val w = maxWidth
             val h = maxHeight
