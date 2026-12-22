@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -51,6 +52,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -132,9 +134,10 @@ private fun Modifier.pressBounce(enabled: Boolean = true, onClick: () -> Unit): 
 }
 
 /**
- * Listen screen for every phonics level. The word is the toy: each letter group is a big candy tile, tap it and it
- * hops, rings and says its sound; once every sound is heard the whole word celebrates. "Hear It!" plays the sounds
- * in turn, the picture (or sound orb) says the whole word. Same as iOS PhonicsListenView.
+ * Listen screen for every phonics level. The word is the toy: big coloured letters with a sound button under each
+ * sound (a dot for one letter, a bar for two letters that make one sound). Tap it and the letters hop and say their
+ * sound; once every sound is heard the whole word celebrates. "Hear It!" plays the sounds in turn, the picture (or
+ * sound orb) says the whole word. Same as iOS PhonicsListenView.
  */
 @Composable
 fun PhonicsListenPage(
@@ -358,11 +361,11 @@ private fun WordCard(
     }
     val calm = LocalCalmLook.current
     val n = maxOf(1, tiles.size)
-    val extra = tiles.sumOf { it.size - 1 } * 0.55f // a two-letter card is wider than a one-letter card
+    val letters = maxOf(1, word.word.length)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp * fit),
+        verticalArrangement = Arrangement.spacedBy(14.dp * fit),
         modifier = modifier
             .padding(bottom = 8.dp)
             .contactShadow()
@@ -371,46 +374,52 @@ private fun WordCard(
             .background(if (calm) Color.White else wallFace(Color.White.copy(alpha = 0.92f)))
             .padding(horizontal = 28.dp, vertical = 20.dp * fit)
     ) {
-        // above the chips and the hint, so the speaking letter's ring is never hidden under them
-        BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit).zIndex(1f)) {
-            val gap = 10.dp
-            val size = minOf(106.dp * fit, (maxWidth - gap * (n - 1)) / (n + extra))
-            val tileH = size * 1.12f + 6.dp
-            val rowW = size * (n + extra) + gap * (n - 1)
+        // above the hint, so the speaking sound's ring is never hidden under it
+        BoxWithConstraints(Modifier.fillMaxWidth().height(200.dp * fit).zIndex(1f)) {
+            val gap = if (letters > 6) 6.dp else 14.dp
+            // u is the room one letter gets: as big as the card allows
+            val u = minOf(88.dp * fit, (maxWidth - gap * (n - 1)) / letters, (maxHeight - (if (useFallback) 62.dp else 40.dp) * fit) / 1.9f)
+            val d = (u * 0.44f).coerceIn(17.dp, 32.dp)
+            val blockH = u * 1.3f + 6.dp + (if (useFallback) 39.dp else d + 5.dp)
+            val rowW = u * letters + gap * (n - 1)
             if (arcSeg != null) {
                 val arcColor = soundTint(arcIdx).copy(alpha = if (st.segmentIndex == arcIdx || st.wordDone) 1f else 0.55f)
                 Canvas(Modifier.fillMaxSize()) {
                     val startX = (this.size.width - rowW.toPx()) / 2f
-                    // centre of the card that holds letter i
+                    // centre of the column that holds letter i
                     fun cx(i: Int): Float {
                         var x = startX
-                        for (tile in tiles) {
-                            val wide = size.toPx() * (1 + 0.55f * (tile.size - 1))
-                            if (i in tile) return x + wide / 2f
+                        for (column in tiles) {
+                            val wide = u.toPx() * column.size
+                            if (i in column) return x + wide / 2f
                             x += wide + gap.toPx()
                         }
                         return x
                     }
-                    val top = this.size.height - tileH.toPx() - 4.dp.toPx()
+                    val top = (this.size.height - blockH.toPx()) / 2f + 4.dp.toPx()
                     val path = Path().apply {
                         moveTo(cx(arcSeg.indices.min()), top)
-                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, top - 52.dp.toPx() * fit, cx(arcSeg.indices.max()), top)
+                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, top - 60.dp.toPx() * fit, cx(arcSeg.indices.max()), top)
                     }
                     drawPath(path, arcColor, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
                 }
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.Bottom,
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
                 modifier = Modifier.fillMaxSize()
             ) {
-                tiles.forEach { tile ->
-                    LetterTile(tile.joinToString("") { word.word[it].toString() }, tile.first(), size, word, st) { segIdx -> onSegmentTap(segIdx) }
+                Row(horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.Top) {
+                    tiles.forEach { column ->
+                        SoundColumn(column.joinToString("") { word.word[it].toString() }, column, u, d, word, st, !useFallback) { segIdx -> onSegmentTap(segIdx) }
+                    }
+                }
+                // words without separate letter sounds get one bar under the whole word
+                if (useFallback) Box(Modifier.pressBounce { onSegmentTap(0) }.padding(bottom = 5.dp)) {
+                    SoundButton(u * letters * 0.8f, 34.dp, accent, st.segmentIndex == 0 && !st.wordDone, st.wordDone, false)
                 }
             }
         }
-
-        if (!useFallback) SoundRow(word, st, onSegmentTap)
 
         Text(
             text = if (st.wordDone) "You heard it! Tap Next ➜" else if (st.isPlaying) "Listen…" else "Tap a letter to hear its sound",
@@ -420,105 +429,104 @@ private fun WordCard(
     }
 }
 
+/** The letters of one sound with their sound button underneath. The whole column is the tap target. */
 @Composable
-private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: PhonicsListenUiState, onTap: (Int) -> Unit) {
+private fun SoundColumn(
+    text: String, column: List<Int>, u: Dp, d: Dp, word: ListenWord, st: PhonicsListenUiState,
+    buttons: Boolean, onTap: (Int) -> Unit
+) {
+    val idx = column.first()
     val segIdx = word.segments.indexOfFirst { idx in it.indices }
     val seg = word.segments.getOrNull(segIdx)
     val silent = seg?.isSilent ?: false
     val color = if (silent) Color(0xFFB0BEC5) else soundTint(maxOf(0, segIdx))
     val active = segIdx >= 0 && st.segmentIndex == segIdx
     val heard = segIdx >= 0 && segIdx in st.playedSegments
-    val lit = active || st.wordDone
-    val scale by animateFloatAsState(if (active) 1.12f else 1f, spring(0.55f, 600f), label = "tileScale")
-    val lift by animateFloatAsState(if (active) -10f else if (st.wordDone) -6f else 0f, spring(0.5f, 500f), label = "tileLift")
-    val ring = rememberInfiniteTransition(label = "ring")
-    val rp by ring.animateFloat(0f, 1f, infiniteRepeatable(tween(660, easing = LinearEasing)), label = "ringP")
-    val corner = size * 0.26f
-    val tileW = size * (1 + 0.55f * (ch.length - 1))
+    // a split sound (a_e) has one button, under its first letter
+    val hasButton = seg?.indices?.minOrNull() == idx
+    val scale by animateFloatAsState(if (active) 1.16f else 1f, spring(0.55f, 600f), label = "letterScale")
+    val lift by animateFloatAsState(if (st.wordDone) -6f else 0f, spring(0.5f, 500f), label = "columnLift")
+    val rise by animateFloatAsState(if (active) -6f else 0f, spring(0.55f, 600f), label = "letterRise")
+    val width = u * column.size
 
-    // 👆 shows over the first sound that has not been heard yet, until the kid taps something
+    // 👆 shows under the first sound that has not been heard yet, until the kid taps something
     val firstUnheard = word.segments.indices.firstOrNull { it !in st.playedSegments && !word.segments[it].isSilent }
-    val hint = !st.isPlaying && !st.wordDone && segIdx >= 0 && segIdx == firstUnheard && idx == seg?.indices?.minOrNull()
+    val hint = !st.isPlaying && !st.wordDone && segIdx >= 0 && segIdx == firstUnheard && hasButton
     val hop = rememberInfiniteTransition(label = "hint")
     val hy by hop.animateFloat(0f, 1f, infiniteRepeatable(tween(650, easing = LinearEasing), RepeatMode.Reverse), label = "hintY")
 
-    Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.zIndex(if (active) 1f else 0f)) {
-        Box(
-            modifier = Modifier
-                .padding(bottom = 6.dp)
-                .graphicsLayer { translationY = lift.dp.toPx(); scaleX = scale; scaleY = scale }
-                .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
-                .size(tileW, size * 1.12f)
-                .drawBehind {
-                    drawRoundRect(darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, 7.dp.toPx()), this.size, CornerRadius(corner.toPx()))
-                    if (active) {
-                        val sc = 1f + 0.4f * rp
-                        drawRoundRect(
-                            color.copy(alpha = 0.65f * (1 - rp)),
-                            Offset(-(this.size.width * (sc - 1f)) / 2f, -(this.size.height * (sc - 1f)) / 2f),
-                            Size(this.size.width * sc, this.size.height * sc), CornerRadius(corner.toPx() * sc), style = Stroke(4.dp.toPx())
-                        )
-                    }
-                }
-                .clip(RoundedCornerShape(corner))
-                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, if (lit) 0.1f else 0.18f), color)))
-                .border(2.5.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(corner)),
-            contentAlignment = Alignment.Center
-        ) {
-            // a shine (a streak and a dot) so the tile reads as a candy block
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(size * 0.05f),
-                modifier = Modifier.align(Alignment.TopStart).padding(start = size * 0.14f, top = size * 0.09f)
-            ) {
-                Box(Modifier.size(size * 0.3f, size * 0.1f).background(Color.White.copy(alpha = 0.5f), CircleShape))
-                Box(Modifier.size(size * 0.1f).background(Color.White.copy(alpha = 0.5f), CircleShape))
-            }
-            Text(
-                text = ch,
-                style = MaterialTheme.typography.displaySmall.baloo(),
-                fontSize = (size.value * 0.66f).sp,
-                color = Color.White,
-                textDecoration = if (silent) TextDecoration.LineThrough else null
-            )
-            if (heard && !active && !silent) {
-                Box(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(size * 0.26f).background(Color.White, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Text("⭐", fontSize = (size.value * 0.16f).sp) }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .zIndex(if (active) 1f else 0f)
+            .graphicsLayer { translationY = lift.dp.toPx() }
+            .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
+    ) {
+        Box(Modifier.size(width, u * 1.3f), contentAlignment = Alignment.Center) {
+            val letter = MaterialTheme.typography.displaySmall.baloo()
+            val font = with(androidx.compose.ui.platform.LocalDensity.current) { (u * 1.08f).toSp() }
+            Box(Modifier.graphicsLayer { translationY = rise.dp.toPx(); scaleX = scale; scaleY = scale }) {
+                // a darker copy just below gives the letter its raised, toy-like edge
+                if (!silent) Text(text, style = letter, fontSize = font, lineHeight = font, maxLines = 1, softWrap = false,
+                    color = darker(color, 0.25f).copy(alpha = 0.55f), modifier = Modifier.offset(y = 3.dp))
+                Text(text, style = letter, fontSize = font, lineHeight = font, maxLines = 1, softWrap = false, color = color,
+                    textDecoration = if (silent) TextDecoration.LineThrough else null)
             }
         }
-        if (hint) {
-            // below the tile, fingertip pointing UP at it (👆 points up, so above the tile it pointed away)
-            Text("👆", fontSize = (size.value * 0.34f).sp, modifier = Modifier.align(Alignment.BottomCenter).offset(y = (size.value * 0.12f - 6 * hy).dp))
+        if (buttons) Box(Modifier.padding(bottom = 5.dp), contentAlignment = Alignment.TopCenter) {
+            if (hasButton) SoundButton(if (column.size > 1) width * 0.82f else d, d, color, active, heard || st.wordDone, silent)
+            else Box(Modifier.size(d))
+            if (hint) {
+                // below the button, fingertip pointing UP at it
+                Text("👆", fontSize = 28.sp, modifier = Modifier.wrapContentSize(unbounded = true).offset(y = d * 0.95f - (6 * hy).dp))
+            }
         }
     }
 }
 
-/** The sounds as little chips - blends and digraphs show up as one unit. */
+/**
+ * A raised candy sound button: a dot for one letter, a bar for two. It rings while its sound plays and keeps a star
+ * once heard.
+ */
 @Composable
-private fun SoundRow(word: ListenWord, st: PhonicsListenUiState, onTap: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        word.segments.forEachIndexed { i, seg ->
-            val active = st.segmentIndex == i
-            val heard = i in st.playedSegments || st.wordDone
-            val c = if (seg.isSilent) Color(0xFFB0BEC5) else soundTint(i)
-            val sc by animateFloatAsState(if (active) 1.1f else 1f, spring(0.6f, 600f), label = "chip")
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier
-                    .graphicsLayer { scaleX = sc; scaleY = sc }
-                    .pressBounce { onTap(i) }
-                    .background(if (active) c else c.copy(alpha = if (heard) 0.22f else 0.1f), RoundedCornerShape(50))
-                    .border(2.dp, c.copy(alpha = 0.7f), RoundedCornerShape(50))
-                    .padding(horizontal = 14.dp, vertical = 7.dp)
-            ) {
-                Icon(
-                    if (seg.isSilent) Icons.AutoMirrored.Filled.VolumeOff else if (heard) Icons.Filled.Check else Icons.AutoMirrored.Filled.VolumeUp,
-                    null, tint = if (active) Color.White else darker(c), modifier = Modifier.size(15.dp)
-                )
-                Text(seg.text.replace("_", ""), style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = if (active) Color.White else darker(c), maxLines = 1)
+private fun SoundButton(width: Dp, height: Dp, color: Color, active: Boolean, heard: Boolean, silent: Boolean) {
+    val scale by animateFloatAsState(if (active) 1.18f else 1f, spring(0.55f, 600f), label = "buttonScale")
+    val ring = rememberInfiniteTransition(label = "ring")
+    val rp by ring.animateFloat(0f, 1f, infiniteRepeatable(tween(660, easing = LinearEasing)), label = "ringP")
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .size(width, height)
+            .drawBehind {
+                val round = CornerRadius(size.height / 2f)
+                drawRoundRect(darker(color, 0.22f).copy(alpha = if (silent) 0.4f else 1f), Offset(0f, 5.dp.toPx()), size, round)
+                if (active) {
+                    val grow = rp * size.height * 0.4f
+                    drawRoundRect(
+                        color.copy(alpha = 0.7f * (1 - rp)), Offset(-grow, -grow),
+                        Size(size.width + grow * 2, size.height + grow * 2), CornerRadius(size.height / 2f + grow), style = Stroke(4.dp.toPx())
+                    )
+                }
             }
+            .background(
+                if (silent) Brush.verticalGradient(listOf(Color(0xFFECEFF1), Color(0xFFECEFF1)))
+                else Brush.verticalGradient(listOf(lerp(color, Color.White, 0.22f), color)),
+                RoundedCornerShape(50)
+            )
+    ) {
+        val icon = height * 0.55f
+        when {
+            silent -> Icon(Icons.AutoMirrored.Filled.VolumeOff, null, tint = Color(0xFF9AA9B0), modifier = Modifier.size(icon))
+            active -> Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = Color.White, modifier = Modifier.size(icon))
+            heard -> Icon(Icons.Filled.Star, null, tint = Color.White, modifier = Modifier.size(height * 0.66f))
+            // a shine, so an untapped dot still looks pressable
+            else -> Box(
+                Modifier.offset(x = -width * 0.16f, y = -height * 0.24f)
+                    .size(minOf(width, height) * 0.36f, height * 0.17f)
+                    .background(Color.White.copy(alpha = 0.55f), CircleShape)
+            )
         }
     }
 }
