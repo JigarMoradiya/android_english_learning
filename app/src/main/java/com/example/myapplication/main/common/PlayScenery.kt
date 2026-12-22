@@ -34,8 +34,7 @@ enum class SceneArt(val anchor: Float, val land: Int, val landTab: Int, val port
     HARBOR(0.5f, R.drawable.scene_harbor_land, R.drawable.scene_harbor_land_tab, R.drawable.scene_harbor_port, R.drawable.scene_harbor_port_tab),
     GARDEN(0.75f, R.drawable.scene_garden_land, R.drawable.scene_garden_land_tab, R.drawable.scene_garden_port, R.drawable.scene_garden_port_tab),
     PARTY(0.86f, R.drawable.scene_party_land, R.drawable.scene_party_land_tab, R.drawable.scene_party_port, R.drawable.scene_party_port_tab),
-    PIRATES(0.9f, R.drawable.scene_pirates_land, R.drawable.scene_pirates_land_tab, R.drawable.scene_pirates_port, R.drawable.scene_pirates_port_tab),
-    WALL(0.5f, R.drawable.scene_wall_land, R.drawable.scene_wall_land_tab, R.drawable.scene_wall_port, R.drawable.scene_wall_port_tab)
+    PIRATES(0.9f, R.drawable.scene_pirates_land, R.drawable.scene_pirates_land_tab, R.drawable.scene_pirates_port, R.drawable.scene_pirates_port_tab)
 }
 
 /** The 3D cloud that [cloud] draws; loaded by the first scene that shows. */

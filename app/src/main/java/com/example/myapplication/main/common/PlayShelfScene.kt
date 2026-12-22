@@ -18,20 +18,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
-import com.example.myapplication.R
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.foundation.layout.Box
 
 // A calm indoor "display shelf" look for menu pages: a warm wall with a faint dot pattern, and a
 // wooden shelf the cards stand on. Same as iOS PlayShelfScene.swift.
-
-private val DefaultFloorTop = Color(0xFFEDC48F)
 
 /** Warm cream wall with soft polka dots. */
 @Composable
@@ -42,12 +31,24 @@ fun PlayWallBackdrop(
 ) {
     // remember the wall colour so cards drawn on it can pick a matching face (see wallFace)
     remember(bottom) { WallTint.bottom = bottom }
-    Box(modifier.fillMaxSize()) {
-        SceneBackdrop(SceneArt.WALL, Modifier.fillMaxSize())
-        // the colour is laid over the 3D wall, so its dots and grain show through
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(Brush.verticalGradient(listOf(top, bottom)), size = size, blendMode = BlendMode.Multiply)
+    Canvas(modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        drawRect(Brush.verticalGradient(listOf(top, bottom)), size = Size(w, h))
+        val step = h / 7f
+        var row = 0
+        var y = step * 0.5f
+        while (y < h + step) {
+            var x = if (row % 2 == 0) step * 0.5f else step
+            while (x < w + step) {
+                drawCircle(Color(0x33FFFFFF), step * 0.16f, Offset(x, y))
+                x += step
+            }
+            y += step * 0.75f
+            row++
         }
+        // Soft light from above
+        drawRect(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color.Transparent), 0f, h * 0.5f), size = Size(w, h * 0.5f))
     }
 }
 
@@ -85,22 +86,18 @@ fun PlayTableBackdrop(
     tableTop: Float = 0.70f,
     garland: Boolean = true,
     planks: Boolean = false, // vertical wooden planks on the wall instead of dots (barn)
-    floorTop: Color = DefaultFloorTop,
+    floorTop: Color = Color(0xFFEDC48F),
     floorBottom: Color = Color(0xFFD39B5C)
 ) {
-    Box(modifier.fillMaxSize()) {
-    SceneBackdrop(SceneArt.WALL, Modifier.fillMaxSize())
-    val wood = ImageBitmap.imageResource(
-        if (LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp)
-            R.drawable.scene_table_land else R.drawable.scene_table_port
-    )
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val ty = h * tableTop
-        // Wall colour over the 3D wall
-        drawRect(Brush.verticalGradient(listOf(top, bottom), 0f, ty), size = Size(w, ty + 2f), blendMode = BlendMode.Multiply)
+        // Wall
+        drawRect(Brush.verticalGradient(listOf(top, bottom), 0f, ty), size = Size(w, ty + 2f))
         val step = h / 7f
+        var row = 0
+        var y = step * 0.5f
         if (planks) {
             // Barn wall: vertical plank seams with a few knots
             var px = 0f
@@ -110,6 +107,16 @@ fun PlayTableBackdrop(
                 drawCircle(Color(0x168A5A2B), 3.dp.toPx(), Offset(px + w * 0.02f, ty * (0.25f + 0.5f * ((k * 37) % 5) / 5f)))
                 px += h * 0.34f; k++
             }
+            y = ty + step // no dots on a barn wall
+        }
+        while (y < ty) {
+            var x = if (row % 2 == 0) step * 0.5f else step
+            while (x < w + step) {
+                drawCircle(Color(0x33FFFFFF), step * 0.16f, Offset(x, y))
+                x += step
+            }
+            y += step * 0.75f
+            row++
         }
         // Garland across the top: two swags of little flags
         val flagColors = listOf(Color(0xFFFF6F91), Color(0xFFFFC233), Color(0xFF3CCF6E), Color(0xFF4DA3FF), Color(0xFFE67639), Color(0xFF9C5BD6))
@@ -150,21 +157,27 @@ fun PlayTableBackdrop(
         }
         // Where the wall meets the table
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x26000000)), ty - 14.dp.toPx(), ty), Offset(0f, ty - 14.dp.toPx()), Size(w, 14.dp.toPx()))
-        // The 3D table top, cropped (never stretched) from its far edge down
-        val th = h - ty
-        val scale = maxOf(w / wood.width, th / wood.height)
-        val sw = (w / scale).toInt().coerceAtMost(wood.width)
-        val sh = (th / scale).toInt().coerceAtMost(wood.height)
-        drawImage(
-            wood,
-            srcOffset = IntOffset((wood.width - sw) / 2, 0),
-            srcSize = IntSize(sw, sh),
-            dstOffset = IntOffset(0, ty.toInt()),
-            dstSize = IntSize(w.toInt() + 1, th.toInt() + 1),
-            // pages with their own wood colour (the barn's straw) tint it
-            colorFilter = if (floorTop == DefaultFloorTop) null else ColorFilter.tint(floorTop, BlendMode.Modulate)
-        )
-    }
+        // The table top: warm wood with plank seams and a lit front edge
+        drawRect(Brush.verticalGradient(listOf(floorTop, floorBottom), ty, h), Offset(0f, ty), Size(w, h - ty))
+        drawRect(Color(0xFFF8DDB4), Offset(0f, ty), Size(w, 5.dp.toPx()))
+        val seams = listOf(0.28f, 0.62f)
+        for ((k, f) in seams.withIndex()) {
+            val sy = ty + (h - ty) * f
+            drawLine(Color(0x2B703A12), Offset(0f, sy), Offset(w, sy), 2.dp.toPx())
+            // butt joints between the seams, staggered
+            val nextY = if (k + 1 < seams.size) ty + (h - ty) * seams[k + 1] else h
+            var jx = w * (0.18f + 0.3f * k)
+            while (jx < w) {
+                drawLine(Color(0x22703A12), Offset(jx, sy), Offset(jx, nextY), 2.dp.toPx())
+                jx += w * 0.42f
+            }
+        }
+        // Wood grain
+        for (k in 0 until 14) {
+            val gy = ty + (h - ty) * (0.08f + 0.9f * ((k * 37) % 14) / 14f)
+            val gx = w * ((k * 53) % 100) / 100f
+            drawLine(Color(0x14703A12), Offset(gx, gy), Offset(gx + w * 0.12f, gy), 2.dp.toPx(), StrokeCap.Round)
+        }
     }
 }
 

@@ -334,7 +334,20 @@ private fun WordCard(
 ) {
     val arcSeg = word.segments.firstOrNull { it.indices.size >= 2 && (it.indices.max() - it.indices.min()) > (it.indices.size - 1) }
     val arcIdx = if (arcSeg != null) word.segments.indexOf(arcSeg) else -1
-    val n = maxOf(1, word.word.length)
+    // one card per sound: letters that make one sound together (ff, ck, sh) share a card.
+    // A split sound (a_e) keeps its letters apart and is joined by the arc instead.
+    val tiles = remember(word.id) {
+        val out = mutableListOf<List<Int>>()
+        word.word.indices.forEach { i ->
+            val seg = word.segments.indexOfFirst { i in it.indices }
+            val last = out.lastOrNull()
+            if (seg >= 0 && last != null && last.last() == i - 1 && i - 1 in word.segments[seg].indices) out[out.lastIndex] = last + i
+            else out.add(listOf(i))
+        }
+        out
+    }
+    val n = maxOf(1, tiles.size)
+    val extra = tiles.sumOf { it.size - 1 } * 0.55f // a two-letter card is wider than a one-letter card
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -349,14 +362,23 @@ private fun WordCard(
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit)) {
             val gap = 10.dp
-            val size = minOf(106.dp * fit, (maxWidth - gap * (n - 1)) / n)
+            val size = minOf(106.dp * fit, (maxWidth - gap * (n - 1)) / (n + extra))
             val tileH = size * 1.12f + 6.dp
-            val rowW = size * n + gap * (n - 1)
+            val rowW = size * (n + extra) + gap * (n - 1)
             if (arcSeg != null) {
                 val arcColor = soundTint(arcIdx).copy(alpha = if (st.segmentIndex == arcIdx || st.wordDone) 1f else 0.55f)
                 Canvas(Modifier.fillMaxSize()) {
                     val startX = (this.size.width - rowW.toPx()) / 2f
-                    fun cx(i: Int) = startX + i * (size.toPx() + gap.toPx()) + size.toPx() / 2f
+                    // centre of the card that holds letter i
+                    fun cx(i: Int): Float {
+                        var x = startX
+                        for (tile in tiles) {
+                            val wide = size.toPx() * (1 + 0.55f * (tile.size - 1))
+                            if (i in tile) return x + wide / 2f
+                            x += wide + gap.toPx()
+                        }
+                        return x
+                    }
                     val top = this.size.height - tileH.toPx() - 4.dp.toPx()
                     val path = Path().apply {
                         moveTo(cx(arcSeg.indices.min()), top)
@@ -370,8 +392,8 @@ private fun WordCard(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier.fillMaxSize()
             ) {
-                word.word.forEachIndexed { idx, ch ->
-                    LetterTile(ch.toString(), idx, size, word, st) { segIdx -> onSegmentTap(segIdx) }
+                tiles.forEach { tile ->
+                    LetterTile(tile.joinToString("") { word.word[it].toString() }, tile.first(), size, word, st) { segIdx -> onSegmentTap(segIdx) }
                 }
             }
         }
@@ -400,6 +422,7 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
     val ring = rememberInfiniteTransition(label = "ring")
     val rp by ring.animateFloat(0f, 1f, infiniteRepeatable(tween(660, easing = LinearEasing)), label = "ringP")
     val corner = size * 0.26f
+    val tileW = size * (1 + 0.55f * (ch.length - 1))
 
     // 👆 shows over the first sound that has not been heard yet, until the kid taps something
     val firstUnheard = word.segments.indices.firstOrNull { it !in st.playedSegments && !word.segments[it].isSilent }
@@ -413,7 +436,7 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
                 .padding(bottom = 6.dp)
                 .graphicsLayer { translationY = lift.dp.toPx(); scaleX = scale; scaleY = scale }
                 .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
-                .size(size, size * 1.12f)
+                .size(tileW, size * 1.12f)
                 .drawBehind {
                     drawRoundRect(darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, 6.dp.toPx()), this.size, CornerRadius(corner.toPx()))
                     if (active) {
