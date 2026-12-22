@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common
 
+import com.example.myapplication.R
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -44,18 +48,14 @@ private val BalloonColors = listOf(
 @Composable
 fun PlayPartyBackdrop(modifier: Modifier = Modifier) {
     val time by rememberSceneTime()
-    Canvas(modifier.fillMaxSize()) { drawPartyBackdrop(time) }
+    SceneBackdrop(SceneArt.PARTY, modifier.fillMaxSize()) { drawPartyLife(time) }
 }
 
-private fun DrawScope.drawPartyBackdrop(time: Float) {
+private fun DrawScope.drawPartyLife(time: Float) {
     val w = size.width
     val h = size.height
     // upright the screen is tall: decorations follow a landscape-like height so they are not giant
     val hu = if (h > w) w * 0.9f else h
-    drawRect(Brush.verticalGradient(listOf(Color(0xFF7FC6F5), Color(0xFFFFE0EE), Color(0xFFFFF3D6)), 0f, h))
-    val sun = Offset(w * 0.9f, h * 0.2f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x77FFF3B0), Color.Transparent), sun, hu * 0.34f), hu * 0.34f, sun)
-    drawCircle(Color(0xFFFFE27A), hu * 0.07f, sun)
     val span = w + hu * 0.9f
     fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - hu * 0.45f
     cloud(cx(0.05f, 1f), h * 0.3f, hu * 0.07f)
@@ -76,9 +76,6 @@ private fun DrawScope.drawPartyBackdrop(time: Float) {
         val py = hash(i * 7 + 2) * h * 0.7f
         drawCircle(BalloonColors[i % BalloonColors.size].copy(alpha = 0.55f), hu * 0.006f, Offset(px, py))
     }
-    // Land
-    hills(h, h * 0.82f, h * 0.12f, 1.3f, 0.8f, Color(0xFF9ED98B))
-    hills(h, h * 0.9f, h * 0.08f, 2.1f, 2.4f, Color(0xFF6CC067))
 }
 
 enum class PennantState { Empty, Filled, Fixed, Wrong, Right }
@@ -127,11 +124,17 @@ fun PartyPennant(letter: String?, size: Dp, state: PennantState, modifier: Modif
     }
 }
 
+private val BalloonPictures = listOf(
+    R.drawable.scene_veh_balloon0, R.drawable.scene_veh_balloon1, R.drawable.scene_veh_balloon2,
+    R.drawable.scene_veh_balloon3, R.drawable.scene_veh_balloon4, R.drawable.scene_veh_balloon5
+)
+
 /** A letter balloon: shiny body, knot and a wavy string. Colour comes from [colorIndex]. */
 @Composable
 fun PartyBalloon(letter: String, size: Dp, colorIndex: Int, modifier: Modifier = Modifier) {
-    val base = BalloonColors[colorIndex.mod(BalloonColors.size)]
     Box(modifier.size(size, size * 1.5f), contentAlignment = Alignment.TopCenter) {
+        Image(painterResource(BalloonPictures[colorIndex.mod(BalloonPictures.size)]), contentDescription = null,
+            contentScale = ContentScale.FillBounds, modifier = Modifier.size(size, size * 1.2f))
         Canvas(Modifier.fillMaxSize()) {
             val w = this.size.width
             val bodyH = w * 1.12f
@@ -141,18 +144,6 @@ fun PartyBalloon(letter: String, size: Dp, colorIndex: Int, modifier: Modifier =
                 cubicTo(w * 0.35f, bodyH + w * 0.18f, w * 0.65f, bodyH + w * 0.3f, w / 2, bodyH + w * 0.42f)
             }
             drawPath(string, Color(0x99555C70), style = Stroke(w * 0.015f, cap = StrokeCap.Round))
-            // Body
-            drawOval(base, Offset(0f, 0f), Size(w, bodyH))
-            drawOval(
-                Brush.radialGradient(listOf(Color(0x66FFFFFF), Color.Transparent), Offset(w * 0.34f, bodyH * 0.3f), w * 0.5f),
-                Offset(0f, 0f), Size(w, bodyH)
-            )
-            drawOval(Brush.verticalGradient(listOf(Color.Transparent, Color(0x33000000)), bodyH * 0.55f, bodyH), Offset(0f, 0f), Size(w, bodyH))
-            // Knot
-            drawPath(Path().apply {
-                moveTo(w / 2 - w * 0.06f, bodyH + w * 0.03f); lineTo(w / 2 + w * 0.06f, bodyH + w * 0.03f); lineTo(w / 2, bodyH - w * 0.03f); close()
-            }, base)
-            drawOval(Color(0x80FFFFFF), Offset(w * 0.2f, bodyH * 0.12f), Size(w * 0.14f, w * 0.22f))
         }
         Text(
             text = letter,

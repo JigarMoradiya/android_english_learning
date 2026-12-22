@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.graphics.drawscope.rotate
+import com.example.myapplication.R
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
 import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -68,7 +72,15 @@ import kotlin.math.sin
 // clean banner with one pulsing gap; the answer words swim across the whole sea as fish. Tap the
 // right fish and it swims up into the gap. Same as iOS PlayFishFrame.swift.
 
-private val FishColors = listOf(Color(0xFFFF9F43), Color(0xFFFF6F91), Color(0xFFB57BFF), Color(0xFF2FBF71))
+/** 3D fish: body and tail apart, so the tail can wag. */
+private class FishArt(val body: ImageBitmap, val tail: ImageBitmap)
+
+@Composable
+private fun rememberFish(body: Int, tail: Int): FishArt {
+    val b = ImageBitmap.imageResource(body)
+    val t = ImageBitmap.imageResource(tail)
+    return remember(b, t) { FishArt(b, t) }
+}
 
 /**
  * @param questionKey changes whenever a new question is loaded
@@ -99,6 +111,13 @@ fun PlayFishFrame(
 ) {
     val time by rememberSceneTime()
     val timeNow = rememberUpdatedState(time)
+    val fish = listOf(
+        rememberFish(R.drawable.scene_veh_fish_orange, R.drawable.scene_veh_tail_orange),
+        rememberFish(R.drawable.scene_veh_fish_pink, R.drawable.scene_veh_tail_pink),
+        rememberFish(R.drawable.scene_veh_fish_violet, R.drawable.scene_veh_tail_violet),
+        rememberFish(R.drawable.scene_veh_fish_green, R.drawable.scene_veh_tail_green)
+    )
+    val wrongFish = rememberFish(R.drawable.scene_veh_fish_coral, R.drawable.scene_veh_tail_coral)
     // Everything pauses in place the moment a fish is picked, so the right one can swim into the gap
     var frozenAt by remember(questionKey) { mutableStateOf<Float?>(null) }
     LaunchedEffect(questionKey, answered) {
@@ -153,7 +172,7 @@ fun PlayFishFrame(
                         alpha = 1f - 0.9f * settle.value
                     }
                 }
-                val tint = if (answered && option == selected && !isRight) PlayPalette.Coral else FishColors[i % FishColors.size]
+                val art = if (answered && option == selected && !isRight) wrongFish else fish[i % fish.size]
                 Box(
                     Modifier
                         .offset(x = x, y = y)
@@ -167,7 +186,7 @@ fun PlayFishFrame(
                     contentAlignment = Alignment.Center
                 ) {
                     Canvas(Modifier.fillMaxSize().graphicsLayer { scaleX = if (dir > 0) 1f else -1f }) {
-                        drawFish(tint, tEff)
+                        drawFish(art, tEff)
                     }
                     val shown = display(option)
                     Text(
@@ -286,28 +305,9 @@ private fun GapSlot(filled: String?, modifier: Modifier = Modifier) {
 }
 
 /** A cartoon fish facing right: wagging tail, fins, belly shine and an eye. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFish(color: Color, time: Float) {
-    val w = size.width
-    val h = size.height
-    val cy = h * 0.5f
-    val wag = sin(time * 9f) * h * 0.07f
-    val dark = Color(0x33000000)
-    // Tail
-    drawPath(Path().apply {
-        moveTo(w * 0.22f, cy)
-        lineTo(w * 0.0f, cy - h * 0.34f + wag)
-        lineTo(w * 0.07f, cy)
-        lineTo(w * 0.0f, cy + h * 0.34f + wag)
-        close()
-    }, color)
-    // Dorsal and belly fins
-    drawPath(Path().apply { moveTo(w * 0.4f, cy - h * 0.36f); lineTo(w * 0.52f, cy - h * 0.55f); lineTo(w * 0.68f, cy - h * 0.34f); close() }, color)
-    drawPath(Path().apply { moveTo(w * 0.45f, cy + h * 0.36f); lineTo(w * 0.52f, cy + h * 0.5f); lineTo(w * 0.62f, cy + h * 0.34f); close() }, color)
-    // Body with a darker rim and a lighter belly
-    drawOval(color, Offset(w * 0.15f, cy - h * 0.42f), Size(w * 0.83f, h * 0.84f))
-    drawOval(Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color.Transparent, dark), cy - h * 0.42f, cy + h * 0.42f), Offset(w * 0.15f, cy - h * 0.42f), Size(w * 0.83f, h * 0.84f))
-    // Gill line and eye
-    drawArc(dark, 100f, 160f, false, Offset(w * 0.6f, cy - h * 0.3f), Size(w * 0.16f, h * 0.6f), style = androidx.compose.ui.graphics.drawscope.Stroke(h * 0.03f))
-    drawCircle(Color.White, h * 0.1f, Offset(w * 0.86f, cy - h * 0.12f))
-    drawCircle(Color(0xFF1B2B4B), h * 0.05f, Offset(w * 0.885f, cy - h * 0.12f))
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFish(art: FishArt, time: Float) {
+    val wag = sin(time * 9f) * 9f
+    // the tail swings about the point where it joins the body
+    rotate(wag, Offset(size.width * 0.22f, size.height * 0.5f)) { sprite(art.tail) }
+    sprite(art.body)
 }
