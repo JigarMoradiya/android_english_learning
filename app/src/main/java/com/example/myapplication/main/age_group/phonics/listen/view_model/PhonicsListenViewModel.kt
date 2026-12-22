@@ -1061,7 +1061,7 @@ val phonicsListenConfigs: Map<PhonicsListenLevelKey, PhonicsListenConfig> = mapO
         accentColor = Color(0xFFBF360C), shadowColor = Color(0xFF7F0000),
         words = levelWords { listOf(
             // Soft C = /s/ (reuse existing sound_s)
-            w("city",   listOf(s("c", listOf(0), audio = "sound_s"),  s("i", listOf(1)),  s("t", listOf(2)),  s("y", listOf(3)))),
+            w("city",   listOf(s("c", listOf(0), audio = "sound_s"),  s("i", listOf(1)),  s("t", listOf(2)),  s("y", listOf(3), audio = "long_e"))),
             w("cent",   listOf(s("c", listOf(0), audio = "sound_s"),  s("e", listOf(1)),  s("n", listOf(2)),  s("t", listOf(3)))),
             w("cycle",  listOf(s("c", listOf(0), audio = "sound_s"),  s("y", listOf(1), audio = "long_i"),  s("c", listOf(2)),  s("l", listOf(3)),  s("e", listOf(4), audio = ""))),
             w("circle", listOf(s("c", listOf(0), audio = "sound_s"),  s("ir", listOf(1,2)), s("c", listOf(3)),  s("l", listOf(4)),  s("e", listOf(5), audio = ""))),
@@ -1071,7 +1071,7 @@ val phonicsListenConfigs: Map<PhonicsListenLevelKey, PhonicsListenConfig> = mapO
             w("face",   listOf(s("f", listOf(0)),  s("a", listOf(1), audio = "long_a"),  s("c", listOf(2), audio = "sound_s"),  s("e", listOf(3), audio = ""))),
             // Soft G = /j/ (reuse existing sound_j)
             w("gem",    listOf(s("g", listOf(0), audio = "sound_j"),  s("e", listOf(1)),  s("m", listOf(2)))),
-            w("giraffe", listOf(s("g", listOf(0), audio = "sound_j"),  s("ir", listOf(1,2)), s("a", listOf(3)),  s("ff", listOf(4,5), audio = "sound_f"),  s("e", listOf(6)))),
+            w("giraffe", listOf(s("g", listOf(0), audio = "sound_j"),  s("ir", listOf(1,2)), s("a", listOf(3)),  s("ff", listOf(4,5), audio = "sound_f"),  s("e", listOf(6), audio = ""))),
             w("giant",  listOf(s("g", listOf(0), audio = "sound_j"),  s("i", listOf(1), audio = "long_i"),  s("a", listOf(2)),  s("n", listOf(3)),  s("t", listOf(4)))),
             w("ginger", listOf(s("g", listOf(0), audio = "sound_j"),  s("i", listOf(1)),  s("ng", listOf(2,3)), s("er", listOf(4,5)))),
             w("gentle", listOf(s("g", listOf(0), audio = "sound_j"),  s("e", listOf(1)),  s("n", listOf(2)),  s("t", listOf(3)),  s("l", listOf(4)),  s("e", listOf(5), audio = ""))),
