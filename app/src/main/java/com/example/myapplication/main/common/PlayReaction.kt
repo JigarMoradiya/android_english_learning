@@ -11,6 +11,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -89,7 +94,9 @@ fun PlayReactionLayer(isCorrect: Boolean?, token: String, modifier: Modifier = M
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = badgeTop)
+                // clear of the status bar and camera; upright also below the header, so it never covers the title
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                .padding(top = if (isPortraitNow()) maxOf(badgeTop, 76.dp) else badgeTop)
                 .scale(0.4f + 0.6f * pop + (if (good) 0.06f * sin(p * 18f) else 0f))
                 .rotate(if (good) 0f else sin(p * 40f) * 3f * (1f - p))
                 .drawBehind { drawRoundRect(lip.copy(alpha = fade), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2f)) }

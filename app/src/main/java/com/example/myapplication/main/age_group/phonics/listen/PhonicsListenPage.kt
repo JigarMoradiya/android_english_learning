@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -370,7 +371,8 @@ private fun WordCard(
             .background(if (calm) Color.White else wallFace(Color.White.copy(alpha = 0.92f)))
             .padding(horizontal = 28.dp, vertical = 20.dp * fit)
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit)) {
+        // above the chips and the hint, so the speaking letter's ring is never hidden under them
+        BoxWithConstraints(Modifier.fillMaxWidth().height(160.dp * fit).zIndex(1f)) {
             val gap = 10.dp
             val size = minOf(106.dp * fit, (maxWidth - gap * (n - 1)) / (n + extra))
             val tileH = size * 1.12f + 6.dp
@@ -427,9 +429,6 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
     val active = segIdx >= 0 && st.segmentIndex == segIdx
     val heard = segIdx >= 0 && segIdx in st.playedSegments
     val lit = active || st.wordDone
-    // calm: a tile is softly tinted until it speaks, then it fills with its colour
-    val soft = LocalCalmLook.current && !active
-    val calm = LocalCalmLook.current
     val scale by animateFloatAsState(if (active) 1.12f else 1f, spring(0.55f, 600f), label = "tileScale")
     val lift by animateFloatAsState(if (active) -10f else if (st.wordDone) -6f else 0f, spring(0.5f, 500f), label = "tileLift")
     val ring = rememberInfiniteTransition(label = "ring")
@@ -443,7 +442,7 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
     val hop = rememberInfiniteTransition(label = "hint")
     val hy by hop.animateFloat(0f, 1f, infiniteRepeatable(tween(650, easing = LinearEasing), RepeatMode.Reverse), label = "hintY")
 
-    Box(contentAlignment = Alignment.TopCenter) {
+    Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.zIndex(if (active) 1f else 0f)) {
         Box(
             modifier = Modifier
                 .padding(bottom = 6.dp)
@@ -451,7 +450,7 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
                 .pressBounce(enabled = segIdx >= 0) { onTap(segIdx) }
                 .size(tileW, size * 1.12f)
                 .drawBehind {
-                    drawRoundRect(if (calm) CalmLip else darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, (if (calm) 4.dp else 6.dp).toPx()), this.size, CornerRadius(corner.toPx()))
+                    drawRoundRect(darker(color, 0.2f).copy(alpha = if (silent) 0.5f else 1f), Offset(0f, 7.dp.toPx()), this.size, CornerRadius(corner.toPx()))
                     if (active) {
                         val sc = 1f + 0.4f * rp
                         drawRoundRect(
@@ -462,19 +461,23 @@ private fun LetterTile(ch: String, idx: Int, size: Dp, word: ListenWord, st: Pho
                     }
                 }
                 .clip(RoundedCornerShape(corner))
-                .background(
-                    if (soft) lerp(Color.White, color, 0.16f).let { Brush.verticalGradient(listOf(it, it)) }
-                    else Brush.verticalGradient(listOf(lerp(color, Color.White, if (lit) 0.1f else 0.18f), color))
-                ),
+                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, if (lit) 0.1f else 0.18f), color)))
+                .border(2.5.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(corner)),
             contentAlignment = Alignment.Center
         ) {
-            // a glossy highlight so the tile reads as a candy block
-            if (!calm) Box(Modifier.align(Alignment.TopCenter).padding(top = 6.dp).fillMaxWidth(0.62f).height(size * 0.1f).background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(50)))
+            // a shine (a streak and a dot) so the tile reads as a candy block
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(size * 0.05f),
+                modifier = Modifier.align(Alignment.TopStart).padding(start = size * 0.14f, top = size * 0.09f)
+            ) {
+                Box(Modifier.size(size * 0.3f, size * 0.1f).background(Color.White.copy(alpha = 0.5f), CircleShape))
+                Box(Modifier.size(size * 0.1f).background(Color.White.copy(alpha = 0.5f), CircleShape))
+            }
             Text(
                 text = ch,
                 style = MaterialTheme.typography.displaySmall.baloo(),
                 fontSize = (size.value * 0.66f).sp,
-                color = if (soft) darker(color, 0.2f) else Color.White,
+                color = Color.White,
                 textDecoration = if (silent) TextDecoration.LineThrough else null
             )
             if (heard && !active && !silent) {

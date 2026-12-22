@@ -85,7 +85,7 @@ val PhonicsPlayPalette = listOf(Color(0xFFFF6F91), Color(0xFF2FA3E6), Color(0xFF
 internal fun darker(c: Color, f: Float = 0.12f) = lerp(c, Color.Black, f)
 internal fun lipOf(c: Color) = lerp(c, Color.White, 0.1f)
 
-/** The quieter look (Short Vowels only for now): white cards, soft lips and tinted letters instead of candy blocks. */
+/** The quieter look (Short Vowels only for now): white cards with soft lips. The letter cards stay candy. */
 internal val LocalCalmLook = androidx.compose.runtime.staticCompositionLocalOf { false }
 internal val CalmLip = Color.Black.copy(alpha = 0.08f)
 internal val CalmEdge = Color(0xFFD5E3DA)
@@ -363,12 +363,10 @@ private fun OptionTile(option: String, tint: Color, correct: String, selected: S
     val isRight = option == correct
     val showGreen = answered && isRight
     val showCoral = answered && isPicked && !isRight
-    val calm = LocalCalmLook.current
-    val lip = if (showGreen) Color(0xFF2E9E5B) else if (showCoral) Color(0xFFD84A3F) else if (calm) CalmEdge else lipOf(tint)
+    val lip = if (showGreen) Color(0xFF2E9E5B) else if (showCoral) Color(0xFFD84A3F) else lipOf(tint)
     val face = when {
         showGreen -> Brush.verticalGradient(listOf(Color(0xFF57DD8B), Color(0xFF3CCF6E)))
         showCoral -> Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFFF6B5E)))
-        calm -> lerp(Color.White, tint, 0.14f).let { Brush.verticalGradient(listOf(it, it)) }
         else -> wallFaceBrush(Brush.verticalGradient(listOf(Color.White, Color.White)))
     }
     val scale by animateFloatAsState(if (showGreen) 1.05f else 1f, spring(0.6f, 600f), label = "tileScale")
