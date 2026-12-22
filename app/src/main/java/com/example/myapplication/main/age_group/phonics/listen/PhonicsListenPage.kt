@@ -2,8 +2,8 @@ package com.example.myapplication.main.age_group.phonics.listen
 
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.PhonicsStatPill
-import com.example.myapplication.main.common.wallFaceBrush
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -178,31 +178,18 @@ fun PhonicsListenPage(
             // upright, the picture sits above the word card, so the stage is about 470dp tall and 440dp wide
             val fit = if (portrait) minOf((maxHeight - 120.dp) / 400.dp, maxWidth / 440.dp).coerceIn(0.5f, 1f)
                       else ((maxHeight - 90.dp) / 240.dp).coerceIn(0.5f, 1f)
-            AnimatedContent(
-                targetState = viewModel.wordIndex,
-                modifier = Modifier.fillMaxWidth().clipToBounds(),
-                transitionSpec = {
-                    val slideSpec = spring(dampingRatio = 0.75f, stiffness = 250f, visibilityThreshold = IntOffset.VisibilityThreshold)
-                    val fadeSpec = spring<Float>(dampingRatio = 0.75f, stiffness = 250f)
-                    val exitNow = fadeOut(animationSpec = snap())
-                    if (targetState > initialState) (slideInHorizontally(slideSpec) { it } + fadeIn(fadeSpec)).togetherWith(exitNow)
-                    else (slideInHorizontally(slideSpec) { -it } + fadeIn(fadeSpec)).togetherWith(exitNow)
-                },
-                label = "stage"
-            ) { idx ->
-                val word = viewModel.config.words.getOrNull(idx) ?: return@AnimatedContent
-                ListenStage(
-                    word = word,
-                    uiState = uiState,
-                    accent = accent,
-                    shadow = shadow,
-                    useFallback = viewModel.currentWordUsesFallback,
-                    fit = fit,
-                    portrait = portrait,
-                    onSegmentTap = { i -> if (!uiState.isPlaying) viewModel.onSegmentTap(i) },
-                    onHearWord = { viewModel.hearWord() }
-                )
-            }
+            ListenStage(
+                index = viewModel.wordIndex,
+                words = viewModel.config.words,
+                uiState = uiState,
+                accent = accent,
+                shadow = shadow,
+                useFallback = viewModel.currentWordUsesFallback,
+                fit = fit,
+                portrait = portrait,
+                onSegmentTap = { i -> if (!uiState.isPlaying) viewModel.onSegmentTap(i) },
+                onHearWord = { viewModel.hearWord() }
+            )
             }
 
             ListenControls(
@@ -246,7 +233,8 @@ private fun ListenHeaderRow(title: String, wordIndex: Int, totalWords: Int, list
 
 @Composable
 private fun ListenStage(
-    word: ListenWord,
+    index: Int,
+    words: List<ListenWord>,
     uiState: PhonicsListenUiState,
     accent: Color,
     shadow: Color,
@@ -262,24 +250,22 @@ private fun ListenStage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp * fit)
     ) {
-        HeroCard(word.word, uiState.isPlaying, accent, shadow, fit, onHearWord)
-        WordCard(word, uiState, accent, useFallback, fit, portrait, onSegmentTap, Modifier.fillMaxWidth())
+        HeroCard(index, words, uiState.isPlaying, accent, shadow, fit, onHearWord)
+        WordCard(index, words, uiState, accent, useFallback, fit, portrait, onSegmentTap, Modifier.fillMaxWidth())
     } else Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens32),
         horizontalArrangement = Arrangement.spacedBy(28.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HeroCard(word.word, uiState.isPlaying, accent, shadow, fit, onHearWord)
-        WordCard(word, uiState, accent, useFallback, fit, portrait, onSegmentTap, Modifier.weight(1f))
+        HeroCard(index, words, uiState.isPlaying, accent, shadow, fit, onHearWord)
+        WordCard(index, words, uiState, accent, useFallback, fit, portrait, onSegmentTap, Modifier.weight(1f))
     }
 }
 
 /** The picture (or, with no picture, a sound orb): tap it to hear the whole word. */
 @Composable
-private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Color, fit: Float, onClick: () -> Unit) {
+private fun HeroCard(index: Int, words: List<ListenWord>, playing: Boolean, accent: Color, shadow: Color, fit: Float, onClick: () -> Unit) {
     val ctx = LocalContext.current
-    val imgId = remember(word) { ctx.resources.getIdentifier(com.example.myapplication.main.common.PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
-    val hasPicture = imgId != 0 || PhonicsStandIn.has(word)
     Box(
         modifier = Modifier
             .padding(bottom = 8.dp)
@@ -299,10 +285,16 @@ private fun HeroCard(word: String, playing: Boolean, accent: Color, shadow: Colo
                 .background(Cream),
             contentAlignment = Alignment.Center
         ) {
-            when {
-                imgId != 0 -> Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
-                hasPicture -> Text(PhonicsStandIn.of(word), fontSize = (84 * fit).sp)
-                else -> SoundOrb(playing, accent, shadow, fit)
+            WordSlide(index, Modifier.fillMaxSize()) { i ->
+                val word = words.getOrNull(i)?.word ?: return@WordSlide
+                val imgId = remember(word) { ctx.resources.getIdentifier(PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    when {
+                        imgId != 0 -> Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
+                        PhonicsStandIn.has(word) -> Text(PhonicsStandIn.of(word), fontSize = (84 * fit).sp)
+                        else -> SoundOrb(playing, accent, shadow, fit)
+                    }
+                }
             }
         }
         Box(
@@ -339,7 +331,8 @@ private fun SoundOrb(playing: Boolean, accent: Color, shadow: Color, fit: Float)
 
 @Composable
 private fun WordCard(
-    word: ListenWord,
+    index: Int,
+    words: List<ListenWord>,
     st: PhonicsListenUiState,
     accent: Color,
     useFallback: Boolean,
@@ -348,23 +341,6 @@ private fun WordCard(
     onSegmentTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val arcSeg = word.segments.firstOrNull { it.indices.size >= 2 && (it.indices.max() - it.indices.min()) > (it.indices.size - 1) }
-    val arcIdx = if (arcSeg != null) word.segments.indexOf(arcSeg) else -1
-    // one card per sound: letters that make one sound together (ff, ck, sh) share a card.
-    // A split sound (a_e) keeps its letters apart and is joined by the arc instead.
-    val tiles = remember(word.id) {
-        val out = mutableListOf<List<Int>>()
-        word.word.indices.forEach { i ->
-            val seg = word.segments.indexOfFirst { i in it.indices }
-            val last = out.lastOrNull()
-            if (seg >= 0 && last != null && last.last() == i - 1 && i - 1 in word.segments[seg].indices) out[out.lastIndex] = last + i
-            else out.add(listOf(i))
-        }
-        out
-    }
-    val n = maxOf(1, tiles.size)
-    val letters = maxOf(1, word.word.length)
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp * fit),
@@ -397,61 +373,103 @@ private fun WordCard(
             .background(Cream)
             .padding(horizontal = 24.dp, vertical = 14.dp * fit)
     ) {
-        // above the hint, so the speaking sound's ring is never hidden under it
-        BoxWithConstraints(Modifier.fillMaxWidth().height(200.dp * fit).zIndex(1f)) {
-            val gap = if (letters > 6) 6.dp else 14.dp
-            // u is the room one letter gets: as big as the card allows
-            val u = minOf(88.dp * fit, (maxWidth - gap * (n - 1)) / letters, (maxHeight - (if (useFallback) 62.dp else 40.dp) * fit) / 1.9f)
-            val d = (u * 0.44f).coerceIn(17.dp, 32.dp)
-            val blockH = u * 1.3f + 6.dp + (if (useFallback) 39.dp else d + 5.dp)
-            val rowW = u * letters + gap * (n - 1)
-            if (arcSeg != null) {
-                val arcColor = soundTint(arcIdx).copy(alpha = if (st.segmentIndex == arcIdx || st.wordDone) 1f else 0.55f)
-                Canvas(Modifier.fillMaxSize()) {
-                    val startX = (this.size.width - rowW.toPx()) / 2f
-                    // centre of the column that holds letter i
-                    fun cx(i: Int): Float {
-                        var x = startX
-                        for (column in tiles) {
-                            val wide = u.toPx() * column.size
-                            if (i in column) return x + wide / 2f
-                            x += wide + gap.toPx()
-                        }
-                        return x
-                    }
-                    // the ends sit just above the small letters; the top still clears a tall one between (cake, hole)
-                    val columnTop = (this.size.height - blockH.toPx()) / 2f
-                    val y = columnTop + u.toPx() * (if (word.word[arcSeg.indices.min()] == 'i') 0.18f else 0.36f) // higher for the dot of an i
-                    val path = Path().apply {
-                        moveTo(cx(arcSeg.indices.min()), y)
-                        quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, columnTop - u.toPx() * 0.12f, cx(arcSeg.indices.max()), y)
-                    }
-                    drawPath(path, arcColor, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
+        WordSlide(index, Modifier.fillMaxWidth()) { i ->
+            val word = words.getOrNull(i) ?: return@WordSlide
+            val arcSeg = word.segments.firstOrNull { it.indices.size >= 2 && (it.indices.max() - it.indices.min()) > (it.indices.size - 1) }
+            val arcIdx = if (arcSeg != null) word.segments.indexOf(arcSeg) else -1
+            // one card per sound: letters that make one sound together (ff, ck, sh) share a card.
+            // A split sound (a_e) keeps its letters apart and is joined by the arc instead.
+            val tiles = remember(word.id) {
+                val out = mutableListOf<List<Int>>()
+                word.word.indices.forEach { i ->
+                    val seg = word.segments.indexOfFirst { i in it.indices }
+                    val last = out.lastOrNull()
+                    if (seg >= 0 && last != null && last.last() == i - 1 && i - 1 in word.segments[seg].indices) out[out.lastIndex] = last + i
+                    else out.add(listOf(i))
                 }
+                out
             }
+            val n = maxOf(1, tiles.size)
+            val letters = maxOf(1, word.word.length)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-                modifier = Modifier.fillMaxSize()
+                verticalArrangement = Arrangement.spacedBy(14.dp * fit),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.Top) {
-                    tiles.forEach { column ->
-                        SoundColumn(column.joinToString("") { word.word[it].toString() }, column, u, d, word, st, !useFallback) { segIdx -> onSegmentTap(segIdx) }
+                // above the hint, so the speaking sound's ring is never hidden under it
+                BoxWithConstraints(Modifier.fillMaxWidth().height(200.dp * fit).zIndex(1f)) {
+                    val gap = if (letters > 6) 6.dp else 14.dp
+                    // u is the room one letter gets: as big as the card allows
+                    val u = minOf(88.dp * fit, (maxWidth - gap * (n - 1)) / letters, (maxHeight - (if (useFallback) 62.dp else 40.dp) * fit) / 1.9f)
+                    val d = (u * 0.44f).coerceIn(17.dp, 32.dp)
+                    val blockH = u * 1.3f + 6.dp + (if (useFallback) 39.dp else d + 5.dp)
+                    val rowW = u * letters + gap * (n - 1)
+                    if (arcSeg != null) {
+                        val arcColor = soundTint(arcIdx).copy(alpha = if (st.segmentIndex == arcIdx || st.wordDone) 1f else 0.55f)
+                        Canvas(Modifier.fillMaxSize()) {
+                            val startX = (this.size.width - rowW.toPx()) / 2f
+                            // centre of the column that holds letter i
+                            fun cx(i: Int): Float {
+                                var x = startX
+                                for (column in tiles) {
+                                    val wide = u.toPx() * column.size
+                                    if (i in column) return x + wide / 2f
+                                    x += wide + gap.toPx()
+                                }
+                                return x
+                            }
+                            // the ends sit just above the small letters; the top still clears a tall one between (cake, hole)
+                            val columnTop = (this.size.height - blockH.toPx()) / 2f
+                            val y = columnTop + u.toPx() * (if (word.word[arcSeg.indices.min()] == 'i') 0.18f else 0.36f) // higher for the dot of an i
+                            val path = Path().apply {
+                                moveTo(cx(arcSeg.indices.min()), y)
+                                quadraticTo((cx(arcSeg.indices.min()) + cx(arcSeg.indices.max())) / 2f, columnTop - u.toPx() * 0.12f, cx(arcSeg.indices.max()), y)
+                            }
+                            drawPath(path, arcColor, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
+                        }
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.Top) {
+                            tiles.forEach { column ->
+                                SoundColumn(column.joinToString("") { word.word[it].toString() }, column, u, d, word, st, !useFallback) { segIdx -> onSegmentTap(segIdx) }
+                            }
+                        }
+                        // words without separate letter sounds get one bar under the whole word
+                        if (useFallback) Box(Modifier.pressBounce { onSegmentTap(0) }.padding(bottom = 5.dp)) {
+                            SoundButton(u * letters * 0.8f, 34.dp, accent, st.segmentIndex == 0 && !st.wordDone, st.wordDone, false)
+                        }
                     }
                 }
-                // words without separate letter sounds get one bar under the whole word
-                if (useFallback) Box(Modifier.pressBounce { onSegmentTap(0) }.padding(bottom = 5.dp)) {
-                    SoundButton(u * letters * 0.8f, 34.dp, accent, st.segmentIndex == 0 && !st.wordDone, st.wordDone, false)
-                }
+
+                Text(
+                    text = if (st.wordDone) "You heard it! Tap Next ➜" else if (st.isPlaying) "Listen…" else "Tap a letter to hear its sound",
+                    style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                    color = if (st.wordDone) Color(0xFF2E9E5B) else Color(0xFF6B7A8C)
+                )
             }
         }
-
-        Text(
-            text = if (st.wordDone) "You heard it! Tap Next ➜" else if (st.isPlaying) "Listen…" else "Tap a letter to hear its sound",
-            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-            color = if (st.wordDone) Color(0xFF2E9E5B) else Color(0xFF6B7A8C)
-        )
     }
+}
+
+/** A new word slides in from the side it came from. Only the picture and the letters move; the boards stay. */
+@Composable
+private fun WordSlide(index: Int, modifier: Modifier = Modifier, content: @Composable (Int) -> Unit) {
+    AnimatedContent(
+        targetState = index,
+        modifier = modifier,
+        transitionSpec = {
+            val slideSpec = spring(dampingRatio = 0.75f, stiffness = 250f, visibilityThreshold = IntOffset.VisibilityThreshold)
+            val fadeSpec = spring<Float>(dampingRatio = 0.75f, stiffness = 250f)
+            val exitNow = fadeOut(animationSpec = snap())
+            val dir = if (targetState > initialState) 1 else -1
+            (slideInHorizontally(slideSpec) { it * dir } + fadeIn(fadeSpec)).togetherWith(exitNow).using(SizeTransform(clip = false))
+        },
+        label = "word"
+    ) { i -> content(i) }
 }
 
 /** The letters of one sound with their sound button underneath. The whole column is the tap target. */
