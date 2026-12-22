@@ -168,7 +168,7 @@ fun ArrangeLetterInSequencePage(
                 val bankW = frogSize * 1.7f
                 for (k in listOf(0, n + 1)) {
                     val c = spot(k)
-                    Box(Modifier.offset(x = c.first - bankW / 2, y = c.second - bankW * 0.34f * 0.35f)) { PondMound(bankW) }
+                    Box(Modifier.offset(x = c.first - bankW / 2, y = c.second - bankW * 0.164f)) { PondMound(bankW) }
                 }
             }
 
