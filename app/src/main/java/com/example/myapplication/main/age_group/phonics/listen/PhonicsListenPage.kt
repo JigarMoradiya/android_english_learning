@@ -254,7 +254,8 @@ private fun ListenStage(
     onHearWord: () -> Unit
 ) {
     if (portrait) Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens16),
+        // the picture bobs up and the stage clips at its edges, so leave it room above
+        modifier = Modifier.fillMaxWidth().padding(start = Dimens16, end = Dimens16, top = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp * fit)
     ) {
