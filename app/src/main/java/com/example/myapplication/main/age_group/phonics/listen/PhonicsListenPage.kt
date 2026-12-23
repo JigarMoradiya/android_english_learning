@@ -15,6 +15,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
@@ -285,8 +286,17 @@ private fun HeroCard(index: Int, words: List<ListenWord>, playing: Boolean, acce
                 .background(Cream),
             contentAlignment = Alignment.Center
         ) {
-            WordSlide(index, Modifier.fillMaxSize()) { i ->
-                val word = words.getOrNull(i)?.word ?: return@WordSlide
+            // the new picture pops into its frame; only the letters slide
+            AnimatedContent(
+                targetState = index,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    (scaleIn(spring(dampingRatio = 0.6f, stiffness = 320f), initialScale = 0.4f) + fadeIn(tween(150)))
+                        .togetherWith(fadeOut(tween(90)))
+                },
+                label = "picture"
+            ) { i ->
+                val word = words.getOrNull(i)?.word ?: return@AnimatedContent
                 val imgId = remember(word) { ctx.resources.getIdentifier(PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     when {
@@ -455,7 +465,7 @@ private fun WordCard(
     }
 }
 
-/** A new word slides in from the side it came from. Only the picture and the letters move; the boards stay. */
+/** A new word's letters slide in from the side it came from; the boards stay. */
 @Composable
 private fun WordSlide(index: Int, modifier: Modifier = Modifier, content: @Composable (Int) -> Unit) {
     AnimatedContent(
