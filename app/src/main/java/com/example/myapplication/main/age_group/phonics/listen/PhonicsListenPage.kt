@@ -414,9 +414,10 @@ private fun WordCard(
                     val d = (u * 0.44f).coerceIn(17.dp, 32.dp)
                     val blockH = u * 1.3f + 6.dp + (if (useFallback) 39.dp else d + 5.dp)
                     val rowW = u * letters + gap * (n - 1)
+            val lift = u * topBlank(word.word, arcSeg != null) // so it looks centred above the hint
                     if (arcSeg != null) {
                         val arcColor = soundTint(arcIdx).copy(alpha = if (st.segmentIndex == arcIdx || st.wordDone) 1f else 0.55f)
-                        Canvas(Modifier.fillMaxSize()) {
+                        Canvas(Modifier.fillMaxSize().offset(y = -lift)) {
                             val startX = (this.size.width - rowW.toPx()) / 2f
                             // centre of the column that holds letter i
                             fun cx(i: Int): Float {
@@ -441,7 +442,7 @@ private fun WordCard(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize().offset(y = -lift)
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally), verticalAlignment = Alignment.Top) {
                             tiles.forEach { column ->
@@ -480,6 +481,17 @@ private fun WordSlide(index: Int, modifier: Modifier = Modifier, content: @Compo
         },
         label = "word"
     ) { i -> content(i) }
+}
+
+/**
+ * Half the empty room above the tallest thing in the word, as a share of a letter's width: small letters leave more
+ * of it than tall ones, so the block moves up by this to sit in the middle of the board.
+ */
+private fun topBlank(word: String, arc: Boolean): Float = when {
+    arc -> 0.06f
+    word.any { it in "bdfhkl" || it.isUpperCase() } -> 0.1f
+    word.any { it in "tij" } -> 0.14f
+    else -> 0.21f
 }
 
 /** The letters of one sound with their sound button underneath. The whole column is the tap target. */
