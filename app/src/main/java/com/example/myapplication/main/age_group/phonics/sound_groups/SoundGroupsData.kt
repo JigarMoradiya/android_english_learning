@@ -6,7 +6,6 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.Listen
 import com.example.myapplication.main.age_group.phonics.listen.view_model.ListenWord
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenConfig
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenLevelKey
-import com.example.myapplication.main.common.SceneArt
 
 // Sound Groups: the school teaching order (s a t i p n first), kept beside the 28-level journey.
 // Keep identical to iOS SoundGroupsData.swift.
@@ -40,10 +39,13 @@ data class SoundItem(
 /** What the "Pop it" game throws in the air, so every group plays a little differently. */
 enum class SoundPopStyle { BALLOON, BUBBLE, PLANET, RING, COIN, CLOUD }
 
-/** Each group's own world. */
+/** The painted world behind a board; each board has its own. */
+enum class SoundArt { GARDEN, SEA, SPACE, PARTY, HARBOR, PIRATES, SKY, JUNGLE, SNOW, CASTLE, FARM, DESERT, STATION, CANDY, DINO }
+
+/** Each board's own world. */
 data class SoundTheme(
     val name: String,
-    val art: SceneArt,
+    val art: SoundArt,
     val frame: Color,
     val edge: Color,
     val pop: SoundPopStyle,
@@ -65,25 +67,25 @@ object SoundGroupsData {
 
     val groups = listOf(
         SoundGroup(1, listOf("s", "a", "t", "i", "p", "n"), Color(0xFFFF6B8E), Color(0xFFD9466A),
-            SoundTheme("Garden", SceneArt.GARDEN, Color(0xFFC58B52), Color(0xFF8A5A30), SoundPopStyle.BALLOON, "Pop"),
+            SoundTheme("Garden", SoundArt.GARDEN, Color(0xFFC58B52), Color(0xFF8A5A30), SoundPopStyle.BALLOON, "Pop"),
             split("a n t|p i n|s n a p|s p i n|s i t|p a n|t a p|s a t|t i n|n a p")),
         SoundGroup(2, listOf("ck", "e", "h", "r", "m", "d"), Color(0xFF19B3A6), Color(0xFF0F877D),
-            SoundTheme("Under the sea", SceneArt.SEA, Color(0xFF17A2B8), Color(0xFF0E6F80), SoundPopStyle.BUBBLE, "Pop"),
+            SoundTheme("Under the sea", SoundArt.SEA, Color(0xFF17A2B8), Color(0xFF0E6F80), SoundPopStyle.BUBBLE, "Pop"),
             split("h e n|h a t|m a p|r a t|n e t|p e n|n e ck|r e d|d e n|s a d")),
         SoundGroup(3, listOf("g", "o", "u", "l", "f", "b"), Color(0xFFA66BE8), Color(0xFF7B45BD),
-            SoundTheme("Space", SceneArt.SPACE, Color(0xFF8A6CF0), Color(0xFF4E34B0), SoundPopStyle.PLANET, "Catch"),
+            SoundTheme("Space", SoundArt.SPACE, Color(0xFF8A6CF0), Color(0xFF4E34B0), SoundPopStyle.PLANET, "Catch"),
             split("b a t|b u s|l e g|f i g|p o t|f r o g|d r u m|l a m p|l o g|s u n")),
         SoundGroup(4, listOf("ai", "j", "oa", "ie", "ee", "or"), Color(0xFFFF8A3D), Color(0xFFD9661F),
-            SoundTheme("Party", SceneArt.PARTY, Color(0xFFF4694C), Color(0xFFB8432B), SoundPopStyle.BALLOON, "Pop"),
+            SoundTheme("Party", SoundArt.PARTY, Color(0xFFF4694C), Color(0xFFB8432B), SoundPopStyle.BALLOON, "Pop"),
             split("r ai n|t ai l|b oa t|g oa t|s oa p|b ee|t r ee|c or n|j a m|r oa d")),
         SoundGroup(5, listOf("z", "w", "ng", "v", "oo", "oo2"), Color(0xFF2FA4E0), Color(0xFF1C7FB8),
-            SoundTheme("Harbour", SceneArt.HARBOR, Color(0xFF2F7DD1), Color(0xFF1D4F8C), SoundPopStyle.RING, "Catch"),
+            SoundTheme("Harbour", SoundArt.HARBOR, Color(0xFF2F7DD1), Color(0xFF1D4F8C), SoundPopStyle.RING, "Catch"),
             split("z i p|z oo|w e b|k i ng|r i ng|v a n|m oo n|s p oo n|b oo k|w oo d")),
         SoundGroup(6, listOf("y", "x", "ch", "sh", "th", "th2"), Color(0xFFE85D6C), Color(0xFFBE3A4A),
-            SoundTheme("Pirate island", SceneArt.PIRATES, Color(0xFFA8433F), Color(0xFF6E2A28), SoundPopStyle.COIN, "Grab"),
+            SoundTheme("Pirate island", SoundArt.PIRATES, Color(0xFFA8433F), Color(0xFF6E2A28), SoundPopStyle.COIN, "Grab"),
             split("y a k|b o x|f o x|ch i p|ch i ck|sh i p|sh o p|f i sh|th i n|m o th")),
         SoundGroup(7, listOf("qu", "ou", "oi", "ue", "er", "ar"), Color(0xFF6C7BF0), Color(0xFF4A57C4),
-            SoundTheme("Up in the sky", SceneArt.SKY, Color(0xFF47A8E8), Color(0xFF2579B3), SoundPopStyle.CLOUD, "Catch"),
+            SoundTheme("Up in the sky", SoundArt.SKY, Color(0xFF47A8E8), Color(0xFF2579B3), SoundPopStyle.CLOUD, "Catch"),
             split("qu ee n|qu i l t|c oi n|ou t|c ar|s t ar|j ar|h a mm er|l a dd er|b l ue")),
     )
 
@@ -138,7 +140,9 @@ object SoundGroupsData {
     /** Words with no picture in the app are shown with an emoji. */
     val standIns = mapOf(
         "pie" to "🥧", "tie" to "👔", "ring" to "💍", "box" to "📦", "three" to "3️⃣", "thumb" to "👍",
-        "mother" to "👩", "father" to "👨", "brother" to "👦", "point" to "☝️", "oil" to "🛢️", "blue" to "🔵"
+        "mother" to "👩", "father" to "👨", "brother" to "👦", "point" to "☝️", "oil" to "🛢️", "blue" to "🔵",
+        "hay" to "🌾", "new" to "🆕", "snow" to "❄️", "toy" to "🧸", "cry" to "😢", "light" to "💡",
+        "paw" to "🐾", "sauce" to "🥫", "bridge" to "🌉", "baby" to "👶", "bird" to "🐦", "phone" to "📱", "muffin" to "🧁"
     )
 
     /** Pictures to mix in that do not have the sound's letters. */
@@ -183,6 +187,7 @@ object SoundStars {
     fun earn(context: Context, sound: String, activity: SoundActivity) {
         prefs(context).edit().putInt("stars.$sound", mask(context, sound) or (1 shl activity.ordinal)).apply()
     }
-    fun total(context: Context) = SoundGroupsData.groups.flatMap { it.sounds }.sumOf { count(context, it) }
-    val possible: Int get() = SoundGroupsData.groups.sumOf { it.sounds.size } * SoundActivity.entries.size
+    /** Stars earned over a whole tab, and how many there are to earn. */
+    fun total(context: Context, ids: List<String>) = ids.sumOf { count(context, it) }
+    fun possible(ids: List<String>) = ids.size * SoundActivity.entries.size
 }

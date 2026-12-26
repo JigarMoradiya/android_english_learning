@@ -65,9 +65,9 @@ import kotlinx.coroutines.launch
 // The four activities inside a sound's lesson. Same as iOS SoundActivities.
 
 @Composable
-private fun PromptPill(text: String, sound: String, k: Float, player: SoundLessonViewModel) {
+internal fun PromptPill(text: String, k: Float, onTap: () -> Unit) {
     Row(
-        modifier = Modifier.tapBounce { player.sound(sound) }.lip(Wood, 4.dp, 50.dp)
+        modifier = Modifier.tapBounce(onClick = onTap).lip(Wood, 4.dp, 50.dp)
             .background(Color.White, RoundedCornerShape(50)).padding(horizontal = 20.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -79,7 +79,7 @@ private fun PromptPill(text: String, sound: String, k: Float, player: SoundLesso
 
 /** A picture in the group's frame; a green tick once it is right. */
 @Composable
-private fun PictureCard(name: String, size: Dp, theme: SoundTheme, modifier: Modifier = Modifier, ticked: Boolean = false, caption: String? = null) {
+internal fun PictureCard(name: String, size: Dp, theme: SoundTheme, modifier: Modifier = Modifier, ticked: Boolean = false, caption: String? = null) {
     Box(modifier) {
         Column(
             modifier = Modifier.size(size).woodBoard(size * 0.16f, theme.frame, theme.edge),
@@ -100,16 +100,21 @@ private fun PictureCard(name: String, size: Dp, theme: SoundTheme, modifier: Mod
 
 // ── 1. Hear it ───────────────────────────────────────────────────────────────
 
+/** A word with a picture, and which of its letters to colour. */
+internal data class PictureWord(val word: String, val marks: List<Int>)
+
 @Composable
-internal fun MeetActivity(item: SoundItem, theme: SoundTheme, portrait: Boolean, k: Float, player: SoundLessonViewModel, onDone: () -> Unit) {
-    val pictures = item.pictures
+internal fun MeetActivity(
+    words: List<PictureWord>, theme: SoundTheme, portrait: Boolean, k: Float,
+    ask: () -> Unit, player: SoundLessonViewModel, onDone: () -> Unit
+) {
     var heard by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var popped by remember { mutableStateOf<String?>(null) }
     var completed by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(popped) { if (popped != null) { delay(300); popped = null } }
     LaunchedEffect(heard) {
-        if (!completed && heard.size == pictures.size) { delay(1100); completed = true; onDone() }
+        if (!completed && heard.size == words.size) { delay(1100); completed = true; onDone() }
     }
     fun tap(name: String) {
         player.word(name)
@@ -117,21 +122,21 @@ internal fun MeetActivity(item: SoundItem, theme: SoundTheme, portrait: Boolean,
         if (name !in heard) heard = heard + name
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp * k)) {
-        PromptPill("Tap each picture", item.id, k, player)
+        PromptPill("Tap each picture", k, ask)
         if (portrait) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp * k)) {
-                pictures.forEach { name ->
-                    val scale by animateFloatAsState(if (popped == name) 1.06f else 1f, spring(dampingRatio = 0.5f), label = "pop")
-                    PictureRow(name, item, theme, k, name in heard, Modifier.scale(scale).tapBounce { tap(name) })
+                words.forEach { item ->
+                    val scale by animateFloatAsState(if (popped == item.word) 1.06f else 1f, spring(dampingRatio = 0.5f), label = "pop")
+                    PictureRow(item, theme, k, item.word in heard, Modifier.scale(scale).tapBounce { tap(item.word) })
                 }
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp * k)) {
-                pictures.forEach { name ->
-                    val scale by animateFloatAsState(if (popped == name) 1.06f else 1f, spring(dampingRatio = 0.5f), label = "pop")
+                words.forEach { item ->
+                    val scale by animateFloatAsState(if (popped == item.word) 1.06f else 1f, spring(dampingRatio = 0.5f), label = "pop")
                     PictureCard(
-                        name, 150.dp * k, theme, modifier = Modifier.scale(scale).tapBounce { tap(name) },
-                        ticked = name in heard, caption = if (name in heard) name else null
+                        item.word, 150.dp * k, theme, modifier = Modifier.scale(scale).tapBounce { tap(item.word) },
+                        ticked = item.word in heard, caption = if (item.word in heard) item.word else null
                     )
                 }
             }
@@ -139,27 +144,27 @@ internal fun MeetActivity(item: SoundItem, theme: SoundTheme, portrait: Boolean,
     }
 }
 
+/** The word with the sound's letters in colour. */
+internal fun markedWord(word: String, marks: List<Int>) = buildAnnotatedString {
+    word.forEachIndexed { index, letter ->
+        if (index in marks) withStyle(SpanStyle(color = Color(0xFFFF5C83))) { append(letter) } else append(letter)
+    }
+}
+
 /** Upright: the picture with its word beside it, the letters of the sound picked out in colour. */
 @Composable
-private fun PictureRow(name: String, item: SoundItem, theme: SoundTheme, k: Float, ticked: Boolean, modifier: Modifier) {
-    val at = if (item.place == SoundPlace.ENDS) name.lastIndexOf(item.label) else name.indexOf(item.label)
+private fun PictureRow(item: PictureWord, theme: SoundTheme, k: Float, ticked: Boolean, modifier: Modifier) {
     Box(modifier) {
         Row(
             modifier = Modifier.size(350.dp * k, 146.dp * k).woodBoard(26.dp, theme.frame, theme.edge).padding(horizontal = 22.dp * k),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(18.dp * k)
         ) {
-            SoundPicture(name, 118.dp * k)
+            SoundPicture(item.word, 118.dp * k)
             // a long word shrinks until all of it shows
-            var shrink by remember(name, k) { mutableFloatStateOf(1f) }
+            var shrink by remember(item.word, k) { mutableFloatStateOf(1f) }
             Text(
-                buildAnnotatedString {
-                    if (at < 0) append(name) else {
-                        append(name.substring(0, at))
-                        withStyle(SpanStyle(color = Color(0xFFFF5C83))) { append(item.label) }
-                        append(name.substring(at + item.label.length))
-                    }
-                },
+                markedWord(item.word, item.marks),
                 style = soundText((46 * k * shrink).sp, weight = FontWeight.ExtraBold), maxLines = 1, softWrap = false,
                 onTextLayout = { if (it.hasVisualOverflow && shrink > 0.55f) shrink -= 0.05f }
             )
@@ -177,17 +182,16 @@ private fun PictureRow(name: String, item: SoundItem, theme: SoundTheme, k: Floa
 
 @Composable
 internal fun WriteActivity(
-    item: SoundItem,
+    letters: String,
     theme: SoundTheme,
     screenWidth: Dp,
     screenHeight: Dp,
     k: Float,
-    player: SoundLessonViewModel,
+    ask: () -> Unit,
     tracing: AlphabetTracingViewModel = hiltViewModel(),
     onDone: () -> Unit
 ) {
     val portrait = screenHeight > screenWidth
-    val letters = item.label
     var step by rememberSaveable { mutableIntStateOf(0) }
     var loaded by remember { mutableIntStateOf(-1) }
     var completed by rememberSaveable { mutableStateOf(false) }
@@ -228,7 +232,7 @@ internal fun WriteActivity(
     }
     val prompt: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * k)) {
-            PromptPill("Write $letters", item.id, k, player)
+            PromptPill("Write $letters", k, ask)
             // which letter of the pair is being written now
             if (letters.length > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 letters.forEachIndexed { index, letter ->
@@ -260,9 +264,11 @@ internal fun WriteActivity(
 // ── 3. Find the pictures with the sound ──────────────────────────────────────
 
 @Composable
-internal fun FindActivity(item: SoundItem, theme: SoundTheme, portrait: Boolean, k: Float, player: SoundLessonViewModel, onDone: () -> Unit) {
-    val pictures = item.pictures
-    val cards = rememberSaveable { (pictures + SoundGroupsData.others(item, 4 - pictures.size)).shuffled() }
+internal fun FindActivity(
+    pictures: List<String>, deal: () -> List<String>, prompt: String, theme: SoundTheme, portrait: Boolean, k: Float,
+    ask: () -> Unit, player: SoundLessonViewModel, onDone: () -> Unit
+) {
+    val cards = rememberSaveable { deal() }
     var found by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var completed by rememberSaveable { mutableStateOf(false) }
     var shaking by remember { mutableStateOf<String?>(null) }
@@ -272,11 +278,13 @@ internal fun FindActivity(item: SoundItem, theme: SoundTheme, portrait: Boolean,
     LaunchedEffect(found) {
         if (!completed && found.size == pictures.size) { delay(1000); completed = true; onDone() }
     }
-    val size = (if (portrait) 172.dp else 144.dp) * k
+    // six cards go in three rows upright, so they are a little smaller
+    val six = cards.size > 4
+    val size = (if (portrait) (if (six) 156.dp else 172.dp) else 144.dp) * k
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp * k)) {
-        PromptPill(item.prompt, item.id, k, player)
+        PromptPill(prompt, k, ask)
         Column(verticalArrangement = Arrangement.spacedBy(18.dp * k)) {
-            cards.chunked(if (portrait) 2 else 4).forEach { row ->
+            cards.chunked(if (portrait) 2 else if (six) 3 else 4).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp * k)) {
                     row.forEach { name ->
                         PictureCard(
@@ -306,11 +314,13 @@ internal fun FindActivity(item: SoundItem, theme: SoundTheme, portrait: Boolean,
 // ── 4. Pop the ones with the sound ───────────────────────────────────────────
 
 @Composable
-internal fun PopActivity(item: SoundItem, group: SoundGroup, portrait: Boolean, k: Float, player: SoundLessonViewModel, onDone: () -> Unit) {
+internal fun PopActivity(
+    target: String, others: List<String>, label: (String) -> String, prompt: String, theme: SoundTheme,
+    portrait: Boolean, k: Float, ask: () -> Unit, say: (String) -> Unit, onDone: () -> Unit
+) {
     val pieces = rememberSaveable {
-        // never offer a look-alike (the other "oo" or "th") as a wrong one
-        val others = group.sounds.filter { SoundGroupsData.item(it).label != item.label }.shuffled()
-        (List(4) { item.id } + (others + others).take(5)).shuffled()
+        val wrong = others.shuffled()
+        (List(4) { target } + (wrong + wrong).take(5)).shuffled()
     }
     var popped by rememberSaveable { mutableStateOf(emptyList<Int>()) }
     var completed by rememberSaveable { mutableStateOf(false) }
@@ -320,12 +330,12 @@ internal fun PopActivity(item: SoundItem, group: SoundGroup, portrait: Boolean, 
     )
     LaunchedEffect(wobble) { if (wobble != null) { delay(200); wobble = null } }
     LaunchedEffect(popped) {
-        if (!completed && popped.isNotEmpty() && popped.size == pieces.count { it == item.id }) { delay(800); completed = true; onDone() }
+        if (!completed && popped.isNotEmpty() && popped.size == pieces.count { it == target }) { delay(800); completed = true; onDone() }
     }
     val width = (if (portrait) 108.dp else 82.dp) * k
-    val balloons = group.theme.pop == SoundPopStyle.BALLOON
+    val balloons = theme.pop == SoundPopStyle.BALLOON
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp * k)) {
-        PromptPill("${group.theme.popVerb} every ${item.label}", item.id, k, player)
+        PromptPill(prompt, k, ask)
         // balloons need room for their strings between the rows
         Column(verticalArrangement = Arrangement.spacedBy((if (!balloons) 14.dp else if (portrait) 40.dp else 30.dp) * k)) {
             pieces.indices.chunked(if (portrait) 3 else 5).forEach { row ->
@@ -343,10 +353,10 @@ internal fun PopActivity(item: SoundItem, group: SoundGroup, portrait: Boolean, 
                                 .offset(y = (7 * float * (if (i % 2 == 0) 1 else -1)).dp)
                                 .scale(grow).alpha(fade).rotate(tilt)
                                 .tapBounce(enabled = !gone) {
-                                    player.sound(pieces[i])
-                                    if (pieces[i] == item.id) popped = popped + i else wobble = i
+                                    say(pieces[i])
+                                    if (pieces[i] == target) popped = popped + i else wobble = i
                                 }
-                        ) { SoundPopPiece(group.theme.pop, i, SoundGroupsData.item(pieces[i]).label, width) }
+                        ) { SoundPopPiece(theme.pop, i, label(pieces[i]), width) }
                     }
                 }
             }

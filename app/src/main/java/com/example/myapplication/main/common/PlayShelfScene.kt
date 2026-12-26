@@ -1,5 +1,8 @@
 package com.example.myapplication.main.common
 
+import com.example.myapplication.main.age_group.phonics.sound_groups.LifeLayer
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundArt
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundLife
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -38,6 +41,9 @@ fun PlayWallBackdrop(
     Box(modifier.fillMaxSize()) {
         SceneBackdrop(sceneForWall(bottom), Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top.copy(alpha = 0.86f), bottom.copy(alpha = 0.74f)))))
+        // over the wash, faint enough that the page's words stay first
+        val life = lifeForWall(sceneForWall(bottom))
+        SoundLife(life, if (life == SoundArt.SPACE) LifeLayer.SKY else LifeLayer.FRONT, Modifier.fillMaxSize(), strength = 0.55f)
     }
 }
 
@@ -55,6 +61,14 @@ private fun sceneForWall(color: Color): SceneArt {
         in 250 until 325 -> SceneArt.SPACE
         else -> SceneArt.PARTY
     }
+}
+
+/** What moves on a wall. The wall picture is one piece, so no clouds: they would pass in front of its trees. */
+private fun lifeForWall(scene: SceneArt): SoundArt = when (scene) {
+    SceneArt.SEA -> SoundArt.SEA
+    SceneArt.SPACE -> SoundArt.SPACE
+    SceneArt.PARTY -> SoundArt.PARTY
+    else -> SoundArt.GARDEN
 }
 
 /** A chunky wooden shelf plank. Put it behind the cards, aligned to their bottom edge. */

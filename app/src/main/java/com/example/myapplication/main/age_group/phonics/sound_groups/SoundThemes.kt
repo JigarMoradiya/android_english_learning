@@ -31,56 +31,76 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.R
-import com.example.myapplication.main.common.SceneArt
 import com.example.myapplication.data.generation.letter.ImageWordMapper
 
 // How each sound group looks: its scene, its frames and what flies in "Pop it". Same as iOS SoundThemes.swift.
 
 /** The sky behind each theme, top to bottom; it shows at once while the scenery loads. */
-private fun skyColors(art: SceneArt): List<Color> = when (art) {
-    SceneArt.SEA -> listOf(Color(0xFF84D0F0), Color(0xFF1674BA))
-    SceneArt.SPACE -> listOf(Color(0xFF261664), Color(0xFF623CB0))
-    SceneArt.PARTY -> listOf(Color(0xFF88BEF4), Color(0xFFFFECE6))
-    SceneArt.HARBOR -> listOf(Color(0xFF74B8EE), Color(0xFFDEF2FF))
-    SceneArt.PIRATES -> listOf(Color(0xFF56B6E8), Color(0xFFC6F0FA))
-    SceneArt.SKY -> listOf(Color(0xFF549CEC), Color(0xFFD6EEFF))
-    else -> listOf(Color(0xFF8CC6F4), Color(0xFFE2F4FF))
+private fun skyColors(art: SoundArt): List<Color> = when (art) {
+    SoundArt.GARDEN -> listOf(Color(0xFF8CC6F4), Color(0xFFE2F4FF))
+    SoundArt.SEA -> listOf(Color(0xFF84D0F0), Color(0xFF1674BA))
+    SoundArt.SPACE -> listOf(Color(0xFF261664), Color(0xFF623CB0))
+    SoundArt.PARTY -> listOf(Color(0xFF88BEF4), Color(0xFFFFECE6))
+    SoundArt.HARBOR -> listOf(Color(0xFF74B8EE), Color(0xFFDEF2FF))
+    SoundArt.PIRATES -> listOf(Color(0xFF56B6E8), Color(0xFFC6F0FA))
+    SoundArt.SKY -> listOf(Color(0xFF549CEC), Color(0xFFD6EEFF))
+    SoundArt.JUNGLE -> listOf(Color(0xFF8FD6C4), Color(0xFFE4F8D8))
+    SoundArt.SNOW -> listOf(Color(0xFF8FBCEC), Color(0xFFEAF6FF))
+    SoundArt.CASTLE -> listOf(Color(0xFF9C9CE8), Color(0xFFFFE0D0))
+    SoundArt.FARM -> listOf(Color(0xFF7EC2F4), Color(0xFFFFF0D0))
+    SoundArt.DESERT -> listOf(Color(0xFF7CC4EC), Color(0xFFFFE6B8))
+    SoundArt.STATION -> listOf(Color(0xFF86C4F0), Color(0xFFEAF8FF))
+    SoundArt.CANDY -> listOf(Color(0xFFFFB3DA), Color(0xFFFFF0D8))
+    SoundArt.DINO -> listOf(Color(0xFFF4B07A), Color(0xFFFFE8B0))
 }
 
-/** One theme's pictures: the page behind the games (three screen shapes) and the board's banner (two). */
-private data class ThemeArt(val port: Int, val land: Int, val landTab: Int, val banner: Int, val bannerWide: Int)
+/** One theme's scenery, see-through above the ground: for upright and for sideways. */
+private data class Strip(val port: Int, val wide: Int)
 
-private fun themeArt(art: SceneArt): ThemeArt = when (art) {
-    SceneArt.SEA -> ThemeArt(R.drawable.sound_bg_sea_port, R.drawable.sound_bg_sea_land, R.drawable.sound_bg_sea_land_tab, R.drawable.sound_banner_sea, R.drawable.sound_banner_sea_wide)
-    SceneArt.SPACE -> ThemeArt(R.drawable.sound_bg_space_port, R.drawable.sound_bg_space_land, R.drawable.sound_bg_space_land_tab, R.drawable.sound_banner_space, R.drawable.sound_banner_space_wide)
-    SceneArt.PARTY -> ThemeArt(R.drawable.sound_bg_party_port, R.drawable.sound_bg_party_land, R.drawable.sound_bg_party_land_tab, R.drawable.sound_banner_party, R.drawable.sound_banner_party_wide)
-    SceneArt.HARBOR -> ThemeArt(R.drawable.sound_bg_harbor_port, R.drawable.sound_bg_harbor_land, R.drawable.sound_bg_harbor_land_tab, R.drawable.sound_banner_harbor, R.drawable.sound_banner_harbor_wide)
-    SceneArt.PIRATES -> ThemeArt(R.drawable.sound_bg_pirates_port, R.drawable.sound_bg_pirates_land, R.drawable.sound_bg_pirates_land_tab, R.drawable.sound_banner_pirates, R.drawable.sound_banner_pirates_wide)
-    SceneArt.SKY -> ThemeArt(R.drawable.sound_bg_sky_port, R.drawable.sound_bg_sky_land, R.drawable.sound_bg_sky_land_tab, R.drawable.sound_banner_sky, R.drawable.sound_banner_sky_wide)
-    else -> ThemeArt(R.drawable.sound_bg_garden_port, R.drawable.sound_bg_garden_land, R.drawable.sound_bg_garden_land_tab, R.drawable.sound_banner_garden, R.drawable.sound_banner_garden_wide)
+private fun strip(art: SoundArt): Strip = when (art) {
+    SoundArt.GARDEN -> Strip(R.drawable.sound_strip_garden, R.drawable.sound_strip_garden_wide)
+    SoundArt.SEA -> Strip(R.drawable.sound_strip_sea, R.drawable.sound_strip_sea_wide)
+    SoundArt.SPACE -> Strip(R.drawable.sound_strip_space, R.drawable.sound_strip_space_wide)
+    SoundArt.PARTY -> Strip(R.drawable.sound_strip_party, R.drawable.sound_strip_party_wide)
+    SoundArt.HARBOR -> Strip(R.drawable.sound_strip_harbor, R.drawable.sound_strip_harbor_wide)
+    SoundArt.PIRATES -> Strip(R.drawable.sound_strip_pirates, R.drawable.sound_strip_pirates_wide)
+    SoundArt.SKY -> Strip(R.drawable.sound_strip_sky, R.drawable.sound_strip_sky_wide)
+    SoundArt.JUNGLE -> Strip(R.drawable.sound_strip_jungle, R.drawable.sound_strip_jungle_wide)
+    SoundArt.SNOW -> Strip(R.drawable.sound_strip_snow, R.drawable.sound_strip_snow_wide)
+    SoundArt.CASTLE -> Strip(R.drawable.sound_strip_castle, R.drawable.sound_strip_castle_wide)
+    SoundArt.FARM -> Strip(R.drawable.sound_strip_farm, R.drawable.sound_strip_farm_wide)
+    SoundArt.DESERT -> Strip(R.drawable.sound_strip_desert, R.drawable.sound_strip_desert_wide)
+    SoundArt.STATION -> Strip(R.drawable.sound_strip_station, R.drawable.sound_strip_station_wide)
+    SoundArt.CANDY -> Strip(R.drawable.sound_strip_candy, R.drawable.sound_strip_candy_wide)
+    SoundArt.DINO -> Strip(R.drawable.sound_strip_dino, R.drawable.sound_strip_dino_wide)
 }
 
-/** The group's world: its sky straight away, then its scenery along the bottom. */
+/** A world in layers: the sky, what flies behind the scenery, the scenery itself, then what moves in front. */
 @Composable
-internal fun SoundBackdrop(theme: SoundTheme = SoundGroupsData.groups.first().theme) {
-    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(skyColors(theme.art)))) {
-        val aspect = maxWidth / maxHeight
-        val art = themeArt(theme.art)
-        val picture = rememberPicture(if (aspect > 1.75f) art.land else if (aspect >= 1f) art.landTab else art.port)
+private fun SoundWorld(art: SoundArt, upright: Boolean, banner: Boolean, modifier: Modifier) {
+    val pictures = strip(art)
+    val picture = rememberPicture(if (upright) pictures.port else pictures.wide)
+    Box(modifier.background(Brush.verticalGradient(skyColors(art)))) {
+        SoundLife(art, LifeLayer.SKY, Modifier.fillMaxSize(), banner)
         if (picture != null) {
-            Image(picture, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.BottomCenter, modifier = Modifier.fillMaxSize())
+            Image(picture, contentDescription = null, contentScale = ContentScale.FillWidth, alignment = Alignment.BottomCenter, modifier = Modifier.fillMaxSize())
         }
+        SoundLife(art, LifeLayer.FRONT, Modifier.fillMaxSize(), banner)
     }
 }
 
-/** The board's window into the group's world, never cropped. */
+/** The board's world behind a whole page. */
 @Composable
-internal fun SoundBanner(art: SceneArt, portrait: Boolean, modifier: Modifier = Modifier) {
-    val pictures = themeArt(art)
-    Image(
-        painterResource(if (portrait) pictures.banner else pictures.bannerWide), contentDescription = null, contentScale = ContentScale.Crop,
-        modifier = modifier.fillMaxWidth().aspectRatio(if (portrait) 1080f / 390f else 2160f / 300f)
-    )
+internal fun SoundBackdrop(theme: SoundTheme = SoundGroupsData.groups.first().theme) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        SoundWorld(theme.art, upright = maxWidth < maxHeight, banner = false, modifier = Modifier.fillMaxSize())
+    }
+}
+
+/** The board's window into its world. */
+@Composable
+internal fun SoundBanner(art: SoundArt, portrait: Boolean, modifier: Modifier = Modifier) {
+    SoundWorld(art, portrait, banner = true, modifier = modifier.fillMaxWidth().aspectRatio(if (portrait) 1080f / 390f else 2160f / 300f))
 }
 
 /** A picture from the app, or an emoji where there is none. */
@@ -141,7 +161,8 @@ internal fun SoundPopPiece(style: SoundPopStyle, index: Int, letters: String, wi
             Canvas(Modifier.size(width)) { drawPopShape(style, color) }
         }
         if (letters.isNotEmpty()) {
-            val fontSize = with(LocalDensity.current) { (width * if (letters.length > 1) 0.4f else 0.48f).toSp() }
+            val fit = if (letters.length == 1) 0.48f else minOf(0.4f, 1.5f / letters.length)
+            val fontSize = with(LocalDensity.current) { (width * fit).toSp() }
             val shadow = if (textColor == Color.White) Shadow(Color.Black.copy(alpha = 0.35f), blurRadius = 4f) else null
             Text(
                 letters,

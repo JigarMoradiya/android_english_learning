@@ -17,8 +17,13 @@ class SoundLessonViewModel @Inject constructor(
         audio.playPhonicsSound(SoundGroupsData.item(sound).clip)
     }
 
+    fun clip(path: String) {
+        audio.playPhonicsSound(path)
+    }
+
     fun word(word: String) {
-        if (audio.audioExists("phonics_word/$word")) audio.playPhonicsSound("phonics_word/$word") else tts.speak(word)
+        val path = "phonics_word/${word.lowercase()}"
+        if (audio.audioExists(path)) audio.playPhonicsSound(path) else tts.speak(word)
     }
 
     fun stop() = audio.stop()
