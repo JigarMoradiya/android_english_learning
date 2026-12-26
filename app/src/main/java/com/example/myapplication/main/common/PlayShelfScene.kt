@@ -1,5 +1,8 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,24 +34,26 @@ fun PlayWallBackdrop(
 ) {
     // remember the wall colour so cards drawn on it can pick a matching face (see wallFace)
     remember(bottom) { WallTint.bottom = bottom }
-    Canvas(modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        drawRect(Brush.verticalGradient(listOf(top, bottom)), size = Size(w, h))
-        val step = h / 7f
-        var row = 0
-        var y = step * 0.5f
-        while (y < h + step) {
-            var x = if (row % 2 == 0) step * 0.5f else step
-            while (x < w + step) {
-                drawCircle(Color(0x33FFFFFF), step * 0.16f, Offset(x, y))
-                x += step
-            }
-            y += step * 0.75f
-            row++
-        }
-        // Soft light from above
-        drawRect(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color.Transparent), 0f, h * 0.5f), size = Size(w, h * 0.5f))
+    // the page's own colour washes over a 3D world picked to go with it, so text stays easy to read
+    Box(modifier.fillMaxSize()) {
+        SceneBackdrop(sceneForWall(bottom), Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top.copy(alpha = 0.86f), bottom.copy(alpha = 0.74f)))))
+    }
+}
+
+/** Which world goes with a wall colour, by its hue. Same as iOS PlayWallBackdrop.scene. */
+private fun sceneForWall(color: Color): SceneArt {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+    if (hsv[1] < 0.08f) return SceneArt.SKY
+    return when (hsv[0].toInt()) {
+        in 18 until 65 -> SceneArt.GARDEN
+        in 65 until 165 -> SceneArt.TRAIN
+        in 165 until 200 -> SceneArt.SEA
+        in 200 until 225 -> SceneArt.HARBOR
+        in 225 until 250 -> SceneArt.SKY
+        in 250 until 325 -> SceneArt.SPACE
+        else -> SceneArt.PARTY
     }
 }
 
