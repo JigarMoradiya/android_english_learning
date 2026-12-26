@@ -1,12 +1,15 @@
 package com.example.myapplication.main.age_group.from_3_to_5.phonics_reading
 
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.drawBehind
 import com.example.myapplication.main.common.flashCard
-import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.SceneArt
+import com.example.myapplication.main.common.SceneBackdrop
+import com.example.myapplication.main.common.WallTint
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -496,7 +499,10 @@ fun PhonicsReadingLevelsPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayWallBackdrop(top = Color(0xFFE4F7E9), bottom = Color(0xFFC4EBCB))
+        // the 3D meadow, softened so the path and its cards stay in front
+        remember { WallTint.bottom = Color(0xFFC4EBCB) }
+        SceneBackdrop(SceneArt.TRAIN, Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.35f)))
 
         if (isPortraitNow()) {
             // Portrait: back bar, a compact progress card, the three extras, then the road fills the rest.
@@ -1494,12 +1500,18 @@ private fun ExtraButton(
         // a white badge: the icon stays clear on any button colour
         Text(text = emoji, style = MaterialTheme.typography.titleSmall.scaled(),
             modifier = Modifier.background(Color.White, CircleShape).padding(4.dp))
+        // four buttons share a narrow panel on its side, so a long name shrinks to stay whole
+        var shrink by remember { mutableFloatStateOf(1f) }
+        val style = MaterialTheme.typography.labelSmall.scaled()
         Text(
             text = title,
-            style = MaterialTheme.typography.labelSmall.scaled(),
+            style = style,
+            fontSize = style.fontSize * shrink,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             maxLines = 1,
+            softWrap = false,
+            onTextLayout = { if (it.hasVisualOverflow && shrink > 0.65f) shrink -= 0.05f },
         )
     }
 }
