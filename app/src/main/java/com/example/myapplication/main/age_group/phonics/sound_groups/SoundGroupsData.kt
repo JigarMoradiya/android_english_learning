@@ -140,7 +140,8 @@ object SoundGroupsData {
     /** Words with no picture in the app are shown with an emoji. */
     val standIns = mapOf(
         "pie" to "🥧", "tie" to "👔", "ring" to "💍", "box" to "📦", "three" to "3️⃣", "thumb" to "👍",
-        "mother" to "👩", "father" to "👨", "brother" to "👦", "point" to "☝️", "oil" to "🛢️", "blue" to "🔵",
+        "tin" to "🥫", "nap" to "💤", "bug" to "🐞", "rain" to "🌧️", "coat" to "🧥", "rainbow" to "🌈", "wind" to "🌬️",
+        "splash" to "💦", "chip" to "🍟", "mother" to "👩", "father" to "👨", "brother" to "👦", "point" to "☝️", "oil" to "🛢️", "blue" to "🔵",
         "hay" to "🌾", "new" to "🆕", "snow" to "❄️", "toy" to "🧸", "cry" to "😢", "light" to "💡",
         "paw" to "🐾", "sauce" to "🥫", "bridge" to "🌉", "baby" to "👶", "bird" to "🐦", "phone" to "📱", "muffin" to "🧁"
     )
@@ -187,6 +188,8 @@ object SoundStars {
     fun earn(context: Context, sound: String, activity: SoundActivity) {
         prefs(context).edit().putInt("stars.$sound", mask(context, sound) or (1 shl activity.ordinal)).apply()
     }
+    fun storyRead(context: Context, group: Int) = prefs(context).getBoolean("story.$group", false)
+    fun readStory(context: Context, group: Int) = prefs(context).edit().putBoolean("story.$group", true).apply()
     /** Stars earned over a whole tab, and how many there are to earn. */
     fun total(context: Context, ids: List<String>) = ids.sumOf { count(context, it) }
     fun possible(ids: List<String>) = ids.size * SoundActivity.entries.size

@@ -26,5 +26,8 @@ class SoundLessonViewModel @Inject constructor(
         if (audio.audioExists(path)) audio.playPhonicsSound(path) else tts.speak(word)
     }
 
+    /** How long the word's recording runs, so a page read aloud can move its highlight in step. */
+    fun wordLength(word: String): Long = (audio.durationMs("phonics_word/${word.lowercase()}") ?: 700L).coerceIn(300L, 1500L)
+
     fun stop() = audio.stop()
 }

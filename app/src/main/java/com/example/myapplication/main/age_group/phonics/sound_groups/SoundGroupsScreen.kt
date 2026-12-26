@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
@@ -167,7 +168,7 @@ private fun PillButton(text: String, color: Color, lip: Color, k: Float, icon: @
             }
             .lip(lip, 5.dp, 50.dp)
             .background(color, RoundedCornerShape(50))
-            .padding(horizontal = 26.dp * k, vertical = 10.dp * k),
+            .padding(horizontal = 20.dp * k, vertical = 10.dp * k),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -229,8 +230,18 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
                 }
             }
         }
-        PillButton("Blend words", group.color, group.lip, k, { Icon(Icons.Rounded.Link, contentDescription = null, tint = Color.White) }) {
-            navController.navigate(RouteNavigation.PhonicsListen.createRoute("${SoundGroupsData.BLEND_KEY}${group.number}"))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp * k)) {
+            PillButton("Blend words", group.color, group.lip, k, { Icon(Icons.Rounded.Link, contentDescription = null, tint = Color.White) }) {
+                navController.navigate(RouteNavigation.PhonicsListen.createRoute("${SoundGroupsData.BLEND_KEY}${group.number}"))
+            }
+            // gold star on the button once the story has been read to the end
+            val read = SoundStars.storyRead(context, group.number)
+            PillButton("Story", Color(0xFF8A6CF0), Color(0xFF5B3FC4), k, {
+                if (read) Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD23F))
+                else Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = Color.White)
+            }) {
+                navController.navigate(RouteNavigation.SoundStory.createRoute(group.number))
+            }
         }
     }
 }

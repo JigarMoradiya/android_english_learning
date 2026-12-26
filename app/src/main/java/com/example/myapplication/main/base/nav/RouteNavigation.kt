@@ -45,6 +45,9 @@ sealed class RouteNavigation(val route: String) {
     object SoundLesson : RouteNavigation("SoundLesson/{sound}") {
         fun createRoute(sound: String) = "SoundLesson/$sound"
     }
+    object SoundStory : RouteNavigation("SoundStory/{group}") {
+        fun createRoute(group: Int) = "SoundStory/$group"
+    }
     object PhonicsComparisons : RouteNavigation("PhonicsComparisons")
     object ReadingLadder : RouteNavigation("ReadingLadder")
     object WordDetective : RouteNavigation("WordDetective")

@@ -77,7 +77,7 @@ private fun strip(art: SoundArt): Strip = when (art) {
 
 /** A world in layers: the sky, what flies behind the scenery, the scenery itself, then what moves in front. */
 @Composable
-private fun SoundWorld(art: SoundArt, upright: Boolean, banner: Boolean, modifier: Modifier) {
+internal fun SoundWorld(art: SoundArt, upright: Boolean, banner: Boolean, modifier: Modifier) {
     val pictures = strip(art)
     val picture = rememberPicture(if (upright) pictures.port else pictures.wide)
     Box(modifier.background(Brush.verticalGradient(skyColors(art)))) {
