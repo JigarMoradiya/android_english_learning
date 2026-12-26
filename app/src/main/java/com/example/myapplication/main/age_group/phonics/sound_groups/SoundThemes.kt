@@ -36,11 +36,23 @@ import com.example.myapplication.main.common.getImageResFromWord
 
 /** The group's scene, softened so the play things in front of it are what the eye goes to. */
 @Composable
-internal fun SoundBackdrop(theme: SoundTheme = SoundGroupsData.groups.first().theme) {
+internal fun SoundBackdrop(theme: SoundTheme = SoundGroupsData.groups.first().theme, still: Boolean = false) {
     Box(Modifier.fillMaxSize()) {
-        if (theme.art == SceneArt.GARDEN) PlayGardenBackdrop() else SceneBackdrop(theme.art, Modifier.fillMaxSize())
+        // nothing moves behind a list that scrolls
+        if (theme.art == SceneArt.GARDEN && !still) PlayGardenBackdrop() else SceneBackdrop(theme.art, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = theme.wash)))
     }
+}
+
+/** The small strip of the group's world shown on its board; a full scene would stall the scrolling. */
+internal fun bannerArt(art: SceneArt): Int = when (art) {
+    SceneArt.SEA -> R.drawable.sound_banner_sea
+    SceneArt.SPACE -> R.drawable.sound_banner_space
+    SceneArt.PARTY -> R.drawable.sound_banner_party
+    SceneArt.HARBOR -> R.drawable.sound_banner_harbor
+    SceneArt.PIRATES -> R.drawable.sound_banner_pirates
+    SceneArt.SKY -> R.drawable.sound_banner_sky
+    else -> R.drawable.sound_banner_garden
 }
 
 /** A picture from the app, or an emoji where there is none. */

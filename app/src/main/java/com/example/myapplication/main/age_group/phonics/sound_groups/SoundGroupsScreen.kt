@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,9 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Link
@@ -49,7 +48,7 @@ import com.example.myapplication.utils.AudioPlayerManager
 fun SoundGroupsScreen(navController: NavController) {
     val context = LocalContext.current
     Box(Modifier.fillMaxSize()) {
-        SoundBackdrop()
+        SoundBackdrop(still = true)
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val portrait = maxHeight > maxWidth
             val k = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(1f, 1.6f)
@@ -59,13 +58,14 @@ fun SoundGroupsScreen(navController: NavController) {
                     Spacer(Modifier.weight(1f))
                     SoundStarPill("${SoundStars.total(context)} / ${SoundStars.possible}", Modifier.padding(end = 14.dp))
                 }
-                LazyColumn(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                // all seven boards are built once, so none has to be built in the middle of a scroll
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                        .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(22.dp * k)
                 ) {
-                    items(SoundGroupsData.groups, key = { it.number }) { group ->
+                    SoundGroupsData.groups.forEach { group ->
                         GroupBoard(group, columns = if (portrait) 3 else 6, k = k, portrait = portrait, navController = navController)
                     }
                 }
@@ -85,7 +85,7 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
     ) {
         // a window into the group's world, with its name on it
         Box(Modifier.fillMaxWidth().height(74.dp * k).clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            Image(painterResource(group.theme.art.land), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Image(painterResource(bannerArt(group.theme.art)), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             Text(
                 "${group.number} · ${group.theme.name}",
                 style = soundText((17 * k).sp, Color.White),
