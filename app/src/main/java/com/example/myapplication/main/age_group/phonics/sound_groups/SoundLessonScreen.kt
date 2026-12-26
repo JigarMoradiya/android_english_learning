@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,7 +54,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.example.myapplication.R
 import com.example.myapplication.main.age_group.phonics.sound_groups.view_model.SoundLessonViewModel
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PlayReactionLayer
@@ -72,6 +69,8 @@ fun SoundLessonScreen(
     player: SoundLessonViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val item = SoundGroupsData.item(sound)
+    val group = SoundGroupsData.groupOf(sound)
     var activity by rememberSaveable { mutableStateOf<SoundActivity?>(null) }
     var stars by remember { mutableIntStateOf(SoundStars.count(context, sound)) }
     var praise by rememberSaveable { mutableIntStateOf(0) }
@@ -95,8 +94,8 @@ fun SoundLessonScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
-        SoundBackdrop()
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        SoundBackdrop(group.theme)
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val portrait = maxHeight > maxWidth
             // upright the scale follows whichever is tighter, so the big cards still fit a short phone
             val k = (if (portrait) minOf(maxWidth / 400.dp, (maxHeight - 60.dp) / 750.dp) else maxHeight / 390.dp).coerceIn(0.7f, 1.7f)
@@ -104,7 +103,7 @@ fun SoundLessonScreen(
             val screenHeight = maxHeight
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    BackButtonWithText(title = activity?.title ?: "Sound $sound", expandWidth = false) {
+                    BackButtonWithText(title = activity?.title ?: "Sound ${item.label}", expandWidth = false) {
                         if (activity == null) navController.popBackStack() else activity = null
                     }
                     Spacer(Modifier.weight(1f))
@@ -117,10 +116,10 @@ fun SoundLessonScreen(
                 ) {
                     when (activity) {
                         null -> LessonMenu(sound, portrait, k, player) { activity = it }
-                        SoundActivity.MEET -> MeetActivity(sound, portrait, k, player) { finish(SoundActivity.MEET) }
-                        SoundActivity.WRITE -> WriteActivity(sound, screenWidth, screenHeight, k, player) { finish(SoundActivity.WRITE) }
-                        SoundActivity.FIND -> FindActivity(sound, portrait, k, player) { finish(SoundActivity.FIND) }
-                        SoundActivity.POP -> PopActivity(sound, portrait, k, player) { finish(SoundActivity.POP) }
+                        SoundActivity.MEET -> MeetActivity(item, group.theme, portrait, k, player) { finish(SoundActivity.MEET) }
+                        SoundActivity.WRITE -> WriteActivity(item, group.theme, screenWidth, screenHeight, k, player) { finish(SoundActivity.WRITE) }
+                        SoundActivity.FIND -> FindActivity(item, group.theme, portrait, k, player) { finish(SoundActivity.FIND) }
+                        SoundActivity.POP -> PopActivity(item, group, portrait, k, player) { finish(SoundActivity.POP) }
                     }
                 }
             }
@@ -138,6 +137,8 @@ private fun LessonMenu(
     open: (SoundActivity) -> Unit
 ) {
     val context = LocalContext.current
+    val item = SoundGroupsData.item(sound)
+    val group = SoundGroupsData.groupOf(sound)
     val next = SoundActivity.entries.firstOrNull { !SoundStars.has(context, sound, it) }
     val bob by rememberInfiniteTransition(label = "bob").animateFloat(
         0f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob"
@@ -146,13 +147,13 @@ private fun LessonMenu(
         Column(verticalArrangement = Arrangement.spacedBy(22.dp * k)) {
             SoundActivity.entries.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp * k)) {
-                    row.forEach { item ->
+                    row.forEach { game ->
                         ActivityButton(
-                            sound, item, item == next, if (portrait) k * 1.22f else k,
+                            sound, game, game == next, if (portrait) k * 1.22f else k,
                             (if (portrait) 170.dp else 132.dp) * k, (if (portrait) 152.dp else 120.dp) * k, bob
                         ) {
                             AudioPlayerManager.playSoundMenuClick()
-                            open(item)
+                            open(game)
                         }
                     }
                 }
@@ -161,27 +162,31 @@ private fun LessonMenu(
     }
     if (portrait) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(36.dp * k)) {
-            LetterSign(sound, k * 1.12f, bob, player)
+            LetterSign(item, group, k * 1.12f, bob, player)
             grid()
         }
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(36.dp * k), verticalAlignment = Alignment.CenterVertically) {
-            LetterSign(sound, k, bob, player)
+            LetterSign(item, group, k, bob, player)
             grid()
         }
     }
 }
 
 @Composable
-private fun LetterSign(sound: String, k: Float, bob: Float, player: SoundLessonViewModel) {
+private fun LetterSign(item: SoundItem, group: SoundGroup, k: Float, bob: Float, player: SoundLessonViewModel) {
     Box(
-        modifier = Modifier.offset(y = (10 * bob - 5).dp).rotate(4 * bob - 2).tapBounce { player.sound(sound) }
+        modifier = Modifier.offset(y = (10 * bob - 5).dp).rotate(4 * bob - 2).tapBounce { player.sound(item.id) }
     ) {
-        Box(Modifier.size(210.dp * k, 200.dp * k).woodBoard(30.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(210.dp * k, 200.dp * k).woodBoard(30.dp, group.theme.frame, group.theme.edge), contentAlignment = Alignment.Center) {
             // letters with a tail sit a little higher, so the tail stays well inside the sign
-            val lift = if (sound in listOf("g", "j", "p", "q", "y")) (-14).dp * k else 0.dp
-            Text(sound, style = soundText((140 * k).sp, Color(0xFFD9466A), FontWeight.ExtraBold), modifier = Modifier.offset(y = lift + 6.dp))
-            Text(sound, style = soundText((140 * k).sp, Color(0xFFFF6B8E), FontWeight.ExtraBold), modifier = Modifier.offset(y = lift))
+            val lift = if (item.label.any { it in "gjpqy" }) (-14).dp * k else 0.dp
+            val size = ((if (item.label.length > 1) 112 else 140) * k).sp
+            Text(item.label, style = soundText(size, group.lip, FontWeight.ExtraBold), modifier = Modifier.offset(y = lift + 6.dp))
+            Text(item.label, style = soundText(size, group.color, FontWeight.ExtraBold), modifier = Modifier.offset(y = lift))
+            item.example?.let {
+                Text("as in $it", style = soundText((16 * k).sp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp * k))
+            }
         }
         Box(
             modifier = Modifier.align(Alignment.BottomEnd).offset(12.dp, 12.dp).size(48.dp * k)
@@ -206,9 +211,10 @@ private fun ActivityButton(
 ) {
     val context = LocalContext.current
     val done = SoundStars.has(context, sound, item)
+    val theme = SoundGroupsData.groupOf(sound).theme
     Box(Modifier.zIndex(if (isNext) 1f else 0f).tapBounce(onClick = onClick)) {
         Column(
-            modifier = Modifier.size(width, height).woodBoard(28.dp),
+            modifier = Modifier.size(width, height).woodBoard(28.dp, theme.frame, theme.edge),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -230,24 +236,29 @@ private fun ActivityButton(
 
 /** A little picture of what the activity is, built from the app's own art. */
 @Composable
-private fun ActivityArt(sound: String, item: SoundActivity, k: Float) {
-    val pictures = SoundGroupsData.pictures[sound].orEmpty()
-    @Composable
-    fun art(res: Int, modifier: Modifier) = Image(painterResource(res), contentDescription = null, modifier = modifier)
-    when (item) {
-        SoundActivity.MEET -> art(SoundGroupsData.drawable(pictures.firstOrNull().orEmpty()), Modifier.fillMaxSize())
+private fun ActivityArt(sound: String, activity: SoundActivity, k: Float) {
+    val item = SoundGroupsData.item(sound)
+    val theme = SoundGroupsData.groupOf(sound).theme
+    when (activity) {
+        SoundActivity.MEET -> SoundPicture(item.pictures.first(), 66.dp * k)
         SoundActivity.WRITE -> Box(contentAlignment = Alignment.Center) {
-            Text(sound, style = soundText((56 * k).sp, Color(0xFFE3CDA0), FontWeight.ExtraBold))
-            Icon(Icons.Rounded.Edit, contentDescription = null, tint = Color(0xFF2FA4E0), modifier = Modifier.offset(x = 20.dp * k, y = (-4).dp).size(40.dp * k))
+            Text(item.label, style = soundText((52 * k).sp, Color(0xFFE3CDA0), FontWeight.ExtraBold))
+            Icon(Icons.Rounded.Edit, contentDescription = null, tint = Color(0xFF2FA4E0), modifier = Modifier.offset(x = 22.dp * k, y = (-4).dp).size(40.dp * k))
         }
-        SoundActivity.FIND -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            art(SoundGroupsData.drawable(pictures.lastOrNull().orEmpty()), Modifier.weight(1f).rotate(-10f))
-            art(R.drawable.drum, Modifier.weight(1f).rotate(10f))
+        SoundActivity.FIND -> {
+            val other = remember(sound) { SoundGroupsData.others(item, 12).sorted().firstOrNull() ?: "drum" }
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                SoundPicture(item.pictures.last(), 46.dp * k, Modifier.rotate(-10f))
+                SoundPicture(other, 46.dp * k, Modifier.rotate(10f))
+            }
         }
         SoundActivity.POP -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            art(R.drawable.scene_veh_balloon0, Modifier.offset(x = (-22).dp * k).width(34.dp * k).rotate(-12f))
-            art(R.drawable.scene_veh_balloon4, Modifier.offset(x = 22.dp * k).width(34.dp * k).rotate(12f))
-            art(R.drawable.scene_veh_balloon2, Modifier.offset(y = (-6).dp).width(34.dp * k))
+            listOf(0, 4, 2).forEachIndexed { i, colour ->
+                val x = listOf(-24, 24, 0)[i]
+                Box(Modifier.offset(x = x.dp * k, y = if (i == 2) (-6).dp else 0.dp).rotate(listOf(-12f, 12f, 0f)[i])) {
+                    SoundPopPiece(theme.pop, colour, "", 34.dp * k)
+                }
+            }
         }
     }
 }

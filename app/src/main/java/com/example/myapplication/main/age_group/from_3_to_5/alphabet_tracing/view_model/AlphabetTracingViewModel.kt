@@ -115,9 +115,11 @@ class AlphabetTracingViewModel @Inject constructor(
 
     // Used by a Sound Groups lesson: one lowercase letter, with nothing saved to the A-Z tracing progress.
     private var practiceOnly = false
+    private var quiet = false
 
-    fun practiceLetter(letter: Char) {
+    fun practiceLetter(letter: Char, silent: Boolean = false) {
         practiceOnly = true
+        quiet = silent
         uiState = uiState.copy(mode = LetterMode.LOWERCASE, currentIndex = letter.lowercaseChar() - 'a')
         resetState()
     }
@@ -173,6 +175,7 @@ class AlphabetTracingViewModel @Inject constructor(
     // 🔊 PHONICS SOUND
     // -------------------------------
     fun playPhonicsSound() {
+        if (quiet) return
         val letter = currentLetter.lowercaseChar()
         audioPhonicsManager.playPhonicsSound("phonics_letter/sound_$letter")
         isPhonicsHighlighted = true

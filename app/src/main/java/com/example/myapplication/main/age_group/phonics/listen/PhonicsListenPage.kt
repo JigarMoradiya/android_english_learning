@@ -100,6 +100,7 @@ import com.example.myapplication.main.age_group.phonics.listen.view_model.Phonic
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PhonicsStandIn
 import com.example.myapplication.main.common.PlayGardenBackdrop
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundBackdrop
 import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.flashCard
@@ -156,7 +157,8 @@ fun PhonicsListenPage(
     LaunchedEffect(uiState.wordDone) { if (uiState.wordDone) celebrate += 1 }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        PlayGardenBackdrop()
+        val theme = viewModel.config.theme
+        if (theme != null) SoundBackdrop(theme) else PlayGardenBackdrop()
 
         Column(
             modifier = Modifier

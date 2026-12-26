@@ -2,91 +2,179 @@ package com.example.myapplication.main.age_group.phonics.sound_groups
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
-import com.example.myapplication.R
 import com.example.myapplication.main.age_group.phonics.listen.view_model.ListenSegment
 import com.example.myapplication.main.age_group.phonics.listen.view_model.ListenWord
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenConfig
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenLevelKey
+import com.example.myapplication.main.common.SceneArt
 
 // Sound Groups: the school teaching order (s a t i p n first), kept beside the 28-level journey.
 // Keep identical to iOS SoundGroupsData.swift.
 
-data class SoundGroup(val number: Int, val sounds: List<String>, val color: Color, val lip: Color) {
-    /** Only groups with lesson content can be opened. */
-    val isReady: Boolean get() = number == 1
+/** Where the sound sits in its pictures' words. */
+enum class SoundPlace { STARTS, ENDS, HAS }
+
+/** [id] is unique; "oo2" and "th2" are the second sound written with the same letters. */
+data class SoundItem(
+    val id: String,
+    val pictures: List<String>,
+    val place: SoundPlace = SoundPlace.STARTS,
+    /** An example word, played instead of the bare sound where the app has no recording of it. */
+    val example: String? = null
+) {
+    /** The letters shown. */
+    val label: String get() = id.filter { !it.isDigit() }
+
+    /** The asset for the bare sound. */
+    val clip: String get() {
+        val name = example ?: if (label.length == 1) "sound_$label" else label
+        return if (name.startsWith("sound_")) "phonics_letter/$name" else "phonics_word/$name"
+    }
+    val prompt: String get() = when (place) {
+        SoundPlace.STARTS -> "Tap what starts with $label"
+        SoundPlace.ENDS -> "Tap what ends with $label"
+        SoundPlace.HAS -> "Tap what has $label"
+    }
 }
 
+/** What the "Pop it" game throws in the air, so every group plays a little differently. */
+enum class SoundPopStyle { BALLOON, BUBBLE, PLANET, RING, COIN, CLOUD }
+
+/** Each group's own world. [wash] is how much white softens the scene (dark scenes need less). */
+data class SoundTheme(
+    val name: String,
+    val art: SceneArt,
+    val wash: Float,
+    val frame: Color,
+    val edge: Color,
+    val pop: SoundPopStyle,
+    val popVerb: String
+)
+
+data class SoundGroup(
+    val number: Int,
+    val sounds: List<String>,
+    val color: Color,
+    val lip: Color,
+    val theme: SoundTheme,
+    /** Words made only from the sounds learnt so far, split into their sounds. */
+    val blendWords: List<List<String>>
+)
+
 object SoundGroupsData {
+    private fun split(words: String) = words.split("|").map { it.split(" ") }
+
     val groups = listOf(
-        SoundGroup(1, listOf("s", "a", "t", "i", "p", "n"), Color(0xFFFF6B8E), Color(0xFFD9466A)),
-        SoundGroup(2, listOf("ck", "e", "h", "r", "m", "d"), Color(0xFFA66BE8), Color(0xFF7B45BD)),
-        SoundGroup(3, listOf("g", "o", "u", "l", "f", "b"), Color(0xFF2FA4E0), Color(0xFF1C7FB8)),
-        SoundGroup(4, listOf("ai", "j", "oa", "ie", "ee", "or"), Color(0xFF3CC46B), Color(0xFF279A4D)),
-        SoundGroup(5, listOf("z", "w", "ng", "v", "oo", "oo"), Color(0xFFFF8A3D), Color(0xFFD9661F)),
-        SoundGroup(6, listOf("y", "x", "ch", "sh", "th", "th"), Color(0xFF19B3A6), Color(0xFF0F877D)),
-        SoundGroup(7, listOf("qu", "ou", "oi", "ue", "er", "ar"), Color(0xFF6C7BF0), Color(0xFF4A57C4)),
+        SoundGroup(1, listOf("s", "a", "t", "i", "p", "n"), Color(0xFFFF6B8E), Color(0xFFD9466A),
+            SoundTheme("Garden", SceneArt.GARDEN, 0.3f, Color(0xFFC58B52), Color(0xFF8A5A30), SoundPopStyle.BALLOON, "Pop"),
+            split("a n t|p i n|s n a p|s p i n|s i t|p a n|t a p|s a t|t i n|n a p")),
+        SoundGroup(2, listOf("ck", "e", "h", "r", "m", "d"), Color(0xFF19B3A6), Color(0xFF0F877D),
+            SoundTheme("Under the sea", SceneArt.SEA, 0.22f, Color(0xFF17A2B8), Color(0xFF0E6F80), SoundPopStyle.BUBBLE, "Pop"),
+            split("h e n|h a t|m a p|r a t|n e t|p e n|n e ck|r e d|d e n|s a d")),
+        SoundGroup(3, listOf("g", "o", "u", "l", "f", "b"), Color(0xFFA66BE8), Color(0xFF7B45BD),
+            SoundTheme("Space", SceneArt.SPACE, 0.1f, Color(0xFF8A6CF0), Color(0xFF4E34B0), SoundPopStyle.PLANET, "Catch"),
+            split("b a t|b u s|l e g|f i g|p o t|f r o g|d r u m|l a m p|l o g|s u n")),
+        SoundGroup(4, listOf("ai", "j", "oa", "ie", "ee", "or"), Color(0xFFFF8A3D), Color(0xFFD9661F),
+            SoundTheme("Party", SceneArt.PARTY, 0.22f, Color(0xFFF4694C), Color(0xFFB8432B), SoundPopStyle.BALLOON, "Pop"),
+            split("r ai n|t ai l|b oa t|g oa t|s oa p|b ee|t r ee|c or n|j a m|r oa d")),
+        SoundGroup(5, listOf("z", "w", "ng", "v", "oo", "oo2"), Color(0xFF2FA4E0), Color(0xFF1C7FB8),
+            SoundTheme("Harbour", SceneArt.HARBOR, 0.22f, Color(0xFF2F7DD1), Color(0xFF1D4F8C), SoundPopStyle.RING, "Catch"),
+            split("z i p|z oo|w e b|k i ng|r i ng|v a n|m oo n|s p oo n|b oo k|w oo d")),
+        SoundGroup(6, listOf("y", "x", "ch", "sh", "th", "th2"), Color(0xFFE85D6C), Color(0xFFBE3A4A),
+            SoundTheme("Pirate island", SceneArt.PIRATES, 0.18f, Color(0xFFA8433F), Color(0xFF6E2A28), SoundPopStyle.COIN, "Grab"),
+            split("y a k|b o x|f o x|ch i p|ch i ck|sh i p|sh o p|f i sh|th i n|m o th")),
+        SoundGroup(7, listOf("qu", "ou", "oi", "ue", "er", "ar"), Color(0xFF6C7BF0), Color(0xFF4A57C4),
+            SoundTheme("Up in the sky", SceneArt.SKY, 0.18f, Color(0xFF47A8E8), Color(0xFF2579B3), SoundPopStyle.CLOUD, "Catch"),
+            split("qu ee n|qu i l t|c oi n|ou t|c ar|s t ar|j ar|h a mm er|l a dd er|b l ue")),
     )
 
-    /** Pictures that start with the sound (the name doubles as the spoken word). */
-    val pictures: Map<String, List<String>> = mapOf(
-        "s" to listOf("sun", "snake", "snail"),
-        "a" to listOf("ant", "apple", "axe"),
-        "t" to listOf("tiger", "tent", "tomato"),
-        "i" to listOf("igloo", "insect"),
-        "p" to listOf("pig", "panda", "pen"),
-        "n" to listOf("nest", "net", "nose"),
+    private val items: Map<String, SoundItem> = listOf(
+        SoundItem("s", listOf("sun", "snake", "snail")),
+        SoundItem("a", listOf("ant", "apple", "axe")),
+        SoundItem("t", listOf("tiger", "tent", "tomato")),
+        SoundItem("i", listOf("igloo", "insect")),
+        SoundItem("p", listOf("pig", "panda", "pen")),
+        SoundItem("n", listOf("nest", "net", "nose")),
+        SoundItem("ck", listOf("duck", "lock", "truck"), SoundPlace.ENDS),
+        SoundItem("e", listOf("egg", "elephant", "envelope")),
+        SoundItem("h", listOf("hat", "hen", "house")),
+        SoundItem("r", listOf("rat", "rabbit", "rose")),
+        SoundItem("m", listOf("map", "moon", "mouse")),
+        SoundItem("d", listOf("dog", "door", "doll")),
+        SoundItem("g", listOf("goat", "gift", "girl")),
+        SoundItem("o", listOf("ox", "octopus")),
+        SoundItem("u", listOf("umbrella", "jug", "drum"), SoundPlace.HAS),
+        SoundItem("l", listOf("lion", "leaf", "lamp")),
+        SoundItem("f", listOf("fish", "fox", "fan")),
+        SoundItem("b", listOf("ball", "bat", "bus")),
+        SoundItem("ai", listOf("snail", "train"), SoundPlace.HAS),
+        SoundItem("j", listOf("jam", "jet", "jug")),
+        SoundItem("oa", listOf("boat", "soap", "road"), SoundPlace.HAS),
+        SoundItem("ie", listOf("pie", "tie"), SoundPlace.ENDS),
+        SoundItem("ee", listOf("bee", "sheep", "tree"), SoundPlace.HAS),
+        SoundItem("or", listOf("corn", "horse", "forklift"), SoundPlace.HAS),
+        SoundItem("z", listOf("zebra", "zip", "zoo")),
+        SoundItem("w", listOf("watch", "wolf", "window")),
+        SoundItem("ng", listOf("king", "ring"), SoundPlace.ENDS),
+        SoundItem("v", listOf("van", "vase", "violin")),
+        SoundItem("oo", listOf("moon", "spoon", "zoo"), SoundPlace.HAS),
+        SoundItem("oo2", listOf("book", "wood"), SoundPlace.HAS, example = "book"),
+        SoundItem("y", listOf("yak", "yarn", "yacht")),
+        SoundItem("x", listOf("fox", "box", "ox"), SoundPlace.ENDS),
+        SoundItem("ch", listOf("cherry", "chili", "cheetah")),
+        SoundItem("sh", listOf("ship", "sheep", "fish"), SoundPlace.HAS),
+        SoundItem("th", listOf("three", "thumb", "teeth"), SoundPlace.HAS),
+        SoundItem("th2", listOf("mother", "father", "brother"), SoundPlace.HAS, example = "this"),
+        SoundItem("qu", listOf("queen", "quilt", "quill")),
+        SoundItem("ou", listOf("house", "mouse"), SoundPlace.HAS),
+        SoundItem("oi", listOf("point", "oil"), SoundPlace.HAS),
+        SoundItem("ue", listOf("blue", "blueberry"), SoundPlace.HAS),
+        SoundItem("er", listOf("hammer", "ladder", "tiger"), SoundPlace.ENDS),
+        SoundItem("ar", listOf("car", "star", "jar"), SoundPlace.HAS),
+    ).associateBy { it.id }
+
+    fun item(id: String): SoundItem = items[id] ?: items.getValue("s")
+    fun groupOf(sound: String): SoundGroup = groups.firstOrNull { sound in it.sounds } ?: groups.first()
+
+    /** Words with no picture in the app are shown with an emoji. */
+    val standIns = mapOf(
+        "pie" to "🥧", "tie" to "👔", "ring" to "💍", "box" to "📦", "three" to "3️⃣", "thumb" to "👍",
+        "mother" to "👩", "father" to "👨", "brother" to "👦", "point" to "☝️", "oil" to "🛢️", "blue" to "🔵"
     )
 
-    /** Pictures that start with none of the Group 1 sounds. */
-    val others = listOf("drum", "cat", "dog", "ball", "moon", "fish")
+    /** Pictures to mix in that do not have the sound's letters. */
+    fun others(item: SoundItem, count: Int): List<String> =
+        listOf("dog", "cat", "ball", "pig", "drum", "fish", "nest", "sun", "moon", "hat", "bus", "egg")
+            .filter { !it.contains(item.label) && it !in item.pictures }.shuffled().take(count)
 
-    fun drawable(name: String): Int = when (name) {
-        "sun" -> R.drawable.sun
-        "snake" -> R.drawable.snake
-        "snail" -> R.drawable.snail
-        "ant" -> R.drawable.ant
-        "apple" -> R.drawable.apple
-        "axe" -> R.drawable.axe
-        "tiger" -> R.drawable.tiger
-        "tent" -> R.drawable.tent
-        "tomato" -> R.drawable.tomato
-        "igloo" -> R.drawable.igloo
-        "insect" -> R.drawable.insect
-        "pig" -> R.drawable.pig
-        "panda" -> R.drawable.panda
-        "pen" -> R.drawable.pen
-        "nest" -> R.drawable.nest
-        "net" -> R.drawable.net
-        "nose" -> R.drawable.nose
-        "cat" -> R.drawable.cat
-        "dog" -> R.drawable.dog
-        "ball" -> R.drawable.ball
-        "moon" -> R.drawable.moon
-        "fish" -> R.drawable.fish
-        else -> R.drawable.drum
-    }
-
-    /** Words made only from Group 1 sounds; the ones with pictures come first. */
-    private val blendWords = listOf("ant", "pin", "snap", "spin", "sit", "pan", "tap", "sat", "tin", "nap")
-
-    /** The route key PhonicsListen uses to open the blending list. */
+    /** The route key PhonicsListen uses to open a group's blending list, followed by the group number. */
     const val BLEND_KEY = "soundBlend"
 
-    val blendConfig: PhonicsListenConfig by lazy {
-        PhonicsListenConfig(
-            title = "Blend Words", subtitle = "Group 1",
+    fun blendConfig(number: Int): PhonicsListenConfig {
+        val group = groups.firstOrNull { it.number == number } ?: groups.first()
+        return PhonicsListenConfig(
+            title = "Blend Words", subtitle = "Group ${group.number}",
             levelKey = PhonicsListenLevelKey.blending,
-            accentColor = Color(0xFFFF8A3D), shadowColor = Color(0xFFD9661F),
-            words = blendWords.map { word ->
-                ListenWord(word = word, segments = word.mapIndexed { i, c -> ListenSegment(text = c.toString(), indices = listOf(i)) })
+            accentColor = group.color, shadowColor = group.lip,
+            words = group.blendWords.map { parts ->
+                var at = 0
+                val segments = parts.map { part ->
+                    val indices = (at until at + part.length).toList()
+                    at += part.length
+                    // a doubled letter says the single sound
+                    val doubled = part.length == 2 && part[0] == part[1] && part != "oo" && part != "ee"
+                    ListenSegment(text = part, indices = indices, audioOverride = if (doubled) "sound_${part[0]}" else null)
+                }
+                ListenWord(word = parts.joinToString(""), segments = segments)
             },
-            trackProgress = false
+            trackProgress = false,
+            theme = group.theme
         )
     }
 }
 
 /** The four activities of one sound's lesson; each earns a star. */
-enum class SoundActivity(val title: String) { MEET("Meet"), WRITE("Write"), FIND("Find it"), POP("Pop it") }
+enum class SoundActivity(val title: String) { MEET("Hear it"), WRITE("Write"), FIND("Find it"), POP("Pop it") }
 
 object SoundStars {
     private fun prefs(context: Context) = context.getSharedPreferences("sound_groups", Context.MODE_PRIVATE)
@@ -96,5 +184,6 @@ object SoundStars {
     fun earn(context: Context, sound: String, activity: SoundActivity) {
         prefs(context).edit().putInt("stars.$sound", mask(context, sound) or (1 shl activity.ordinal)).apply()
     }
-    fun total(context: Context) = SoundGroupsData.pictures.keys.sumOf { count(context, it) }
+    fun total(context: Context) = SoundGroupsData.groups.flatMap { it.sounds }.sumOf { count(context, it) }
+    val possible: Int get() = SoundGroupsData.groups.sumOf { it.sounds.size } * SoundActivity.entries.size
 }

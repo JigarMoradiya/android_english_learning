@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups.view_model
 
 import androidx.lifecycle.ViewModel
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundGroupsData
 import com.example.myapplication.utilities.AudioPhonicsManager
 import com.example.myapplication.utilities.TextToSpeechManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,7 +14,7 @@ class SoundLessonViewModel @Inject constructor(
     private val tts: TextToSpeechManager
 ) : ViewModel() {
     fun sound(sound: String) {
-        audio.playPhonicsSound(if (sound.length == 1) "phonics_letter/sound_$sound" else "phonics_word/$sound")
+        audio.playPhonicsSound(SoundGroupsData.item(sound).clip)
     }
 
     fun word(word: String) {

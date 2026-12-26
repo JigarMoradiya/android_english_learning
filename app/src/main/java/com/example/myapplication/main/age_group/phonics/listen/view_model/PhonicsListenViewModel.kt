@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.listen.view_model
 
 import com.example.myapplication.main.age_group.phonics.sound_groups.SoundGroupsData
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,9 @@ data class PhonicsListenConfig(
     val shadowColor: Color,
     val words: List<ListenWord>,
     /** false for word lists that are not a journey level (Sound Groups blending): nothing is saved or reported. */
-    val trackProgress: Boolean = true
+    val trackProgress: Boolean = true,
+    /** A Sound Group's own world behind the page. */
+    val theme: SoundTheme? = null
 )
 
 // ── UI State ──────────────────────────────────────────────────────────────────
@@ -1365,7 +1368,8 @@ class PhonicsListenViewModel @Inject constructor(
         try { PhonicsListenLevelKey.valueOf(levelKeyStr) }
         catch (_: Exception) { PhonicsListenLevelKey.beginningBlends }
     val config: PhonicsListenConfig =
-        if (levelKeyStr == SoundGroupsData.BLEND_KEY) SoundGroupsData.blendConfig
+        if (levelKeyStr.startsWith(SoundGroupsData.BLEND_KEY))
+            SoundGroupsData.blendConfig(levelKeyStr.removePrefix(SoundGroupsData.BLEND_KEY).toIntOrNull() ?: 1)
         else phonicsListenConfigs[levelKey] ?: phonicsListenConfigs[PhonicsListenLevelKey.beginningBlends]!!
     private val untrackedHeard = mutableSetOf<String>()
 

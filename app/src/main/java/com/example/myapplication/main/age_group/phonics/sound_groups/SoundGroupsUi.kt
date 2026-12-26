@@ -8,8 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +33,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.main.common.PlayGardenBackdrop
 import com.example.myapplication.ui.theme.customFonts
 
 internal val Ink = Color(0xFF2B2350)
@@ -59,10 +56,10 @@ internal fun Modifier.lip(color: Color, depth: Dp, corner: Dp) = drawBehind {
     drawRoundRect(color, Offset(0f, depth.toPx()), size, CornerRadius(corner.toPx()))
 }
 
-/** Cream board in a wooden frame, the same look as the Listen page. */
-internal fun Modifier.woodBoard(corner: Dp = 22.dp) = lip(WoodEdge, 6.dp, corner)
+/** Cream board in a frame (wooden in the garden), the same look as the Listen page. */
+internal fun Modifier.woodBoard(corner: Dp = 22.dp, frame: Color = Wood, edge: Color = WoodEdge) = lip(edge, 6.dp, corner)
     .background(Cream, RoundedCornerShape(corner))
-    .border(5.dp, Wood, RoundedCornerShape(corner))
+    .border(5.dp, frame, RoundedCornerShape(corner))
 
 @Composable
 internal fun SoundStarPill(text: String, modifier: Modifier = Modifier) {
@@ -76,11 +73,3 @@ internal fun SoundStarPill(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** The garden, softened so the play things in front of it are what the eye goes to. */
-@Composable
-internal fun SoundBackdrop() {
-    Box(Modifier.fillMaxSize()) {
-        PlayGardenBackdrop()
-        Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.3f)))
-    }
-}
