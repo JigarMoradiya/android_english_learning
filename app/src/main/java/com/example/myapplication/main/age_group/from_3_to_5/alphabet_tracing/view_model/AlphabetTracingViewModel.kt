@@ -113,6 +113,18 @@ class AlphabetTracingViewModel @Inject constructor(
         get() = LetterRepository.all.getOrNull(uiState.currentIndex)
             ?.phonicsSound?.split(" ")?.firstOrNull() ?: ""
 
+    // Used by a Sound Groups lesson: one lowercase letter, with nothing saved to the A-Z tracing progress.
+    private var practiceOnly = false
+
+    fun practiceLetter(letter: Char) {
+        practiceOnly = true
+        uiState = uiState.copy(mode = LetterMode.LOWERCASE, currentIndex = letter.lowercaseChar() - 'a')
+        resetState()
+    }
+
+    val isLetterCompleted: Boolean
+        get() = uiState.strokeIndex >= getStrokesForLetter(currentLetter, uiState.mode).size
+
     // -------------------------------
     // 📐 GUIDES
     // -------------------------------
@@ -368,7 +380,7 @@ class AlphabetTracingViewModel @Inject constructor(
     }
 
     private fun recordSession() {
-        if (completedLettersInSession.isEmpty()) return
+        if (practiceOnly || completedLettersInSession.isEmpty()) return
         val duration = ((System.currentTimeMillis() - startTimeMs) / 1000).toInt()
         sessionRepository.record(LearningSession(
             moduleId = ModuleID.ALPHABET_TRACING,

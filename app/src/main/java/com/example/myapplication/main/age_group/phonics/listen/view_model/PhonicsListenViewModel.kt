@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.listen.view_model
 
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundGroupsData
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +71,9 @@ data class PhonicsListenConfig(
     val levelKey: PhonicsListenLevelKey,
     val accentColor: Color,
     val shadowColor: Color,
-    val words: List<ListenWord>
+    val words: List<ListenWord>,
+    /** false for word lists that are not a journey level (Sound Groups blending): nothing is saved or reported. */
+    val trackProgress: Boolean = true
 )
 
 // ── UI State ──────────────────────────────────────────────────────────────────
@@ -1362,17 +1365,20 @@ class PhonicsListenViewModel @Inject constructor(
         try { PhonicsListenLevelKey.valueOf(levelKeyStr) }
         catch (_: Exception) { PhonicsListenLevelKey.beginningBlends }
     val config: PhonicsListenConfig =
-        phonicsListenConfigs[levelKey] ?: phonicsListenConfigs[PhonicsListenLevelKey.beginningBlends]!!
+        if (levelKeyStr == SoundGroupsData.BLEND_KEY) SoundGroupsData.blendConfig
+        else phonicsListenConfigs[levelKey] ?: phonicsListenConfigs[PhonicsListenLevelKey.beginningBlends]!!
+    private val untrackedHeard = mutableSetOf<String>()
 
     /** A word counts as "listened" once its full word has played (auto or manual). */
     private fun markWordListened(word: ListenWord) {
+        if (!config.trackProgress) { untrackedHeard.add(word.word); return }
         levelProgressRepo.markListened(levelKey, word.word)
     }
 
     private val progressKey = AppPreferencesHelper.phonicsListenIndexKey(levelKey.name)
 
     var wordIndex by mutableIntStateOf(
-        prefs.getCustomParamInt(progressKey, 0).coerceIn(0, maxOf(0, config.words.size - 1))
+        (if (config.trackProgress) prefs.getCustomParamInt(progressKey, 0) else 0).coerceIn(0, maxOf(0, config.words.size - 1))
     ); private set
     var uiState by mutableStateOf(PhonicsListenUiState()); private set
 
@@ -1380,10 +1386,10 @@ class PhonicsListenViewModel @Inject constructor(
     val currentWord: ListenWord get() = config.words[wordIndex]
 
     /** How many of this level's words the kid has heard (fed by markWordListened). */
-    val listenedCount: Int get() = levelProgressRepo.listenProgress(levelKey).first
+    val listenedCount: Int get() = if (config.trackProgress) levelProgressRepo.listenProgress(levelKey).first else untrackedHeard.size
 
     fun isWordListened(word: ListenWord): Boolean =
-        levelProgressRepo.isWordListened(levelKey, word.word)
+        if (config.trackProgress) levelProgressRepo.isWordListened(levelKey, word.word) else word.word in untrackedHeard
 
     private val wordsWithFallback: Set<Int> by lazy {
         config.words.indices.filter { idx ->
@@ -1510,7 +1516,7 @@ class PhonicsListenViewModel @Inject constructor(
         if (wordIndex >= totalWords - 1) return
         pauseAutoPlay()
         wordIndex += 1
-        prefs.setCustomParamInt(progressKey, wordIndex)
+        if (config.trackProgress) prefs.setCustomParamInt(progressKey, wordIndex)
         uiState = PhonicsListenUiState(isAutoMode = uiState.isAutoMode, isGoingForward = true)
     }
 
@@ -1518,7 +1524,7 @@ class PhonicsListenViewModel @Inject constructor(
         if (wordIndex <= 0) return
         pauseAutoPlay()
         wordIndex -= 1
-        prefs.setCustomParamInt(progressKey, wordIndex)
+        if (config.trackProgress) prefs.setCustomParamInt(progressKey, wordIndex)
         uiState = PhonicsListenUiState(isAutoMode = uiState.isAutoMode, isGoingForward = false)
     }
 

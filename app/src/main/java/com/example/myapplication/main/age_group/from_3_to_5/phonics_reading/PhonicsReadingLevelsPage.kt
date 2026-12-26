@@ -520,6 +520,10 @@ fun PhonicsReadingLevelsPage(
                     modifier = Modifier.padding(horizontal = Dimens16),
                 )
                 ExtrasRow(
+                    onSoundGroupsTap = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        navController.navigate(RouteNavigation.SoundGroups.route)
+                    },
                     onLadderTap = {
                         AudioPlayerManager.playSoundMenuClick()
                         navController.navigate(RouteNavigation.ReadingLadder.route)
@@ -595,6 +599,10 @@ fun PhonicsReadingLevelsPage(
                 }
 
                 ExtrasRow(
+                    onSoundGroupsTap = {
+                        AudioPlayerManager.playSoundMenuClick()
+                        navController.navigate(RouteNavigation.SoundGroups.route)
+                    },
                     onLadderTap = {
                         AudioPlayerManager.playSoundMenuClick()
                         navController.navigate(RouteNavigation.ReadingLadder.route)
@@ -1415,10 +1423,11 @@ private fun progressMessage(doneCount: Int): String = when (doneCount) {
     else -> "You finished the whole\nphonics journey! Amazing!"
 }
 
-// ── Extras row — Ladder · Super Quiz · Compare in ONE compact card ───────────
+// ── Extras row — Sound Groups · Ladder · Super Quiz · Compare in ONE compact card ───────────
 
 @Composable
 private fun ExtrasRow(
+    onSoundGroupsTap: () -> Unit,
     onLadderTap: () -> Unit,
     onSuperQuizTap: () -> Unit,
     onCompareTap: () -> Unit,
@@ -1428,6 +1437,13 @@ private fun ExtrasRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens8),
     ) {
+        ExtraButton(
+            emoji = "🔤", title = "Sound Groups",
+            colors = listOf(Color(0xFFFF6B8E), Color(0xFFE84C76)),
+            spotColor = Color(0xFFC2335C),
+            onTap = onSoundGroupsTap,
+            modifier = Modifier.weight(1f),
+        )
         ExtraButton(
             emoji = "🪜", title = "Ladder",
             colors = listOf(Color(0xFF43A047), Color(0xFF00897B)),

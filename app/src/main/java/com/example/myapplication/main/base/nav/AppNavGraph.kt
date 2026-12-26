@@ -58,6 +58,8 @@ import com.example.myapplication.main.age_group.phonics.l6_word_families.WordFam
 import com.example.myapplication.main.age_group.phonics.l6_word_families.WordFamiliesLearnPage
 import com.example.myapplication.main.age_group.phonics.l6_word_families.WordFamiliesPracticePage
 import com.example.myapplication.main.age_group.phonics.listen.PhonicsListenPage
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundGroupsScreen
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundLessonScreen
 import com.example.myapplication.main.age_group.phonics.compare.ComparisonListPage
 import com.example.myapplication.main.age_group.phonics.reading_ladder.ReadingLadderPage
 import com.example.myapplication.main.age_group.phonics.reading_ladder.WordDetectivePage
@@ -455,6 +457,17 @@ fun AppNavGraph(
         }
         composable(RouteNavigation.ShortVowelRulesPractice.route) {
             ShortVowelRulesPracticePage(navController)
+        }
+
+        // ── Sound Groups ─────────────────────────────────────────────────────
+        composable(RouteNavigation.SoundGroups.route) {
+            SoundGroupsScreen(navController)
+        }
+        composable(
+            route = RouteNavigation.SoundLesson.route,
+            arguments = listOf(navArgument("sound") { type = NavType.StringType })
+        ) { entry ->
+            SoundLessonScreen(navController, entry.arguments?.getString("sound") ?: "s")
         }
 
         // ── Phonics: Listen screen ───────────────────────────────────────────

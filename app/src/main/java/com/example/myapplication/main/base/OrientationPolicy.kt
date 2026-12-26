@@ -194,6 +194,8 @@ object OrientationPolicy {
         RouteNavigation.WordDetective.route,
         RouteNavigation.SuperQuiz.route,
         RouteNavigation.PhonicsListen.route,
+        RouteNavigation.SoundGroups.route,
+        RouteNavigation.SoundLesson.route,
         RouteNavigation.LevelWorksheets.route,
         RouteNavigation.WorksheetViewer.route,
         RouteNavigation.LetterPhonicsSoundRoute.route,
