@@ -1,5 +1,8 @@
 package com.example.myapplication.main.base.nav
 
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -243,9 +246,14 @@ fun AppNavGraph(
         DebugNav.route?.let { r -> DebugNav.route = null; kotlinx.coroutines.delay(600); runCatching { navController.navigate(r) } }
     }
 
+    // a quick cross-fade: the default takes 0.7 s, which feels like the page is loading
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
+        enterTransition = { fadeIn(tween(180)) },
+        exitTransition = { fadeOut(tween(180)) },
+        popEnterTransition = { fadeIn(tween(180)) },
+        popExitTransition = { fadeOut(tween(180)) }
     ) {
         // First-launch tutorial (pure onboarding — no auto-paywall, per Families policy)
         composable(RouteNavigation.Onboarding.route) {

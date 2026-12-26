@@ -82,7 +82,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
@@ -101,6 +100,7 @@ import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PhonicsStandIn
 import com.example.myapplication.main.common.PlayGardenBackdrop
 import com.example.myapplication.main.age_group.phonics.sound_groups.SoundBackdrop
+import com.example.myapplication.main.age_group.phonics.sound_groups.rememberPicture
 import com.example.myapplication.main.common.PlayReactionLayer
 import com.example.myapplication.main.common.contactShadow
 import com.example.myapplication.main.common.flashCard
@@ -302,7 +302,7 @@ private fun HeroCard(index: Int, words: List<ListenWord>, playing: Boolean, acce
                 val imgId = remember(word) { ctx.resources.getIdentifier(PhonicsStandIn.drawableName(word), "drawable", ctx.packageName) }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     when {
-                        imgId != 0 -> Image(painterResource(imgId), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
+                        imgId != 0 -> rememberPicture(imgId)?.let { Image(it, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp)) }
                         PhonicsStandIn.has(word) -> Text(PhonicsStandIn.of(word), fontSize = (84 * fit).sp)
                         else -> SoundOrb(playing, accent, shadow, fit)
                     }

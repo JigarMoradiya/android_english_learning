@@ -1,6 +1,5 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,7 +45,7 @@ import com.example.myapplication.utils.AudioPlayerManager
 fun SoundGroupsScreen(navController: NavController) {
     val context = LocalContext.current
     Box(Modifier.fillMaxSize()) {
-        SoundBackdrop(still = true)
+        SoundBackdrop()
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val portrait = maxHeight > maxWidth
             val k = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(1f, 1.6f)
@@ -84,8 +81,8 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
         verticalArrangement = Arrangement.spacedBy(12.dp * k)
     ) {
         // a window into the group's world, with its name on it
-        Box(Modifier.fillMaxWidth().height(74.dp * k).clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            Image(painterResource(bannerArt(group.theme.art)), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            SoundBanner(group.theme.art, portrait)
             Text(
                 "${group.number} · ${group.theme.name}",
                 style = soundText((17 * k).sp, Color.White),

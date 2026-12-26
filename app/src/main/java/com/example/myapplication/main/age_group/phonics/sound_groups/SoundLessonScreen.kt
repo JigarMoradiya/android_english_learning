@@ -30,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +76,10 @@ fun SoundLessonScreen(
     var finished by remember { mutableStateOf<SoundActivity?>(null) }
 
     LaunchedEffect(Unit) { player.sound(sound) }
+    // the games' pictures are made ready while the child looks at the menu
+    LaunchedEffect(sound) {
+        preloadPictures(context.resources, item.pictures.filter { it !in SoundGroupsData.standIns }.map(::soundPictureRes))
+    }
     DisposableEffect(Unit) { onDispose { player.stop() } }
     BackHandler(enabled = activity != null) { activity = null }
     LaunchedEffect(finished) {
@@ -223,11 +226,14 @@ private fun ActivityButton(
             }
             Text(item.title, style = soundText((15 * k).sp))
         }
-        Icon(
-            if (done) Icons.Rounded.Star else Icons.Rounded.StarBorder, contentDescription = null,
-            tint = if (done) Color(0xFFFFC107) else Color(0xFFC9A879),
-            modifier = Modifier.align(Alignment.TopEnd).offset(8.dp, (-10).dp).size(30.dp * k)
-        )
+        // the same chunky star as on the home boards: gold once this game is finished
+        Box(
+            modifier = Modifier.align(Alignment.TopEnd).offset(8.dp, (-10).dp).size(36.dp * k)
+                .background(Color(0xFFFFFBF0), CircleShape).border(3.dp, theme.frame, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Rounded.Star, contentDescription = null, tint = if (done) Color(0xFFFFB400) else Color(0xFFE3D8C2), modifier = Modifier.size(26.dp * k))
+        }
         if (isNext) {
             Text("👆", fontSize = (32 * k).sp, modifier = Modifier.align(Alignment.BottomEnd).offset((2 + 6 * bob).dp, (4 + 8 * bob).dp))
         }

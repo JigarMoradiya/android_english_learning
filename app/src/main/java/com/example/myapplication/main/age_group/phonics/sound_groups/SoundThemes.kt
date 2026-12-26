@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,32 +31,56 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.R
-import com.example.myapplication.main.common.PlayGardenBackdrop
 import com.example.myapplication.main.common.SceneArt
-import com.example.myapplication.main.common.SceneBackdrop
-import com.example.myapplication.main.common.getImageResFromWord
+import com.example.myapplication.data.generation.letter.ImageWordMapper
 
 // How each sound group looks: its scene, its frames and what flies in "Pop it". Same as iOS SoundThemes.swift.
 
-/** The group's scene, softened so the play things in front of it are what the eye goes to. */
+/** The sky behind each theme, top to bottom; it shows at once while the scenery loads. */
+private fun skyColors(art: SceneArt): List<Color> = when (art) {
+    SceneArt.SEA -> listOf(Color(0xFF84D0F0), Color(0xFF1674BA))
+    SceneArt.SPACE -> listOf(Color(0xFF261664), Color(0xFF623CB0))
+    SceneArt.PARTY -> listOf(Color(0xFF88BEF4), Color(0xFFFFECE6))
+    SceneArt.HARBOR -> listOf(Color(0xFF74B8EE), Color(0xFFDEF2FF))
+    SceneArt.PIRATES -> listOf(Color(0xFF56B6E8), Color(0xFFC6F0FA))
+    SceneArt.SKY -> listOf(Color(0xFF549CEC), Color(0xFFD6EEFF))
+    else -> listOf(Color(0xFF8CC6F4), Color(0xFFE2F4FF))
+}
+
+/** One theme's pictures: the page behind the games (three screen shapes) and the board's banner (two). */
+private data class ThemeArt(val port: Int, val land: Int, val landTab: Int, val banner: Int, val bannerWide: Int)
+
+private fun themeArt(art: SceneArt): ThemeArt = when (art) {
+    SceneArt.SEA -> ThemeArt(R.drawable.sound_bg_sea_port, R.drawable.sound_bg_sea_land, R.drawable.sound_bg_sea_land_tab, R.drawable.sound_banner_sea, R.drawable.sound_banner_sea_wide)
+    SceneArt.SPACE -> ThemeArt(R.drawable.sound_bg_space_port, R.drawable.sound_bg_space_land, R.drawable.sound_bg_space_land_tab, R.drawable.sound_banner_space, R.drawable.sound_banner_space_wide)
+    SceneArt.PARTY -> ThemeArt(R.drawable.sound_bg_party_port, R.drawable.sound_bg_party_land, R.drawable.sound_bg_party_land_tab, R.drawable.sound_banner_party, R.drawable.sound_banner_party_wide)
+    SceneArt.HARBOR -> ThemeArt(R.drawable.sound_bg_harbor_port, R.drawable.sound_bg_harbor_land, R.drawable.sound_bg_harbor_land_tab, R.drawable.sound_banner_harbor, R.drawable.sound_banner_harbor_wide)
+    SceneArt.PIRATES -> ThemeArt(R.drawable.sound_bg_pirates_port, R.drawable.sound_bg_pirates_land, R.drawable.sound_bg_pirates_land_tab, R.drawable.sound_banner_pirates, R.drawable.sound_banner_pirates_wide)
+    SceneArt.SKY -> ThemeArt(R.drawable.sound_bg_sky_port, R.drawable.sound_bg_sky_land, R.drawable.sound_bg_sky_land_tab, R.drawable.sound_banner_sky, R.drawable.sound_banner_sky_wide)
+    else -> ThemeArt(R.drawable.sound_bg_garden_port, R.drawable.sound_bg_garden_land, R.drawable.sound_bg_garden_land_tab, R.drawable.sound_banner_garden, R.drawable.sound_banner_garden_wide)
+}
+
+/** The group's world: its sky straight away, then its scenery along the bottom. */
 @Composable
-internal fun SoundBackdrop(theme: SoundTheme = SoundGroupsData.groups.first().theme, still: Boolean = false) {
-    Box(Modifier.fillMaxSize()) {
-        // nothing moves behind a list that scrolls
-        if (theme.art == SceneArt.GARDEN && !still) PlayGardenBackdrop() else SceneBackdrop(theme.art, Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = theme.wash)))
+internal fun SoundBackdrop(theme: SoundTheme = SoundGroupsData.groups.first().theme) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(skyColors(theme.art)))) {
+        val aspect = maxWidth / maxHeight
+        val art = themeArt(theme.art)
+        val picture = rememberPicture(if (aspect > 1.75f) art.land else if (aspect >= 1f) art.landTab else art.port)
+        if (picture != null) {
+            Image(picture, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.BottomCenter, modifier = Modifier.fillMaxSize())
+        }
     }
 }
 
-/** The small strip of the group's world shown on its board; a full scene would stall the scrolling. */
-internal fun bannerArt(art: SceneArt): Int = when (art) {
-    SceneArt.SEA -> R.drawable.sound_banner_sea
-    SceneArt.SPACE -> R.drawable.sound_banner_space
-    SceneArt.PARTY -> R.drawable.sound_banner_party
-    SceneArt.HARBOR -> R.drawable.sound_banner_harbor
-    SceneArt.PIRATES -> R.drawable.sound_banner_pirates
-    SceneArt.SKY -> R.drawable.sound_banner_sky
-    else -> R.drawable.sound_banner_garden
+/** The board's window into the group's world, never cropped. */
+@Composable
+internal fun SoundBanner(art: SceneArt, portrait: Boolean, modifier: Modifier = Modifier) {
+    val pictures = themeArt(art)
+    Image(
+        painterResource(if (portrait) pictures.banner else pictures.bannerWide), contentDescription = null, contentScale = ContentScale.Crop,
+        modifier = modifier.fillMaxWidth().aspectRatio(if (portrait) 1080f / 390f else 2160f / 300f)
+    )
 }
 
 /** A picture from the app, or an emoji where there is none. */
@@ -64,15 +92,17 @@ internal fun SoundPicture(name: String, size: Dp, modifier: Modifier = Modifier)
             val fontSize = with(LocalDensity.current) { (size * 0.7f).toSp() }
             Text(emoji, fontSize = fontSize, maxLines = 1, softWrap = false)
         } else {
-            // two pictures are not in the shared word list
-            val res = when (name) {
-                "snail" -> R.drawable.snail
-                "tent" -> R.drawable.tent
-                else -> getImageResFromWord(name) ?: R.drawable.drum
-            }
-            Image(painterResource(res), contentDescription = name, modifier = Modifier.fillMaxSize())
+            val picture = rememberPicture(soundPictureRes(name))
+            if (picture != null) Image(picture, contentDescription = name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
         }
     }
+}
+
+/** Two pictures are not in the shared word list. */
+internal fun soundPictureRes(name: String): Int = when (name) {
+    "snail" -> R.drawable.snail
+    "tent" -> R.drawable.tent
+    else -> ImageWordMapper.get(name) ?: R.drawable.drum
 }
 
 private val popColors = listOf(
