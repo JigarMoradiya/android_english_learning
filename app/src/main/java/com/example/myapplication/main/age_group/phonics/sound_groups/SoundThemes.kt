@@ -161,7 +161,7 @@ internal fun SoundPopPiece(style: SoundPopStyle, index: Int, letters: String, wi
             Canvas(Modifier.size(width)) { drawPopShape(style, color) }
         }
         if (letters.isNotEmpty()) {
-            val fit = if (letters.length == 1) 0.48f else minOf(0.4f, 1.5f / letters.length)
+            val fit = if (letters.length == 1) 0.48f else minOf(0.4f, 1.2f / letters.length)
             val fontSize = with(LocalDensity.current) { (width * fit).toSp() }
             val shadow = if (textColor == Color.White) Shadow(Color.Black.copy(alpha = 0.35f), blurRadius = 4f) else null
             Text(

@@ -78,7 +78,8 @@ internal fun Dots(done: Int, total: Int) {
 private fun WordCard(word: String, width: Dp, height: Dp, theme: SoundTheme, modifier: Modifier = Modifier, ticked: Boolean = false) {
     Box(modifier) {
         Box(Modifier.size(width, height).woodBoard(20.dp, theme.frame, theme.edge), contentAlignment = Alignment.Center) {
-            val size = minOf(height.value * 0.42f, width.value * 1.5f / word.length.coerceAtLeast(3))
+            // sized so that even a wide word keeps clear of the frame
+            val size = minOf(height.value * 0.48f, (width.value - 28f) / (word.length.coerceAtLeast(3) * 0.68f))
             Text(word, style = soundText(size.sp, weight = FontWeight.ExtraBold), maxLines = 1, softWrap = false)
         }
         if (ticked) {
@@ -190,14 +191,19 @@ internal fun HearWords(set: TrickySet, portrait: Boolean, k: Float, player: Soun
     LaunchedEffect(heard) {
         if (!completed && heard.size == set.words.size) { delay(1100); completed = true; onDone() }
     }
+    // a set with longer words gets wide, short cards: two to a row upright
+    val long = set.words.any { it.length > 3 }
+    val columns = if (!portrait) 4 else if (long) 2 else 3
+    val width = if (long) 164.dp else if (portrait) 108.dp else 132.dp
+    val height = if (long) 68.dp else if (portrait) 100.dp else 76.dp
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp * k)) {
         PromptPill("Tap each word", k) { }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp * k)) {
-            set.words.chunked(if (portrait) 3 else 4).forEach { row ->
+            set.words.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp * k)) {
                     row.forEach { word ->
                         WordCard(
-                            word, (if (portrait) 108.dp else 132.dp) * k, (if (portrait) 100.dp else 76.dp) * k, set.theme,
+                            word, width * k, height * k, set.theme,
                             modifier = Modifier.tapBounce {
                                 player.word(word)
                                 if (word !in heard) heard = heard + word
@@ -331,7 +337,7 @@ internal fun FindWords(set: TrickySet, portrait: Boolean, k: Float, player: Soun
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp * k)) {
                     row.forEach { word ->
                         WordCard(
-                            word, (if (portrait) 164.dp else 156.dp) * k, (if (portrait) 140.dp else 126.dp) * k, set.theme,
+                            word, (if (portrait) 164.dp else 156.dp) * k, (if (portrait) 104.dp else 96.dp) * k, set.theme,
                             modifier = Modifier.offset(x = if (wrong == word) shaker.move.value.dp else 0.dp).tapBounce(enabled = !solved) {
                                 if (word == target) {
                                     player.word(word)

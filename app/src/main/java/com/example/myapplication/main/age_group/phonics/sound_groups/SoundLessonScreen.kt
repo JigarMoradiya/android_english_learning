@@ -195,7 +195,8 @@ private fun SpellingLesson(navController: NavController, item: SpellingSound, pl
 
 @Composable
 private fun TrickyLesson(navController: NavController, set: TrickySet, player: SoundLessonViewModel) {
-    val example = set.words.firstOrNull { it.length == 3 } ?: set.words.first()
+    // a short word, so it fits on the little game cards
+    val example = set.words.firstOrNull { it.length == 3 } ?: set.words.minBy { it.length }
     LessonPage(
         navController, set.id, "Tricky words ${set.number}", set.theme,
         { if (it == SoundActivity.WRITE) "Spell it" else it.title },
