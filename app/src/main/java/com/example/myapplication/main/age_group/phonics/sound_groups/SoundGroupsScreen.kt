@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -180,15 +181,15 @@ private fun PillButton(text: String, color: Color, lip: Color, k: Float, icon: @
     }
 }
 
-/** One chunky star for each game finished. */
+/** One chunky star for each game finished, straight on the tile; [empty] is the colour of one not won yet. */
 @Composable
-private fun TileStars(stars: Int, k: Float) {
-    Row(modifier = Modifier.background(Color(0xFFFFFBF0), RoundedCornerShape(50)).padding(horizontal = 6.dp * k, vertical = 2.dp * k)) {
+private fun TileStars(stars: Int, k: Float, empty: Color, full: Color = Color(0xFFFFDE3B)) {
+    Row {
         repeat(4) { i ->
             Icon(
                 Icons.Rounded.Star, contentDescription = null,
-                tint = if (i < stars) Color(0xFFFFB400) else Color(0xFFE3D8C2),
-                modifier = Modifier.size(16.dp * k)
+                tint = if (i < stars) full else empty,
+                modifier = Modifier.size(18.dp * k)
             )
         }
     }
@@ -205,9 +206,10 @@ private fun Tile(color: Color, lip: Color, k: Float, modifier: Modifier, onClick
             .padding(bottom = 6.dp)
             .lip(lip, 6.dp, 20.dp)
             .background(color, RoundedCornerShape(20.dp))
-            .height(86.dp * k),
+            .height(94.dp * k),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        // room between the letters and their stars
+        verticalArrangement = Arrangement.spacedBy(8.dp * k, Alignment.CenterVertically)
     ) { content() }
 }
 
@@ -229,7 +231,7 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
                                     modifier = Modifier.align(Alignment.TopEnd).offset(x = 24.dp * k, y = 4.dp))
                             }
                         }
-                        TileStars(SoundStars.count(context, sound), k)
+                        TileStars(SoundStars.count(context, sound), k, empty = group.lip)
                     }
                 }
             }
@@ -267,7 +269,7 @@ private fun SpellingBoard(group: SpellingGroup, columns: Int, k: Float, portrait
                     Tile(group.color, group.lip, k, Modifier.weight(1f), { navController.navigate(RouteNavigation.SoundLesson.createRoute(item.id)) }) {
                         Text(item.sound, style = soundText((30 * k).sp, Color.White, FontWeight.ExtraBold), maxLines = 1)
                         Text(item.others.joinToString(" "), style = soundText((14 * k).sp, Color.White), maxLines = 1, softWrap = false)
-                        TileStars(SoundStars.count(context, item.id), k)
+                        TileStars(SoundStars.count(context, item.id), k, empty = group.lip)
                     }
                 }
             }
@@ -297,10 +299,11 @@ private fun TrickyBoard(set: TrickySet, k: Float, portrait: Boolean, navControll
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp * k)) {
-            PillButton("Play", set.color, set.lip, k, { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White) }) {
+            // a shade darker than the word cards above, so it reads as the button
+            PillButton("Play", set.lip, lerp(set.lip, Color.Black, 0.3f), k, { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White) }) {
                 navController.navigate(RouteNavigation.SoundLesson.createRoute(set.id))
             }
-            TileStars(SoundStars.count(context, set.id), k * 1.2f)
+            TileStars(SoundStars.count(context, set.id), k * 1.2f, empty = Color(0xFFD9C9A8), full = Color(0xFFFFB400))
         }
     }
 }

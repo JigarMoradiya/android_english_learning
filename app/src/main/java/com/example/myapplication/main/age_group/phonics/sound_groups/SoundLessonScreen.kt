@@ -340,9 +340,12 @@ private fun LetterSign(
         modifier = Modifier.offset(y = (10 * bob - 5).dp).rotate(4 * bob - 2).tapBounce { onTap?.invoke() }
     ) {
         Box(Modifier.size(210.dp * k, 200.dp * k).woodBoard(30.dp, theme.frame, theme.edge), contentAlignment = Alignment.Center) {
-            // letters with a tail sit a little higher, so the tail stays well inside the sign
-            val lift = if (label.any { it in "gjpqy" }) (-14).dp * k else if (caption != null) (-8).dp * k else 0.dp
-            val size = ((if (label.length > 1) 112 else 140) * k).sp
+            // letters with a tail sit a little higher, so the tail stays well inside the sign;
+            // over a caption they are smaller too, so the tail never touches the words
+            val tail = label.any { it in "gjpqy" }
+            val crowded = tail && caption != null
+            val lift = if (crowded) (-24).dp * k else if (tail) (-14).dp * k else if (caption != null) (-8).dp * k else 0.dp
+            val size = ((if (label.length > 1) 112 else 140) * k * (if (crowded) 0.86f else 1f)).sp
             Text(label, style = soundText(size, lip, FontWeight.ExtraBold), modifier = Modifier.offset(y = lift + 6.dp))
             Text(label, style = soundText(size, color, FontWeight.ExtraBold), modifier = Modifier.offset(y = lift))
             caption?.let {
