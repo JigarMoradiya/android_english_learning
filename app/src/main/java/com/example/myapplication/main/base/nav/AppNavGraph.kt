@@ -63,6 +63,7 @@ import com.example.myapplication.main.age_group.phonics.l6_word_families.WordFam
 import com.example.myapplication.main.age_group.phonics.listen.PhonicsListenPage
 import com.example.myapplication.main.age_group.phonics.sound_groups.SoundGroupsScreen
 import com.example.myapplication.main.age_group.phonics.sound_groups.SoundLessonScreen
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundDictationScreen
 import com.example.myapplication.main.age_group.phonics.sound_groups.SoundStoryScreen
 import com.example.myapplication.main.age_group.phonics.compare.ComparisonListPage
 import com.example.myapplication.main.age_group.phonics.reading_ladder.ReadingLadderPage
@@ -483,6 +484,13 @@ fun AppNavGraph(
             arguments = listOf(navArgument("group") { type = NavType.StringType })
         ) { entry ->
             SoundStoryScreen(navController, entry.arguments?.getString("group")?.toIntOrNull() ?: 1)
+        }
+
+        composable(
+            route = RouteNavigation.SoundDictation.route,
+            arguments = listOf(navArgument("group") { type = NavType.StringType })
+        ) { entry ->
+            SoundDictationScreen(navController, entry.arguments?.getString("group")?.toIntOrNull() ?: 1)
         }
 
         // ── Phonics: Listen screen ───────────────────────────────────────────

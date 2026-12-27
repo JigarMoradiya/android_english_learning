@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
@@ -208,6 +211,7 @@ private fun Tile(color: Color, lip: Color, k: Float, modifier: Modifier, onClick
     ) { content() }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Boolean, navController: NavController) {
     val context = LocalContext.current
@@ -230,7 +234,7 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp * k)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp * k, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PillButton("Blend words", group.color, group.lip, k, { Icon(Icons.Rounded.Link, contentDescription = null, tint = Color.White) }) {
                 navController.navigate(RouteNavigation.PhonicsListen.createRoute("${SoundGroupsData.BLEND_KEY}${group.number}"))
             }
@@ -241,6 +245,12 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
                 else Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = Color.White)
             }) {
                 navController.navigate(RouteNavigation.SoundStory.createRoute(group.number))
+            }
+            val spelt = SoundStars.dictationDone(context, group.number)
+            PillButton("Dictation", Color(0xFFE8704A), Color(0xFFB84C2C), k, {
+                Icon(if (spelt) Icons.Rounded.Star else Icons.Rounded.Edit, contentDescription = null, tint = if (spelt) Color(0xFFFFD23F) else Color.White)
+            }) {
+                navController.navigate(RouteNavigation.SoundDictation.createRoute(group.number))
             }
         }
     }

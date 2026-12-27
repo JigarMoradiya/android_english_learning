@@ -29,5 +29,12 @@ class SoundLessonViewModel @Inject constructor(
     /** How long the word's recording runs, so a page read aloud can move its highlight in step. */
     fun wordLength(word: String): Long = (audio.durationMs("phonics_word/${word.lowercase()}") ?: 700L).coerceIn(300L, 1500L)
 
+    fun hasRecording(word: String): Boolean = audio.audioExists("phonics_word/${word.lowercase()}")
+
+    /** One sound of a word, such as "b" or "oa". */
+    fun part(part: String) = clip(SoundGroupsData.partClip(part))
+
+    fun partLength(part: String): Long = (audio.durationMs(SoundGroupsData.partClip(part)) ?: 600L).coerceIn(300L, 1500L)
+
     fun stop() = audio.stop()
 }

@@ -2,6 +2,7 @@ package com.example.myapplication.main.age_group.phonics.sound_groups
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
+import com.example.myapplication.data.generation.letter.ImageWordMapper
 import com.example.myapplication.main.age_group.phonics.listen.view_model.ListenSegment
 import com.example.myapplication.main.age_group.phonics.listen.view_model.ListenWord
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenConfig
@@ -151,6 +152,25 @@ object SoundGroupsData {
         listOf("dog", "cat", "ball", "pig", "drum", "fish", "nest", "sun", "moon", "hat", "bus", "egg")
             .filter { !it.contains(item.label) && it !in item.pictures }.shuffled().take(count)
 
+    /** The recording for one sound of a word, as written in [SoundGroup.blendWords]. */
+    fun partClip(part: String): String = when {
+        // a doubled letter says the single sound
+        part.length == 1 || (part.length == 2 && part[0] == part[1] && part != "oo" && part != "ee") -> "phonics_letter/sound_${part[0]}"
+        else -> items[part]?.clip ?: "phonics_word/$part"
+    }
+
+    /** The tiles for one dictation word: its own sounds, filled up to eight with other sounds learnt so far. */
+    fun dictationTiles(number: Int, parts: List<String>): List<String> {
+        val needed = parts.distinct()
+        // never offer a second way to write a sound the word already has
+        val clash = needed.flatMap { if (it in setOf("c", "k", "ck")) listOf("c", "k", "ck") else listOf(it, it.take(1).takeIf { one -> it == one + one } ?: it) }
+        val extra = groups.filter { it.number <= number }.flatMap { group -> group.sounds.map { item(it).label } }
+            .distinct().filter { it !in clash }.shuffled().take((8 - needed.size).coerceAtLeast(0))
+        return (needed + extra).shuffled()
+    }
+
+    fun hasPicture(word: String): Boolean = word in standIns || ImageWordMapper.get(word) != null
+
     /** The route key PhonicsListen uses to open a group's blending list, followed by the group number. */
     const val BLEND_KEY = "soundBlend"
 
@@ -190,6 +210,8 @@ object SoundStars {
     }
     fun storyRead(context: Context, group: Int) = prefs(context).getBoolean("story.$group", false)
     fun readStory(context: Context, group: Int) = prefs(context).edit().putBoolean("story.$group", true).apply()
+    fun dictationDone(context: Context, group: Int) = prefs(context).getBoolean("dictation.$group", false)
+    fun finishDictation(context: Context, group: Int) = prefs(context).edit().putBoolean("dictation.$group", true).apply()
     /** Stars earned over a whole tab, and how many there are to earn. */
     fun total(context: Context, ids: List<String>) = ids.sumOf { count(context, it) }
     fun possible(ids: List<String>) = ids.size * SoundActivity.entries.size

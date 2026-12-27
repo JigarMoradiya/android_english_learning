@@ -197,6 +197,7 @@ object OrientationPolicy {
         RouteNavigation.SoundGroups.route,
         RouteNavigation.SoundLesson.route,
         RouteNavigation.SoundStory.route,
+        RouteNavigation.SoundDictation.route,
         RouteNavigation.LevelWorksheets.route,
         RouteNavigation.WorksheetViewer.route,
         RouteNavigation.LetterPhonicsSoundRoute.route,

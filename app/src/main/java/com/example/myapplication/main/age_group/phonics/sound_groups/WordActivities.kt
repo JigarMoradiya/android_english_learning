@@ -43,10 +43,10 @@ import kotlinx.coroutines.launch
 // Same as iOS WordActivities.
 
 /** A sideways shake for a wrong tap. */
-private class Shaker(val move: Animatable<Float, *>, val start: () -> Unit)
+internal class Shaker(val move: Animatable<Float, *>, val start: () -> Unit)
 
 @Composable
-private fun rememberShaker(): Shaker {
+internal fun rememberShaker(): Shaker {
     val move = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     return remember {
@@ -62,7 +62,7 @@ private fun rememberShaker(): Shaker {
 
 /** How far through a round of words the child is. */
 @Composable
-private fun Dots(done: Int, total: Int) {
+internal fun Dots(done: Int, total: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         repeat(total) { i ->
             Box(
