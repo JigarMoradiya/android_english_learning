@@ -95,7 +95,11 @@ private fun OneSoundLesson(navController: NavController, item: SoundItem, player
     }
     LessonPage(
         navController, item.id, "Sound ${item.label}", group.theme, { it.title },
-        sign = { k, bob -> LetterSign(item.label, item.example?.let { "as in $it" }, group.theme, group.color, group.lip, k, bob, ask) },
+        sign = { k, bob ->
+            // how the sound is said, and for the second "oo" and "th" a word that has it
+            val said = listOfNotNull(SoundGroupsData.soundWords[item.id], item.example?.let { "as in $it" }).joinToString(" · ")
+            LetterSign(item.label, said, group.theme, group.color, group.lip, k, bob, ask, captionSize = if (item.example == null) 24f else 16f)
+        },
         art = { game, k ->
             when (game) {
                 SoundActivity.MEET -> SoundPicture(item.pictures.first(), 66.dp * k)
@@ -334,7 +338,7 @@ private fun LessonMenu(
 
 @Composable
 private fun LetterSign(
-    label: String, caption: String?, theme: SoundTheme, color: Color, lip: Color, k: Float, bob: Float, onTap: (() -> Unit)?
+    label: String, caption: String?, theme: SoundTheme, color: Color, lip: Color, k: Float, bob: Float, onTap: (() -> Unit)?, captionSize: Float = 16f
 ) {
     Box(
         modifier = Modifier.offset(y = (10 * bob - 5).dp).rotate(4 * bob - 2).tapBounce { onTap?.invoke() }
@@ -344,12 +348,12 @@ private fun LetterSign(
             // over a caption they are smaller too, so the tail never touches the words
             val tail = label.any { it in "gjpqy" }
             val crowded = tail && caption != null
-            val lift = if (crowded) (-24).dp * k else if (tail) (-14).dp * k else if (caption != null) (-8).dp * k else 0.dp
+            val lift = if (crowded) (-24).dp * k else if (tail) (-14).dp * k else if (caption != null) (-14).dp * k else 0.dp
             val size = ((if (label.length > 1) 112 else 140) * k * (if (crowded) 0.86f else 1f)).sp
             Text(label, style = soundText(size, lip, FontWeight.ExtraBold), modifier = Modifier.offset(y = lift + 6.dp))
             Text(label, style = soundText(size, color, FontWeight.ExtraBold), modifier = Modifier.offset(y = lift))
             caption?.let {
-                Text(it, style = soundText((16 * k).sp), maxLines = 1, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp * k))
+                Text(it, style = soundText((captionSize * k).sp), maxLines = 1, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp * k))
             }
         }
         if (onTap != null) Box(

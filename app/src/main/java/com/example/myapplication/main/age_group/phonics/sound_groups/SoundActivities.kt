@@ -302,7 +302,9 @@ internal fun FindActivity(
                                     }
                                 }
                             },
-                            ticked = name in found
+                            ticked = name in found,
+                            // a found picture says its name
+                            caption = if (name in found) name else null
                         )
                     }
                 }

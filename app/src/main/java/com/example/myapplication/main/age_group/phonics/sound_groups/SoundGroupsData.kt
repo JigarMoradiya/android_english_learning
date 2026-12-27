@@ -138,6 +138,17 @@ object SoundGroupsData {
     fun item(id: String): SoundItem = items[id] ?: items.getValue("s")
     fun groupOf(sound: String): SoundGroup = groups.firstOrNull { sound in it.sounds } ?: groups.first()
 
+    /** Each sound written the way it is said, shown under its letters. */
+    val soundWords = mapOf(
+        "s" to "sss", "a" to "aaa", "t" to "t t t", "i" to "ih", "p" to "p p p", "n" to "nnn",
+        "ck" to "k k k", "e" to "eh", "h" to "hhh", "r" to "rrr", "m" to "mmm", "d" to "d d d",
+        "g" to "g g g", "o" to "aw", "u" to "uh", "l" to "lll", "f" to "fff", "b" to "b b b",
+        "ai" to "ay", "j" to "j j j", "oa" to "oh", "ie" to "eye", "ee" to "eee", "or" to "orr",
+        "z" to "zzz", "w" to "wuh", "ng" to "nng", "v" to "vvv", "oo" to "ooo", "oo2" to "uu",
+        "y" to "yuh", "x" to "kss", "ch" to "ch ch", "sh" to "shh", "th" to "thh", "th2" to "thh",
+        "qu" to "kwuh", "ou" to "ow", "oi" to "oy", "ue" to "yoo", "er" to "ur", "ar" to "ah"
+    )
+
     /** Words with no picture in the app are shown with an emoji. */
     val standIns = mapOf(
         "pie" to "🥧", "tie" to "👔", "ring" to "💍", "box" to "📦", "three" to "3️⃣", "thumb" to "👍",
