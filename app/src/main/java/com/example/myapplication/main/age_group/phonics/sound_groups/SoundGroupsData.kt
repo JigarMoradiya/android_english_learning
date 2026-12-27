@@ -142,7 +142,7 @@ object SoundGroupsData {
     val soundWords = mapOf(
         "s" to "sss", "a" to "aaa", "t" to "t t t", "i" to "ih", "p" to "p p p", "n" to "nnn",
         "ck" to "k k k", "e" to "eh", "h" to "hhh", "r" to "rrr", "m" to "mmm", "d" to "d d d",
-        "g" to "g g g", "o" to "aw", "u" to "uh", "l" to "lll", "f" to "fff", "b" to "b b b",
+        "g" to "g g g", "o" to "oh", "u" to "uh", "l" to "lll", "f" to "fff", "b" to "b b b",
         "ai" to "ay", "j" to "j j j", "oa" to "oh", "ie" to "eye", "ee" to "eee", "or" to "orr",
         "z" to "zzz", "w" to "wuh", "ng" to "nng", "v" to "vvv", "oo" to "ooo", "oo2" to "uu",
         "y" to "yuh", "x" to "kss", "ch" to "ch ch", "sh" to "shh", "th" to "thh", "th2" to "thh",
