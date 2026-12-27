@@ -794,7 +794,7 @@ private fun PhonicsWeakWordsCard(wordsByLevel: List<Pair<String, List<String>>>)
         verticalArrangement = Arrangement.spacedBy(Dimens8)
     ) {
         Text(
-            text = "Needs Practice — tricky words",
+            text = "Needs Practice — sounds and words",
             style = MaterialTheme.typography.bodyMedium.scaled(),
             fontWeight = FontWeight.Bold,
             color = Color(0xFFC62828)

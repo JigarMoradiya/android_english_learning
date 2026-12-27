@@ -35,6 +35,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableLongStateOf
+import com.example.myapplication.data.rewards.StickerBook
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -95,6 +98,14 @@ private fun OneSoundLesson(navController: NavController, item: SoundItem, player
     }
     LessonPage(
         navController, item.id, "Sound ${item.label}", group.theme, { it.title },
+        player = player, report = SoundReport.group(group.number), hardSound = item.label,
+        scoring = {
+            when (it) {
+                SoundActivity.FIND -> Scoring(item.pictures.size)
+                SoundActivity.POP -> Scoring(4)
+                else -> Scoring(0)
+            }
+        },
         sign = { k, bob ->
             // how the sound is said, and for the second "oo" and "th" a word that has it
             val said = listOfNotNull(SoundGroupsData.soundWords[item.id], item.example?.let { "as in $it" }).joinToString(" · ")
@@ -144,6 +155,14 @@ private fun SpellingLesson(navController: NavController, item: SpellingSound, pl
     LessonPage(
         navController, item.id, "Spellings of ${item.sound}", group.theme,
         { if (it == SoundActivity.POP) "Pick it" else it.title },
+        player = player, report = SoundReport.spellings(group.number), hardSound = item.sound,
+        scoring = {
+            when (it) {
+                SoundActivity.FIND -> Scoring(targets.size)
+                SoundActivity.POP -> Scoring(item.words.size, perWord = true)
+                else -> Scoring(0)
+            }
+        },
         sign = { k, bob -> LetterSign(item.sound, item.others.joinToString("   "), group.theme, group.color, group.lip, k, bob, ask) },
         art = { game, k ->
             when (game) {
@@ -180,6 +199,15 @@ private fun TrickyLesson(navController: NavController, set: TrickySet, player: S
     LessonPage(
         navController, set.id, "Tricky words ${set.number}", set.theme,
         { if (it == SoundActivity.WRITE) "Spell it" else it.title },
+        player = player, report = SoundReport.tricky(set.number), hardSound = "",
+        scoring = {
+            when (it) {
+                SoundActivity.WRITE -> Scoring(set.words.count { word -> word.length > 1 }.coerceAtMost(5), perWord = true)
+                SoundActivity.FIND -> Scoring(set.words.size.coerceAtMost(6), perWord = true)
+                SoundActivity.POP -> Scoring(4)
+                else -> Scoring(0)
+            }
+        },
         sign = { k, bob -> LetterSign("${set.number}", "${set.words.size} tricky words", set.theme, set.color, set.lip, k, bob, null) },
         art = { game, k ->
             when (game) {
@@ -220,6 +248,9 @@ private fun TrickyLesson(navController: NavController, set: TrickySet, player: S
     }
 }
 
+/** How many answers a game asks for (0 = nothing to score); [perWord] counts a word missed twice once. */
+private data class Scoring(val items: Int, val perWord: Boolean = false)
+
 /** The frame of a lesson: its world, the sign, four games and a star for each one finished. */
 @Composable
 private fun LessonPage(
@@ -228,6 +259,10 @@ private fun LessonPage(
     title: String,
     theme: SoundTheme,
     nameOf: (SoundActivity) -> String,
+    player: SoundLessonViewModel,
+    report: String,
+    hardSound: String,
+    scoring: (SoundActivity) -> Scoring,
     sign: @Composable (k: Float, bob: Float) -> Unit,
     art: @Composable (SoundActivity, k: Float) -> Unit,
     game: @Composable (SoundActivity, portrait: Boolean, k: Float, width: Dp, height: Dp, done: () -> Unit) -> Unit
@@ -245,7 +280,28 @@ private fun LessonPage(
         if (activity == done) activity = null
         finished = null
     }
+    // what the open game has seen, for the parent report and the sticker book
+    var missed by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var startedAt by rememberSaveable { mutableLongStateOf(0L) }
+    var sticker by remember { mutableStateOf<StickerBook.Sticker?>(null) }
+    LaunchedEffect(sticker) {
+        if (sticker == null) return@LaunchedEffect
+        delay(2600)
+        sticker = null
+    }
+    val miss: (String?) -> Unit = remember(hardSound) { { word -> missed = missed + (word ?: hardSound) } }
     fun finish(done: SoundActivity) {
+        val seconds = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
+        val worth = scoring(done)
+        if (worth.items > 0) {
+            val wrong = if (worth.perWord) missed.distinct().size else missed.size
+            val score = (worth.items - wrong).coerceAtLeast(0)
+            player.recordPractice(report, score, worth.items, seconds, missed.distinct())
+            // a game with no mistake is a great round, the same as elsewhere in the app
+            if (score == worth.items) sticker = StickerBook.recordGreatRound(context).sticker
+        } else {
+            player.recordLearning(report, "LEARN", seconds)
+        }
         SoundStars.earn(context, starId, done)
         stars = SoundStars.count(context, starId)
         praise += 1
@@ -276,14 +332,21 @@ private fun LessonPage(
                 ) {
                     val playing = activity
                     if (playing == null) {
-                        LessonMenu(starId, theme, portrait, k, nameOf, sign, art) { activity = it }
+                        LessonMenu(starId, theme, portrait, k, nameOf, sign, art) {
+                            missed = emptyList()
+                            startedAt = System.currentTimeMillis()
+                            activity = it
+                        }
                     } else {
-                        key(playing) { game(playing, portrait, k, screenWidth, screenHeight) { finish(playing) } }
+                        CompositionLocalProvider(LocalMiss provides miss) {
+                            key(playing) { game(playing, portrait, k, screenWidth, screenHeight) { finish(playing) } }
+                        }
                     }
                 }
             }
         }
         PlayReactionLayer(isCorrect = if (praise > 0) true else null, token = "$praise", badgeTop = 14.dp)
+        sticker?.let { SoundStickerPop(it) }
     }
 }
 

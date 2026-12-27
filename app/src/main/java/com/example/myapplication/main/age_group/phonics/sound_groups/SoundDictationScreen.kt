@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.myapplication.data.rewards.StickerBook
 import com.example.myapplication.main.age_group.phonics.sound_groups.view_model.SoundLessonViewModel
 import com.example.myapplication.main.common.BackButtonWithText
 import com.example.myapplication.main.common.PlayReactionLayer
@@ -77,6 +78,9 @@ fun SoundDictationScreen(
     var written by rememberSaveable { mutableIntStateOf(0) }
     var misses by rememberSaveable { mutableIntStateOf(0) }
     var finished by rememberSaveable { mutableStateOf(false) }
+    var missed by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val startedAt = rememberSaveable { System.currentTimeMillis() }
+    var sticker by remember { mutableStateOf<StickerBook.Sticker?>(null) }
     var sounding by remember { mutableIntStateOf(0) }
     var lit by remember { mutableIntStateOf(-1) }
     val shaker = rememberShaker()
@@ -107,13 +111,20 @@ fun SoundDictationScreen(
             round += 1
         } else if (!finished) {
             SoundStars.finishDictation(context, group.number)
+            val hard = missed.distinct()
+            player.recordPractice(
+                SoundReport.group(group.number), words.size - hard.size, words.size,
+                ((System.currentTimeMillis() - startedAt) / 1000).toInt(), hard
+            )
+            if (hard.isEmpty()) sticker = StickerBook.recordGreatRound(context).sticker
             AudioPlayerManager.playSoundGameComplete()
             finished = true
         }
     }
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
-        delay(1700)
+        // a little longer when there is a sticker to look at
+        delay(if (sticker == null) 1700 else 3200)
         navController.popBackStack()
     }
     fun quiet() {
@@ -133,6 +144,7 @@ fun SoundDictationScreen(
             misses = 0
         } else {
             misses += 1
+            missed = missed + word
             shaker.start()
         }
     }
@@ -216,6 +228,7 @@ fun SoundDictationScreen(
             }
         }
         PlayReactionLayer(isCorrect = if (finished) true else null, token = "$finished", badgeTop = 14.dp)
+        sticker?.let { SoundStickerPop(it) }
     }
 }
 

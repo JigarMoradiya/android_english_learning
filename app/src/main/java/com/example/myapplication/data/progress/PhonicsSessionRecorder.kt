@@ -91,6 +91,7 @@ class PhonicsSessionRecorder @Inject constructor(
         durationSeconds: Int,
         wrongItems: List<String>,
         correctItems: List<String>,
+        countsForAccess: Boolean = true,
     ) {
         sessions.record(
             LearningSession(
@@ -104,7 +105,8 @@ class PhonicsSessionRecorder @Inject constructor(
                 subConfig = "PRACTICE",
                 lessonTitle = title,
                 chapterTitle = title,
-            )
+            ),
+            countsForAccess
         )
     }
 
@@ -114,7 +116,7 @@ class PhonicsSessionRecorder @Inject constructor(
     }
 
     /** Learning-only time with a custom title ("Compare: ai vs ay"). */
-    fun recordLearning(title: String, mode: String, durationSeconds: Int) {
+    fun recordLearning(title: String, mode: String, durationSeconds: Int, countsForAccess: Boolean = true) {
         if (durationSeconds < 3) return
         sessions.record(
             LearningSession(
@@ -126,7 +128,8 @@ class PhonicsSessionRecorder @Inject constructor(
                 subConfig = mode,
                 lessonTitle = title,
                 chapterTitle = title,
-            )
+            ),
+            countsForAccess
         )
     }
 }

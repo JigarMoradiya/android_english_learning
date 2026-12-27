@@ -274,6 +274,7 @@ internal fun FindActivity(
     var shaking by remember { mutableStateOf<String?>(null) }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val miss = LocalMiss.current
 
     LaunchedEffect(found) {
         if (!completed && found.size == pictures.size) { delay(1000); completed = true; onDone() }
@@ -295,6 +296,7 @@ internal fun FindActivity(
                                     if (name !in found) found = found + name
                                 } else {
                                     shaking = name
+                                    miss(null)
                                     AudioPlayerManager.playSoundWrongAnswer()
                                     scope.launch {
                                         shake.snapTo(12f)
@@ -336,6 +338,7 @@ internal fun PopActivity(
     }
     val width = (if (portrait) 108.dp else 82.dp) * k
     val balloons = theme.pop == SoundPopStyle.BALLOON
+    val miss = LocalMiss.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp * k)) {
         PromptPill(prompt, k, ask)
         // balloons need room for their strings between the rows
@@ -356,7 +359,10 @@ internal fun PopActivity(
                                 .scale(grow).alpha(fade).rotate(tilt)
                                 .tapBounce(enabled = !gone) {
                                     say(pieces[i])
-                                    if (pieces[i] == target) popped = popped + i else wobble = i
+                                    if (pieces[i] == target) popped = popped + i else {
+                                        wobble = i
+                                        miss(label(target))
+                                    }
                                 }
                         ) { SoundPopPiece(theme.pop, i, label(pieces[i]), width) }
                     }

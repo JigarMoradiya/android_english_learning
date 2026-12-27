@@ -33,11 +33,12 @@ class SessionRepository @Inject constructor(
         reviewManager.clearStaleBootstrapTrigger()
     }
 
-    fun record(session: LearningSession) {
+    /** [countsForAccess] is false for free sections, which must not use up the free plays. */
+    fun record(session: LearningSession, countsForAccess: Boolean = true) {
         cache.add(session)
         prune()
         save()
-        CoroutineScope(Dispatchers.IO).launch {
+        if (countsForAccess) CoroutineScope(Dispatchers.IO).launch {
             accessManager.recordAttempt(session.moduleId, session.durationSeconds)
         }
         streakRepository.onActivityCompleted()

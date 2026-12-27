@@ -89,6 +89,7 @@ fun SoundStoryScreen(
     var lit by remember { mutableIntStateOf(-1) }
     var reading by remember { mutableIntStateOf(0) }
     var finished by rememberSaveable { mutableStateOf(false) }
+    val startedAt = rememberSaveable { System.currentTimeMillis() }
 
     LaunchedEffect(reading) {
         if (reading == 0) return@LaunchedEffect
@@ -153,6 +154,7 @@ fun SoundStoryScreen(
                         if (!last) turn(index + 1) else {
                             stopReading()
                             SoundStars.readStory(context, group)
+                            player.recordLearning(SoundReport.group(group), "LISTEN", ((System.currentTimeMillis() - startedAt) / 1000).toInt())
                             AudioPlayerManager.playSoundGameComplete()
                             finished = true
                         }

@@ -1,0 +1,59 @@
+package com.example.myapplication.main.age_group.phonics.sound_groups
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.myapplication.data.rewards.StickerBook
+
+// What Sound Groups tells the rest of the app: a row in the parent report, the daily streak and the
+// sticker book. Same as iOS SoundProgress.
+
+/** Rows in the parent report. The start of each name is how the report knows to open Sound Groups. */
+object SoundReport {
+    const val PREFIX = "Sounds · "
+    fun group(number: Int) = "${PREFIX}Group $number"
+    fun spellings(number: Int) = "${PREFIX}Spellings $number"
+    fun tricky(number: Int) = "${PREFIX}Tricky words $number"
+}
+
+/** A game calls this on a wrong tap, with the word that was hard, or nothing for the lesson's own sound. */
+internal val LocalMiss = staticCompositionLocalOf<(String?) -> Unit> { {} }
+
+/** A sticker just won, popping up over the page. */
+@Composable
+internal fun SoundStickerPop(sticker: StickerBook.Sticker) {
+    val pop = remember(sticker) { Animatable(0f) }
+    LaunchedEffect(sticker) { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
+    Box(Modifier.fillMaxSize().background(Color(0x66000000)), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                .woodBoard(28.dp).padding(horizontal = 36.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Image(painterResource(sticker.image), contentDescription = sticker.name, modifier = Modifier.size(120.dp))
+            Text("New sticker!", style = soundText(24.sp, Color(0xFFD9661F)), maxLines = 1)
+        }
+    }
+}

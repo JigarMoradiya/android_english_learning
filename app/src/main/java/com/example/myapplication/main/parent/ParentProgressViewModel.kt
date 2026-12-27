@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.myapplication.main.age_group.phonics.sound_groups.SoundReport
 import com.example.myapplication.data.progress.PhonicsLevelTitles
 import com.example.myapplication.main.age_group.phonics.listen.view_model.PhonicsListenLevelKey
 import com.example.myapplication.data.access.ModuleID
@@ -268,7 +269,8 @@ class ParentProgressViewModel @Inject constructor(
             // that map as a numbered stop, so its row opens its own menu instead; landing on
             // the journey left the parent to hunt for a card that looks like nothing else.
             ModuleID.PHONICS_READING ->
-                if (chapterTitle == PhonicsLevelTitles.title(PhonicsListenLevelKey.firstSentences))
+                if (chapterTitle.startsWith(SoundReport.PREFIX)) RouteNavigation.SoundGroups.route
+                else if (chapterTitle == PhonicsLevelTitles.title(PhonicsListenLevelKey.firstSentences))
                     RouteNavigation.FirstSentencesMenu.route
                 else RouteNavigation.PhonicsReadingLevels.route
             // 6-8

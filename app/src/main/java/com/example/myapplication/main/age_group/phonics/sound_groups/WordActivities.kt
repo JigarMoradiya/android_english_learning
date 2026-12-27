@@ -100,6 +100,7 @@ internal fun PickActivity(item: SpellingSound, theme: SoundTheme, portrait: Bool
     var completed by rememberSaveable { mutableStateOf(false) }
     val shaker = rememberShaker()
     val target = item.words[order[round]]
+    val miss = LocalMiss.current
 
     LaunchedEffect(round) { delay(350); player.word(target.word) }
     LaunchedEffect(solved) {
@@ -146,7 +147,10 @@ internal fun PickActivity(item: SpellingSound, theme: SoundTheme, portrait: Bool
             val right = solved && spelling == target.spelling
             Box(
                 modifier = Modifier.tapBounce(enabled = !solved) {
-                    if (spelling == target.spelling) solved = true else shaker.start()
+                    if (spelling == target.spelling) solved = true else {
+                        miss(target.word)
+                        shaker.start()
+                    }
                 }
                     .lip(theme.edge, 5.dp, 22.dp)
                     .background(if (right) Color(0xFF3CCF6E) else theme.frame, RoundedCornerShape(22.dp))
@@ -228,6 +232,7 @@ internal fun SpellWords(set: TrickySet, portrait: Boolean, k: Float, player: Sou
     val written = used.size
     // the first two words show their letters faintly; later ones only after two wrong taps
     val guide = round < 2 || misses > 1
+    val miss = LocalMiss.current
 
     LaunchedEffect(round) { delay(350); player.word(word) }
     LaunchedEffect(used) {
@@ -277,6 +282,7 @@ internal fun SpellWords(set: TrickySet, portrait: Boolean, k: Float, player: Sou
                             used = used + index
                         } else {
                             misses += 1
+                            miss(word)
                             shaker.start()
                         }
                     }
@@ -303,6 +309,7 @@ internal fun FindWords(set: TrickySet, portrait: Boolean, k: Float, player: Soun
     val shaker = rememberShaker()
     val target = targets[round]
     val cards = rememberSaveable(round) { (set.words.filter { it != target }.shuffled().take(3) + target).shuffled() }
+    val miss = LocalMiss.current
 
     LaunchedEffect(round) { delay(350); player.word(target) }
     LaunchedEffect(solved) {
@@ -331,6 +338,7 @@ internal fun FindWords(set: TrickySet, portrait: Boolean, k: Float, player: Soun
                                     solved = true
                                 } else {
                                     wrong = word
+                                    miss(target)
                                     shaker.start()
                                 }
                             },

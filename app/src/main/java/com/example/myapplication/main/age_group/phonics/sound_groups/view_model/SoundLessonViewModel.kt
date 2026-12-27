@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups.view_model
 
 import androidx.lifecycle.ViewModel
+import com.example.myapplication.data.progress.PhonicsSessionRecorder
 import com.example.myapplication.main.age_group.phonics.sound_groups.SoundGroupsData
 import com.example.myapplication.utilities.AudioPhonicsManager
 import com.example.myapplication.utilities.TextToSpeechManager
@@ -11,8 +12,17 @@ import javax.inject.Inject
 @HiltViewModel
 class SoundLessonViewModel @Inject constructor(
     private val audio: AudioPhonicsManager,
-    private val tts: TextToSpeechManager
+    private val tts: TextToSpeechManager,
+    private val sessions: PhonicsSessionRecorder
 ) : ViewModel() {
+    /** A finished game with a score, for the parent report and the streak. Free, so no free play is used. */
+    fun recordPractice(title: String, score: Int, total: Int, seconds: Int, hard: List<String>) =
+        sessions.recordPractice(title, score, total, seconds, hard, emptyList(), countsForAccess = false)
+
+    /** A finished game without a score (hearing, writing, a story). */
+    fun recordLearning(title: String, mode: String, seconds: Int) =
+        sessions.recordLearning(title, mode, seconds, countsForAccess = false)
+
     fun sound(sound: String) {
         audio.playPhonicsSound(SoundGroupsData.item(sound).clip)
     }
