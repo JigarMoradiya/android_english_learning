@@ -1,5 +1,7 @@
 package com.example.myapplication.main.parent
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.RowScope
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -556,11 +558,18 @@ private fun StatCard(
         )
         Spacer(Modifier.width(if (isPortraitNow()) 6.dp else Dimens8))
         Column {
-            Text(
-                value,
-                style = MaterialTheme.typography.titleMedium.scaled().baloo(),
-                color = color
-            )
+            // Past an hour ("01:14:24") the value is too wide for an upright card: shrink it, never wrap it.
+            val valueStyle = MaterialTheme.typography.titleMedium.scaled().baloo()
+            Box(contentAlignment = Alignment.CenterStart) {
+                Text("", style = valueStyle)   // holds the full line height, so the three cards stay equal
+                Text(
+                    value,
+                    style = if (isPortraitNow() && value.length > 5) valueStyle.copy(fontSize = valueStyle.fontSize * 0.8f) else valueStyle,
+                    color = color,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium.scaled(),
@@ -1383,16 +1392,19 @@ private fun ChapterDetailSheet(
     onPractice: (() -> Unit)? = null,
     selectedAgeFilter: String = "Age 3-5"
 ) {
-    Box(
+    val portrait = isPortraitNow()
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.45f))
             .clickable { onClose() },
         contentAlignment = Alignment.Center
     ) {
+        // As tall as the sessions need; past this height the list scrolls.
+        val tallest = maxHeight * (if (portrait) 0.8f else if (isTablet) 0.80f else 0.85f)
         Column(
             modifier = Modifier
-                .fillMaxHeight(if (isPortraitNow()) 0.8f else if (isTablet) 0.80f else 0.85f)
+                .heightIn(max = tallest)
                 .fillMaxWidth(if (isPortraitNow()) 0.94f else 0.75f)
                 .candyCard(Color(0xFF3B1FA3), corner = 28.dp, lipSize = 8.dp)
                 .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { /* consume clicks so backdrop doesn't fire */ }
@@ -1466,7 +1478,7 @@ private fun ChapterDetailSheet(
             // Lesson rows
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(Dimens12),
                 verticalArrangement = Arrangement.spacedBy(Dimens8)
@@ -1496,7 +1508,7 @@ private fun ChapterDetailSheet(
                                         .fillMaxWidth()
                                         .candyCard(Color(0xFFDDD2FF), face = Color(0xFFF8F5FF), corner = 14.dp, lipSize = 3.dp)
                                 ) {
-                                    ChapterSessionRow(session)
+                                    ChapterSessionRow(session, portrait)
                                     SessionLearnedLettersRow(session, selectedAgeFilter)
                                 }
                             }
@@ -1574,15 +1586,8 @@ private fun ItemChip(text: String, isWrong: Boolean) {
 }
 
 @Composable
-private fun ChapterSessionRow(session: SessionEntry) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens8),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens12)
-            .padding(top = Dimens8, bottom = Dimens4)
-    ) {
+private fun ChapterSessionRow(session: SessionEntry, portrait: Boolean) {
+    val duration: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(Icons.Filled.AccessTime, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(Dimens16))
             Text(
@@ -1591,8 +1596,9 @@ private fun ChapterSessionRow(session: SessionEntry) {
                 color = Color.Gray
             )
         }
-
-        // Mode tag — so parents can tell Practice vs Learning vs Listen sessions apart
+    }
+    // Mode tag — so parents can tell Practice vs Learning vs Listen sessions apart
+    val modeTag: @Composable () -> Unit = {
         session.mode?.let { mode ->
             val tagColor = when (mode) {
                 "Practice" -> Color(0xFF1565C0)
@@ -1609,7 +1615,8 @@ private fun ChapterSessionRow(session: SessionEntry) {
                     .padding(horizontal = Dimens8, vertical = 2.dp)
             )
         }
-
+    }
+    val quiz: @Composable () -> Unit = {
         if (session.totalQuestions > 0) {
             StarsRow(stars = session.stars)
             Text(
@@ -1620,14 +1627,54 @@ private fun ChapterSessionRow(session: SessionEntry) {
             )
             AccuracyBar(accuracy = session.accuracy)
         }
-
-        Spacer(Modifier.weight(1f))
-
+    }
+    val stamp: @Composable () -> Unit = {
         Text(
             formatSessionTime(session.timestampMs),
             style = MaterialTheme.typography.labelSmall.scaled(),
-            color = Color.Gray
+            color = Color.Gray,
+            maxLines = 1,
+            softWrap = false
         )
+    }
+
+    val outer = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = Dimens12)
+        .padding(top = Dimens8, bottom = Dimens4)
+
+    if (portrait) {
+        // Upright there is no room for everything on one line: time, tag and date on top, the score under it.
+        Column(modifier = outer, verticalArrangement = Arrangement.spacedBy(Dimens4)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens8),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                duration()
+                modeTag()
+                Spacer(Modifier.weight(1f))
+                stamp()
+            }
+            if (session.totalQuestions > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens8)
+                ) { quiz() }
+            }
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens8),
+            modifier = outer
+        ) {
+            duration()
+            modeTag()
+            quiz()
+            Spacer(Modifier.weight(1f))
+            stamp()
+        }
     }
 }
 
