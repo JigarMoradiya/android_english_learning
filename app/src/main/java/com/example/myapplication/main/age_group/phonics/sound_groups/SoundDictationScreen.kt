@@ -39,7 +39,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -262,7 +261,7 @@ private fun Tiles(tiles: List<String>, columns: Int, group: SoundGroup, k: Float
                     val hint = part == glow
                     Box(
                         modifier = Modifier.graphicsLayer { val s = if (hint) pulse else 1f; scaleX = s; scaleY = s }
-                            .alpha(if (enabled) 1f else 0.5f)
+                            .fade(if (enabled) 1f else 0.5f)
                             .tapBounce(enabled) { tap(part) }
                             .lip(group.lip, 6.dp, 18.dp)
                             .background(group.color, RoundedCornerShape(18.dp))

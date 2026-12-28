@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -54,6 +58,19 @@ internal fun Modifier.tapBounce(enabled: Boolean = true, onClick: () -> Unit): M
 /** A solid edge under a rounded shape, like the lip of a toy button. */
 internal fun Modifier.lip(color: Color, depth: Dp, corner: Dp) = drawBehind {
     drawRoundRect(color, Offset(0f, depth.toPx()), size, CornerRadius(corner.toPx()))
+}
+
+/**
+ * Fades a view together with its raised edge. `Modifier.alpha` would cut off whatever is drawn below
+ * the view's own bounds, which is where [lip] draws.
+ */
+internal fun Modifier.fade(alpha: Float): Modifier = if (alpha >= 1f) this else drawWithContent {
+    val spare = 16.dp.toPx()
+    drawIntoCanvas { canvas ->
+        canvas.saveLayer(Rect(-spare, -spare, size.width + spare, size.height + spare), Paint().apply { this.alpha = alpha })
+        drawContent()
+        canvas.restore()
+    }
 }
 
 /** Cream board in a frame (wooden in the garden), the same look as the Listen page. */

@@ -339,7 +339,7 @@ private fun RoundButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit
 ) {
     Box(
-        modifier = Modifier.graphicsLayer { alpha = if (enabled) 1f else 0.35f }
+        modifier = Modifier.fade(if (enabled) 1f else 0.35f)
             .tapBounce(enabled) {
                 AudioPlayerManager.playSoundMenuClick()
                 onClick()
