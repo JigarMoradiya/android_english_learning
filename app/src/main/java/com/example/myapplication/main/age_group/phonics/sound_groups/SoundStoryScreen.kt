@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -178,7 +180,7 @@ fun SoundStoryScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(22.dp * k, Alignment.CenterVertically)
                     ) {
-                        Scene(page, art, theme, index, Modifier.width(sceneWidth))
+                        Scene(page, art, theme, group, index, Modifier.width(sceneWidth))
                         sentence(Modifier.widthIn(max = 560.dp).fillMaxWidth())
                         controls()
                     }
@@ -188,7 +190,7 @@ fun SoundStoryScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(20.dp * k, Alignment.CenterHorizontally)
                     ) {
-                        Scene(page, art, theme, index, Modifier.width(sceneWidth))
+                        Scene(page, art, theme, group, index, Modifier.width(sceneWidth))
                         Column(
                             modifier = Modifier.weight(1f, fill = false).widthIn(max = 480.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,13 +207,32 @@ fun SoundStoryScreen(
     }
 }
 
-/** The picture for one page, in a wooden frame. */
+/**
+ * The picture for one page, in a wooden frame. A page with its own drawing (`story_<group>_<page>`)
+ * shows that, slowly breathing; a page without one is put together from the word pictures.
+ */
 @Composable
-private fun Scene(page: StoryPage, art: SoundArt, theme: SoundTheme, index: Int, modifier: Modifier) {
+private fun Scene(page: StoryPage, art: SoundArt, theme: SoundTheme, group: Int, index: Int, modifier: Modifier) {
+    val context = LocalContext.current
+    // looked up by name, so res/raw/story_keep.xml keeps these from being stripped out of a release
+    val drawing = remember(group, index) { context.resources.getIdentifier("story_${group}_${index + 1}", "drawable", context.packageName) }
     val move = rememberInfiniteTransition(label = "story")
     val time by move.animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "time")
     Box(modifier.woodBoard(26.dp, theme.frame, theme.edge).padding(8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(20.dp))) {
+            if (drawing != 0) {
+                rememberPicture(drawing)?.let { picture ->
+                    Image(
+                        picture, contentDescription = page.text, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().graphicsLayer {
+                            val zoom = 1.03f + 0.03f * sin(time * 2f * PI.toFloat())
+                            scaleX = zoom
+                            scaleY = zoom
+                        }
+                    )
+                }
+                return@BoxWithConstraints
+            }
             SoundWorld(art, upright = true, banner = false, modifier = Modifier.fillMaxSize())
             val w = maxWidth
             val h = maxHeight
