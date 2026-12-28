@@ -209,7 +209,7 @@ fun SoundStoryScreen(
 
 /**
  * The picture for one page, in a wooden frame. A page with its own drawing (`story_<group>_<page>`)
- * shows that, slowly breathing; a page without one is put together from the word pictures.
+ * shows that (drawn 4:3), slowly breathing; a page without one is put together from the word pictures.
  */
 @Composable
 private fun Scene(page: StoryPage, art: SoundArt, theme: SoundTheme, group: Int, index: Int, modifier: Modifier) {
@@ -219,7 +219,7 @@ private fun Scene(page: StoryPage, art: SoundArt, theme: SoundTheme, group: Int,
     val move = rememberInfiniteTransition(label = "story")
     val time by move.animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "time")
     Box(modifier.woodBoard(26.dp, theme.frame, theme.edge).padding(8.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(20.dp))) {
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(if (drawing != 0) 4f / 3f else 1.15f).clip(RoundedCornerShape(20.dp))) {
             if (drawing != 0) {
                 rememberPicture(drawing)?.let { picture ->
                     Image(
