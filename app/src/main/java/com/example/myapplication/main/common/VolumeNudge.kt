@@ -90,7 +90,7 @@ fun VolumeNudge() {
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 12.dp),
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         AnimatedVisibility(
@@ -102,16 +102,19 @@ fun VolumeNudge() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
-                    .shadow(6.dp, RoundedCornerShape(50))
-                    .background(Color.White, RoundedCornerShape(50))
-                    .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
+                    .shadow(6.dp, RoundedCornerShape(24.dp))
+                    .background(Color.White, RoundedCornerShape(24.dp))
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
             ) {
                 Text("🔊", fontSize = 20.sp)
+                // The message takes only the room left after the buttons and wraps, so they are never squeezed.
                 Text(
                     stringResource(R.string.volume_low_message),
                     color = PlayPalette.Ink,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
                 Box(
                     modifier = Modifier
@@ -127,7 +130,7 @@ fun VolumeNudge() {
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(R.string.volume_turn_up), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.volume_turn_up), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
                 }
                 Box(
                     modifier = Modifier.size(32.dp).clip(CircleShape).clickable { dismissed = true },
