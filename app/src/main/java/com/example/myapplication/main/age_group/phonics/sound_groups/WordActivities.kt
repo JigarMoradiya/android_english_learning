@@ -197,7 +197,7 @@ internal fun HearWords(set: TrickySet, portrait: Boolean, k: Float, player: Soun
     val width = if (long) 164.dp else if (portrait) 108.dp else 132.dp
     val height = if (long) 68.dp else if (portrait) 100.dp else 76.dp
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp * k)) {
-        PromptPill("Tap each word", k) { }
+        PromptPill("Tap each word", k)
         Column(verticalArrangement = Arrangement.spacedBy(16.dp * k)) {
             set.words.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp * k)) {

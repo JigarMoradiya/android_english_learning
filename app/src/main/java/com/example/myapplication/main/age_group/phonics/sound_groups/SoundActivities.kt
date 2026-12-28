@@ -65,14 +65,16 @@ import kotlinx.coroutines.launch
 // The four activities inside a sound's lesson. Same as iOS SoundActivities.
 
 @Composable
-internal fun PromptPill(text: String, k: Float, onTap: () -> Unit) {
+internal fun PromptPill(text: String, k: Float, onTap: (() -> Unit)? = null) {
     Row(
-        modifier = Modifier.tapBounce(onClick = onTap).lip(Wood, 4.dp, 50.dp)
+        modifier = (if (onTap != null) Modifier.tapBounce(onClick = onTap) else Modifier).lip(Wood, 4.dp, 50.dp)
             .background(Color.White, RoundedCornerShape(50)).padding(horizontal = 20.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = Color(0xFFFF8A3D))
+        // a speaker only when a tap says something; otherwise a pointing hand
+        if (onTap != null) Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = Color(0xFFFF8A3D))
+        else Text("👆", fontSize = (17 * k).sp)
         Text(text, style = soundText((17 * k).sp), textAlign = TextAlign.Center)
     }
 }

@@ -48,10 +48,14 @@ class AudioPhonicsManager @Inject constructor(
         durationCache[key]?.let { return it }
         return try {
             context.assets.openFd("$key.opus").use { afd ->
-                MediaMetadataRetriever().use { mmr ->
+                // not `use {}`: the retriever is only AutoCloseable from Android 10
+                val mmr = MediaMetadataRetriever()
+                try {
                     mmr.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                     val ms = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
                     ms?.also { durationCache[key] = it }
+                } finally {
+                    mmr.release()
                 }
             }
         } catch (_: Exception) {

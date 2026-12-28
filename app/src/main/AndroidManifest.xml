@@ -7,7 +7,6 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- AD_ID stays (Play's advertising-ID declaration is "Yes: Analytics", as in the live
          1.0.5), but Firebase never collects it — see google_analytics_adid_collection_enabled.
