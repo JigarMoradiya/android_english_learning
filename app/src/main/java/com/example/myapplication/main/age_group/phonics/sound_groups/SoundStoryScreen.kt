@@ -119,7 +119,7 @@ fun SoundStoryScreen(
 
     Box(Modifier.fillMaxSize()) {
         val art = page.art ?: story.art
-        SoundBackdrop(theme.copy(art = art))
+        StoryRoom()
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val portrait = maxHeight > maxWidth
             val k = (if (portrait) minOf(maxWidth / 400.dp, (maxHeight - 60.dp) / 750.dp) else maxHeight / 390.dp).coerceIn(0.7f, 1.7f)
