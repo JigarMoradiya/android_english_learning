@@ -1,5 +1,8 @@
 package com.example.myapplication.main.rewards
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.sp
@@ -25,9 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.myapplication.data.model.DeviceInfo
@@ -97,15 +97,16 @@ fun StickerBookPage(navController: NavController) {
                 }
             }
 
-            Column(
+            // lazy: only the shelves on screen are built, so the page opens at once
+            val shelves = remember(perShelf) { StickerBook.all.chunked(perShelf) }
+            LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = DeviceInfo.screenHorizontalPadding() + 8.dp)
-                    .padding(top = if (portrait) 16.dp else 28.dp, bottom = 16.dp) // space below the header
+                    .padding(horizontal = DeviceInfo.screenHorizontalPadding() + 8.dp),
+                contentPadding = PaddingValues(top = if (portrait) 16.dp else 28.dp, bottom = 16.dp) // space below the header
             ) {
-                StickerBook.all.chunked(perShelf).forEachIndexed { shelf, row ->
+                itemsIndexed(shelves) { shelf, row ->
                     Column {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -113,8 +114,11 @@ fun StickerBookPage(navController: NavController) {
                         ) {
                             row.forEachIndexed { i, sticker ->
                                 val has = sticker.name in owned
-                                Image(
-                                    painter = painterResource(sticker.image),
+                                // opened off the screen's thread: a shelf full at once froze the page
+                                val picture = com.example.myapplication.main.age_group.phonics.sound_groups.rememberPicture(sticker.image)
+                                if (picture == null) Spacer(Modifier.weight(1f).aspectRatio(1f))
+                                else Image(
+                                    bitmap = picture,
                                     contentDescription = null,
                                     contentScale = ContentScale.Fit,
                                     // Silhouette for stickers still to win

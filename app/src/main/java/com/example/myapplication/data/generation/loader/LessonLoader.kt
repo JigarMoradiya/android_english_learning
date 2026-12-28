@@ -10,7 +10,7 @@ import com.google.gson.reflect.TypeToken
 
 object LessonLoader {
 
-    private val cache = mutableMapOf<String, List<ReadSentenceItemNew>>()
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, List<ReadSentenceItemNew>>()   // also filled from the warm-up thread
 
     fun load(context: Context, unit: SentenceUnit, level: SentenceLevel): List<ReadSentenceItemNew> {
 
@@ -40,6 +40,13 @@ object LessonLoader {
         } catch (e: Exception) {
             Log.e("LessonLoader", "❌ Error loading $fileName", e)
             emptyList()
+        }
+    }
+
+    /** Reads the sentence files ahead of time, off the screen's thread: the first sentence page froze while it did. */
+    fun warmUp(context: Context) {
+        kotlin.concurrent.thread(name = "lessons", priority = Thread.MIN_PRIORITY) {
+            listOf(SentenceLevel.EASY, SentenceLevel.MEDIUM).forEach { loadAllUnits(context, it) }
         }
     }
 

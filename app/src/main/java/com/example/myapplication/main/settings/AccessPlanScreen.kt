@@ -1,5 +1,8 @@
 package com.example.myapplication.main.settings
 
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +19,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.Assignment
@@ -213,19 +214,16 @@ fun AccessPlanScreen(navController: NavController) {
             )
 
             // ── Scrollable content ───────────────────────────────────────
-            Column(
+            // lazy: only the sections on screen are built, so the page opens at once
+            LazyColumn(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimens16)
-                    .padding(bottom = Dimens16),
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(start = Dimens16, end = Dimens16, bottom = Dimens16),
                 verticalArrangement = Arrangement.spacedBy(Dimens12)
             ) {
-                Spacer(Modifier.height(Dimens8))
-                planSections.forEach { section ->
-                    SectionBlock(section)
-                }
+                item { Spacer(Modifier.height(Dimens8)) }
+                items(planSections) { section -> SectionBlock(section) }
             }
 
             // ── Subscribe — opens the paywall sheet right here (through the parental gate) ──

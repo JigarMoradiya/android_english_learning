@@ -23,6 +23,9 @@ object GrammarPracticeQuestionFactory {
             .flatMap { it.sentences }
             .flatMap { it.blankableWords }
 
+        // worked out once: searching every word again for every question froze the page as it opened
+        val otherWords = allWords.filter { it.type != targetType }.map { it.word.lowercase() }.distinct()
+
         lessons.forEach { lesson ->
 
             lesson.sentences
@@ -48,23 +51,11 @@ object GrammarPracticeQuestionFactory {
                         .shuffled()
                         .toMutableList()
 
-                    // Step 2 → fallback from all lessons
-                    if (wrongOptions.size < 2) {
-
-                        val remainingNeeded = 2 - wrongOptions.size
-
-                        val extraOptions = allWords
-                            .filter {
-                                it.type != targetType &&
-                                        it.word.lowercase() != correctWord.word.lowercase() &&
-                                        !wrongOptions.contains(it.word.lowercase())
-                            }
-                            .map { it.word.lowercase() }
-                            .distinct()
-                            .shuffled()
-                            .take(remainingNeeded)
-
-                        wrongOptions.addAll(extraOptions)
+                    // Step 2 → fallback from all lessons: pick at random until there are two
+                    var tries = 0
+                    while (wrongOptions.size < 2 && tries++ < 50 && otherWords.isNotEmpty()) {
+                        val word = otherWords.random()
+                        if (word != correctWord.word.lowercase() && word !in wrongOptions) wrongOptions.add(word)
                     }
 
                     val finalOptions = (

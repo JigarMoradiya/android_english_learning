@@ -62,6 +62,7 @@ class MyApplication : Application(), Configuration.Provider {
         revenueCatManager.initialize()
         oneSignal()
         streakReminderScheduler.scheduleDaily(this)
+        com.example.myapplication.data.generation.loader.LessonLoader.warmUp(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE

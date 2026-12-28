@@ -1,5 +1,8 @@
 package com.example.myapplication.main.age_group.from_3_to_5.phonics_reading
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.key
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
@@ -708,6 +711,17 @@ private fun JourneyMap(
     val dashOn = with(density) { Dimens8.toPx() }
     val dashOff = with(density) { Dimens10.toPx() }
 
+    // Build only the stops near the screen: the whole road at once froze the page while it opened.
+    // The window moves in steps, so a scroll does not rebuild the map on every pixel.
+    val screenPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val step = (screenPx / 3f).toInt().coerceAtLeast(1)
+    val window by remember(step) { derivedStateOf { scrollState.value / step } }
+    val near = layout.rows.filter { row ->
+        val top = with(density) { row.topY.toPx() }
+        val bottom = top + with(density) { row.height.toPx() }
+        bottom >= (window - 1) * step && top <= (window + 4) * step
+    }
+
     Box(
         modifier = modifier
             .verticalScroll(scrollState)
@@ -738,7 +752,8 @@ private fun JourneyMap(
                 )
             }
 
-            layout.rows.forEach { row ->
+            near.forEach { row ->
+                key(row.topY) {
                 when (row) {
                     is JourneyRow.Banner -> {
                         Box(
@@ -759,7 +774,7 @@ private fun JourneyMap(
                             targetValue = if (nodesAppeared) 1f else 0f,
                             animationSpec = tween(
                                 durationMillis = 350,
-                                delayMillis = 150 + row.nodeIndex * 50,
+                                delayMillis = 100 + minOf(row.nodeIndex, 6) * 40,
                             ),
                             label = "nodeAppear",
                         )
@@ -802,6 +817,7 @@ private fun JourneyMap(
                             )
                         }
                     }
+                }
                 }
             }
         }

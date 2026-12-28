@@ -16,8 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // Pictures for the Sound Groups pages, decoded off the main thread at the file's own size and kept.
-// The word pictures live in res/drawable, so painterResource would blow each one up to the screen's
-// density (860 px becomes 2365 px) on the main thread, which froze every page as it opened.
+// painterResource decodes on the main thread, which froze pages with many big pictures as they opened.
 
 private val pictureCache = object : LruCache<Int, ImageBitmap>(40 * 1024 * 1024) {
     override fun sizeOf(key: Int, value: ImageBitmap) = value.width * value.height * 4
