@@ -97,7 +97,7 @@ class PurchaseManager @Inject constructor(
                     userCancelled -> cont.resume(PurchaseResult.Cancelled)
                     // Pending (e.g. cash / slow payment) — Premium unlocks by itself once paid.
                     error.code == PurchasesErrorCode.PaymentPendingError ->
-                        cont.resume(PurchaseResult.Error("Waiting for payment. Premium will unlock once it's complete."))
+                        cont.resume(PurchaseResult.Error("Waiting for payment. ${planName(phonicsPlan)} will unlock once it's complete."))
                     else -> cont.resume(PurchaseResult.Error(error.message))
                 }
             },
@@ -114,7 +114,9 @@ class PurchaseManager @Inject constructor(
                     } else {
                         // Paid but the entitlement isn't active yet (store still processing) —
                         // don't celebrate a Premium the app hasn't unlocked.
-                        cont.resume(PurchaseResult.Error(NOT_ACTIVE_YET_MESSAGE))
+                        cont.resume(PurchaseResult.Error(
+                            "Your purchase is being processed. If ${planName(phonicsPlan)} doesn't unlock in a minute, tap Restore Purchases."
+                        ))
                     }
                 }
                 Purchases.sharedInstance.getCustomerInfoWith(
@@ -126,10 +128,7 @@ class PurchaseManager @Inject constructor(
         )
     }
 
-    private companion object {
-        const val NOT_ACTIVE_YET_MESSAGE =
-            "Your purchase is being processed. If Premium doesn't unlock in a minute, tap Restore Purchases."
-    }
+    private fun planName(phonicsPlan: Boolean) = if (phonicsPlan) "The Phonics plan" else "Premium"
 
     // ── Restore ───────────────────────────────────────────────────────
 

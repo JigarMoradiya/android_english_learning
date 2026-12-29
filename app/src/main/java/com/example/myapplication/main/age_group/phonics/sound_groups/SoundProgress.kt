@@ -1,5 +1,11 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +60,39 @@ internal fun SoundStickerPop(sticker: StickerBook.Sticker) {
         ) {
             Image(painterResource(sticker.image), contentDescription = sticker.name, modifier = Modifier.size(120.dp))
             Text("New sticker!", style = soundText(24.sp, Color(0xFFD9661F)), maxLines = 1)
+        }
+    }
+}
+
+/** Parent report: which sounds of this group the child has played, with the stars won for each. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SoundsDone(title: String) {
+    val context = LocalContext.current
+    val number = title.substringAfterLast(' ').toIntOrNull() ?: return
+    // (the id its stars are kept under, the letters shown)
+    val sounds = when (title) {
+        SoundReport.group(number) -> SoundGroupsData.groups.firstOrNull { it.number == number }
+            ?.sounds?.map { id -> id to id.filter { !it.isDigit() } }
+        SoundReport.spellings(number) -> SoundExtraData.spellingGroups.firstOrNull { it.number == number }
+            ?.sounds?.map { it.id to it.sound }
+        else -> null
+    } ?: return
+    val stars = sounds.map { SoundStars.count(context, it.first) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Sounds done: ${stars.count { it > 0 }} of ${sounds.size}", style = soundText(14.sp, Color(0xFF5532D2)))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            sounds.forEachIndexed { i, (_, letters) ->
+                val done = stars[i] > 0
+                Column(
+                    Modifier.background(if (done) Color(0xFFE3F7E9) else Color(0xFFF1F0F5), RoundedCornerShape(14.dp))
+                        .widthIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(letters, style = soundText(18.sp, if (done) Color(0xFF1E7A43) else Color(0xFF9A98A8)), maxLines = 1)
+                    Text("★ ${stars[i]}/${SoundActivity.entries.size}", style = soundText(11.sp, if (done) Color(0xFFD98E00) else Color(0xFF9A98A8)), maxLines = 1)
+                }
+            }
         }
     }
 }

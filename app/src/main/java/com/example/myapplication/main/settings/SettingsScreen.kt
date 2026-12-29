@@ -150,7 +150,7 @@ fun SettingsScreen(
                     onRateApp = { pendingOutbound = { showRateSheet = true } },
                     onPrivacyPolicy = {
                         pendingOutbound = {
-                            val uri = "https://docs.google.com/document/d/1dfclCk6Hklv-RbiYi5EYbdx5i65g0YPv/".toUri()
+                            val uri = com.example.myapplication.utils.AppConstants.PRIVACY_POLICY.toUri()
                             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
                         }
                     },
@@ -388,14 +388,7 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
     val purpleDark  = Color(0xFF6A1B9A)
     val purpleBrush = Brush.linearGradient(listOf(purpleLight, purpleDark))
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .candyCard(Color(0xFFC9B8FF), corner = 22.dp, lipSize = 5.dp)
-            .padding(Dimens12),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens12)
-    ) {
+    val icon: @Composable () -> Unit = {
         // Icon
         Box(
             modifier = Modifier
@@ -412,20 +405,22 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
                 modifier = Modifier.size(Dimens20)
             )
         }
-
+    }
+    val title: @Composable () -> Unit = {
         // Title
         Text(
             text = "Background Music",
             style = MaterialTheme.typography.titleSmall.scaled().baloo(),
             color = PlayPalette.Ink
         )
-
+    }
+    val slider: @Composable (Modifier) -> Unit = { modifier ->
         // Slider
         Slider(
             value = volume,
             onValueChange = onVolumeChange,
             valueRange = 0f..1f,
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
             thumb = {
                 Box(
                     modifier = Modifier
@@ -446,7 +441,8 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
                 )
             }
         )
-
+    }
+    val percent: @Composable () -> Unit = {
         // Percentage
         Text(
             text = "${(volume * 100).toInt()}%",
@@ -454,6 +450,30 @@ private fun MusicVolumeCard(volume: Float, onVolumeChange: (Float) -> Unit) {
             color = purpleDark.copy(alpha = 0.85f),
             modifier = Modifier.widthIn(min = AppDimens.Dimens40)
         )
+    }
+
+    val frame = Modifier
+        .fillMaxWidth()
+        .candyCard(Color(0xFFC9B8FF), corner = 22.dp, lipSize = 5.dp)
+        .padding(Dimens12)
+    if (isPortraitNow()) {
+        // Upright there is no room beside the title, so the slider gets the card's full width (same as iOS)
+        Column(frame, verticalArrangement = Arrangement.spacedBy(Dimens8)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens12)) {
+                icon()
+                title()
+                Spacer(Modifier.weight(1f))
+                percent()
+            }
+            slider(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(frame, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens12)) {
+            icon()
+            title()
+            slider(Modifier.weight(1f))
+            percent()
+        }
     }
 }
 

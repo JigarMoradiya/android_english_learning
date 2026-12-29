@@ -63,6 +63,7 @@ fun AccessBottomSheetHost(
     val packages          by viewModel.packages.collectAsState()
     val isTrialEligible   by viewModel.isTrialEligible.collectAsState()
     val isWinback         by viewModel.isWinback.collectAsState()
+    val pricesFailed by viewModel.pricesFailed.collectAsState()
     val showParentalGate  by viewModel.showParentalGate.collectAsState()
     val scope            = rememberCoroutineScope()
 
@@ -112,6 +113,8 @@ fun AccessBottomSheetHost(
                 isLoading       = isLoading,
                 isTrialEligible = isTrialEligible,
                 isWinback       = isWinback,
+                pricesFailed    = pricesFailed,
+                onRetry         = { viewModel.loadOfferings() },
                 onPurchase      = { pkg -> activity?.let { viewModel.purchase(it, pkg) } },
                 onRestore       = { viewModel.restorePurchases() },
                 onDismiss       = { viewModel.dismiss() }

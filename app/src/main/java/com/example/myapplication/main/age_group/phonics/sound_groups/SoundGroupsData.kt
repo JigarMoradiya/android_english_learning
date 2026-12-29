@@ -203,7 +203,8 @@ object SoundGroupsData {
                 ListenWord(word = parts.joinToString(""), segments = segments)
             },
             trackProgress = false,
-            theme = group.theme
+            theme = group.theme,
+            reportTitle = SoundReport.group(group.number)
         )
     }
 }

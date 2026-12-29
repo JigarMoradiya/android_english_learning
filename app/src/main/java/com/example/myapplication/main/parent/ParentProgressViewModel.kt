@@ -57,7 +57,8 @@ data class ChapterDetailData(
     val chapterTitle: String,
     val difficulty: String,
     val lessonGroups: List<LessonGroup>,
-    val route: String? = null
+    val route: String? = null,
+    val moduleId: String = ""
 )
 
 data class ModuleProgressRow(
@@ -325,6 +326,7 @@ class ParentProgressViewModel @Inject constructor(
             else -> null
         }
         chapterDetail = ChapterDetailData(
+            moduleId = moduleId,
             moduleName = moduleName,
             chapterTitle = chapterTitle,
             difficulty = difficultyLabel,

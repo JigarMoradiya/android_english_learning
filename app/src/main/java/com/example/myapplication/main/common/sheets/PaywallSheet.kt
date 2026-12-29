@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common.sheets
 
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import android.content.Intent
@@ -108,8 +109,6 @@ private fun perMonthLabel(yearly: Package?): String? {
     }.getOrNull()
 }
 
-private const val PRIVACY_POLICY_URL = "https://docs.google.com/document/d/1dfclCk6Hklv-RbiYi5EYbdx5i65g0YPv/"
-
 @Composable
 fun PaywallSheet(
     packages: List<Package>,
@@ -118,6 +117,8 @@ fun PaywallSheet(
     isWinback: Boolean = false,
     phonicsPackages: List<Package> = emptyList(),
     startOnPhonics: Boolean = false,
+    pricesFailed: Boolean = false,
+    onRetry: () -> Unit = {},
     onPurchase: (Package) -> Unit,
     onRestore: () -> Unit,
     onDismiss: () -> Unit
@@ -291,6 +292,24 @@ fun PaywallSheet(
                             )
                         }
 
+                        if (pricesFailed) {
+                            Spacer(modifier = Modifier.height(Dimens6))
+                            Text(
+                                text = "Plans unavailable. Check your connection.",
+                                color = Color(0xFFE65100),
+                                style = MaterialTheme.typography.labelSmall.scaled(),
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = "Try again",
+                                color = Color(0xFF5532D2),
+                                style = MaterialTheme.typography.labelMedium.scaled(),
+                                fontWeight = FontWeight.Bold,
+                                textDecoration = TextDecoration.Underline,
+                                modifier = Modifier.clickable { onRetry() }.padding(Dimens6)
+                            )
+                        }
+
                         Spacer(modifier = Modifier.height(Dimens6))
                         Text(
                             text = "Renews automatically. Cancel anytime in Google Play.",
@@ -323,7 +342,7 @@ fun PaywallSheet(
                                         interactionSource = remember { MutableInteractionSource() }
                                     ) {
                                         runCatching {
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()))
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, com.example.myapplication.utils.AppConstants.PRIVACY_POLICY.toUri()))
                                         }
                                     }
                                     .padding(Dimens8)

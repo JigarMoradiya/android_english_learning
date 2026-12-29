@@ -1,5 +1,6 @@
 package com.example.myapplication.main.parent
 
+import com.example.myapplication.main.base.nav.RouteNavigation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -222,6 +223,7 @@ fun ParentProgressScreen(
 
         }
 
+        val practice = rememberPracticeOpener(navController)
         viewModel.chapterDetail?.let { detail ->
             ChapterDetailSheet(
                 detail = detail,
@@ -229,7 +231,7 @@ fun ParentProgressScreen(
                 onPractice = detail.route?.let { route ->
                     {
                         viewModel.closeChapterDetail()
-                        navController.navigate(route)
+                        practice(detail.moduleId, route)
                     }
                 },
                 selectedAgeFilter = viewModel.selectedAgeFilter
@@ -840,6 +842,7 @@ private fun PhonicsWeakWordsCard(wordsByLevel: List<Pair<String, List<String>>>)
 
 @Composable
 private fun ModuleRowItem(row: ModuleProgressRow, navController: NavController, viewModel: ParentProgressViewModel) {
+    val practice = rememberPracticeOpener(navController)
     val baseModifier = Modifier
         .fillMaxWidth()
         .candyCard(Color(0xFFD5CBF7), corner = 16.dp, lipSize = 3.dp)
@@ -848,7 +851,7 @@ private fun ModuleRowItem(row: ModuleProgressRow, navController: NavController, 
 
     val modifier = when {
         row.chapterKey != null -> baseModifier.clickable { viewModel.openChapterDetail(row.chapterKey) }
-        row.route != null      -> baseModifier.clickable { navController.navigate(row.route) }
+        row.route != null      -> baseModifier.clickable { practice(row.moduleId, row.route) }
         else                   -> baseModifier
     }
 
@@ -1485,6 +1488,7 @@ private fun ChapterDetailSheet(
                     .padding(Dimens12),
                 verticalArrangement = Arrangement.spacedBy(Dimens8)
             ) {
+                com.example.myapplication.main.age_group.phonics.sound_groups.SoundsDone(detail.chapterTitle)
                 if (detail.lessonGroups.isEmpty()) {
                     Text(
                         "No lessons recorded yet.",
@@ -1685,3 +1689,22 @@ private fun formatSessionTime(timestampMs: Long): String {
     return fmt.format(Date(timestampMs))
 }
 
+
+/** Opens an activity from the report, with the same locks as its tile on the age map. */
+@Composable
+private fun rememberPracticeOpener(navController: NavController): (String, String) -> Unit {
+    val accessVM = com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel.current
+    val scope = rememberCoroutineScope()
+    return { moduleId, route ->
+        scope.launch {
+            val allowed = when (route) {
+                // free, or a map that locks its own levels
+                RouteNavigation.SoundGroups.route, RouteNavigation.PhonicsReadingLevels.route -> true
+                // the milestone sits past the free levels
+                RouteNavigation.FirstSentencesMenu.route -> accessVM.checkAccess(ModuleID.PHONICS_READING_PREMIUM)
+                else -> accessVM.checkTile(moduleId.substringBefore('|'))
+            }
+            if (allowed) navController.navigate(route)
+        }
+    }
+}

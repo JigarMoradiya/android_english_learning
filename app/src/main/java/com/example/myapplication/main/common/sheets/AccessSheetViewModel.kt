@@ -139,6 +139,10 @@ class AccessSheetViewModel @Inject constructor(
     private val _phonicsPackages = MutableStateFlow<List<Package>>(emptyList())
     val phonicsPackages: StateFlow<List<Package>> = _phonicsPackages.asStateFlow()
 
+    /** True when the store gave no plans (usually offline), so the paywall offers "Try again". */
+    private val _pricesFailed = MutableStateFlow(false)
+    val pricesFailed: StateFlow<Boolean> = _pricesFailed.asStateFlow()
+
     /** True when the paywall is showing the "winback" offering for a lapsed subscriber. */
     private val _isWinback = MutableStateFlow(false)
     val isWinback: StateFlow<Boolean> = _isWinback.asStateFlow()
@@ -293,8 +297,9 @@ class AccessSheetViewModel @Inject constructor(
 
     // ── Private helpers ───────────────────────────────────────────────
 
-    private fun loadOfferings() {
+    fun loadOfferings() {
         viewModelScope.launch {
+            _pricesFailed.value = false
             val offerings = purchaseManager.getOfferings()
             // A lapsed subscriber sees the "winback" offering when one exists in RevenueCat;
             // everyone else sees the current offering.
@@ -302,6 +307,7 @@ class AccessSheetViewModel @Inject constructor(
             _isWinback.value = winback != null
             val shown = winback ?: offerings?.current
             _packages.value = shown?.availablePackages ?: emptyList()
+            _pricesFailed.value = _packages.value.isEmpty()
             _phonicsPackages.value = if (userState.value.hasPhonics) emptyList()
                 else offerings?.all?.get(RevenueCatManager.PHONICS_OFFERING_ID)?.availablePackages ?: emptyList()
             _isTrialEligible.value = winback == null && revenueCatManager.isEligibleForIntroOffer()

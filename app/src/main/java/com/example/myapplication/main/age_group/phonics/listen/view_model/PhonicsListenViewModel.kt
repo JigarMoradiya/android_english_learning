@@ -76,7 +76,9 @@ data class PhonicsListenConfig(
     /** false for word lists that are not a journey level (Sound Groups blending): nothing is saved or reported. */
     val trackProgress: Boolean = true,
     /** A Sound Group's own world behind the page. */
-    val theme: SoundTheme? = null
+    val theme: SoundTheme? = null,
+    /** Parent report row for a list that is not a journey level. */
+    val reportTitle: String? = null
 )
 
 // ── UI State ──────────────────────────────────────────────────────────────────
@@ -1563,6 +1565,8 @@ class PhonicsListenViewModel @Inject constructor(
         stop()
         // Listening time feeds the parent report's Phonics tab.
         val seconds = ((System.currentTimeMillis() - sessionStartMs) / 1000).toInt()
-        phonicsSessions.recordLearning(levelKey, "LISTEN", seconds)
+        val row = config.reportTitle
+        if (row != null) phonicsSessions.recordLearning(row, "LISTEN", seconds, countsForAccess = false)
+        else phonicsSessions.recordLearning(levelKey, "LISTEN", seconds)
     }
 }
