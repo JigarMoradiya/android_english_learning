@@ -57,8 +57,8 @@ android {
             resValue("string","app_name", "English Learning")
             dimension = "variant"
             applicationId = "com.vedaavi.english.learning"
-            versionCode = 20
-            versionName = "1.0.7"
+            versionCode = 21
+            versionName = "1.0.8"
         }
     }
 
