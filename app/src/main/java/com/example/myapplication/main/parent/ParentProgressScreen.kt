@@ -1,5 +1,6 @@
 package com.example.myapplication.main.parent
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.RowScope
@@ -1393,6 +1394,7 @@ private fun ChapterDetailSheet(
     selectedAgeFilter: String = "Age 3-5"
 ) {
     val portrait = isPortraitNow()
+    BackHandler { onClose() }
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group
 
+import androidx.activity.compose.BackHandler
 import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.main.common.AgeWorldTheme
 import com.example.myapplication.main.common.AgeWorldMap
@@ -153,6 +154,7 @@ fun AgeGroup3to5Page(
             enter = fadeIn(animationSpec = tween(200)),
             exit  = fadeOut(animationSpec = tween(200))
         ) {
+            BackHandler(enabled = showArrangeSheet) { showArrangeSheet = false }
             Box(
                 modifier = Modifier
                     .fillMaxSize()

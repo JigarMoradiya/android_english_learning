@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common.sheets
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -99,6 +100,9 @@ fun ParentalGateDialog(
             }
         }
     }
+
+    // Phone Back = Cancel
+    BackHandler { onCancelled() }
 
     // Scrim + centered candy card (landscape: question on the left, answer tiles on the right)
     BoxWithConstraints(

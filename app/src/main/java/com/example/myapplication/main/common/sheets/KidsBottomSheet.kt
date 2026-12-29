@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common.sheets
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -76,6 +77,9 @@ fun KidsBottomSheet(
         enter = fadeIn(animationSpec = tween(200)),
         exit  = fadeOut(animationSpec = tween(200))
     ) {
+        // Phone Back closes the sheet, not the page behind it. Declared inside, so it is
+        // registered when the sheet opens and wins over the navigation's own Back.
+        BackHandler(enabled = visible) { onDismiss() }
         // Scrim — tap to dismiss
         BoxWithConstraints(
             modifier = Modifier

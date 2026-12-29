@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -82,6 +83,8 @@ fun ComingSoonPopup(
         ),
         label = "mascotOffset"
     )
+
+    BackHandler { onClose() }
 
     Box(
         modifier = Modifier
