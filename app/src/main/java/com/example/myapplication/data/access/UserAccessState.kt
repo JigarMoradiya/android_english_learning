@@ -18,8 +18,15 @@ sealed class UserAccessState {
     /** Active subscription. Full access to all content. */
     object Premium : UserAccessState()
 
+    /** Active "phonics" plan: all phonics with no limit; everything else behaves like [Free]. */
+    object Phonics : UserAccessState()
+
     // ── Convenience helpers ──────────────────────────────────────────
 
     val isPremium: Boolean
         get() = this is Premium
+
+    /** All phonics is unlocked: either the phonics plan or full premium. */
+    val hasPhonics: Boolean
+        get() = this is Premium || this is Phonics
 }

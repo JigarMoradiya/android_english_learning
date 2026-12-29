@@ -36,6 +36,11 @@ class RevenueCatManager @Inject constructor(
 
         // Must match the Entitlement identifier in RevenueCat Dashboard
         const val ENTITLEMENT_ID = "premium"
+
+        // Phonics-only plan: its own entitlement and offering. The offering must NOT be the current
+        // one, and its products must not be attached to the premium entitlement.
+        const val PHONICS_ENTITLEMENT_ID = "phonics"
+        const val PHONICS_OFFERING_ID = "phonics"
     }
 
     // ── Initialization ────────────────────────────────────────────────
@@ -63,7 +68,11 @@ class RevenueCatManager @Inject constructor(
     /** Pushes the entitlement in [info] into [AccessManager]. */
     fun applyCustomerInfo(info: CustomerInfo) {
         accessManager.updateUserState(
-            if (info.isPremiumActive()) UserAccessState.Premium else UserAccessState.Free
+            when {
+                info.isPremiumActive() -> UserAccessState.Premium
+                info.isPhonicsActive() -> UserAccessState.Phonics
+                else -> UserAccessState.Free
+            }
         )
     }
 
@@ -155,7 +164,7 @@ class RevenueCatManager @Inject constructor(
                 onError   = { cont.resume(false) },
                 onSuccess = { info ->
                     applyCustomerInfo(info)
-                    cont.resume(info.isPremiumActive())
+                    cont.resume(info.isPremiumActive() || info.isPhonicsActive())
                 }
             )
         }
@@ -164,4 +173,7 @@ class RevenueCatManager @Inject constructor(
 
     private fun CustomerInfo.isPremiumActive(): Boolean =
         entitlements[ENTITLEMENT_ID]?.isActive == true
+
+    private fun CustomerInfo.isPhonicsActive(): Boolean =
+        entitlements[PHONICS_ENTITLEMENT_ID]?.isActive == true
 }

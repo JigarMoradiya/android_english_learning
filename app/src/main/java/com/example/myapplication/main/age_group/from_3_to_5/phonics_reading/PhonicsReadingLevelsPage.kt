@@ -455,7 +455,7 @@ fun PhonicsReadingLevelsPage(
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
     val userState by accessVM.userState.collectAsState()
-    val showLocks = !userState.isPremium && !accessVM.locksHidden
+    val showLocks = !userState.hasPhonics && !accessVM.locksHidden
 
     val openLevel: (PhonicsLevelItem) -> Unit = { level ->
         if (level.number > FREE_PHONICS_LEVELS) {

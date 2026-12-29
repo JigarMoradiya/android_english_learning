@@ -60,6 +60,7 @@ private fun PremiumCelebrationSheetPreview() {
 
 @Composable
 fun PremiumCelebrationSheet(
+    phonicsOnly: Boolean = false,
     onLoveIt: () -> Unit,
     onNotReally: () -> Unit
 ) {
@@ -102,7 +103,7 @@ fun PremiumCelebrationSheet(
             verticalArrangement = Arrangement.spacedBy(Dimens8)
         ) {
             Text(
-                text = stringResource(R.string.welcome_to_premium),
+                text = if (phonicsOnly) "Phonics is unlocked! 🎉" else stringResource(R.string.welcome_to_premium),
                 style = MaterialTheme.typography.headlineMedium.scaled().baloo(),
                 color = PlayPalette.Ink,
                 textAlign = TextAlign.Center

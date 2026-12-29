@@ -59,7 +59,13 @@ class AccessManager @Inject constructor(
         get() = !isDevMode && !_userState.value.isPremium && freeWindowManager.isEnabled
 
     /** The gate let [moduleId] in: remember it so it can claim the free slot once really started. */
-    fun armFreeWindow(moduleId: String) = freeWindowManager.arm(moduleId)
+    /** Covered by the phonics plan, so it has no limit and never uses up the free activity. */
+    fun isPhonicsUnlocked(moduleId: String) =
+        _userState.value is UserAccessState.Phonics && moduleId in ModuleID.PHONICS_PLAN
+
+    fun armFreeWindow(moduleId: String) {
+        if (!isPhonicsUnlocked(moduleId)) freeWindowManager.arm(moduleId)
+    }
 
     /** Seconds left in the free day (0 when over). */
     fun freeDayRemainingSeconds(): Long = freeWindowManager.freeDayRemaining()
@@ -85,6 +91,8 @@ class AccessManager @Inject constructor(
      * reading the daily counter from DataStore.
      */
     suspend fun checkAccess(moduleId: String): AccessResult {
+        if (isPhonicsUnlocked(moduleId)) return AccessResult.Allowed
+
         if (usesFreeWindow) {
             return when (freeWindowManager.check(moduleId)) {
                 is FreeWindowDecision.Allow -> AccessResult.Allowed
@@ -138,7 +146,7 @@ class AccessManager @Inject constructor(
     /** Call this when the user is allowed into any activity. */
     suspend fun recordAttempt(moduleId: String, durationSeconds: Int = Int.MAX_VALUE) {
         val state = _userState.value
-        if (state.isPremium) return
+        if (state.isPremium || isPhonicsUnlocked(moduleId)) return
         if (usesFreeWindow) {
             freeWindowManager.claimOnCompletion(moduleId, durationSeconds)
             return

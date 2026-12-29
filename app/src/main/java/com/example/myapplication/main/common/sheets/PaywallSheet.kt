@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common.sheets
 
+import com.example.myapplication.utils.AudioPlayerManager
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import com.example.myapplication.main.common.candyBox
 import com.example.myapplication.main.common.candyCard
 import com.example.myapplication.ui.theme.PlayPalette
@@ -107,10 +111,17 @@ fun PaywallSheet(
     isLoading: Boolean,
     isTrialEligible: Boolean = false,
     isWinback: Boolean = false,
+    phonicsPackages: List<Package> = emptyList(),
+    startOnPhonics: Boolean = false,
     onPurchase: (Package) -> Unit,
     onRestore: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    // Two sets of plans once the phonics offering exists: everything, or phonics only
+    var phonicsTab by remember(startOnPhonics) { mutableStateOf(startOnPhonics) }
+    val phonics = phonicsTab && phonicsPackages.isNotEmpty()
+    @Suppress("NAME_SHADOWING")
+    val packages = if (phonics) phonicsPackages else packages
     val monthlyPackage = packages.firstOrNull {
         it.identifier.contains("monthly", ignoreCase = true) ||
         it.packageType.name.contains("MONTHLY", ignoreCase = true)
@@ -125,15 +136,27 @@ fun PaywallSheet(
         it.identifier.contains("lifetime", ignoreCase = true)
     }
     val savePct = yearlySavingsPercent(monthlyPackage, yearlyPackage)
-    val trialLabel = if (isTrialEligible) trialPeriodLabel(monthlyPackage ?: yearlyPackage) else null
+    val trialLabel = if (isTrialEligible && !phonics) trialPeriodLabel(monthlyPackage ?: yearlyPackage) else null
 
     Column (modifier = Modifier.fillMaxSize()) {
 
         // ── Close button ─────────────────────────────────────────────
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Spacer(modifier = Modifier.weight(1f))
+            if (phonicsPackages.isEmpty()) {
+                Spacer(modifier = Modifier.weight(1f))
+            } else {
+                // The tabs share the close button's row, so the sheet does not get taller
+                Row(
+                    modifier = Modifier.weight(1f).padding(start = Dimens12 + 34.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens8, Alignment.CenterHorizontally)
+                ) {
+                    PlanTab("All activities", selected = !phonics) { phonicsTab = false }
+                    PlanTab("Phonics only", selected = phonics) { phonicsTab = true }
+                }
+            }
 
             SheetCloseButton(onDismiss = onDismiss, modifier = Modifier.padding(end = Dimens12))
         }
@@ -161,14 +184,14 @@ fun PaywallSheet(
 
                     Box {
                         Text(
-                            text = if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
+                            text = if (phonics) "Phonics Plan" else if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
                             color = Color.Black.copy(alpha = 0.2f),
                             style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                         )
                         Text(
-                            text = if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
+                            text = if (phonics) "Phonics Plan" else if (isWinback) "Welcome back!" else if (trialLabel != null) "Try Free!" else "Go Premium!",
                             color = Color(0xFFE65100),
                             style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                             textAlign = TextAlign.Center
@@ -178,7 +201,9 @@ fun PaywallSheet(
                     Spacer(modifier = Modifier.height(Dimens6))
 
                     Text(
-                        text = if (isWinback)
+                        text = if (phonics)
+                            "All 28 phonics levels\nand Sound Groups\nNo daily limits"
+                        else if (isWinback)
                             "A special price\njust for you!"
                         else if (trialLabel != null)
                             "Free trial, then\nunlimited access!"
@@ -212,7 +237,7 @@ fun PaywallSheet(
                             period = "/ year",
                             trialLabel = trialLabel,
                             isHighlighted = true,
-                            badge = if (isWinback) "Welcome back!" else savePct?.let { "Save $it%" } ?: "Best Value!",
+                            badge = if (isWinback && !phonics) "Welcome back!" else savePct?.let { "Save $it%" } ?: "Best Value!",
                             extra = perMonthLabel(yearlyPackage),
                             pkg = yearlyPackage,
                             onPurchase = onPurchase
@@ -311,6 +336,24 @@ fun PaywallSheet(
             plansHalf(Modifier.weight(0.68f).fillMaxHeight())
         }
     }
+}
+
+@Composable
+private fun PlanTab(text: String, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        text = text,
+        color = if (selected) Color.White else Color(0xFF5532D2),
+        style = MaterialTheme.typography.labelMedium.scaled().baloo(),
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Color(0xFF5532D2) else Color.White)
+            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {
+                AudioPlayerManager.playSoundMenuClick()
+                onClick()
+            }
+            .padding(horizontal = 14.dp, vertical = 7.dp)
+    )
 }
 
 // ── Horizontal plan row card ──────────────────────────────────────────

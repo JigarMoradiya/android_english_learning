@@ -1,5 +1,7 @@
 package com.example.myapplication.data.purchase
 
+import com.revenuecat.purchases.models.GoogleReplacementMode
+import com.revenuecat.purchases.Store
 import android.app.Activity
 import com.example.myapplication.data.access.ReviewManager
 import com.revenuecat.purchases.CacheFetchPolicy
@@ -66,11 +68,30 @@ class PurchaseManager @Inject constructor(
     suspend fun purchase(
         activity: Activity,
         packageToPurchase: com.revenuecat.purchases.Package
+    ): PurchaseResult {
+        val phonicsPlan = packageToPurchase.presentedOfferingContext.offeringIdentifier ==
+            RevenueCatManager.PHONICS_OFFERING_ID
+        // Phonics plan -> full premium must REPLACE the old subscription, or the parent pays for both.
+        val replaces = if (phonicsPlan) null else revenueCatManager.getCustomerInfo()
+            ?.entitlements?.get(RevenueCatManager.PHONICS_ENTITLEMENT_ID)
+            ?.takeIf { it.isActive && it.store == Store.PLAY_STORE }
+            ?.productIdentifier
+        return startPurchase(activity, packageToPurchase, phonicsPlan, replaces)
+    }
+
+    private suspend fun startPurchase(
+        activity: Activity,
+        packageToPurchase: com.revenuecat.purchases.Package,
+        phonicsPlan: Boolean,
+        replaces: String?,
     ): PurchaseResult = suspendCancellableCoroutine { cont ->
+        val params = com.revenuecat.purchases.PurchaseParams.Builder(activity, packageToPurchase)
+        if (replaces != null) {
+            params.oldProductId(replaces)
+                .googleReplacementMode(GoogleReplacementMode.WITH_TIME_PRORATION)
+        }
         Purchases.sharedInstance.purchaseWith(
-            purchaseParams = com.revenuecat.purchases.PurchaseParams
-                .Builder(activity, packageToPurchase)
-                .build(),
+            purchaseParams = params.build(),
             onError = { error, userCancelled ->
                 when {
                     userCancelled -> cont.resume(PurchaseResult.Cancelled)
@@ -85,7 +106,9 @@ class PurchaseManager @Inject constructor(
                 // fall back to the purchase's own CustomerInfo if that fails.
                 fun finish(info: CustomerInfo) {
                     revenueCatManager.applyCustomerInfo(info)
-                    if (info.entitlements[RevenueCatManager.ENTITLEMENT_ID]?.isActive == true) {
+                    val unlocked = info.entitlements[RevenueCatManager.ENTITLEMENT_ID]?.isActive == true ||
+                        (phonicsPlan && info.entitlements[RevenueCatManager.PHONICS_ENTITLEMENT_ID]?.isActive == true)
+                    if (unlocked) {
                         reviewManager.onPremiumPurchased()
                         cont.resume(PurchaseResult.Success)
                     } else {

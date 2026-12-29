@@ -246,6 +246,7 @@ private fun UserStatusHeroCard(
 ) {
     val (icon, name, type, desc) = when {
         state.isPremium  -> Quad(Icons.Filled.Star,          "Premium Plan ✨", ButtonType.ORANGE, "Full access to all activities")
+        state is UserAccessState.Phonics -> Quad(Icons.Filled.Star, "Phonics Plan 📚", ButtonType.BLUE, "All phonics unlocked")
         freeDayOpen      -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   "Free day: everything is open")
         else             -> Quad(Icons.Filled.Person,        "Free Plan",       ButtonType.BLUE,   if (AppRemoteConfig.newAccessModelEnabled) "1 free activity every day" else "${AppRemoteConfig.dailyActivityLimit} free activities every day")
     }
@@ -348,7 +349,7 @@ private fun UserStatusHeroCard(
                         style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                         color = Color.White
                     )
-                    if (state.isPremium && subscriptionInfo != null) {
+                    if (state.hasPhonics && subscriptionInfo != null) {
                         Text(
                             text = subscriptionInfo.planName,
                             style = MaterialTheme.typography.bodyLarge.scaled(),

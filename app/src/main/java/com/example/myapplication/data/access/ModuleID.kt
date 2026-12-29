@@ -21,6 +21,8 @@ object ModuleID {
     const val PHONICS_READING           = "phonics_reading"          // entry + levels 1–3 (free)
     const val PHONICS_READING_PREMIUM   = "phonics_reading_premium"  // levels 4–28, subscription-gated
 
+    /** What the phonics plan unlocks (Phonics Journey, including Sound Groups). */
+    val PHONICS_PLAN = setOf(PHONICS_READING, PHONICS_READING_PREMIUM)
     // ── Age 5–7: Word Adventure ───────────────────────────────────────
     const val VOCABULARY_ANIMALS        = "vocabulary_animals"
     const val VOCABULARY_FRUITS         = "vocabulary_fruits"

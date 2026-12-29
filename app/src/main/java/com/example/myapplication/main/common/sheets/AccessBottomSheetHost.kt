@@ -1,5 +1,7 @@
 package com.example.myapplication.main.common.sheets
 
+import com.example.myapplication.data.access.UserAccessState
+import com.example.myapplication.data.access.ModuleID
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -55,6 +57,8 @@ fun AccessBottomSheetHost(
     val activity = context as? Activity
 
     val sheetState        by viewModel.sheetState.collectAsState()
+    val phonicsPackages  by viewModel.phonicsPackages.collectAsState()
+    val userState        by viewModel.userState.collectAsState()
     val isLoading         by viewModel.isLoading.collectAsState()
     val packages          by viewModel.packages.collectAsState()
     val isTrialEligible   by viewModel.isTrialEligible.collectAsState()
@@ -100,8 +104,11 @@ fun AccessBottomSheetHost(
             onDismiss = { viewModel.dismiss() },
             heightFraction = PaywallSheetHeightFraction
         ) {
+            val lockedModule = (sheetState as? AccessSheetState.Paywall)?.moduleId
             PaywallSheet(
                 packages        = packages,
+                phonicsPackages = phonicsPackages,
+                startOnPhonics  = lockedModule in ModuleID.PHONICS_PLAN,
                 isLoading       = isLoading,
                 isTrialEligible = isTrialEligible,
                 isWinback       = isWinback,
@@ -118,6 +125,7 @@ fun AccessBottomSheetHost(
             wrapContent = true
         ) {
             PremiumCelebrationSheet(
+                phonicsOnly = userState is UserAccessState.Phonics,
                 onLoveIt = {
                     val act = activity ?: return@PremiumCelebrationSheet
                     scope.launch { viewModel.rateNowAndDismiss(act) }

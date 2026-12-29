@@ -60,7 +60,7 @@ class SettingsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             accessManager.userState.collect { state ->
-                if (state.isPremium) {
+                if (state.hasPhonics) {
                     loadSubscriptionInfo()
                 } else {
                     _subscriptionInfo.value = null
@@ -72,7 +72,9 @@ class SettingsViewModel @Inject constructor(
 
     private suspend fun loadSubscriptionInfo() {
         val info = revenueCatManager.getCustomerInfo() ?: return
-        val entitlement = info.entitlements[RevenueCatManager.ENTITLEMENT_ID] ?: return
+        val entitlement = info.entitlements[RevenueCatManager.ENTITLEMENT_ID]?.takeIf { it.isActive }
+            ?: info.entitlements[RevenueCatManager.PHONICS_ENTITLEMENT_ID]
+            ?: return
 
         val productId = entitlement.productIdentifier
         // A plan granted from the RevenueCat dashboard has ids like rc_promo_premium_monthly, so it reads like a normal purchase.
@@ -91,7 +93,8 @@ class SettingsViewModel @Inject constructor(
 
         // Price must come from offerings, not entitlement
         val price = purchaseManager.getOfferings()
-            ?.current?.availablePackages
+            ?.let { o -> o.current?.availablePackages.orEmpty() +
+                o.all[RevenueCatManager.PHONICS_OFFERING_ID]?.availablePackages.orEmpty() }
             ?.firstOrNull { it.product.purchasingData.productId == productId }
             ?.product?.price?.formatted
             ?: ""

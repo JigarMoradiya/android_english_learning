@@ -75,7 +75,7 @@ class AccessSheetViewModel @Inject constructor(
 
     /** True for activities that need a subscription (shown with a padlock to free users). */
     fun isPremiumModule(moduleId: String): Boolean =
-        !accessManager.usesFreeWindow && moduleId.isNotEmpty() && com.example.myapplication.data.access.AccessConfig.get(moduleId)?.accessLevel ==
+        !accessManager.usesFreeWindow && !accessManager.isPhonicsUnlocked(moduleId) && moduleId.isNotEmpty() && com.example.myapplication.data.access.AccessConfig.get(moduleId)?.accessLevel ==
             com.example.myapplication.data.access.AccessLevel.PREMIUM
 
     // ── Sheet visibility state ────────────────────────────────────────
@@ -134,6 +134,10 @@ class AccessSheetViewModel @Inject constructor(
 
     private val _packages = MutableStateFlow<List<Package>>(emptyList())
     val packages: StateFlow<List<Package>> = _packages.asStateFlow()
+
+    /** The phonics-only plans; empty until the "phonics" offering exists, and for someone who already has it. */
+    private val _phonicsPackages = MutableStateFlow<List<Package>>(emptyList())
+    val phonicsPackages: StateFlow<List<Package>> = _phonicsPackages.asStateFlow()
 
     /** True when the paywall is showing the "winback" offering for a lapsed subscriber. */
     private val _isWinback = MutableStateFlow(false)
@@ -236,7 +240,9 @@ class AccessSheetViewModel @Inject constructor(
         viewModelScope.launch {
             Log.d(TAG, "doPurchase → package=${packageToPurchase.identifier}")
             _isLoading.value = true
-            val plan = packageToPurchase.identifier
+            val offering = packageToPurchase.presentedOfferingContext.offeringIdentifier
+            val plan = if (offering == RevenueCatManager.PHONICS_OFFERING_ID) "phonics_${packageToPurchase.identifier}"
+                else packageToPurchase.identifier
             Analytics.log(Event.PURCHASE_START, "plan" to plan, "winback" to _isWinback.value.toString())
             when (val result = purchaseManager.purchase(activity, packageToPurchase)) {
                 is PurchaseManager.PurchaseResult.Success   -> {
@@ -296,6 +302,8 @@ class AccessSheetViewModel @Inject constructor(
             _isWinback.value = winback != null
             val shown = winback ?: offerings?.current
             _packages.value = shown?.availablePackages ?: emptyList()
+            _phonicsPackages.value = if (userState.value.hasPhonics) emptyList()
+                else offerings?.all?.get(RevenueCatManager.PHONICS_OFFERING_ID)?.availablePackages ?: emptyList()
             _isTrialEligible.value = winback == null && revenueCatManager.isEligibleForIntroOffer()
             Analytics.log(Event.PAYWALL_VIEW, "offering" to (shown?.identifier ?: "none"))
             if (winback != null) Analytics.log(Event.WINBACK_SHOWN)

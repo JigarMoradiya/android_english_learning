@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel
+import com.example.myapplication.data.access.ModuleID
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +75,12 @@ fun SoundGroupsScreen(navController: NavController, player: SoundLessonViewModel
         1 -> SoundExtraData.spellingIds
         else -> SoundExtraData.trickyIds
     }
+    // Looking around is free; starting anything counts like the other phonics activities
+    val accessVM = LocalAccessSheetViewModel.current
+    val scope = rememberCoroutineScope()
+    val open: (String) -> Unit = { route ->
+        scope.launch { if (accessVM.checkAccess(ModuleID.PHONICS_READING)) navController.navigate(route) }
+    }
     Box(Modifier.fillMaxSize()) {
         SoundBackdrop()
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -102,9 +112,9 @@ fun SoundGroupsScreen(navController: NavController, player: SoundLessonViewModel
                         verticalArrangement = Arrangement.spacedBy(22.dp * k)
                     ) {
                         when (tab) {
-                            0 -> SoundGroupsData.groups.take(shown).forEach { group -> GroupBoard(group, columns, k, portrait, navController) }
-                            1 -> SoundExtraData.spellingGroups.take(shown).forEach { group -> SpellingBoard(group, columns, k, portrait, navController) }
-                            else -> SoundExtraData.trickySets.take(shown).forEach { set -> TrickyBoard(set, k, portrait, navController, player) }
+                            0 -> SoundGroupsData.groups.take(shown).forEach { group -> GroupBoard(group, columns, k, portrait, open) }
+                            1 -> SoundExtraData.spellingGroups.take(shown).forEach { group -> SpellingBoard(group, columns, k, portrait, open) }
+                            else -> SoundExtraData.trickySets.take(shown).forEach { set -> TrickyBoard(set, k, portrait, open, player) }
                         }
                     }
                 }
@@ -215,14 +225,14 @@ private fun Tile(color: Color, lip: Color, k: Float, modifier: Modifier, onClick
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Boolean, navController: NavController) {
+private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Boolean, open: (String) -> Unit) {
     val context = LocalContext.current
     Board("${group.number} · ${group.theme.name}", group.theme, k, portrait) {
         group.sounds.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp * k)) {
                 row.forEach { sound ->
                     val item = SoundGroupsData.item(sound)
-                    Tile(group.color, group.lip, k, Modifier.weight(1f), { navController.navigate(RouteNavigation.SoundLesson.createRoute(sound)) }) {
+                    Tile(group.color, group.lip, k, Modifier.weight(1f), { open(RouteNavigation.SoundLesson.createRoute(sound)) }) {
                         Box {
                             Text(item.label, style = soundText((38 * k).sp, Color.White, FontWeight.ExtraBold))
                             // the second "oo" and "th" say which one they are
@@ -238,7 +248,7 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp * k, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PillButton("Blend words", group.color, group.lip, k, { Icon(Icons.Rounded.Link, contentDescription = null, tint = Color.White) }) {
-                navController.navigate(RouteNavigation.PhonicsListen.createRoute("${SoundGroupsData.BLEND_KEY}${group.number}"))
+                open(RouteNavigation.PhonicsListen.createRoute("${SoundGroupsData.BLEND_KEY}${group.number}"))
             }
             // gold star on the button once the story has been read to the end
             val read = SoundStars.storyRead(context, group.number)
@@ -246,13 +256,13 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
                 if (read) Icon(Icons.Rounded.Star, contentDescription = null, tint = Color(0xFFFFD23F))
                 else Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = Color.White)
             }) {
-                navController.navigate(RouteNavigation.SoundStory.createRoute(group.number))
+                open(RouteNavigation.SoundStory.createRoute(group.number))
             }
             val spelt = SoundStars.dictationDone(context, group.number)
             PillButton("Dictation", Color(0xFFE8704A), Color(0xFFB84C2C), k, {
                 Icon(if (spelt) Icons.Rounded.Star else Icons.Rounded.Edit, contentDescription = null, tint = if (spelt) Color(0xFFFFD23F) else Color.White)
             }) {
-                navController.navigate(RouteNavigation.SoundDictation.createRoute(group.number))
+                open(RouteNavigation.SoundDictation.createRoute(group.number))
             }
         }
     }
@@ -260,13 +270,13 @@ private fun GroupBoard(group: SoundGroup, columns: Int, k: Float, portrait: Bool
 
 /** The sound on each tile, with its other spellings under it. */
 @Composable
-private fun SpellingBoard(group: SpellingGroup, columns: Int, k: Float, portrait: Boolean, navController: NavController) {
+private fun SpellingBoard(group: SpellingGroup, columns: Int, k: Float, portrait: Boolean, open: (String) -> Unit) {
     val context = LocalContext.current
     Board("Other spellings ${group.number} · ${group.theme.name}", group.theme, k, portrait) {
         group.sounds.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp * k)) {
                 row.forEach { item ->
-                    Tile(group.color, group.lip, k, Modifier.weight(1f), { navController.navigate(RouteNavigation.SoundLesson.createRoute(item.id)) }) {
+                    Tile(group.color, group.lip, k, Modifier.weight(1f), { open(RouteNavigation.SoundLesson.createRoute(item.id)) }) {
                         Text(item.sound, style = soundText((30 * k).sp, Color.White, FontWeight.ExtraBold), maxLines = 1)
                         Text(item.others.joinToString(" "), style = soundText((14 * k).sp, Color.White), maxLines = 1, softWrap = false)
                         TileStars(SoundStars.count(context, item.id), k, empty = group.lip)
@@ -279,7 +289,7 @@ private fun SpellingBoard(group: SpellingGroup, columns: Int, k: Float, portrait
 
 /** A set's words to hear straight away, and its four games. */
 @Composable
-private fun TrickyBoard(set: TrickySet, k: Float, portrait: Boolean, navController: NavController, player: SoundLessonViewModel) {
+private fun TrickyBoard(set: TrickySet, k: Float, portrait: Boolean, open: (String) -> Unit, player: SoundLessonViewModel) {
     val context = LocalContext.current
     Board("Tricky words ${set.number} · ${set.theme.name}", set.theme, k, portrait) {
         set.words.chunked(if (portrait) 4 else 6).forEach { row ->
@@ -301,7 +311,7 @@ private fun TrickyBoard(set: TrickySet, k: Float, portrait: Boolean, navControll
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp * k)) {
             // a shade darker than the word cards above, so it reads as the button
             PillButton("Play", set.lip, lerp(set.lip, Color.Black, 0.3f), k, { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White) }) {
-                navController.navigate(RouteNavigation.SoundLesson.createRoute(set.id))
+                open(RouteNavigation.SoundLesson.createRoute(set.id))
             }
             TileStars(SoundStars.count(context, set.id), k * 1.2f, empty = Color(0xFFD9C9A8), full = Color(0xFFFFB400))
         }
