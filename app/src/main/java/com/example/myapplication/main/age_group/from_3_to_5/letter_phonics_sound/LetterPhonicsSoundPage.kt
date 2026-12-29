@@ -145,6 +145,7 @@ fun LetterPhonicsSoundPage(
                 item = item,
                 animateObjectImage = uiState.animateObjectImage,
                 phonicsAnimationTrigger = uiState.phonicsAnimationTrigger,
+                positionMs = viewModel::audioPositionMs,
                 onAnimationEnd = { viewModel.setAnimateObjectImage(true) },
             )
         } else {
@@ -291,22 +292,29 @@ private fun PhonicsDetailPanel(
     item: LetterPhonicsSoundItem,
     animateObjectImage: Boolean,
     phonicsAnimationTrigger: Int,
+    positionMs: () -> Int?,
     onAnimationEnd: () -> Unit,
 ) {
     var highlightedIndex by remember { mutableIntStateOf(-1) }
 
-    // Fix: timings are ABSOLUTE offsets from audio start — subtract previous to get inter-word delay
+    // The highlight follows the player's own position, so a slow start or a busy phone cannot put it out of step
     LaunchedEffect(phonicsAnimationTrigger) {
         highlightedIndex = -1
-        val timings = item.highlightTimings ?: return@LaunchedEffect
-        var previousMs = 0L
-        timings.forEachIndexed { index, timingSec ->
-            val targetMs = (timingSec * 1000).toLong()
-            delay(targetMs - previousMs)
-            previousMs = targetMs
-            highlightedIndex = index
+        val startsMs = item.highlightTimings?.map { (it * 1000).toInt() } ?: return@LaunchedEffect
+        var started = false
+        var waits = 0
+        while (true) {
+            val position = positionMs()
+            if (position != null) {
+                started = true
+                if (position >= startsMs.last() + 600) break
+                highlightedIndex = startsMs.indexOfLast { it <= position }
+            } else if (started || ++waits > 60) { // stopped, or there was nothing to play
+                highlightedIndex = -1
+                return@LaunchedEffect
+            }
+            delay(16)
         }
-        delay(400)
         highlightedIndex = -1
         onAnimationEnd()
     }

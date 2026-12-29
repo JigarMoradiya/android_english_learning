@@ -59,6 +59,8 @@ class LetterPhonicsSoundViewModel @Inject constructor(
         uiState = uiState.copy(animateObjectImage = animate)
     }
 
+    fun audioPositionMs(): Int? = audioManager.positionMs()
+
     fun stopAudio() {
         audioManager.stop()
     }
