@@ -9,7 +9,7 @@ object LetterRepository {
         LetterData("C", "Cat",        listOf("Car", "Cake", "Candle", "Cow", "Carrot"),               phonicsSound = "Kuh Kuh Kuh",      highlightTimings = listOf(0.18, 0.64, 1.43, 1.87, 2.31, 3.23, 3.65, 3.86)),
         LetterData("D", "Drum",       listOf("Dog", "Duck", "Door", "Deer", "Doll"),                  phonicsSound = "Duh Duh Duh",      highlightTimings = listOf(0.17, 0.63, 1.30, 1.70, 2.11, 3.20, 3.66, 3.86)),
         LetterData("E", "Elephant",   listOf("Egg", "Eagle", "Ear", "Envelope", "Eye"),               phonicsSound = "Eh Eh Eh",         highlightTimings = listOf(0.32, 0.80, 1.63, 2.11, 2.55, 3.59, 4.12, 4.36)),
-        LetterData("F", "Fish",       listOf("Fan", "Frog", "Fox", "Flower"),                         phonicsSound = "Fuh Fuh Fuh",      highlightTimings = listOf(0.30, 0.80, 1.52, 2.04, 2.65, 3.60, 4.23, 4.51)),
+        LetterData("F", "Fish",       listOf("Fan", "Frog", "Fox", "Flower"),                         phonicsSound = "fff fff fff",      highlightTimings = listOf(0.30, 0.80, 1.52, 2.04, 2.65, 3.60, 4.23, 4.51)),
         LetterData("G", "Goat",       listOf("Grapes", "Giraffe", "Gift", "Girl", "Guitar"),          phonicsSound = "Guh Guh Guh",      highlightTimings = listOf(0.26, 0.79, 1.66, 2.06, 2.50, 3.22, 4.00, 4.26)),
         LetterData("H", "Hat",        listOf("Horse", "Hen", "House", "Hand", "Hammer"),              phonicsSound = "Huh Huh Huh",      highlightTimings = listOf(0.16, 0.73, 1.68, 2.07, 2.44, 3.49, 3.91, 4.12)),
         LetterData("I", "Icecream",   listOf("Igloo", "Island", "Ice"),                               phonicsSound = "Ih Ih Ih",         highlightTimings = listOf(0.15, 0.62, 1.49, 1.90, 2.30, 3.39, 4.21, 4.43)),
