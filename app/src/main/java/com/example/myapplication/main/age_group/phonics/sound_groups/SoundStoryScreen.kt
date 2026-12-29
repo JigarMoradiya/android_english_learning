@@ -33,6 +33,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +62,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.sound_groups.view_model.SoundLessonViewModel
 import com.example.myapplication.main.common.BackButtonWithText
@@ -90,38 +94,64 @@ fun SoundStoryScreen(
     val words = page.text.split(" ")
     var lit by remember { mutableIntStateOf(-1) }
     var reading by remember { mutableIntStateOf(0) }
+    var playingStory by remember { mutableStateOf(false) }
     var finished by rememberSaveable { mutableStateOf(false) }
     val startedAt = rememberSaveable { System.currentTimeMillis() }
 
+    // Reads the page on screen; "Play story" carries on through every page, turning them itself.
     LaunchedEffect(reading) {
         if (reading == 0) return@LaunchedEffect
-        val page = "${group}_${index + 1}"
-        val starts = SoundStoryData.voice[page]
-        if (starts != null) {
-            player.sentence(page)
-            while (true) {
-                val at = player.sentenceMs() ?: break
-                lit = starts.indexOfLast { it * 1000 <= at }
-                delay(30)
+        while (true) {
+            val line = story.pages[index].text.split(" ")
+            val recording = "${group}_${index + 1}"
+            val starts = SoundStoryData.voice[recording]
+            if (starts != null) {
+                player.sentence(recording)
+                while (true) {
+                    val at = player.sentenceMs() ?: break
+                    lit = starts.indexOfLast { it * 1000 <= at }
+                    delay(30)
+                }
+            } else {
+                line.forEachIndexed { i, word ->
+                    lit = i
+                    player.word(cleaned(word))
+                    delay(player.wordLength(cleaned(word)) + 120)
+                }
             }
             lit = -1
-            return@LaunchedEffect
+            if (!playingStory || index >= story.pages.lastIndex) break
+            delay(700)
+            index += 1
+            delay(350)
         }
-        words.forEachIndexed { i, word ->
-            lit = i
-            player.word(cleaned(word))
-            delay(player.wordLength(cleaned(word)) + 120)
-        }
-        lit = -1
+        playingStory = false
     }
     fun stopReading() {
         reading = 0
         lit = -1
+        playingStory = false
     }
     fun turn(to: Int) {
         stopReading()
         player.stop()
         index = to
+    }
+    fun playStory() {
+        if (playingStory) {
+            stopReading()
+            player.stop()
+        } else {
+            index = 0
+            lit = -1
+            playingStory = true
+            reading += 1
+        }
+    }
+    // The whole story must not keep talking once the app is left.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        stopReading()
+        player.stop()
     }
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
@@ -145,12 +175,13 @@ fun SoundStoryScreen(
                 }
             }
             val controls: @Composable () -> Unit = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * k)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp * k)) {
                     RoundButton(Color.White, Color(0xFFC58B52), Color(0xFF5B4BD8), 56.dp * k, enabled = index > 0, icon = Icons.AutoMirrored.Rounded.ArrowBack) {
                         turn(index - 1)
                     }
                     Row(
-                        modifier = Modifier.tapBounce { lit = -1; reading += 1 }
+                        modifier = Modifier.tapBounce { playingStory = false; lit = -1; reading += 1 }
                             .lip(Color(0xFFD9661F), 5.dp, 50.dp)
                             .background(Color(0xFFFF8A3D), RoundedCornerShape(50))
                             .padding(horizontal = 22.dp * k, vertical = 13.dp * k),
@@ -173,6 +204,18 @@ fun SoundStoryScreen(
                             finished = true
                         }
                     }
+                }
+                Row(
+                    modifier = Modifier.tapBounce { playStory() }
+                        .lip(Color(0xFF5B3FC4), 5.dp, 50.dp)
+                        .background(Color(0xFF8A6CF0), RoundedCornerShape(50))
+                        .padding(horizontal = 22.dp * k, vertical = 11.dp * k),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(if (playingStory) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White)
+                    Text(if (playingStory) "Stop" else "Play story", style = soundText((18 * k).sp, Color.White), maxLines = 1)
+                }
                 }
             }
 
