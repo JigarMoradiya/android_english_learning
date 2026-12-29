@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -34,6 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -67,7 +72,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.example.myapplication.main.age_group.phonics.sound_groups.view_model.SoundLessonViewModel
 import com.example.myapplication.main.common.BackButtonWithText
-import com.example.myapplication.main.common.PlayReactionLayer
+import com.example.myapplication.main.common.ActivityCompletePopup
+import com.example.myapplication.ui.theme.ButtonType
 import com.example.myapplication.utils.AudioPlayerManager
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -98,6 +104,19 @@ fun SoundStoryScreen(
     var finished by rememberSaveable { mutableStateOf(false) }
     val startedAt = rememberSaveable { System.currentTimeMillis() }
 
+    fun stopReading() {
+        reading = 0
+        lit = -1
+        playingStory = false
+    }
+    // The last page, by the tick or by "Play story": keep the star, then the celebration card.
+    fun finish() {
+        stopReading()
+        SoundStars.readStory(context, group)
+        player.recordLearning(SoundReport.group(group), "LISTEN", ((System.currentTimeMillis() - startedAt) / 1000).toInt())
+        finished = true
+    }
+
     // Reads the page on screen; "Play story" carries on through every page, turning them itself.
     LaunchedEffect(reading) {
         if (reading == 0) return@LaunchedEffect
@@ -120,16 +139,16 @@ fun SoundStoryScreen(
                 }
             }
             lit = -1
-            if (!playingStory || index >= story.pages.lastIndex) break
+            if (!playingStory) break
+            if (index >= story.pages.lastIndex) {
+                delay(500)
+                finish()
+                break
+            }
             delay(700)
             index += 1
             delay(350)
         }
-        playingStory = false
-    }
-    fun stopReading() {
-        reading = 0
-        lit = -1
         playingStory = false
     }
     fun turn(to: Int) {
@@ -153,12 +172,6 @@ fun SoundStoryScreen(
         stopReading()
         player.stop()
     }
-    LaunchedEffect(finished) {
-        if (!finished) return@LaunchedEffect
-        delay(1700)
-        navController.popBackStack()
-    }
-
     Box(Modifier.fillMaxSize()) {
         val art = page.art ?: story.art
         StoryRoom()
@@ -172,6 +185,13 @@ fun SoundStoryScreen(
                 Sentence(words, lit, theme, k, modifier) { i ->
                     stopReading()
                     player.word(cleaned(words[i]))
+                }
+            }
+            // the picture, with one line for each page under it
+            val picture: @Composable () -> Unit = {
+                Column(Modifier.width(sceneWidth), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * k)) {
+                    Scene(page, art, theme, group, index, Modifier.fillMaxWidth())
+                    PageLine(index, story.pages.size, k)
                 }
             }
             val controls: @Composable () -> Unit = {
@@ -196,13 +216,7 @@ fun SoundStoryScreen(
                         Color(0xFF3CCF6E), Color(0xFF26964C), Color.White, 56.dp * k, enabled = !finished,
                         icon = if (last) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowForward
                     ) {
-                        if (!last) turn(index + 1) else {
-                            stopReading()
-                            SoundStars.readStory(context, group)
-                            player.recordLearning(SoundReport.group(group), "LISTEN", ((System.currentTimeMillis() - startedAt) / 1000).toInt())
-                            AudioPlayerManager.playSoundGameComplete()
-                            finished = true
-                        }
+                        if (!last) turn(index + 1) else finish()
                     }
                 }
                 Row(
@@ -222,12 +236,6 @@ fun SoundStoryScreen(
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     BackButtonWithText(title = story.title, expandWidth = false) { navController.popBackStack() }
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        "${index + 1} / ${story.pages.size}", style = soundText(16.sp), maxLines = 1, softWrap = false,
-                        modifier = Modifier.padding(end = 14.dp).lip(Color(0xFFC58B52), 3.dp, 50.dp)
-                            .background(Color.White, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 7.dp)
-                    )
                 }
                 if (portrait) {
                     Column(
@@ -235,7 +243,7 @@ fun SoundStoryScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(22.dp * k, Alignment.CenterVertically)
                     ) {
-                        Scene(page, art, theme, group, index, Modifier.width(sceneWidth))
+                        picture()
                         sentence(Modifier.widthIn(max = 560.dp).fillMaxWidth())
                         controls()
                     }
@@ -245,7 +253,7 @@ fun SoundStoryScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(20.dp * k, Alignment.CenterHorizontally)
                     ) {
-                        Scene(page, art, theme, group, index, Modifier.width(sceneWidth))
+                        picture()
                         Column(
                             modifier = Modifier.weight(1f, fill = false).widthIn(max = 480.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -258,7 +266,38 @@ fun SoundStoryScreen(
                 }
             }
         }
-        PlayReactionLayer(isCorrect = if (finished) true else null, token = "$finished", badgeTop = 14.dp)
+        if (finished) {
+            ActivityCompletePopup(
+                stars = 3, score = 0, total = 0, scoreLabel = "",
+                feedbackText = "The End! 🎉",
+                feedbackSubText = "You read “${story.title}”",
+                onNext = { finished = false; playStory() },
+                nextLabel = "Play again",
+                nextIcon = Icons.Rounded.Replay,
+                nextIconStart = true,
+                dismissLabel = "Done",
+                dismissType = ButtonType.ORANGE,
+                dismissIcon = Icons.Rounded.Check,
+                onClose = { navController.popBackStack() }
+            )
+        }
+    }
+}
+
+/** How far through the story: one line for each page, filled up to the page on screen. */
+@Composable
+private fun PageLine(index: Int, count: Int, k: Float) {
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = "Page ${index + 1} of $count" },
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        repeat(count) { i ->
+            Box(
+                Modifier.width(36.dp * k).height(8.dp * k)
+                    .background(if (i <= index) Color(0xFFFF8A3D) else Color.White, RoundedCornerShape(50))
+                    .border(1.dp, Color(0xFFC58B52), RoundedCornerShape(50))
+            )
+        }
     }
 }
 

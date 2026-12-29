@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.CircleShape
 import com.example.myapplication.data.rewards.StickerBook
@@ -155,6 +156,10 @@ fun ActivityCompletePopup(
     accentLight: Color = Color(0xFF8E74F7),
     accentDark: Color = PlayPalette.PurpleDark,
     emoji: String = "🏆",
+    // the two buttons' icons; a story says "Play again" with a replay arrow and "Done" with a tick
+    nextIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowForward,
+    nextIconStart: Boolean = false,
+    dismissIcon: ImageVector = Icons.Filled.Close,
     onClose: () -> Unit
 ) {
     val cardWidth = LocalConfiguration.current.screenWidthDp * (if (isPortraitNow()) 0.88f else 0.6f)
@@ -430,7 +435,7 @@ fun ActivityCompletePopup(
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens16)) {
                     KidsActionButton(
                         text = dismissLabel,
-                        icon = if (onNext != null) Icons.Filled.Close else null,
+                        icon = if (onNext != null) dismissIcon else null,
                         type = dismissType,
                         isSmall = true,
                         onClick = onClose
@@ -438,10 +443,10 @@ fun ActivityCompletePopup(
                     if (onNext != null) {
                         KidsActionButton(
                             text = nextLabel,
-                            icon = Icons.AutoMirrored.Filled.ArrowForward,
+                            icon = nextIcon,
                             type = ButtonType.GREEN,
                             isSmall = true,
-                            isIconStart = false,
+                            isIconStart = nextIconStart,
                             onClick = onNext
                         )
                     }
