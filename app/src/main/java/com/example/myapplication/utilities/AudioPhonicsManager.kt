@@ -81,6 +81,9 @@ class AudioPhonicsManager @Inject constructor(
         }
     }
 
+    /** Position in the clip being played, or null when nothing is playing. */
+    fun positionMs(): Int? = runCatching { player?.takeIf { it.isPlaying }?.currentPosition }.getOrNull()
+
     fun stop() {
         try {
             player?.stop()

@@ -63,6 +63,17 @@ object SoundStoryData {
         )),
     )
 
+    /**
+     * Pages with a full-sentence recording (`story_voice/story_voice_<story>_<page>`): when each word
+     * starts, in seconds, so the highlight follows the voice. Other pages are read word by word.
+     */
+    val voice: Map<String, List<Float>> = mapOf(
+        "1_1" to listOf(0.05f, 0.33f, 0.70f, 1.11f, 1.30f, 1.43f),
+        "1_2" to listOf(0.06f, 0.74f, 1.40f, 1.72f, 1.86f),
+        "1_3" to listOf(0.08f, 0.75f, 1.20f),
+        "1_4" to listOf(0.10f, 0.98f, 1.60f),
+    )
+
     fun story(group: Int): Story = stories.firstOrNull { it.group == group } ?: stories.first()
 
     /** Said plainly in their own colour: they cannot be sounded out yet. */

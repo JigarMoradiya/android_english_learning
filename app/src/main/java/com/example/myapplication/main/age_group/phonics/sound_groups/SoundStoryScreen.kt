@@ -95,6 +95,18 @@ fun SoundStoryScreen(
 
     LaunchedEffect(reading) {
         if (reading == 0) return@LaunchedEffect
+        val page = "${group}_${index + 1}"
+        val starts = SoundStoryData.voice[page]
+        if (starts != null) {
+            player.sentence(page)
+            while (true) {
+                val at = player.sentenceMs() ?: break
+                lit = starts.indexOfLast { it * 1000 <= at }
+                delay(30)
+            }
+            lit = -1
+            return@LaunchedEffect
+        }
         words.forEachIndexed { i, word ->
             lit = i
             player.word(cleaned(word))

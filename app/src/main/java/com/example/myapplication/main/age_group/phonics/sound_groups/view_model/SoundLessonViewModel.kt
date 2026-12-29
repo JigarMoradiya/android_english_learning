@@ -36,6 +36,12 @@ class SoundLessonViewModel @Inject constructor(
         if (audio.audioExists(path)) audio.playPhonicsSound(path) else tts.speak(word)
     }
 
+    /** Plays a story page's full-sentence recording. */
+    fun sentence(page: String) = audio.playPhonicsSound("story_voice/story_voice_$page")
+
+    /** How far into the recording it is, or null once it has finished. */
+    fun sentenceMs(): Int? = audio.positionMs()
+
     /** How long the word's recording runs, so a page read aloud can move its highlight in step. */
     fun wordLength(word: String): Long = (audio.durationMs("phonics_word/${word.lowercase()}") ?: 700L).coerceIn(300L, 1500L)
 
