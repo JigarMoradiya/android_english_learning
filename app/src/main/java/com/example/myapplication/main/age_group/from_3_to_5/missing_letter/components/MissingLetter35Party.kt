@@ -71,6 +71,9 @@ import kotlin.math.sin
 fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val time by rememberSceneTime()
+    // Each balloon on screen gets its own colour: red, blue, purple, yellow, pink (green is lost on the grass)
+    val balloonColors = remember { mutableMapOf<String, Int>() }
+    fun colorOf(item: LetterItem) = balloonColors.getOrPut(item.id) { listOf(0, 1, 4, 2, 5)[balloonColors.size % 5] }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val h = maxHeight
@@ -141,7 +144,7 @@ fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
                 ) {
                     viewModel.letters.forEachIndexed { i, item ->
-                        key(item.id) { PoolBalloon(viewModel, item, i, balloonP, time) }
+                        key(item.id) { PoolBalloon(viewModel, item, i, balloonP, time, colorOf(item)) }
                     }
                 }
             }
@@ -198,7 +201,7 @@ fun MissingLetter35Party(viewModel: MissingLetterViewModel35, modifier: Modifier
                     modifier = Modifier.padding(bottom = h * 0.06f)
                 ) {
                     viewModel.letters.forEachIndexed { i, item ->
-                        key(item.id) { PoolBalloon(viewModel, item, i, balloon, time) }
+                        key(item.id) { PoolBalloon(viewModel, item, i, balloon, time, colorOf(item)) }
                     }
                 }
             }
@@ -295,7 +298,8 @@ private fun PoolBalloon(
     item: LetterItem,
     index: Int,
     balloon: androidx.compose.ui.unit.Dp,
-    time: Float
+    time: Float,
+    colorIndex: Int
 ) {
     val density = LocalDensity.current
     var boxPos by remember { mutableStateOf(Offset.Zero) }
@@ -379,6 +383,6 @@ private fun PoolBalloon(
                 rotationZ = pulse.value * 9f
             }
     ) {
-        PartyBalloon(item.letter, balloon, colorIndex = item.letter.firstOrNull()?.code ?: index)
+        PartyBalloon(item.letter, balloon, colorIndex = colorIndex)
     }
 }

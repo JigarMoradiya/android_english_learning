@@ -1,5 +1,9 @@
 package com.example.myapplication.main.common
 
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
 import com.example.myapplication.R
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -48,10 +52,11 @@ private val BalloonColors = listOf(
 @Composable
 fun PlayPartyBackdrop(modifier: Modifier = Modifier) {
     val time by rememberSceneTime()
-    SceneBackdrop(SceneArt.PARTY, modifier.fillMaxSize()) { drawPartyLife(time) }
+    val balloons = BalloonPictures.map { ImageBitmap.imageResource(it) }
+    SceneBackdrop(SceneArt.PARTY, modifier.fillMaxSize()) { drawPartyLife(time, balloons) }
 }
 
-private fun DrawScope.drawPartyLife(time: Float) {
+private fun DrawScope.drawPartyLife(time: Float, balloons: List<ImageBitmap>) {
     val w = size.width
     val h = size.height
     // upright the screen is tall: decorations follow a landscape-like height so they are not giant
@@ -60,18 +65,27 @@ private fun DrawScope.drawPartyLife(time: Float) {
     fun cx(base: Float, speed: Float) = ((base * span + (time / 100f) * span * speed) % span) - hu * 0.45f
     cloud(cx(0.05f, 1f), h * 0.3f, hu * 0.07f)
     cloud(cx(0.55f, 0.8f), h * 0.2f, hu * 0.06f)
-    // Faint balloons drifting up in the distance
-    for (i in 0 until 7) {
-        val bx = w * (0.08f + 0.14f * i + hash(i) * 0.04f)
+    // Balloons drifting up in the distance, each on a curly string dark enough to see against the sky
+    for (i in 0 until 5) {
+        val bx = w * (0.08f + 0.2f * i + hash(i) * 0.05f)
         val rise = (hash(i * 3) + time * (0.012f + 0.004f * (i % 3))) % 1f
-        val by = h * (1.05f - rise * 1.2f)
-        val r = hu * (0.035f + 0.012f * (i % 3))
-        val col = BalloonColors[i % BalloonColors.size].copy(alpha = 0.35f)
-        drawOval(col, Offset(bx - r, by - r * 1.15f), Size(r * 2f, r * 2.3f))
-        drawLine(Color(0x33FFFFFF), Offset(bx, by + r * 1.15f), Offset(bx + sin(time + i) * r * 0.3f, by + r * 2.6f), hu * 0.003f)
+        val by = h * (1.15f - rise * 1.35f)
+        val r = hu * (0.036f + 0.01f * (i % 3))
+        val knot = by + r * 1.18f
+        val string = Path().apply {
+            moveTo(bx, knot)
+            cubicTo(bx - r * 0.7f, knot + r * 0.8f, bx + r * 0.7f, knot + r * 1.7f, bx + sin(time * 1.2f + i) * r * 0.3f, knot + r * 2.6f)
+        }
+        drawPath(string, Color(0xB34A5066), style = Stroke(hu * 0.0042f, cap = StrokeCap.Round))
+        drawImage(
+            balloons[i % balloons.size],
+            dstOffset = IntOffset((bx - r).toInt(), (by - r * 1.2f).toInt()),
+            dstSize = IntSize((r * 2f).toInt(), (r * 2.4f).toInt()),
+            alpha = 0.85f
+        )
     }
     // Confetti specks
-    for (i in 0 until 26) {
+    for (i in 0 until 14) {
         val px = hash(i * 5 + 1) * w
         val py = hash(i * 7 + 2) * h * 0.7f
         drawCircle(BalloonColors[i % BalloonColors.size].copy(alpha = 0.55f), hu * 0.006f, Offset(px, py))
@@ -138,12 +152,11 @@ fun PartyBalloon(letter: String, size: Dp, colorIndex: Int, modifier: Modifier =
         Canvas(Modifier.fillMaxSize()) {
             val w = this.size.width
             val bodyH = w * 1.12f
-            drawLine(Color(0x99555C70), Offset(w / 2, bodyH), Offset(w / 2 + w * 0.06f, bodyH + w * 0.2f), w * 0.015f)
             val string = Path().apply {
                 moveTo(w / 2, bodyH + w * 0.06f)
                 cubicTo(w * 0.35f, bodyH + w * 0.18f, w * 0.65f, bodyH + w * 0.3f, w / 2, bodyH + w * 0.42f)
             }
-            drawPath(string, Color(0x99555C70), style = Stroke(w * 0.015f, cap = StrokeCap.Round))
+            drawPath(string, Color(0xE63A4058), style = Stroke(w * 0.022f, cap = StrokeCap.Round))
         }
         Text(
             text = letter,
