@@ -1,5 +1,8 @@
 package com.example.myapplication.main.common.sheets
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
+import android.content.Intent
 import com.example.myapplication.utils.AudioPlayerManager
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -104,6 +107,8 @@ private fun perMonthLabel(yearly: Package?): String? {
         "≈ ${fmt.format(price.amountMicros / 12.0 / 1_000_000.0)} / month"
     }.getOrNull()
 }
+
+private const val PRIVACY_POLICY_URL = "https://docs.google.com/document/d/1dfclCk6Hklv-RbiYi5EYbdx5i65g0YPv/"
 
 @Composable
 fun PaywallSheet(
@@ -286,19 +291,44 @@ fun PaywallSheet(
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(Dimens8))
-
+                        Spacer(modifier = Modifier.height(Dimens6))
                         Text(
-                            text = stringResource(R.string.restore_purchases),
-                            color = Color(0xFF5532D2),
-                            style = MaterialTheme.typography.bodySmall.scaled().baloo(),
-                            modifier = Modifier
-                                .clickable(
-                                    indication = null,
-                                    interactionSource = remember { MutableInteractionSource() }
-                                ) { onRestore() }
-                                .padding(Dimens8)
+                            text = "Renews automatically. Cancel anytime in Google Play.",
+                            color = Color(0xFF6D6591),
+                            style = MaterialTheme.typography.labelSmall.scaled(),
+                            textAlign = TextAlign.Center
                         )
+
+                        // The sheet is only reached through the parental gate, so these may leave the app
+                        val context = LocalContext.current
+                        Row(horizontalArrangement = Arrangement.spacedBy(Dimens16), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(R.string.restore_purchases),
+                                color = Color(0xFF5532D2),
+                                style = MaterialTheme.typography.bodySmall.scaled().baloo(),
+                                modifier = Modifier
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ) { onRestore() }
+                                    .padding(Dimens8)
+                            )
+                            Text(
+                                text = "Privacy Policy",
+                                color = Color(0xFF5532D2),
+                                style = MaterialTheme.typography.bodySmall.scaled().baloo(),
+                                modifier = Modifier
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ) {
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()))
+                                        }
+                                    }
+                                    .padding(Dimens8)
+                            )
+                        }
                     }
                 }
         }

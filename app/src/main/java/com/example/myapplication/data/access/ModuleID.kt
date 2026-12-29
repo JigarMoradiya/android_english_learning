@@ -22,7 +22,7 @@ object ModuleID {
     const val PHONICS_READING_PREMIUM   = "phonics_reading_premium"  // levels 4–28, subscription-gated
 
     /** What the phonics plan unlocks (Phonics Journey, including Sound Groups). */
-    val PHONICS_PLAN = setOf(PHONICS_READING, PHONICS_READING_PREMIUM)
+    val PHONICS_PLAN = setOf(PHONICS_READING, PHONICS_READING_PREMIUM, LETTER_PHONICS) // Letter Sounds is level 1
     // ── Age 5–7: Word Adventure ───────────────────────────────────────
     const val VOCABULARY_ANIMALS        = "vocabulary_animals"
     const val VOCABULARY_FRUITS         = "vocabulary_fruits"

@@ -1500,9 +1500,9 @@ class PhonicsListenViewModel @Inject constructor(
             // Whole-word segments (sight words) already played the word — replaying would say it twice.
             if (!word.segmentIsWholeWord) {
                 suspendCancellableCoroutine { cont ->
-                    audioManager.playPhonicsSound("phonics_word/${word.word}")
-                    audioManager.onAudioCompleted = { if (cont.isActive) cont.resume(Unit) }
-                    cont.invokeOnCancellation { audioManager.stop() }
+                    // A word without a recording is said by the device voice, so this always finishes
+                    playWordOrTTS(word, onDone = { if (cont.isActive) cont.resume(Unit) })
+                    cont.invokeOnCancellation { audioManager.stop(); ttsManager.stop() }
                 }
             }
             uiState = uiState.copy(isPlaying = false)
@@ -1549,7 +1549,7 @@ class PhonicsListenViewModel @Inject constructor(
 
     fun playFullWord() {
         audioManager.stop()
-        audioManager.playPhonicsSound("phonics_word/${currentWord.word}")
+        playWordOrTTS(currentWord)
     }
 
     fun stop() {

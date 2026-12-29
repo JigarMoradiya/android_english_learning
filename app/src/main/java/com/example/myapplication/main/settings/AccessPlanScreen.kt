@@ -1,5 +1,7 @@
 package com.example.myapplication.main.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.PaddingValues
@@ -228,7 +230,9 @@ fun AccessPlanScreen(navController: NavController) {
 
             // ── Subscribe — opens the paywall sheet right here (through the parental gate) ──
             val sheetViewModel = com.example.myapplication.main.common.sheets.LocalAccessSheetViewModel.current
-            Box(Modifier.fillMaxWidth().padding(top = Dimens8, bottom = Dimens12), contentAlignment = Alignment.Center) {
+            val userState by sheetViewModel.userState.collectAsState()
+            // Premium already has everything; a second plan bought here would bill alongside the first.
+            if (!userState.isPremium) Box(Modifier.fillMaxWidth().padding(top = Dimens8, bottom = Dimens12), contentAlignment = Alignment.Center) {
                 com.example.myapplication.main.common.buttons.KidsActionButton(
                     text = "Go Premium",
                     icon = Icons.Filled.Star,
