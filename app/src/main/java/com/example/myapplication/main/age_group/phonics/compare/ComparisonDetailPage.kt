@@ -493,14 +493,15 @@ private fun WordStage(
                 .background(fill)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
         ) {
+            val word = when {
+                item == null -> ""
+                answered != null -> item.word
+                else -> item.blanked
+            }
             Text(
-                text = when {
-                    item == null -> ""
-                    answered != null -> item.word
-                    else -> item.blanked
-                },
+                text = word,
                 style = MaterialTheme.typography.displaySmall.baloo(),
-                fontSize = 46.sp,
+                fontSize = (46f * 8f / word.length.coerceAtLeast(8)).sp,   // long words shrink instead of being cut
                 color = if (answered != null) Color.White else Color(0xFF3B3560),
                 maxLines = 1,
             )
@@ -586,7 +587,7 @@ private fun TeamBin(
                     team.zoneHint,
                     style = MaterialTheme.typography.labelSmall.scaled(),
                     color = Color.White.copy(alpha = 0.9f),
-                    maxLines = 1,
+                    maxLines = 3,   // three narrow boxes: the hint may need more than one line
                 )
             }
             if (team.markerAudio != null) {

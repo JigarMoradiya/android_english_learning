@@ -42,7 +42,8 @@ fun FeedbackText(
         modifier = modifier
     ) {
 
-        title?.let {
+        // Before an answer there is no text yet: unseen lines hold the height, so nothing moves when it shows.
+        (title ?: " ").let { text ->
             // Soft green/coral badge that pops in each time a new answer is checked.
             val pop = remember { Animatable(1f) }
             LaunchedEffect(title, isVisible) {
@@ -53,7 +54,7 @@ fun FeedbackText(
             }
             val tint = if (isSuccess) PlayPalette.Green else PlayPalette.Coral
             Text(
-                text = title,
+                text = text,
                 color = if (isSuccess) Color(0xFF23984C) else Color(0xFFD94A3D),
                 style = MaterialTheme.typography.titleSmall.scaled().baloo(),
                 modifier = Modifier
@@ -64,13 +65,11 @@ fun FeedbackText(
             )
         }
 
-        if (!title.isNullOrEmpty() && !subtitle.isNullOrEmpty()){
-            Spacer(modifier = Modifier.height(AppDimens.Dimens2))
-        }
+        Spacer(modifier = Modifier.height(AppDimens.Dimens2))
 
-        subtitle?.let{
+        (subtitle?.takeIf { it.isNotEmpty() } ?: " ").let { text ->
             Text(
-                text = AnnotatedString.fromHtml(subtitle),
+                text = AnnotatedString.fromHtml(text),
                 color = Color.Black,
                 style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Medium,
