@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import com.example.myapplication.ui.theme.baloo
+import com.example.myapplication.utils.extensions.appScale
 import com.example.myapplication.utils.extensions.scaled
 
 import androidx.compose.foundation.background
@@ -152,7 +153,7 @@ fun PortraitChoiceButtons(
             KidsOptionButton(
                 text = word.replaceFirstChar { it.uppercase() },
                 type = typeOf(word),
-                fontSize = (rowH.value * 0.32f).coerceAtMost(19f).sp,
+                fontSize = (rowH.value * 0.32f).coerceAtMost(19f).sp * appScale(),   // phone size is too small on a tablet
                 onClick = { onPick(word) },
                 enabled = enabled,
                 modifier = Modifier
