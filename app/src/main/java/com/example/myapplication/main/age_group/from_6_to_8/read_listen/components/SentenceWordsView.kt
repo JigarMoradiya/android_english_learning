@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -48,41 +47,24 @@ fun SentenceWordsView(
     currentWordIndex: Int
 ) {
     val portrait = isPortraitNow()
+    // Both ways the words wrap when a sentence is long, so a word is never broken.
     if (isJoined) {
-        if (portrait) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 6.dp)
-                    .flashCard(Color(0xFFFF8A3D), corner = 22.dp)
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                words.forEachIndexed { index, word -> JoinedWord(word, speakingIndex == index) }
-            }
-        } else Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 6.dp)
                 .flashCard(Color(0xFFFF8A3D), corner = 22.dp)
-                .padding(horizontal = 18.dp, vertical = 10.dp)
+                .padding(horizontal = if (portrait) 14.dp else 18.dp, vertical = if (portrait) 12.dp else 10.dp)
         ) {
             words.forEachIndexed { index, word -> JoinedWord(word, speakingIndex == index) }
         }
     } else {
-        if (portrait) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            ) {
-                words.forEachIndexed { index, word -> SplitWordTile(word, index, currentWordIndex == index) }
-            }
-        } else Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(if (portrait) 10.dp else 8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         ) {
             words.forEachIndexed { index, word -> SplitWordTile(word, index, currentWordIndex == index) }
         }
