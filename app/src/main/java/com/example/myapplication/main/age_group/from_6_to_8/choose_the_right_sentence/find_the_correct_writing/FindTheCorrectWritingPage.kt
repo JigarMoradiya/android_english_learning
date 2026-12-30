@@ -36,6 +36,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
@@ -124,7 +127,7 @@ fun FindTheCorrectWritingPage(
                         top = { KidsLabel("Question ${uiState.currentIndex + 1} / ${uiState.questions.size}") },
                         hasImage = photoRes != null,
                         fallbackIcon = "✍️",
-                        belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp + 104.dp },
+                        belowImage = { rowH -> (rowH + 12.dp) * uiState.options.size + 72.dp + 144.dp },  // all must fit with the note, or the page scrolls after the answer
                         image = { side ->
                             if (photoRes != null) {
                                 StoryPhotoFrame(modifier = Modifier.size(side), tilt = -1.2f) {
@@ -145,11 +148,13 @@ fun FindTheCorrectWritingPage(
                             enabled = uiState.selectedAnswer == null,
                             onPick = { viewModel.selectAnswer(it) }
                         )
-                        if (uiState.selectedAnswer != null) {
+                        // keeps its place before the answer (hidden), so nothing moves when it shows
+                        Box(modifier = if (uiState.selectedAnswer != null) Modifier else Modifier.alpha(0f).clearAndSetSemantics { }) {
                             FindWritingNote(
                                 correction = uiState.correction,
                                 explanation = uiState.explanation,
-                                isCorrect = uiState.selectedAnswer == uiState.correctAnswer
+                                isCorrect = uiState.selectedAnswer == uiState.correctAnswer,
+                                roomFor = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX + uiState.correctAnswer
                             )
                         }
                         
@@ -212,51 +217,26 @@ fun FindTheCorrectWritingPage(
                                 )
                             }
 
-                            // Explanation shown after answering — names the exact word fix (item 4.2)
-                            if (uiState.selectedAnswer != null) {
-                                val correction = uiState.correction
-                                val styled = if (correction != null) {
-                                    buildAnnotatedString {
-                                        withStyle(SpanStyle(color = Color.Black)) { append("It is ") }
-                                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))) { append(correction.first) }
-                                        withStyle(SpanStyle(color = Color.Black)) { append(", not ") }
-                                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F))) { append(correction.second) }
-                                        withStyle(SpanStyle(color = Color.Black)) { append(".") }
-                                    }
-                                } else {
-                                    val prefix = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX
-                                    val ex = uiState.explanation ?: ""
-                                    if (ex.startsWith(prefix)) buildAnnotatedString {
-                                        withStyle(SpanStyle(color = Color.Black)) { append(prefix) }
-                                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF3265D3))) { append(ex.removePrefix(prefix)) }
-                                    } else buildAnnotatedString { withStyle(SpanStyle(color = Color.Black)) { append(ex) } }
-                                }
-                                val isCorrect = uiState.selectedAnswer == uiState.correctAnswer
-                                Column(
+                            // Explanation (item 4.2) + Next. The note keeps its place before the answer (hidden),
+                            // so nothing moves when it shows; NEXT sits beside it to save height.
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val answered = uiState.selectedAnswer != null
+                                Box(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(Dimens16))
-                                        .background(Color.White.copy(alpha = 0.85f))
-                                        .padding(Dimens16),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(Dimens12)
+                                        .weight(1f)
+                                        .then(if (answered) Modifier else Modifier.alpha(0f).clearAndSetSemantics { })
                                 ) {
-                                    Text(
-                                        text = if (isCorrect) "🎉 Correct!" else "🤔 Not quite.",
-                                        color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFD32F2F),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 18.sp
-                                    )
-                                    Text(
-                                        text = styled,
-                                        textAlign = TextAlign.Center
+                                    FindWritingNote(
+                                        correction = uiState.correction,
+                                        explanation = uiState.explanation,
+                                        isCorrect = uiState.selectedAnswer == uiState.correctAnswer,
+                                        // the longest note it can show, so the card is the same size before and after
+                                        roomFor = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX + uiState.correctAnswer
                                     )
                                 }
-                            }
-
-                            // Next Button Row
-                            Row {
-                                Spacer(Modifier.weight(1f))
 
                                 KidsActionButton(
                                     text = stringResource(R.string.next),
@@ -304,9 +284,9 @@ fun FindTheCorrectWritingPage(
     }
 }
 
-/** The "Correct! It is X, not Y" note shown under the answers once one is picked (upright layout; landscape draws the same inline). */
+/** The "Correct! It is X, not Y" note shown under the answers once one is picked. */
 @Composable
-private fun FindWritingNote(correction: Pair<String, String>?, explanation: String?, isCorrect: Boolean) {
+private fun FindWritingNote(correction: Pair<String, String>?, explanation: String?, isCorrect: Boolean, roomFor: String? = null) {
     val styled = if (correction != null) {
         buildAnnotatedString {
             withStyle(SpanStyle(color = Color.Black)) { append("It is ") }
@@ -334,13 +314,24 @@ private fun FindWritingNote(correction: Pair<String, String>?, explanation: Stri
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
-        Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (isCorrect) "Correct!" else "Not quite.",
-                style = MaterialTheme.typography.titleSmall.scaled().baloo(),
-                color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFC23B3B)
-            )
-            Text(text = styled, fontSize = 14.5.sp)
+        Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.weight(1f)) {
+            // laid out unseen, only to hold the room
+            roomFor?.let {
+                FindWritingNoteLines(AnnotatedString(it), isCorrect, Modifier.alpha(0f).clearAndSetSemantics { })
+            }
+            FindWritingNoteLines(styled, isCorrect)
         }
+    }
+}
+
+@Composable
+private fun FindWritingNoteLines(text: AnnotatedString, isCorrect: Boolean, modifier: Modifier = Modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(1.dp), modifier = modifier) {
+        Text(
+            text = if (isCorrect) "Correct!" else "Not quite.",
+            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+            color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFC23B3B)
+        )
+        Text(text = text, fontSize = 14.5.sp)
     }
 }

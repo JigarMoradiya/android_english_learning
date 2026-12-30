@@ -46,6 +46,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -149,7 +151,7 @@ fun SentenceCheckPage(
                         total = uiState.questions.size,
                     ) else QuizHero("🔍", uiState.currentIndex, uiState.questions.size, portrait = true) },
                         hasImage = photoRes != null,
-                        belowImage = { 110.dp + 92.dp + 112.dp + 66.dp },
+                        belowImage = { 110.dp + 92.dp + 112.dp + 106.dp },  // question, TRUE/FALSE, note, gaps: all must fit, or the page scrolls after the answer
                         image = { side ->
                             if (photoRes != null) {
                                 StoryPhotoFrame(modifier = Modifier.size(side)) {
@@ -194,14 +196,17 @@ fun SentenceCheckPage(
                                 }
                             }
 
-                            // Explanation shown after answering. (item 3.2)
+                            // Explanation (item 3.2). It keeps its place before the answer (hidden),
+                            // so nothing moves when it shows.
                             currentQuestion.explanation
-                                ?.takeIf { it.isNotEmpty() && uiState.selectedAnswer != null }
+                                ?.takeIf { it.isNotEmpty() }
                                 ?.let { explanation ->
-                                    CheckExplanationCard(
-                                        explanation = explanation,
-                                        isCorrect = uiState.selectedAnswer.equals(uiState.correctAnswer, ignoreCase = true)
-                                    )
+                                    Box(modifier = if (uiState.selectedAnswer != null) Modifier else Modifier.alpha(0f).clearAndSetSemantics { }) {
+                                        CheckExplanationCard(
+                                            explanation = explanation,
+                                            isCorrect = uiState.selectedAnswer.equals(uiState.correctAnswer, ignoreCase = true)
+                                        )
+                                    }
                                 }
 
                             
@@ -275,51 +280,26 @@ fun SentenceCheckPage(
                                     }
                                 }
 
-                                // Explanation shown after answering. (item 3.2)
-                                currentQuestion.explanation
-                                    ?.takeIf { it.isNotEmpty() && uiState.selectedAnswer != null }
-                                    ?.let { explanation ->
-                                        // Bold + green the corrected sentence after the shared prefix. (item 3.2)
-                                        val prefix = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX
-                                        val styled = if (explanation.startsWith(prefix)) {
-                                            buildAnnotatedString {
-                                                withStyle(SpanStyle(color = Color.Black)) { append(prefix) }
-                                                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))) {
-                                                    append(explanation.removePrefix(prefix))
-                                                }
-                                            }
-                                        } else {
-                                            buildAnnotatedString { withStyle(SpanStyle(color = Color.Black)) { append(explanation) } }
-                                        }
-                                        val isCorrect = uiState.selectedAnswer.equals(uiState.correctAnswer, ignoreCase = true)
-                                        Row(
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(bottom = 5.dp)
-                                                .flashCard(if (isCorrect) Color(0xFF3CCF6E) else Color(0xFFFF8A3D), corner = 18.dp, lipSize = 5.dp)
-                                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                        ) {
-                                            Text(if (isCorrect) "✓" else "!", color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFFF8A3D), fontSize = 26.sp)
-                                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                Text(
-                                                    text = if (isCorrect) "Correct!" else "Not quite.",
-                                                    style = MaterialTheme.typography.titleSmall.scaled().baloo(),
-                                                    color = if (isCorrect) Color(0xFF2E9E5B) else Color(0xFFC23B3B)
-                                                )
-                                                Text(
-                                                    text = styled,
-                                                    style = MaterialTheme.typography.bodyLarge.scaled()
+                                // Explanation (item 3.2) + Next. The note keeps its place before the answer (hidden),
+                                // so nothing moves when it shows; NEXT sits beside it to save height.
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val answered = uiState.selectedAnswer != null
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        currentQuestion.explanation?.takeIf { it.isNotEmpty() }?.let { explanation ->
+                                            Box(modifier = if (answered) Modifier else Modifier.alpha(0f).clearAndSetSemantics { }) {
+                                                CheckExplanationCard(
+                                                    explanation = explanation,
+                                                    isCorrect = uiState.selectedAnswer.equals(uiState.correctAnswer, ignoreCase = true)
                                                 )
                                             }
                                         }
                                     }
-
-                                Row {
-                                    Spacer(Modifier.weight(1f))
                                     StoryNextButton(
                                         text = stringResource(R.string.next),
-                                        enabled = uiState.selectedAnswer != null,
+                                        enabled = answered,
                                         onClick = { viewModel.next() }
                                     )
                                 }
@@ -356,7 +336,7 @@ fun SentenceCheckPage(
     }
 }
 
-/** The "Correct! / Not quite." note with the corrected sentence (upright layout; landscape draws the same inline). */
+/** The "Correct! / Not quite." note with the corrected sentence. */
 @Composable
 private fun CheckExplanationCard(explanation: String, isCorrect: Boolean) {
     val prefix = SentenceBuilderLogic.CORRECT_SENTENCE_PREFIX
