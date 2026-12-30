@@ -15,7 +15,7 @@ object LetterRepository {
         LetterData("I", "Icecream",   listOf("Igloo", "Island", "Ice"),                               phonicsSound = "Ih Ih Ih",         highlightTimings = listOf(0.15, 0.62, 1.49, 1.90, 2.30, 3.39, 4.21, 4.43)),
         LetterData("J", "Joker",      listOf("Jug", "Jellyfish", "Jam", "Jet", "Jar"),                phonicsSound = "Juh Juh Juh",      highlightTimings = listOf(0.16, 0.89, 1.72, 2.14, 2.56, 3.70, 4.19, 4.40)),
         LetterData("K", "Kiwi",       listOf("King", "Kite", "Key", "Knife", "Kangaroo"),             phonicsSound = "Kuh Kuh Kuh",      highlightTimings = listOf(0.18, 0.76, 1.63, 2.17, 2.71, 3.71, 4.23, 4.47)),
-        LetterData("L", "Lion",       listOf("Lamp", "Leaf", "Leg", "Ladder", "Lock"),                phonicsSound = "Luh Luh Luh",      highlightTimings = listOf(0.13, 0.70, 1.54, 2.16, 2.81, 4.00, 4.72, 4.95)),
+        LetterData("L", "Lion",       listOf("Lamp", "Leaf", "Leg", "Ladder", "Lock"),                phonicsSound = "lll lll lll",      highlightTimings = listOf(0.02, 0.51, 0.93, 1.88, 2.78, 3.78, 4.57, 4.83)),
         LetterData("M", "Monkey",     listOf("Moon", "Mango", "Mushroom", "Mouse", "Mitten"),         phonicsSound = "Mmm Mmm Mmm",      highlightTimings = listOf(0.07, 0.54, 1.51, 2.01, 2.48, 3.72, 4.09, 4.36)),
         LetterData("N", "Nest",       listOf("Nose", "Nurse", "Net", "Neck"),                         phonicsSound = "nnn nnn nnn",      highlightTimings = listOf(0.07, 0.90, 1.75, 2.79, 3.80, 4.88, 5.38, 5.66)),
         LetterData("O", "Orange",     listOf("Owl", "Ox", "Octopus", "Onion", "Ostrich"),             phonicsSound = "Oh Oh Oh",         highlightTimings = listOf(0.16, 0.75, 1.46, 1.88, 2.27, 3.36, 3.89, 4.30)),
