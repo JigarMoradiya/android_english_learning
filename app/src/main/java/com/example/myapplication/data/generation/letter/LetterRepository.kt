@@ -25,11 +25,11 @@ object LetterRepository {
         LetterData("S", "Sun",        listOf("Star", "Ship", "Snake", "Spoon", "Soap"),               phonicsSound = "Sss Sss Sss",      highlightTimings = listOf(0.16, 0.79, 1.82, 2.58, 3.39, 4.27, 4.82, 5.18)),
         LetterData("T", "Tiger",      listOf("Tree", "Train", "Table", "Teeth", "Tomato"),            phonicsSound = "Tuh Tuh Tuh",      highlightTimings = listOf(0.19, 0.73, 1.48, 1.81, 2.14, 2.98, 3.48, 3.83)),
         LetterData("U", "Umbrella",   listOf("Unicorn", "Uniform", "Utensil", "UFO"),                 phonicsSound = "Uh Uh Uh",         highlightTimings = listOf(0.26, 0.93, 1.82, 2.33, 2.75, 3.70, 4.47, 4.64)),
-        LetterData("V", "Van",        listOf("Vase", "Volcano", "Violin", "Vegetable", "Vulture"),    phonicsSound = "Vuh Vuh Vuh",      highlightTimings = listOf(0.14, 0.77, 1.43, 2.00, 2.55, 3.42, 4.05, 4.37)),
+        LetterData("V", "Van",        listOf("Vase", "Volcano", "Violin", "Vegetable", "Vulture"),    phonicsSound = "vvv vvv vvv",      highlightTimings = listOf(0.02, 0.41, 1.03, 1.98, 3.02, 4.42, 5.01, 5.27)),
         LetterData("W", "Watermelon", listOf("Wall", "Wolf", "Wheel", "Watch", "Window"),             phonicsSound = "Wuh Wuh Wuh",      highlightTimings = listOf(0.23, 0.93, 1.68, 2.35, 2.89, 3.85, 4.49, 4.70)),
         LetterData("X", "Xylophone",  listOf("X-ray", "Xmas-tree", "Xenops"),                         phonicsSound = "Ks Ks Ks",         highlightTimings = listOf(0.20, 0.65, 1.53, 2.00, 2.43, 3.71, 3.97, 4.18)),
         LetterData("Y", "Yoga",       listOf("Yak", "Yacht", "Yarn", "Yo-Yo"),                        phonicsSound = "Yuh Yuh Yuh",      highlightTimings = listOf(0.14, 0.76, 1.39, 1.96, 2.47, 3.68, 4.32, 4.52)),
-        LetterData("Z", "Zebra",      listOf("Zoo", "Zero", "Zip", "Zigzag", "Zucchini"),             phonicsSound = "Zuh Zuh Zuh",      highlightTimings = listOf(0.10, 0.87, 1.68, 2.13, 2.55, 3.66, 4.26, 4.51)),
+        LetterData("Z", "Zebra",      listOf("Zoo", "Zero", "Zip", "Zigzag", "Zucchini"),             phonicsSound = "zzz zzz zzz",      highlightTimings = listOf(0.18, 0.55, 1.10, 1.83, 2.65, 3.85, 4.39, 4.56)),
     )
 
     val missingLetterEasyWords4Basic = listOf(
