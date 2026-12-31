@@ -3,6 +3,7 @@ package com.example.myapplication.main.age_group.phonics.compare
 import com.example.myapplication.main.common.wallFace
 import com.example.myapplication.main.common.SplitPanels
 import com.example.myapplication.main.common.isPortraitNow
+import com.example.myapplication.ui.theme.AppDimens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -332,18 +333,18 @@ fun ComparisonDetailPage(
                         shake = uiState.shakeWrong,
                         teamColor = item?.let { comparison.teams.getOrNull(it.answerTeam)?.let { t -> Color(t.colorHex) } },
                         onHear = { item?.let { viewModel.playWord(it.word) } },
-                        // upright the word card is as tall as its content, so "Hear it" is never squeezed
-                        modifier = Modifier.panelWeight(0.8f, 0f),
+                        // on an upright phone the word card is as tall as its content, so "Hear it" is never squeezed
+                        modifier = Modifier.panelWeight(0.8f, if (AppDimens.isTablet) 0.7f else 0f),
                     )
                     Row(
                         modifier = Modifier.panelWeight(1.7f, 1.3f).fillMaxHeight(),
-                        horizontalArrangement = Arrangement.spacedBy(if (portrait && comparison.teams.size > 2) 8.dp else 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (portrait && !AppDimens.isTablet && comparison.teams.size > 2) 8.dp else 14.dp),
                     ) {
                         comparison.teams.forEachIndexed { index, team ->
                             TeamBin(
                                 comparison = comparison,
                                 team = team,
-                                portrait = portrait,
+                                phonePortrait = portrait && !AppDimens.isTablet,
                                 solvedWords = uiState.solvedWords.getOrElse(index) { emptyList() },
                                 state = when {
                                     answered == null -> BinState.Waiting
@@ -553,7 +554,7 @@ private enum class BinState { Waiting, Right, Wrong, Dim }
 private fun TeamBin(
     comparison: PhonicsComparison,
     team: ComparisonTeam,
-    portrait: Boolean,
+    phonePortrait: Boolean,
     solvedWords: List<ComparisonWord>,
     state: BinState,
     shake: Boolean,
@@ -591,7 +592,7 @@ private fun TeamBin(
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.verticalGradient(listOf(lerp(face, Color.White, 0.14f), face)))
             .phonicsPressBounce(enabled = state == BinState.Waiting, onClick = onPick)
-            .padding(if (portrait && comparison.teams.size > 2) 6.dp else 10.dp),
+            .padding(if (phonePortrait && comparison.teams.size > 2) 6.dp else 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Header: emoji + big marker + 🔊 (hears the blend's own sound)
@@ -625,7 +626,7 @@ private fun TeamBin(
                 ) { Text("🔊", fontSize = 16.sp) }
             }
         }
-        val narrow = portrait && comparison.teams.size > 2
+        val narrow = phonePortrait && comparison.teams.size > 2
         if (narrow) {
             // three boxes on an upright phone: side by side there is no room left for the name
             Column(
@@ -685,13 +686,13 @@ private fun TeamBin(
                             word = word,
                             marker = team.highlightText,
                             teamColor = teamColor,
-                            // upright the boxes are narrow: smaller chips, so a word never breaks in two
+                            // on an upright phone the boxes are narrow: smaller chips, so a word never breaks in two
                             style = when {
-                                !portrait -> MaterialTheme.typography.headlineSmall
+                                !phonePortrait -> MaterialTheme.typography.headlineSmall
                                 comparison.teams.size > 2 -> MaterialTheme.typography.titleSmall
                                 else -> MaterialTheme.typography.titleMedium
                             },
-                            sidePadding = if (portrait) 6.dp else 18.dp,
+                            sidePadding = if (phonePortrait) 6.dp else 18.dp,
                             onTap = { onWordTap(word.audio) },
                         )
                     }
