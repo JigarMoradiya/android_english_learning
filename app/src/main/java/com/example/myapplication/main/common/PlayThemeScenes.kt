@@ -24,6 +24,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import com.example.myapplication.R
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
@@ -114,6 +116,7 @@ private fun VehicleScene(
 ) {
     val time by rememberSceneTime()
     val vehicles = rememberVehicleArt()
+    val seaFish = rememberSeaFish()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = maxWidth
         val h = maxHeight
@@ -130,7 +133,7 @@ private fun VehicleScene(
                 PlayTheme.BUS -> drawRoadLife(time)
                 PlayTheme.PARACHUTE -> drawSkyLife(time)
                 PlayTheme.BOAT -> drawHarborLife(time)
-                else -> drawSeaLife(time)
+                else -> drawSeaLife(time, seaFish)
             }
         }
 
@@ -295,7 +298,14 @@ private fun DrawScope.drawRocket(time: Float, moving: Float, hasCargo: Boolean, 
 
 // ---------------------------------------------------------------- sea
 
-private fun DrawScope.drawSeaLife(time: Float) {
+/** The far-off fish: body and tail pictures. */
+@Composable
+private fun rememberSeaFish(): List<Pair<ImageBitmap, ImageBitmap>> = listOf(
+    ImageBitmap.imageResource(R.drawable.scene_veh_fish_orange) to ImageBitmap.imageResource(R.drawable.scene_veh_tail_orange),
+    ImageBitmap.imageResource(R.drawable.scene_veh_fish_pink) to ImageBitmap.imageResource(R.drawable.scene_veh_tail_pink)
+)
+
+private fun DrawScope.drawSeaLife(time: Float, fish: List<Pair<ImageBitmap, ImageBitmap>>) {
     val w = size.width
     val h = size.height
     // Rising bubbles
@@ -313,11 +323,14 @@ private fun DrawScope.drawSeaLife(time: Float) {
         // upright the fish keep clear of the submarine (it sits mid-screen): two just under the question, one low
         val fy = if (h > w) h * (if (f == 0) 0.31f else if (f == 1) 0.37f else 0.7f) else h * (0.2f + f * 0.17f)
         val fs = h * (0.035f + 0.01f * f)
-        val col = if (f % 2 == 0) Color(0xFFFF9F43) else Color(0xFFFF6F91)
-        drawOval(col, Offset(fx - fs, fy - fs * 0.55f), Size(fs * 2f, fs * 1.1f))
-        drawPath(Path().apply { moveTo(fx - fs * 0.9f, fy); lineTo(fx - fs * 1.7f, fy - fs * 0.6f); lineTo(fx - fs * 1.7f, fy + fs * 0.6f); close() }, col)
-        drawCircle(Color.White, fs * 0.17f, Offset(fx + fs * 0.55f, fy - fs * 0.12f))
-        drawCircle(Color(0xFF1B2B4B), fs * 0.08f, Offset(fx + fs * 0.6f, fy - fs * 0.12f))
+        // the same 3D fish as the word fish, smaller and without a word
+        val (body, tail) = fish[f % fish.size]
+        val fw = fs * 2.5f
+        val fh = fw * 0.55f
+        val left = fx - fw / 2
+        val top = fy - fh / 2
+        rotate(sin(time * 9f + f) * 9f, Offset(left + fw * 0.22f, fy)) { sprite(tail, left, top, fw, fh) }
+        sprite(body, left, top, fw, fh)
     }
 }
 
@@ -362,7 +375,8 @@ private fun DrawScope.drawSubmarine(time: Float, hasCargo: Boolean, art: ImageBi
 @Composable
 fun PlaySeaBackdrop(modifier: Modifier = Modifier) {
     val time by rememberSceneTime()
-    SceneBackdrop(SceneArt.SEA, modifier.fillMaxSize()) { drawSeaLife(time) }
+    val seaFish = rememberSeaFish()
+    SceneBackdrop(SceneArt.SEA, modifier.fillMaxSize()) { drawSeaLife(time, seaFish) }
 }
 
 
