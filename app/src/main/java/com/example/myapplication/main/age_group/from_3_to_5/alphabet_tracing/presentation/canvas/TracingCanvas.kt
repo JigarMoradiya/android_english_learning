@@ -53,16 +53,18 @@ fun TracingCanvas(viewModel: AlphabetTracingViewModel = hiltViewModel()) {
         contentAlignment = Alignment.Center
     ) {
         val isLowercase = uiState.mode == LetterMode.LOWERCASE
-        val sizePx = min(constraints.maxWidth, constraints.maxHeight).toFloat()
+        // a row of letters fills its wide sheet; one letter keeps a square
+        val wide = viewModel.isWide
+        val sizePx = (if (wide) constraints.maxHeight else min(constraints.maxWidth, constraints.maxHeight)).toFloat()
         // turning the device resizes the sheet: scale what is already traced
         LaunchedEffect(sizePx) { viewModel.onCanvasResized(sizePx) }
-        val frame = Rect(0f, 0f, sizePx, sizePx)
+        val frame = Rect(0f, 0f, if (wide) constraints.maxWidth.toFloat() else sizePx, sizePx)
         val guides = viewModel.getGuides(frame)
         val strokeWidth = sizePx * if (isLowercase) 0.055f else 0.085f
 
         Canvas(
             modifier = Modifier
-                .size(min(maxWidth, maxHeight))
+                .then(if (wide) Modifier.fillMaxSize() else Modifier.size(min(maxWidth, maxHeight)))
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = { offset ->

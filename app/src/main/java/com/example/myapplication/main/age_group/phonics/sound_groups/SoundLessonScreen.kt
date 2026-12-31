@@ -90,9 +90,9 @@ private fun OneSoundLesson(navController: NavController, item: SoundItem, player
     LaunchedEffect(Unit) { ask() }
     // the games' pictures are made ready while the child looks at the menu
     LaunchedEffect(item.id) {
-        preloadPictures(context.resources, item.pictures.filter { it !in SoundGroupsData.standIns }.map(::soundPictureRes))
+        preloadPictures(context.resources, (item.pictures + item.more).filter { it !in SoundGroupsData.standIns }.map(::soundPictureRes))
     }
-    val words = item.pictures.map { name ->
+    val words = (item.pictures + item.more).map { name ->
         val at = if (item.place == SoundPlace.ENDS) name.lastIndexOf(item.label) else name.indexOf(item.label)
         PictureWord(name, if (at < 0) emptyList() else (at until at + item.label.length).toList())
     }

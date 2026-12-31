@@ -122,6 +122,11 @@ internal fun SoundPicture(name: String, size: Dp, modifier: Modifier = Modifier)
 internal fun soundPictureRes(name: String): Int = when (name) {
     "snail" -> R.drawable.snail
     "tent" -> R.drawable.tent
+    "glue" -> R.drawable.glue
+    "shell" -> R.drawable.shell
+    "vest" -> R.drawable.vest
+    "shark" -> R.drawable.shark
+    "yogurt" -> R.drawable.yogurt
     else -> ImageWordMapper.get(name) ?: R.drawable.drum
 }
 

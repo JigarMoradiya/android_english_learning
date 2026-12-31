@@ -135,12 +135,12 @@ private class Stage(val scope: DrawScope, val art: LifeArt, val t: Float, val ba
         }
     }
 
+    /** A few balloons, each in its own lane and at its own height: one speed, so they never bunch up. */
     private fun balloons(count: Int) {
         repeat(count) { i ->
-            val left = i % 2 == 0
             val size = (if (banner) 110f * u else 190f * s) * (0.8f + hash(i + 2) * 0.35f)
-            val rise = loop(0.035f + 0.02f * hash(i), hash(i + 7) + i * 0.31f)
-            val x = (if (left) 0.04f + 0.15f * hash(i + 4) else 0.81f + 0.15f * hash(i + 4)) * w + wave(0.9f, i.toFloat()) * size * 0.14f
+            val rise = loop(0.04f, 0.25f + i / count.toFloat())
+            val x = floatArrayOf(0.09f, 0.91f, 0.2f)[i % 3] * w + wave(0.9f, i.toFloat()) * size * 0.14f
             val y = h + size - rise * (h + size * 2.2f)
             val tilt = wave(1.1f, i * 2f) * 5f
             picture(art.balloons[i % art.balloons.size], x, y, size, tilt)
@@ -453,10 +453,10 @@ private class Stage(val scope: DrawScope, val art: LifeArt, val t: Float, val ba
             SoundArt.GARDEN -> clouds(if (banner) 2 else 3)
             SoundArt.SEA -> rays()
             SoundArt.SPACE -> { stars(n(44)); shootingStar(); rocket() }
-            SoundArt.PARTY -> { clouds(2); balloons(n(8)) }
+            SoundArt.PARTY -> { clouds(2); balloons(if (banner) 2 else 3) }
             SoundArt.HARBOR -> { clouds(if (banner) 2 else 3); birds(n(5), Color(0xFF4A6A8A)) }
             SoundArt.PIRATES -> { clouds(if (banner) 2 else 3); birds(n(4), Color(0xFF3A4A5A)) }
-            SoundArt.SKY -> { clouds(if (banner) 3 else 5); balloons(n(4)); parachute(); birds(n(4), Color(0xFF4A6A9A)) }
+            SoundArt.SKY -> { clouds(if (banner) 3 else 5); balloons(2); parachute(); birds(n(4), Color(0xFF4A6A9A)) }
             SoundArt.JUNGLE -> birds(n(3), Color(0xFFE0453B))
             SoundArt.SNOW -> clouds(2, alpha = 0.8f)
             SoundArt.CASTLE -> { clouds(3); birds(n(6), Color(0xFF4A3A6A)) }

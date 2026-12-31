@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model
 
+import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.helper.letterRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -118,14 +119,26 @@ class AlphabetTracingViewModel @Inject constructor(
     private var quiet = false
 
     fun practiceLetter(letter: Char, silent: Boolean = false) {
+        practiceRow = ""
         practiceOnly = true
         quiet = silent
         uiState = uiState.copy(mode = LetterMode.LOWERCASE, currentIndex = letter.lowercaseChar() - 'a')
         resetState()
     }
 
+    // two or three letters traced on one wide sheet; they stay quiet, their own names are not the sound
+    private var practiceRow by mutableStateOf("")
+    val isWide: Boolean get() = practiceRow.isNotEmpty()
+
+    fun practiceLetters(letters: String) {
+        practiceLetter(letters.first(), silent = true)
+        practiceRow = letters.lowercase()
+    }
+
     val isLetterCompleted: Boolean
-        get() = uiState.strokeIndex >= getStrokesForLetter(currentLetter, uiState.mode).size
+        get() = uiState.strokeIndex >=
+            if (isWide) practiceRow.sumOf { getStrokesForLetter(it, uiState.mode).size }
+            else getStrokesForLetter(currentLetter, uiState.mode).size
 
     // -------------------------------
     // 📐 GUIDES
@@ -137,6 +150,11 @@ class AlphabetTracingViewModel @Inject constructor(
         }
 
         cachedFrame = frame
+
+        if (isWide) {
+            cachedGuides = letterRow(practiceRow, frame.height).strokes
+            return cachedGuides
+        }
 
         val strokes = getStrokesForLetter(currentLetter, uiState.mode)
 

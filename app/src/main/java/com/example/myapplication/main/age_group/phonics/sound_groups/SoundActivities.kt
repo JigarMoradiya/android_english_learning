@@ -1,5 +1,9 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import androidx.compose.foundation.layout.wrapContentSize
+import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.view_model.LetterMode
+import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.helper.letterRow
+import com.example.myapplication.main.age_group.from_3_to_5.alphabet_tracing.helper.getStrokesForLetter
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -126,10 +130,11 @@ internal fun MeetActivity(
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp * k)) {
         PromptPill("Tap each picture", k, ask)
         if (portrait) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp * k)) {
+            val many = words.size > 3
+            Column(verticalArrangement = Arrangement.spacedBy((if (many) 12.dp else 16.dp) * k)) {
                 words.forEach { item ->
                     val scale by animateFloatAsState(if (popped == item.word) 1.06f else 1f, spring(dampingRatio = 0.5f), label = "pop")
-                    PictureRow(item, theme, k, item.word in heard, Modifier.scale(scale).tapBounce { tap(item.word) })
+                    PictureRow(item, theme, k, item.word in heard, many, Modifier.scale(scale).tapBounce { tap(item.word) })
                 }
             }
         } else {
@@ -155,14 +160,14 @@ internal fun markedWord(word: String, marks: List<Int>) = buildAnnotatedString {
 
 /** Upright: the picture with its word beside it, the letters of the sound picked out in colour. */
 @Composable
-private fun PictureRow(item: PictureWord, theme: SoundTheme, k: Float, ticked: Boolean, modifier: Modifier) {
+private fun PictureRow(item: PictureWord, theme: SoundTheme, k: Float, ticked: Boolean, low: Boolean, modifier: Modifier) {
     Box(modifier) {
         Row(
-            modifier = Modifier.size(350.dp * k, 146.dp * k).woodBoard(26.dp, theme.frame, theme.edge).padding(horizontal = 22.dp * k),
+            modifier = Modifier.size(350.dp * k, (if (low) 122.dp else 146.dp) * k).woodBoard(26.dp, theme.frame, theme.edge).padding(horizontal = 22.dp * k),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(18.dp * k)
         ) {
-            SoundPicture(item.word, 118.dp * k)
+            SoundPicture(item.word, (if (low) 98.dp else 118.dp) * k)
             // a long word shrinks until all of it shows
             var shrink by remember(item.word, k) { mutableFloatStateOf(1f) }
             Text(
@@ -194,30 +199,28 @@ internal fun WriteActivity(
     onDone: () -> Unit
 ) {
     val portrait = screenHeight > screenWidth
-    var step by rememberSaveable { mutableIntStateOf(0) }
-    var loaded by remember { mutableIntStateOf(-1) }
+    // two or three letters go on one sheet, side by side, and are traced left to right
+    val together = letters.length > 1
+    var loaded by remember { mutableStateOf(false) }
     var completed by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(step) {
-        // two letters stay quiet while tracing: their own names would not be the sound
-        tracing.practiceLetter(letters[step], silent = letters.length > 1)
-        loaded = step
+    LaunchedEffect(letters) {
+        if (together) tracing.practiceLetters(letters) else tracing.practiceLetter(letters[0])
+        loaded = true
     }
     LaunchedEffect(tracing.uiState.strokeIndex, loaded) {
-        if (loaded != step || completed || !tracing.isLetterCompleted) return@LaunchedEffect
-        if (step < letters.length - 1) {
-            delay(700)
-            step += 1
-        } else {
-            completed = true
-            onDone()
-        }
+        if (!loaded || completed || !tracing.isLetterCompleted) return@LaunchedEffect
+        completed = true
+        onDone()
     }
+    // the letter being written now: the first one whose strokes are not all traced
+    val ends = remember(letters) { letters.map { getStrokesForLetter(it, LetterMode.LOWERCASE).size }.runningReduce(Int::plus) }
+    val step = if (loaded) ends.count { tracing.uiState.strokeIndex >= it }.coerceAtMost(letters.length - 1) else 0
     // a letter with a tail grows upwards and a tall one downwards, so neither is cut by the sheet
-    val hasTail = letters[step] in "gjpqy"
-    val isTall = letters[step] in "bdfhkl"
+    val hasTail = letters[0] in "gjpqy"
+    val isTall = letters[0] in "bdfhkl"
     // upright the sheet stops short of the bottom of the screen
     val side = if (portrait) minOf(screenWidth - 28.dp, screenHeight * 0.52f) else minOf(screenHeight - 90.dp, screenWidth - 260.dp)
-    val sheet: @Composable () -> Unit = {
+    val oneLetter: @Composable () -> Unit = {
         Box(Modifier.size(side).woodBoard(28.dp, theme.frame, theme.edge).padding(8.dp).clip(RoundedCornerShape(20.dp))) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
@@ -228,10 +231,29 @@ internal fun WriteActivity(
                 contentAlignment = Alignment.Center
             ) {
                 TracingPaper(Modifier.fillMaxSize()) { GuidelineCanvas(tracing.uiState.mode) }
-                if (loaded == step) TracingCanvas(tracing)
+                if (loaded) TracingCanvas(tracing)
             }
         }
     }
+    // as big as the screen allows, showing from the tallest letter to the lowest tail
+    val manyLetters: @Composable () -> Unit = {
+        val row = remember(letters) { letterRow(letters, 1f) }
+        val shown = (row.bottom - row.top + 0.2f).coerceIn(0.62f, 1f)
+        val from = ((row.top + row.bottom - shown) / 2f).coerceIn(0f, 1f - shown)
+        val roomWide = if (portrait) screenWidth - 44.dp else screenWidth - 276.dp
+        val roomHigh = if (portrait) screenHeight * 0.52f else screenHeight - 106.dp
+        val unit = minOf(roomWide / row.width, roomHigh / shown)
+        Box(
+            Modifier.size(unit * row.width + 16.dp, unit * shown + 16.dp)
+                .woodBoard(28.dp, theme.frame, theme.edge).padding(8.dp).clip(RoundedCornerShape(20.dp))
+        ) {
+            Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).offset(y = -unit * from).size(unit * row.width, unit)) {
+                TracingPaper(Modifier.fillMaxSize()) { GuidelineCanvas(LetterMode.LOWERCASE) }
+                if (loaded && tracing.isWide) TracingCanvas(tracing)
+            }
+        }
+    }
+    val sheet = if (together) manyLetters else oneLetter
     val prompt: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * k)) {
             PromptPill("Write $letters", k, ask)
