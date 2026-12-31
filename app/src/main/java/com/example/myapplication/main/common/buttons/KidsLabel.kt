@@ -18,10 +18,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.model.DeviceInfo
 import com.example.myapplication.ui.theme.AppDimens.Dimens12
+import com.example.myapplication.ui.theme.AppDimens.Dimens14
 import com.example.myapplication.ui.theme.AppDimens.Dimens16
 import com.example.myapplication.ui.theme.AppDimens.Dimens2
 import com.example.myapplication.ui.theme.AppDimens.Dimens4
-import com.example.myapplication.ui.theme.AppDimens.Dimens6
 import com.example.myapplication.ui.theme.AppDimens.Dimens8
 import com.example.myapplication.ui.theme.ButtonType
 import com.example.myapplication.ui.theme.getButtonColors
@@ -39,7 +39,8 @@ fun KidsLabel(txt: String,type: ButtonType = ButtonType.PURPLE) {
             modifier = Modifier
                 .clip(RoundedCornerShape(100.dp))
                 .background(colors.gradient)
-                .padding(horizontal = Dimens8, vertical = Dimens4)
+                // wide enough for the two circles to sit beside the text, not over its last letter
+                .padding(horizontal = Dimens14, vertical = Dimens4)
         ) {
 
             Box(
@@ -52,7 +53,7 @@ fun KidsLabel(txt: String,type: ButtonType = ButtonType.PURPLE) {
                     modifier = Modifier
                         .size(Dimens12)
                         .align(Alignment.TopEnd)
-                        .offset(x = Dimens6, y = -Dimens2) // small offset only
+                        .offset(x = Dimens12, y = -Dimens2)
                         .background(
                             Color.White.copy(alpha = 0.2f),
                             CircleShape
@@ -65,7 +66,7 @@ fun KidsLabel(txt: String,type: ButtonType = ButtonType.PURPLE) {
                     modifier = Modifier
                         .size(Dimens8)
                         .align(Alignment.CenterEnd)
-                        .offset(x = Dimens8)
+                        .offset(x = Dimens14)
                         .background(
                             Color.White.copy(alpha = 0.25f),
                             CircleShape
