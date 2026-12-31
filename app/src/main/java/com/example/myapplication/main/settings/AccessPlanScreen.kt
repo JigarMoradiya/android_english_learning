@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
@@ -112,6 +113,7 @@ import com.example.myapplication.utils.extensions.scaled
 private sealed class TierAccess {
     object Full : TierAccess()
     object Premium : TierAccess()
+    object OneADay : TierAccess()
 }
 
 private data class PlanRow(
@@ -225,6 +227,16 @@ fun AccessPlanScreen(navController: NavController) {
                 verticalArrangement = Arrangement.spacedBy(Dimens12)
             ) {
                 item { Spacer(Modifier.height(Dimens8)) }
+                if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) item {
+                    Text(
+                        text = "The first day is all free. After that, Free gives 1 activity a day, your choice. Premium gives every activity, every day.",
+                        style = MaterialTheme.typography.bodyMedium.scaled(),
+                        fontWeight = FontWeight.Medium,
+                        color = PlayPalette.Ink,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 items(planSections) { section -> SectionBlock(section) }
             }
 
@@ -389,7 +401,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
         }
 
         Spacer(Modifier.width(Dimens4))
-        AccessBadge(if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) TierAccess.Full else row.free,        Modifier.width(tierColWidth))
+        AccessBadge(if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) TierAccess.OneADay else row.free, Modifier.width(tierColWidth))
         Spacer(Modifier.width(Dimens4))
         AccessBadge(TierAccess.Full, Modifier.width(tierColWidth))
     }
@@ -402,6 +414,7 @@ private fun AccessBadge(access: TierAccess, modifier: Modifier = Modifier) {
     val (icon, label, bg, fg) = when (access) {
         TierAccess.Full          -> Quad(Icons.Filled.CheckCircle, "Full",    Color(0xFFE8F5E9), Color(0xFF2E7D32))
         TierAccess.Premium       -> Quad(Icons.Filled.Star,        "Premium", Color(0xFFFFF8E1), Color(0xFFF57F17))
+        TierAccess.OneADay       -> Quad(Icons.Filled.Schedule,    "1 a day", Color(0xFFEDE9FF), Color(0xFF5532D2))
     }
     Row(
         modifier = modifier

@@ -1,5 +1,6 @@
 package com.example.myapplication.main.common.sheets
 
+import com.example.myapplication.main.parent.ParentProgressViewModel
 import com.example.myapplication.data.access.UserAccessState
 import com.example.myapplication.data.access.ModuleID
 import android.app.Activity
@@ -94,7 +95,8 @@ fun AccessBottomSheetHost(
                     },
                     onDismiss = { viewModel.dismiss() },
                     isTrialEligible = isTrialEligible,
-                    secondsUntilNextFree = if (viewModel.usesFreeWindow) ({ viewModel.secondsUntilNextFree() }) else null
+                    secondsUntilNextFree = if (viewModel.usesFreeWindow) ({ viewModel.secondsUntilNextFree() }) else null,
+                    freePickName = viewModel.claimedModuleId()?.let { ParentProgressViewModel.moduleTitle(it) }
                 )
             }
         }
@@ -110,7 +112,8 @@ fun AccessBottomSheetHost(
                 packages        = packages,
                 phonicsPackages = phonicsPackages,
                 startOnPhonics  = lockedModule in ModuleID.PHONICS_PLAN,
-                isLoading       = isLoading,
+                // no plans yet and no failure = still asking the store: spinner, not "--"
+                isLoading       = isLoading || (packages.isEmpty() && !pricesFailed),
                 isTrialEligible = isTrialEligible,
                 isWinback       = isWinback,
                 pricesFailed    = pricesFailed,

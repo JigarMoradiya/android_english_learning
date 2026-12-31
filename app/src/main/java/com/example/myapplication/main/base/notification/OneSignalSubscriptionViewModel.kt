@@ -26,28 +26,21 @@ class OneSignalSubscriptionViewModel @Inject constructor() : ViewModel() {
         }
     }
 
+    // Every OneSignal call throws if the SDK did not start, so none may take the screen down.
     init {
-        val sub = OneSignal.User.pushSubscription
-        _uiState.value = mapToUiState(
-            id = sub.id,
-            token = sub.token,
-            optedIn = sub.optedIn
-        )
-        OneSignal.User.pushSubscription.addObserver(observer)
+        refresh()
+        runCatching { OneSignal.User.pushSubscription.addObserver(observer) }
         Log.d(TAG, "initial state -> ${_uiState.value}")
     }
 
     fun refresh() {
-        val sub = OneSignal.User.pushSubscription
-        _uiState.value = mapToUiState(
-            id = sub.id,
-            token = sub.token,
-            optedIn = sub.optedIn
-        )
+        _uiState.value = runCatching {
+            OneSignal.User.pushSubscription.let { mapToUiState(id = it.id, token = it.token, optedIn = it.optedIn) }
+        }.getOrDefault(OneSignalSubscriptionUiState.NotSubscribed)
     }
 
     override fun onCleared() {
-        OneSignal.User.pushSubscription.removeObserver(observer)
+        runCatching { OneSignal.User.pushSubscription.removeObserver(observer) }
         super.onCleared()
     }
 

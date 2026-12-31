@@ -142,7 +142,10 @@ fun PaywallSheet(
         it.identifier.contains("lifetime", ignoreCase = true)
     }
     val savePct = yearlySavingsPercent(monthlyPackage, yearlyPackage)
-    val trialLabel = if (isTrialEligible && !phonics) trialPeriodLabel(monthlyPackage ?: yearlyPackage) else null
+    // each plan shows its own trial: a trial on one plan must not be promised on the other
+    val monthlyTrial = if (isTrialEligible && !phonics) trialPeriodLabel(monthlyPackage) else null
+    val yearlyTrial = if (isTrialEligible && !phonics) trialPeriodLabel(yearlyPackage) else null
+    val trialLabel = yearlyTrial ?: monthlyTrial
 
     Column (modifier = Modifier.fillMaxSize()) {
 
@@ -214,7 +217,7 @@ fun PaywallSheet(
                         else if (trialLabel != null)
                             "Free trial, then\nunlimited access!"
                         else
-                            "Unlock ALL activities\nNo daily limits\nLearn without limits!",
+                            "28 phonics levels\nAll ages 3-8 activities\nNo daily limits",
                         color = Color(0xFF6B5FA8),
                         style = MaterialTheme.typography.bodySmall.scaled(),
                         textAlign = TextAlign.Center
@@ -241,7 +244,7 @@ fun PaywallSheet(
                             title = "Yearly",
                             price = yearlyPackage?.product?.price?.formatted ?: "--",
                             period = "/ year",
-                            trialLabel = trialLabel,
+                            trialLabel = yearlyTrial,
                             isHighlighted = true,
                             badge = if (isWinback && !phonics) "Welcome back!" else savePct?.let { "Save $it%" } ?: "Best Value!",
                             extra = perMonthLabel(yearlyPackage),
@@ -256,7 +259,7 @@ fun PaywallSheet(
                             title = "Monthly",
                             price = monthlyPackage?.product?.price?.formatted ?: "--",
                             period = "/ month",
-                            trialLabel = trialLabel,
+                            trialLabel = monthlyTrial,
                             isHighlighted = false,
                             badge = null,
                             extra = null,

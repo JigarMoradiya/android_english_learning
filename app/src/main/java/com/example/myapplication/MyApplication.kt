@@ -21,21 +21,11 @@ import com.onesignal.OneSignal
 import com.onesignal.OneSignal.InAppMessages
 import com.onesignal.OneSignal.Location
 import com.onesignal.OneSignal.Notifications
-import com.onesignal.OneSignal.User
 import com.onesignal.debug.LogLevel
-import com.onesignal.inAppMessages.IInAppMessageClickEvent
-import com.onesignal.inAppMessages.IInAppMessageClickListener
-import com.onesignal.inAppMessages.IInAppMessageDidDismissEvent
-import com.onesignal.inAppMessages.IInAppMessageDidDisplayEvent
-import com.onesignal.inAppMessages.IInAppMessageLifecycleListener
-import com.onesignal.inAppMessages.IInAppMessageWillDismissEvent
-import com.onesignal.inAppMessages.IInAppMessageWillDisplayEvent
 import com.onesignal.notifications.INotificationClickEvent
 import com.onesignal.notifications.INotificationClickListener
 import com.onesignal.notifications.INotificationLifecycleListener
 import com.onesignal.notifications.INotificationWillDisplayEvent
-import com.onesignal.user.state.IUserStateObserver
-import com.onesignal.user.state.UserChangedState
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlin.jvm.java
@@ -86,76 +76,54 @@ class MyApplication : Application(), Configuration.Provider {
         // OneSignal Initialization
         OneSignal.initWithContext(this, AppConstants.ONESIGNAL_KEY)
 
-        InAppMessages.addLifecycleListener(object : IInAppMessageLifecycleListener {
-            override fun onWillDisplay(@NonNull event: IInAppMessageWillDisplayEvent) {
-            }
+        // The SDK can fail to start (seen on background starts). Every call below then throws, and a
+        // throw here takes the whole app down, so a failure only costs this run its notifications setup.
+        runCatching {
+            InAppMessages.paused = true
+            Location.isShared = false
 
-            override fun onDidDisplay(@NonNull event: IInAppMessageDidDisplayEvent) {
-            }
+            Notifications.addClickListener(object : INotificationClickListener {
+                override fun onClick(event: INotificationClickEvent) {
+                    val additionalData = event.notification.additionalData ?: return
+                    val notification = runCatching {
+                        Gson().fromJson(additionalData.toString(), NotificationData::class.java)
+                    }.getOrNull() ?: return
 
-            override fun onWillDismiss(@NonNull event: IInAppMessageWillDismissEvent) {
-            }
-
-            override fun onDidDismiss(@NonNull event: IInAppMessageDidDismissEvent) {
-            }
-        })
-
-        InAppMessages.addClickListener(object : IInAppMessageClickListener {
-            override fun onClick(event: IInAppMessageClickEvent) {
-            }
-        })
-
-        Notifications.addClickListener(object : INotificationClickListener {
-            override fun onClick(event: INotificationClickEvent) {
-                val additionalData = event.notification.additionalData ?: return
-                val notification = runCatching {
-                    Gson().fromJson(additionalData.toString(), NotificationData::class.java)
-                }.getOrNull() ?: return
-
-                when {
-                    notification.type == "link" && notification.link.isNotEmpty() -> {
-                        PendingNotificationRoute.emit(NotificationCommand.OpenLink(notification.link))
-                    }
-                    notification.type.isNotEmpty() -> {
-                        NotificationRouteMapper.routeFromType(notification.type)?.let { route ->
-                            PendingNotificationRoute.emit(
-                                NotificationCommand.Navigate(route, NotificationRouteMapper.moduleIdFromType(notification.type))
-                            )
+                    when {
+                        notification.type == "link" && notification.link.isNotEmpty() -> {
+                            PendingNotificationRoute.emit(NotificationCommand.OpenLink(notification.link))
+                        }
+                        notification.type.isNotEmpty() -> {
+                            NotificationRouteMapper.routeFromType(notification.type)?.let { route ->
+                                PendingNotificationRoute.emit(
+                                    NotificationCommand.Navigate(route, NotificationRouteMapper.moduleIdFromType(notification.type))
+                                )
+                            }
                         }
                     }
                 }
-            }
-        })
+            })
 
-        Notifications.addForegroundLifecycleListener(object : INotificationLifecycleListener {
-            override fun onWillDisplay(@NonNull event: INotificationWillDisplayEvent) {
-                val notification = event.notification
-                val data = notification.additionalData
+            Notifications.addForegroundLifecycleListener(object : INotificationLifecycleListener {
+                override fun onWillDisplay(@NonNull event: INotificationWillDisplayEvent) {
+                    val notification = event.notification
+                    val data = notification.additionalData
 
-                //Prevent OneSignal from displaying the notification immediately on return. Spin
-                //up a new thread to mimic some asynchronous behavior, when the async behavior (which
-                //takes 2 seconds) completes, then the notification can be displayed.
-                event.preventDefault()
-                val r = Runnable {
-                    try {
-                        Thread.sleep(2000)
-                    } catch (ignored: InterruptedException) {
+                    //Prevent OneSignal from displaying the notification immediately on return. Spin
+                    //up a new thread to mimic some asynchronous behavior, when the async behavior (which
+                    //takes 2 seconds) completes, then the notification can be displayed.
+                    event.preventDefault()
+                    val r = Runnable {
+                        try {
+                            Thread.sleep(2000)
+                        } catch (ignored: InterruptedException) {
+                        }
+                        notification.display()
                     }
-                    notification.display()
+                    val t = Thread(r)
+                    t.start()
                 }
-                val t = Thread(r)
-                t.start()
-            }
-        })
-
-        User.addObserver(object : IUserStateObserver {
-            override fun onUserStateChange(@NonNull state: UserChangedState) {
-                val currentUserState = state.current
-            }
-        })
-
-        InAppMessages.paused = true
-        Location.isShared = false
-
+            })
+        }.onFailure { com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().recordException(it) }
     }
 }

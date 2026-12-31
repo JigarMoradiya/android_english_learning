@@ -47,5 +47,7 @@ object Analytics {
         const val PURCHASE_CANCEL = "purchase_cancel"
         const val PURCHASE_ERROR = "purchase_error"
         const val WINBACK_SHOWN = "winback_shown"
+        const val PRICES_FAILED = "prices_failed"
+        const val RESTORE_RESULT = "restore_result"
     }
 }

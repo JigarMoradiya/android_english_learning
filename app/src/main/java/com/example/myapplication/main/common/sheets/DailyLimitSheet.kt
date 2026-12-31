@@ -64,8 +64,11 @@ fun DailyLimitSheet(
     isTrialEligible: Boolean = false,
     /** New model: seconds until the next free activity, re-read every 30s; null = old daily-limit copy. */
     secondsUntilNextFree: (() -> Long)? = null,
+    /** Name of the activity that is today's free pick; it stays open until the next one. */
+    freePickName: String? = null,
 ) {
     val newModel = secondsUntilNextFree != null
+    val newTitle = if (freePickName != null) "$freePickName is free today!" else "Your free activity is open!"
     var nextFree by remember { mutableLongStateOf(secondsUntilNextFree?.invoke() ?: 0L) }
     LaunchedEffect(newModel) {
         while (newModel) { nextFree = secondsUntilNextFree?.invoke() ?: 0L; delay(30_000) }
@@ -107,7 +110,7 @@ fun DailyLimitSheet(
                     // Title with shadow
                     Box {
                         Text(
-                            text = if (newModel) "Today's free activity is done!" else "Great job today!",
+                            text = if (newModel) newTitle else "Great job today!",
                             color = Color.Black.copy(alpha = 0.2f),
                             style = MaterialTheme.typography.headlineSmall.scaled(),
                             fontWeight = FontWeight.Bold,
@@ -115,7 +118,7 @@ fun DailyLimitSheet(
                             modifier = Modifier.offset(ShadowOffsetText, ShadowOffsetText)
                         )
                         Text(
-                            text = if (newModel) "Today's free activity is done!" else "Great job today!",
+                            text = if (newModel) newTitle else "Great job today!",
                             color = Color(0xFFE65100),
                             style = MaterialTheme.typography.headlineSmall.scaled(),
                             fontWeight = FontWeight.Bold,
@@ -127,8 +130,9 @@ fun DailyLimitSheet(
 
                     Text(
                         text = if (newModel) {
-                            "You've used today's free activity.\n" +
-                                "Next free activity in ${countdownText(nextFree)}."
+                            "That's your free activity for today.\n" +
+                                "Play it as much as you like!\n" +
+                                "Next pick in ${countdownText(nextFree)}."
                         } else {
                             "You finished your ${AppRemoteConfig.dailyActivityLimit} free activities. " +
                                 "New ones are ready tomorrow!"

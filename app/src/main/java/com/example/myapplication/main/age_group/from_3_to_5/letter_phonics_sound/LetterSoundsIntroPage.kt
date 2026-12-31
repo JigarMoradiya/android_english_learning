@@ -69,7 +69,9 @@ fun LetterSoundsIntroPage(navController: NavController) {
     val accessVM = LocalAccessSheetViewModel.current
     val scope = rememberCoroutineScope()
     fun gated(action: () -> Unit) {
-        scope.launch { if (accessVM.checkAccess(ModuleID.PHONICS_READING)) action() }
+        // Someone whose free pick today is Letter Sounds may play it here too: it is the same activity
+        val id = if (accessVM.claimedModuleId() == ModuleID.LETTER_PHONICS) ModuleID.LETTER_PHONICS else ModuleID.PHONICS_READING
+        scope.launch { if (accessVM.checkAccess(id)) action() }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

@@ -156,12 +156,12 @@ class RevenueCatManager @Inject constructor(
     /**
      * Restores purchases tied to the device's Play account (e.g. after a
      * reinstall or on a new device) and updates [AccessManager].
-     * Returns true if any entitlement was restored.
+     * Returns true if any entitlement was restored, null if the store could not be asked (offline).
      */
-    suspend fun restorePurchases(): Boolean =
+    suspend fun restorePurchases(): Boolean? =
         suspendCancellableCoroutine { cont ->
             Purchases.sharedInstance.restorePurchasesWith(
-                onError   = { cont.resume(false) },
+                onError   = { cont.resume(null) },
                 onSuccess = { info ->
                     applyCustomerInfo(info)
                     cont.resume(info.isPremiumActive() || info.isPhonicsActive())

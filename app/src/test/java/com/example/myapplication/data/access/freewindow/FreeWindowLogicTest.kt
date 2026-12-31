@@ -30,6 +30,21 @@ class FreeWindowLogicTest {
         assertEquals("a", s.claimModuleId)
     }
 
+    @Test fun phonicsPickAlsoOpensLetterSounds() {
+        var s = FreeWindowLogic.fresh(t0)
+        val day2 = t0 + 25 * h
+        s = FreeWindowLogic.claim(s, "phonics_reading", day2, c)
+        assertTrue(allowed(s, "letter_phonics", day2 + h))        // Letter Sounds is phonics level 1
+    }
+
+    @Test fun letterSoundsPickDoesNotOpenAllPhonics() {
+        var s = FreeWindowLogic.fresh(t0)
+        val day2 = t0 + 25 * h
+        s = FreeWindowLogic.claim(s, "letter_phonics", day2, c)
+        assertFalse(allowed(s, "phonics_reading", day2 + h))
+        assertFalse(allowed(s, "phonics_reading_premium", day2 + h))
+    }
+
     @Test fun windowExpires() {
         var s = FreeWindowLogic.fresh(t0)
         val day2 = t0 + 25 * h

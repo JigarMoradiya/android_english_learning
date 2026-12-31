@@ -38,7 +38,8 @@ class PurchaseManager @Inject constructor(
     sealed class PurchaseResult {
         object Success    : PurchaseResult()
         object Cancelled  : PurchaseResult()
-        data class Error(val message: String) : PurchaseResult()
+        /** [reason] is the store's error name, for analytics only. */
+        data class Error(val message: String, val reason: String) : PurchaseResult()
     }
 
     // ── Load offerings ────────────────────────────────────────────────
@@ -97,8 +98,8 @@ class PurchaseManager @Inject constructor(
                     userCancelled -> cont.resume(PurchaseResult.Cancelled)
                     // Pending (e.g. cash / slow payment) — Premium unlocks by itself once paid.
                     error.code == PurchasesErrorCode.PaymentPendingError ->
-                        cont.resume(PurchaseResult.Error("Waiting for payment. ${planName(phonicsPlan)} will unlock once it's complete."))
-                    else -> cont.resume(PurchaseResult.Error(error.message))
+                        cont.resume(PurchaseResult.Error("Waiting for payment. ${planName(phonicsPlan)} will unlock once it's complete.", "payment_pending"))
+                    else -> cont.resume(PurchaseResult.Error(error.message, error.code.name))
                 }
             },
             onSuccess = { _, purchaseInfo ->
@@ -115,7 +116,8 @@ class PurchaseManager @Inject constructor(
                         // Paid but the entitlement isn't active yet (store still processing) —
                         // don't celebrate a Premium the app hasn't unlocked.
                         cont.resume(PurchaseResult.Error(
-                            "Your purchase is being processed. If ${planName(phonicsPlan)} doesn't unlock in a minute, tap Restore Purchases."
+                            "Your purchase is being processed. If ${planName(phonicsPlan)} doesn't unlock in a minute, tap Restore Purchases.",
+                            "not_unlocked_yet"
                         ))
                     }
                 }
@@ -135,7 +137,7 @@ class PurchaseManager @Inject constructor(
     /**
      * Restores previous purchases from the device's store account.
      * AccessManager is updated by RevenueCatManager.
-     * Returns true if premium entitlement was restored.
+     * Returns true if premium entitlement was restored, null if the store could not be asked.
      */
-    suspend fun restorePurchases(): Boolean = revenueCatManager.restorePurchases()
+    suspend fun restorePurchases(): Boolean? = revenueCatManager.restorePurchases()
 }

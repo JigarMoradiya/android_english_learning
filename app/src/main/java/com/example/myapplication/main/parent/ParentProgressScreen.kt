@@ -268,7 +268,7 @@ private fun UpgradeCard() {
                 style = MaterialTheme.typography.titleSmall.scaled().baloo()
             )
             Text(
-                text = if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) "Every activity, every day, plus full progress reports." else "All activities, no daily limit, full progress reports.",
+                text = if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) "Every activity, every day. No waiting for the next one." else "All activities, no daily limit.",
                 color = Color(0xFF6B5FA8),
                 style = MaterialTheme.typography.labelMedium.scaled()
             )

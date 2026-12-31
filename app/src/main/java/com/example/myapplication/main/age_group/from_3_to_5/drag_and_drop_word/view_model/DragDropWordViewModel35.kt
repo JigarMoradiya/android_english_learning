@@ -128,6 +128,8 @@ class DragDropWordViewModel35 @Inject constructor(
         // 1. ALL SLOTS EMPTY
         // ----------------------------
         dropped = MutableList(length) { null }
+        // A longer word before this one left boxes this word does not have; dropping there crashed
+        slotRects = slotRects.filterKeys { it < dropped.size }
 
         // ❌ NO FIXED LETTERS
         fixedIndices = emptySet()

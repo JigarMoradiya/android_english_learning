@@ -55,6 +55,10 @@ class AccessSheetViewModel @Inject constructor(
     val usesFreeWindow: Boolean get() = accessManager.usesFreeWindow
     fun freeDayRemainingSeconds(): Long = accessManager.freeDayRemainingSeconds()
     fun secondsUntilNextFree(): Long = accessManager.secondsUntilNextFree()
+    fun claimedModuleId(): String? = accessManager.claimedModuleId()
+
+    /** Where the parent opened the plans from; sent with the purchase funnel events. */
+    private var paywallSource = "unknown"
 
     /**
      * Gate for an age-map tile. Tiles that open a picker page (see ModuleID.PICKER_TILES) are not blocked
@@ -100,6 +104,12 @@ class AccessSheetViewModel @Inject constructor(
         if (accessManager.isDevMode && newState !is AccessSheetState.Paywall) return
         when (newState) {
             is AccessSheetState.Paywall -> {
+                paywallSource = when {
+                    _sheetState.value is AccessSheetState.DailyLimit -> "limit_popup"
+                    newState.moduleId.isEmpty() -> "parent_report"
+                    newState.moduleId.startsWith("upgrade_from_") -> newState.moduleId.removePrefix("upgrade_from_")
+                    else -> "locked_activity"
+                }
                 pendingStateAfterGate = newState
                 _showParentalGate.value = true
             }
@@ -109,7 +119,7 @@ class AccessSheetViewModel @Inject constructor(
 
     fun parentalGatePassed() {
         _showParentalGate.value = false
-        Analytics.log(Event.PARENTAL_GATE_PASSED)
+        Analytics.log(Event.PARENTAL_GATE_PASSED, "source" to paywallSource)
         _sheetState.value = pendingStateAfterGate
         if (pendingStateAfterGate is AccessSheetState.Paywall) loadOfferings()
         pendingStateAfterGate = AccessSheetState.Hidden
@@ -255,7 +265,7 @@ class AccessSheetViewModel @Inject constructor(
                 }
                 is PurchaseManager.PurchaseResult.Cancelled -> Analytics.log(Event.PURCHASE_CANCEL, "plan" to plan)
                 is PurchaseManager.PurchaseResult.Error     -> {
-                    Analytics.log(Event.PURCHASE_ERROR, "plan" to plan)
+                    Analytics.log(Event.PURCHASE_ERROR, "plan" to plan, "reason" to result.reason)
                     _message.emit(result.message)
                 }
             }
@@ -283,7 +293,12 @@ class AccessSheetViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             val restored = purchaseManager.restorePurchases()
-            if (restored) dismiss() else _message.emit("No previous purchases found.")
+            Analytics.log(Event.RESTORE_RESULT, "result" to when (restored) { true -> "restored"; false -> "none"; null -> "error" })
+            when (restored) {
+                true -> dismiss()
+                false -> _message.emit("No previous purchases found.")
+                null -> _message.emit("Could not check. Please connect to the internet and try again.")
+            }
             _isLoading.value = false
         }
     }
@@ -311,7 +326,8 @@ class AccessSheetViewModel @Inject constructor(
             _phonicsPackages.value = if (userState.value.hasPhonics) emptyList()
                 else offerings?.all?.get(RevenueCatManager.PHONICS_OFFERING_ID)?.availablePackages ?: emptyList()
             _isTrialEligible.value = winback == null && revenueCatManager.isEligibleForIntroOffer()
-            Analytics.log(Event.PAYWALL_VIEW, "offering" to (shown?.identifier ?: "none"))
+            Analytics.log(Event.PAYWALL_VIEW, "offering" to (shown?.identifier ?: "none"), "source" to paywallSource)
+            if (_pricesFailed.value) Analytics.log(Event.PRICES_FAILED)
             if (winback != null) Analytics.log(Event.WINBACK_SHOWN)
         }
     }

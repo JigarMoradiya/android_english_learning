@@ -1226,6 +1226,9 @@ class ParentProgressViewModel @Inject constructor(
             seconds < 3600 -> String.format("%02d:%02d", seconds / 60, seconds % 60)
             else -> String.format("%02d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60)
         }
+        /** The activity's name as parents see it, or null for an unknown id. */
+        fun moduleTitle(moduleId: String): String? = moduleInfo[moduleId]?.first
+
         private val moduleInfo = mapOf(
             ModuleID.PHONICS_READING         to ("Phonics Journey"      to "Phonics"),
             ModuleID.ALPHABET_TRACING        to ("Alphabet Tracing"     to "3–5"),

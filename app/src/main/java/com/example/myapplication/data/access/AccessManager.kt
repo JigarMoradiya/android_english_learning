@@ -67,6 +67,9 @@ class AccessManager @Inject constructor(
         if (!isPhonicsUnlocked(moduleId)) freeWindowManager.arm(moduleId)
     }
 
+    /** The activity that took today's free slot, or null when none has. */
+    fun claimedModuleId(): String? = freeWindowManager.claimedModuleId()
+
     /** Seconds left in the free day (0 when over). */
     fun freeDayRemainingSeconds(): Long = freeWindowManager.freeDayRemaining()
 

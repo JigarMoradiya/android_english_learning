@@ -122,6 +122,8 @@ class DragDropWordViewModel57 @Inject constructor(
         val upper = word.uppercase().replace("-", "")
         targetWord = upper
         dropped = MutableList(upper.length) { null }
+        // A longer word before this one left boxes this word does not have; dropping there crashed
+        slotRects = slotRects.filterKeys { it < dropped.size }
         fixedIndices = emptySet()
         letters = upper.map { ch -> LetterItem(ch.toString()) }.shuffled()
         clearDrag()

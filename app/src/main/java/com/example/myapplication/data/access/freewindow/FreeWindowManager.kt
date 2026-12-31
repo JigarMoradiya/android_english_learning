@@ -196,6 +196,13 @@ class FreeWindowManager @Inject constructor(
         maxOf(0, FreeWindowLogic.freeDayEnd(s, cfg) - FreeWindowLogic.effectiveNow(s, nowSec(), cfg))
     }
 
+    /** The activity that took today's free slot, or null when none has. */
+    fun claimedModuleId(): String? = synchronized(lock) {
+        val s = current ?: return null
+        val cfg = config
+        FreeWindowLogic.activeClaim(s, FreeWindowLogic.effectiveNow(s, nowSec(), cfg), cfg)?.moduleId
+    }
+
     /** Seconds until the next free activity (0 when one is available now). */
     fun secondsUntilNextFree(): Long = synchronized(lock) {
         val s = current ?: return 0

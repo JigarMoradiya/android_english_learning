@@ -175,6 +175,8 @@ class MissingLetterViewModel35 @Inject constructor(
         }
 
         dropped = tempDropped
+        // A longer word before this one left boxes this word does not have; dropping there crashed
+        slotRects = slotRects.filterKeys { it < dropped.size }
         fixedIndices = tempFixed
 
         // ----------------------------

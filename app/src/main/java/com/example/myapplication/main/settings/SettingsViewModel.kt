@@ -191,11 +191,11 @@ class SettingsViewModel @Inject constructor(
                 _restoreMessage.value = null
                 val restored = purchaseManager.restorePurchases()
                 _isRestoring.value = false
-                if (restored) {
+                if (restored == true) {
                     _restoreMessage.value = "Subscription restored!"
                     loadSubscriptionInfo()
                 } else {
-                    _restoreMessage.value = "No active subscription found."
+                    _restoreMessage.value = if (restored == null) "Could not check. Connect to the internet." else "No active subscription found."
                     delay(4000)
                     _restoreMessage.value = null
                 }

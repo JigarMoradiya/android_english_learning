@@ -41,6 +41,9 @@ object FreeWindowLogic {
 
     fun slot(moduleId: String): String = sameActivity[moduleId] ?: moduleId
 
+    /** Letter Sounds is Phonics level 1, so picking Phonics also opens it (not the other way round). */
+    private val alsoOpens = mapOf("phonics_reading" to "letter_phonics")
+
     fun fresh(now: Long) = FreeWindowState(firstOpenAt = now, lastSeenAt = now)
 
     /** Earliest first open, latest claim, highest last seen. Either side may be missing. */
@@ -81,7 +84,9 @@ object FreeWindowLogic {
         val next = s.copy(lastSeenAt = now)
         if (isInFreeDay(next, now, c)) return FreeWindowDecision.Allow to next
         val claim = activeClaim(next, now, c)
-        if (claim != null && claim.moduleId != moduleId) return FreeWindowDecision.Blocked(claim.endsAt) to next
+        if (claim != null && claim.moduleId != moduleId && alsoOpens[claim.moduleId] != moduleId) {
+            return FreeWindowDecision.Blocked(claim.endsAt) to next
+        }
         return FreeWindowDecision.Allow to next
     }
 
