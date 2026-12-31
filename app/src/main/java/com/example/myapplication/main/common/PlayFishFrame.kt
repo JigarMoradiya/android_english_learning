@@ -148,10 +148,15 @@ fun PlayFishFrame(
 
             options.forEachIndexed { i, option ->
                 val isRight = option == correct
-                val lane = if (h > w) 0.46f + 0.34f * (if (n == 1) 0f else i / (n - 1f)) else 0.4f + 0.22f * (if (n == 1) 0f else i / (n - 1f))
-                val dir = if (i % 2 == 0) 1f else -1f
-                val speed = 0.045f + 0.012f * i
-                val prog = (hash(questionKey * 11 + i) + tEff * speed) % 1f
+                // Sideways there is no room for three separate lanes: the fish swim the same way at the same
+                // speed, evenly spaced, so one never covers another's word. Upright the lanes are far enough apart.
+                val upright = h > w
+                val place = if (n == 1) 0f else i / (n - 1f)
+                val lane = if (upright) 0.46f + 0.34f * place else 0.56f + 0.2f * place
+                val dir = if ((if (upright) i else questionKey) % 2 == 0) 1f else -1f
+                val speed = if (upright) 0.045f + 0.012f * i else 0.055f
+                val start = if (upright) hash(questionKey * 11 + i) else hash(questionKey * 11) + i / n.toFloat()
+                val prog = (start + tEff * speed) % 1f
                 val xFrac = if (dir > 0) -0.2f + prog * 1.4f else 1.2f - prog * 1.4f
                 val bob = sin(tEff * 1.3f + i * 2f) * 0.02f
                 var x = w * xFrac - fishW / 2
