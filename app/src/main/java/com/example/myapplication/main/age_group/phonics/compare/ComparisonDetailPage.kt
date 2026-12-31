@@ -61,6 +61,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -248,44 +250,52 @@ fun ComparisonDetailPage(
                         )
                     }
             }
+            val progressPill: @Composable () -> Unit = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .flashCard(CmpAccent, corner = 20.dp, lipSize = 4.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text("🕵️", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "${(uiState.currentIndex + 1).coerceAtMost(viewModel.totalQuestions)} / ${viewModel.totalQuestions}",
+                        style = MaterialTheme.typography.labelLarge.scaled().baloo(),
+                        color = PlayPalette.Ink,
+                    )
+                    Text("⭐ ${uiState.score}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top,
+                verticalAlignment = Alignment.Top,
             ) {
                 BackButtonWithText(
                     title = comparison.shortTitle,
                     expandWidth = false,
                     onBackClick = { navController.popBackStack() },
                 )
-                Row(
+                if (!portrait) Row(
                     modifier = Modifier.padding(top = 16.dp, end = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!portrait) whyPill()
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .flashCard(CmpAccent, corner = 20.dp, lipSize = 4.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        Text("🕵️", style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            "${(uiState.currentIndex + 1).coerceAtMost(viewModel.totalQuestions)} / ${viewModel.totalQuestions}",
-                            style = MaterialTheme.typography.labelLarge.scaled().baloo(),
-                            color = PlayPalette.Ink,
-                        )
-                        Text("⭐ ${uiState.score}", style = MaterialTheme.typography.labelLarge.scaled().baloo(), color = Color(0xFFC77700))
-                    }
+                    whyPill()
+                    progressPill()
                 }
             }
 
+            // upright both pills get their own row: beside a long title the score was crushed
             if (portrait) Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.End
-            ) { whyPill() }
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                whyPill()
+                progressPill()
+            }
 
             Column(
                 modifier = Modifier
@@ -297,6 +307,7 @@ fun ComparisonDetailPage(
                 RuleStrip(
                     comparison = comparison,
                     showWhy = showWhy,
+                    portrait = portrait,
                     onLevelTap = {
                         AudioPlayerManager.playSoundMenuClick()
                         if (comparison.linkedLevelNumber > FREE_PHONICS_LEVELS) {
@@ -321,16 +332,18 @@ fun ComparisonDetailPage(
                         shake = uiState.shakeWrong,
                         teamColor = item?.let { comparison.teams.getOrNull(it.answerTeam)?.let { t -> Color(t.colorHex) } },
                         onHear = { item?.let { viewModel.playWord(it.word) } },
-                        modifier = Modifier.panelWeight(0.8f, 0.7f),
+                        // upright the word card is as tall as its content, so "Hear it" is never squeezed
+                        modifier = Modifier.panelWeight(0.8f, 0f),
                     )
                     Row(
                         modifier = Modifier.panelWeight(1.7f, 1.3f).fillMaxHeight(),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (portrait && comparison.teams.size > 2) 8.dp else 14.dp),
                     ) {
                         comparison.teams.forEachIndexed { index, team ->
                             TeamBin(
                                 comparison = comparison,
                                 team = team,
+                                portrait = portrait,
                                 solvedWords = uiState.solvedWords.getOrElse(index) { emptyList() },
                                 state = when {
                                     answered == null -> BinState.Waiting
@@ -376,8 +389,38 @@ fun ComparisonDetailPage(
 private fun RuleStrip(
     comparison: PhonicsComparison,
     showWhy: Boolean,
+    portrait: Boolean,
     onLevelTap: () -> Unit,
 ) {
+    // Level link — jump into the full lesson
+    val levelLink: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .background(Color(0xFF5532D2).copy(alpha = 0.12f), RoundedCornerShape(50))
+                .clip(RoundedCornerShape(50))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onLevelTap,
+                )
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "📖 ${comparison.linkedLevelLabel}",
+                style = MaterialTheme.typography.labelSmall.scaled(),
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF5532D2),
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Color(0xFF5532D2),
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -397,33 +440,10 @@ private fun RuleStrip(
                 color = Color(0xFF1A237E),
                 modifier = Modifier.weight(1f),
             )
-            Row(
-                modifier = Modifier
-                    .background(Color(0xFF5532D2).copy(alpha = 0.12f), RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(50))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onLevelTap,
-                    )
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = "📖 ${comparison.linkedLevelLabel}",
-                    style = MaterialTheme.typography.labelSmall.scaled(),
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF5532D2),
-                )
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Color(0xFF5532D2),
-                    modifier = Modifier.size(14.dp),
-                )
-            }
+            if (!portrait) levelLink()
         }
+        // upright the link gets its own line, so the rule keeps the full width
+        if (portrait) Box(Modifier.align(Alignment.End)) { levelLink() }
         AnimatedVisibility(visible = showWhy) {
             Text(
                 text = highlightedExplanation(comparison.explanation),
@@ -498,12 +518,16 @@ private fun WordStage(
                 answered != null -> item.word
                 else -> item.blanked
             }
+            var fit by remember(word) { mutableStateOf(1f) }
             Text(
                 text = word,
                 style = MaterialTheme.typography.displaySmall.baloo(),
-                fontSize = (46f * 8f / word.length.coerceAtLeast(8)).sp,   // long words shrink instead of being cut
+                fontSize = (46f * fit).sp,
+                lineHeight = (56f * fit).sp,
                 color = if (answered != null) Color.White else Color(0xFF3B3560),
                 maxLines = 1,
+                softWrap = false,
+                onTextLayout = { if (it.didOverflowWidth) fit *= 0.92f },   // shrink until it really fits
             )
         }
         Row(
@@ -529,6 +553,7 @@ private enum class BinState { Waiting, Right, Wrong, Dim }
 private fun TeamBin(
     comparison: PhonicsComparison,
     team: ComparisonTeam,
+    portrait: Boolean,
     solvedWords: List<ComparisonWord>,
     state: BinState,
     shake: Boolean,
@@ -566,17 +591,13 @@ private fun TeamBin(
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.verticalGradient(listOf(lerp(face, Color.White, 0.14f), face)))
             .phonicsPressBounce(enabled = state == BinState.Waiting, onClick = onPick)
-            .padding(10.dp),
+            .padding(if (portrait && comparison.teams.size > 2) 6.dp else 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Header: emoji + big marker + 🔊 (hears the blend's own sound)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(team.zoneEmoji, fontSize = 26.sp)
-            Column(modifier = Modifier.weight(1f)) {
+        val emoji: @Composable () -> Unit = { Text(team.zoneEmoji, fontSize = 26.sp) }
+        val names: @Composable (Modifier, Alignment.Horizontal) -> Unit = { namesModifier, align ->
+            Column(modifier = namesModifier, horizontalAlignment = align) {
                 Text(
                     team.marker,
                     style = MaterialTheme.typography.headlineMedium.baloo(),
@@ -587,9 +608,12 @@ private fun TeamBin(
                     team.zoneHint,
                     style = MaterialTheme.typography.labelSmall.scaled(),
                     color = Color.White.copy(alpha = 0.9f),
+                    textAlign = if (align == Alignment.CenterHorizontally) TextAlign.Center else TextAlign.Start,
                     maxLines = 3,   // three narrow boxes: the hint may need more than one line
                 )
             }
+        }
+        val speaker: @Composable () -> Unit = {
             if (team.markerAudio != null) {
                 Box(
                     modifier = Modifier
@@ -601,6 +625,31 @@ private fun TeamBin(
                 ) { Text("🔊", fontSize = 16.sp) }
             }
         }
+        val narrow = portrait && comparison.teams.size > 2
+        if (narrow) {
+            // three boxes on an upright phone: side by side there is no room left for the name
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) { emoji(); speaker() }
+                names(Modifier.fillMaxWidth(), Alignment.CenterHorizontally)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                emoji()
+                names(Modifier.weight(1f), Alignment.Start)
+                speaker()
+            }
+        }
 
         // Landing zone for the sorted words
         Box(
@@ -608,7 +657,7 @@ private fun TeamBin(
                 .weight(1f)
                 .fillMaxWidth()
                 .background(Color.White.copy(alpha = 0.88f), RoundedCornerShape(18.dp))
-                .padding(6.dp),
+                .padding(if (narrow) 3.dp else 6.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (solvedWords.isEmpty()) {
@@ -636,6 +685,13 @@ private fun TeamBin(
                             word = word,
                             marker = team.highlightText,
                             teamColor = teamColor,
+                            // upright the boxes are narrow: smaller chips, so a word never breaks in two
+                            style = when {
+                                !portrait -> MaterialTheme.typography.headlineSmall
+                                comparison.teams.size > 2 -> MaterialTheme.typography.titleSmall
+                                else -> MaterialTheme.typography.titleMedium
+                            },
+                            sidePadding = if (portrait) 6.dp else 18.dp,
                             onTap = { onWordTap(word.audio) },
                         )
                     }
@@ -652,6 +708,8 @@ private fun ComparisonWordCapsule(
     word: ComparisonWord,
     marker: String,
     teamColor: Color,
+    style: TextStyle,
+    sidePadding: Dp,
     onTap: () -> Unit,
 ) {
     var bounce by remember { mutableStateOf(false) }
@@ -676,7 +734,8 @@ private fun ComparisonWordCapsule(
 
     Text(
         text = styledWord,
-        style = MaterialTheme.typography.headlineSmall.scaled().baloo(),
+        style = style.scaled().baloo(),
+        maxLines = 1,
         modifier = Modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .background(Color.White, RoundedCornerShape(50))
@@ -690,6 +749,6 @@ private fun ComparisonWordCapsule(
                 bounce = true
                 scope.launch { delay(350); bounce = false }
             }
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .padding(horizontal = sidePadding, vertical = 8.dp),
     )
 }

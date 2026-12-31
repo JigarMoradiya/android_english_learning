@@ -203,6 +203,7 @@ private fun GroupSection(
 
 // ── Battle poster card ───────────────────────────────────────────────────────
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ComparisonPosterCard(comparison: PhonicsComparison, onTap: () -> Unit) {
     Column(
@@ -219,18 +220,17 @@ fun ComparisonPosterCard(comparison: PhonicsComparison, onTap: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Dimens6),
     ) {
         // Rivals with ⚡ between, each in its team color
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens4),
-        ) {
+        // three long rivals do not fit a phone card: the last one drops to a second line, never cut
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens4, Alignment.CenterHorizontally)) {
             comparison.teams.forEachIndexed { index, team ->
-                if (index > 0) {
-                    Text(
-                        text = "⚡",
-                        style = MaterialTheme.typography.titleSmall.scaled(),
-                    )
-                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (index > 0) {
+                        Text(
+                            text = "⚡",
+                            style = MaterialTheme.typography.titleSmall.scaled(),
+                        )
+                        Spacer(modifier = Modifier.width(Dimens4))
+                    }
                     // For same-spelling battles the emoji tells the teams apart
                     if (comparison.group == ComparisonGroup.sound) {
                         Text(
