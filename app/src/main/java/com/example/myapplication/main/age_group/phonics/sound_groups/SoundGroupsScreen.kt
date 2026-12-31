@@ -82,7 +82,7 @@ fun SoundGroupsScreen(navController: NavController, player: SoundLessonViewModel
         scope.launch { if (accessVM.checkAccess(ModuleID.PHONICS_READING)) navController.navigate(route) }
     }
     Box(Modifier.fillMaxSize()) {
-        SoundBackdrop()
+        StoryRoom(home = true)
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val portrait = maxHeight > maxWidth
             val k = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(1f, 1.6f)
