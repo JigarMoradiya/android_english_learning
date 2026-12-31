@@ -67,7 +67,7 @@ object SentenceBuilderLogic {
                 imageName = item.imageName,
                 statement = item.correctSentence,
                 isTrue = "true",
-                explanation = "Correct — this sentence is written the right way."
+                explanation = "This sentence is written the right way."
             )
         } else {
             val wrong = item.wrongOptions.randomOrNull() ?: item.correctSentence
