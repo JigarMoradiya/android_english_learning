@@ -124,11 +124,11 @@ private fun OneSoundLesson(navController: NavController, item: SoundItem, player
         }
     ) { game, portrait, k, width, height, done ->
         when (game) {
-            SoundActivity.MEET -> MeetActivity(words, group.theme, portrait, k, ask, player, done)
+            SoundActivity.MEET -> MeetActivity(words, group.theme, portrait, rowScale(portrait, k, width, 700), ask, player, done)
             SoundActivity.WRITE -> WriteActivity(item.label, group.theme, width, height, k, ask, onDone = done)
             SoundActivity.FIND -> FindActivity(
                 item.pictures, { (item.pictures + SoundGroupsData.others(item, 4 - item.pictures.size)).shuffled() },
-                item.prompt, group.theme, portrait, k, ask, player, done
+                item.prompt, group.theme, portrait, rowScale(portrait, k, width, 660), ask, player, done
             )
             SoundActivity.POP -> PopActivity(
                 item.id,
@@ -183,10 +183,10 @@ private fun SpellingLesson(navController: NavController, item: SpellingSound, pl
         }
     ) { game, portrait, k, width, height, done ->
         when (game) {
-            SoundActivity.MEET -> MeetActivity(words, group.theme, portrait, k, ask, player, done)
+            SoundActivity.MEET -> MeetActivity(words, group.theme, portrait, rowScale(portrait, k, width, 700), ask, player, done)
             SoundActivity.WRITE -> WriteActivity(item.trace.filter { it.isLetter() }, group.theme, width, height, k, ask, onDone = done)
             SoundActivity.FIND -> FindActivity(
-                targets, item::findCards, "Tap what has the ${item.sound} sound", group.theme, portrait, k, ask, player, done
+                targets, item::findCards, "Tap what has the ${item.sound} sound", group.theme, portrait, rowScale(portrait, k, width, 660), ask, player, done
             )
             SoundActivity.POP -> PickActivity(item, group.theme, portrait, k, player, done)
         }
@@ -495,3 +495,7 @@ private fun PopArt(theme: SoundTheme, k: Float) {
         }
     }
 }
+
+/** Sideways the cards stand in one row, [units] wide at scale 1: smaller on a narrow tablet, so none is cut. */
+private fun rowScale(portrait: Boolean, k: Float, width: Dp, units: Int): Float =
+    if (portrait) k else minOf(k, width / units.dp)

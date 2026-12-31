@@ -1,5 +1,6 @@
 package com.example.myapplication.main.age_group.phonics.sound_groups
 
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.height
@@ -102,7 +103,7 @@ fun SoundStoryScreen(
     var reading by remember { mutableIntStateOf(0) }
     var playingStory by remember { mutableStateOf(false) }
     var finished by rememberSaveable { mutableStateOf(false) }
-    val startedAt = rememberSaveable { System.currentTimeMillis() }
+    var startedAt by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
 
     fun stopReading() {
         reading = 0
@@ -271,7 +272,7 @@ fun SoundStoryScreen(
                 stars = 3, score = 0, total = 0, scoreLabel = "",
                 feedbackText = "The End! 🎉",
                 feedbackSubText = "You read “${story.title}”",
-                onNext = { finished = false; playStory() },
+                onNext = { finished = false; startedAt = System.currentTimeMillis(); playStory() },
                 nextLabel = "Play again",
                 nextIcon = Icons.Rounded.Replay,
                 nextIconStart = true,

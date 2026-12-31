@@ -180,7 +180,8 @@ class AlphabetTracingViewModel @Inject constructor(
         if (state.finishedStrokes.isEmpty() && state.drawnPoints.isEmpty() && state.progressIndex == 0) return
         val ratio = newSize / old
         val guide = cachedGuides.getOrNull(state.strokeIndex)
-        val newProgress = if (guide == null) 0
+        // a row of letters has the same points at every size, so its place in the stroke does not move
+        val newProgress = if (isWide) state.progressIndex else if (guide == null) 0
         else (state.progressIndex * ratio).toInt().coerceIn(0, (guide.size - 1).coerceAtLeast(0))
         uiState = state.copy(
             finishedStrokes = state.finishedStrokes.map { stroke -> stroke.map { it * ratio } },
