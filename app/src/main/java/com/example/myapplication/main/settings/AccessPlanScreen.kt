@@ -2,9 +2,6 @@ package com.example.myapplication.main.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.layout.PaddingValues
 import com.example.myapplication.main.common.isPortraitNow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -71,6 +68,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -218,26 +223,27 @@ fun AccessPlanScreen(navController: NavController) {
             )
 
             // ── Scrollable content ───────────────────────────────────────
-            // lazy: only the sections on screen are built, so the page opens at once
-            LazyColumn(
+            // Two groups first so the page opens at once, the rest right after. Nothing is built
+            // while the finger scrolls (a lazy list built rows mid-scroll and stuttered).
+            var shown by rememberSaveable { mutableIntStateOf(2) }
+            LaunchedEffect(Unit) {
+                delay(350) // let the page finish sliding in
+                while (shown < planSections.size) {
+                    shown++
+                    delay(60)
+                }
+            }
+            Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(start = Dimens16, end = Dimens16, bottom = Dimens16),
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = Dimens16, end = Dimens16, bottom = Dimens16),
                 verticalArrangement = Arrangement.spacedBy(Dimens12)
             ) {
-                item { Spacer(Modifier.height(Dimens8)) }
-                if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) item {
-                    Text(
-                        text = "The first day is all free. After that, Free gives 1 activity a day, your choice. Premium gives every activity, every day.",
-                        style = MaterialTheme.typography.bodyMedium.scaled(),
-                        fontWeight = FontWeight.Medium,
-                        color = PlayPalette.Ink,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                items(planSections) { section -> SectionBlock(section) }
+                Spacer(Modifier.height(Dimens8))
+                if (com.example.myapplication.data.access.AppRemoteConfig.newAccessModelEnabled) FirstDayFreeNote()
+                planSections.take(shown).forEach { section -> SectionBlock(section) }
             }
 
             // ── Subscribe — opens the paywall sheet right here (through the parental gate) ──
@@ -256,6 +262,38 @@ fun AccessPlanScreen(navController: NavController) {
                 )
             }
         }
+    }
+}
+
+// ── First day is free ─────────────────────────────────────────────────────────
+
+@Composable
+private fun FirstDayFreeNote() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens8)
+    ) {
+        Text(
+            text = "🎁 The first day is all free!",
+            style = MaterialTheme.typography.titleSmall.scaled().baloo(),
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(bottom = 4.dp)
+                .drawBehind { drawRoundRect(Color(0xFFC2410C), Offset(0f, 4.dp.toPx()), size, CornerRadius(size.height / 2)) }
+                .clip(RoundedCornerShape(50))
+                .background(Brush.horizontalGradient(listOf(Color(0xFFF9A030), Color(0xFFEA580C))))
+                .padding(horizontal = Dimens16, vertical = Dimens8)
+        )
+        Text(
+            text = "After that, Free gives 1 activity a day, your choice. Premium gives every activity, every day.",
+            style = MaterialTheme.typography.bodyMedium.scaled(),
+            fontWeight = FontWeight.Medium,
+            color = PlayPalette.Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -395,7 +433,7 @@ private fun PlanRowItem(row: PlanRow, isEven: Boolean, tierColWidth: androidx.co
                 style = MaterialTheme.typography.bodyMedium.scaled(),
                 fontWeight = FontWeight.Medium,
                 color = PlayPalette.Ink,
-                maxLines = 3, // long names ("Grammar - Verbs, Adjectives, Pronouns") wrap instead of ending in "…"
+                maxLines = 4, // long names ("Grammar - Verbs, Adjectives, Pronouns") wrap instead of ending in "…"
                 overflow = TextOverflow.Ellipsis
             )
         }
