@@ -111,10 +111,11 @@ fun GrammarDrillPage(
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
                             .heightIn(min = viewportHeight)
-                            .padding(Dimens16)
+                            // sideways is short: keep it close, so the answered state fits without scrolling
+                            .padding(horizontal = Dimens16, vertical = if (portrait) Dimens16 else Dimens8)
                             // upright: the group sits a little above the middle (extra room below), not spread over the screen
                             .padding(bottom = if (portrait) 64.dp else 0.dp),
-                        verticalArrangement = Arrangement.spacedBy(if (portrait) 28.dp else Dimens16, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(if (portrait) 28.dp else Dimens8, Alignment.CenterVertically)
                     ) {
                         uiState.currentQuestion?.let { q ->
                             QuizHero(
@@ -130,7 +131,7 @@ fun GrammarDrillPage(
                                     .align(Alignment.CenterHorizontally)
                                     .fillMaxWidth(if (portrait) 1f else 0.7f)
                                     .candyCard(Color(0xFFC9B8FF), corner = 24.dp, lipSize = 6.dp)
-                                    .padding(horizontal = Dimens16, vertical = Dimens16),
+                                    .padding(horizontal = Dimens16, vertical = if (portrait) Dimens16 else Dimens8),
                                 style = MaterialTheme.typography.headlineLarge.scaled().baloo(),
                                 color = Color(0xFF2A1B6B),
                                 textAlign = TextAlign.Center
@@ -184,9 +185,9 @@ fun GrammarDrillPage(
                                     modifier = Modifier
                                         .align(Alignment.CenterHorizontally)
                                         .candyCard(Color(0xFFC9B8FF), corner = 20.dp, lipSize = 5.dp)
-                                        .padding(Dimens16),
+                                        .padding(horizontal = Dimens16, vertical = if (portrait) Dimens16 else Dimens8),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(Dimens12)
+                                    verticalArrangement = Arrangement.spacedBy(if (portrait) Dimens12 else 4.dp)
                                 ) {
                                     Text(
                                         text = if (isCorrect) "🎉 Correct!" else "🤔 Not quite.",
