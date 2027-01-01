@@ -227,7 +227,8 @@ private fun ListenHeaderRow(title: String, wordIndex: Int, totalWords: Int, list
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top
     ) {
-        BackButtonWithText(title = title, expandWidth = false, onBackClick = onBack)
+        // the title shrinks when space is short, so the counter keeps its one line
+        BackButtonWithText(title = title, expandWidth = false, modifier = Modifier.weight(1f, fill = false), onBackClick = onBack)
         PhonicsStatPill("🎧", "${wordIndex + 1} / $totalWords", "⭐ $listenedCount", accent)
     }
 }
