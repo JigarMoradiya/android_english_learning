@@ -32,6 +32,8 @@ enum class SceneArt(val anchor: Float, val land: Int, val landTab: Int, val port
     ROAD(0.75f, R.drawable.scene_road_land, R.drawable.scene_road_land_tab, R.drawable.scene_road_port, R.drawable.scene_road_port_tab),
     SKY(0.9f, R.drawable.scene_sky_land, R.drawable.scene_sky_land_tab, R.drawable.scene_sky_port, R.drawable.scene_sky_port_tab),
     HARBOR(0.5f, R.drawable.scene_harbor_land, R.drawable.scene_harbor_land_tab, R.drawable.scene_harbor_port, R.drawable.scene_harbor_port_tab),
+    // the harbour with its shore and lighthouse higher up, for pages whose buttons cover the lower half
+    HARBOR_HIGH(0.35f, R.drawable.scene_harbor_high_land, R.drawable.scene_harbor_high_land_tab, R.drawable.scene_harbor_high_port, R.drawable.scene_harbor_high_port_tab),
     GARDEN(0.75f, R.drawable.scene_garden_land, R.drawable.scene_garden_land_tab, R.drawable.scene_garden_port, R.drawable.scene_garden_port_tab),
     // the garden with its fence and trees further down, for pages with tall things in the middle
     GARDEN_LOW(0.92f, R.drawable.scene_garden_low_land, R.drawable.scene_garden_low_land_tab, R.drawable.scene_garden_low_port, R.drawable.scene_garden_low_port_tab),
