@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -38,6 +40,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -63,7 +66,7 @@ import kotlin.math.sin
 private val Ink = Color(0xFF2A1B6B)
 private val Orange = Color(0xFFFF8A3D)
 
-/** The harbour picture with two clouds drifting over its sky. */
+/** The harbour picture with two clouds and a few faraway birds in its sky. */
 @Composable
 fun HarbourBackdrop() {
     val time by rememberSceneTime()
@@ -75,6 +78,22 @@ fun HarbourBackdrop() {
         fun x(start: Float, speed: Float) = ((start * span + (time / 100f) * span * speed) % span) - unit * 0.45f
         cloud(x(0.15f, 1f), h * 0.2f, unit * 0.07f)
         cloud(x(0.65f, 0.8f), h * 0.12f, unit * 0.055f)
+
+        // three small birds far away, crossing together in a loose group
+        val wing = unit * 0.017f
+        val flock = x(0.35f, 2.2f)
+        listOf(Triple(0f, 0.15f, 1f), Triple(-3.2f, 0.128f, 0.8f), Triple(-5.4f, 0.17f, 0.7f)).forEachIndexed { i, (behind, high, scale) ->
+            val s = wing * scale
+            val bx = flock + behind * wing
+            val by = h * high + sin(time * 1.1f + i) * s * 0.4f
+            val flap = sin(time * 5f + i * 1.9f) * s * 0.4f
+            val path = Path().apply {
+                moveTo(bx - s, by - flap)
+                quadraticTo(bx - s * 0.45f, by - s * 0.55f, bx, by)
+                quadraticTo(bx + s * 0.45f, by - s * 0.55f, bx + s, by - flap)
+            }
+            drawPath(path, Color(0xB34A6485), style = Stroke(s * 0.18f, cap = StrokeCap.Round))
+        }
     }
 }
 
@@ -90,8 +109,12 @@ fun GrammarBoats(
 ) {
     val upright = isPortraitNow()
     val time = rememberSceneTime()
-    // the boats and jetty stand a little above the bottom edge
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp).padding(bottom = if (upright) 36.dp else 18.dp)) {
+    // the jetty's posts reach the bottom edge, and are tall enough to lift its deck above the system bar
+    val inset = with(LocalDensity.current) { WindowInsets.safeDrawing.getBottom(this).toDp() }
+    val stand = maxOf(32.dp, inset + 8.dp)
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        // how far the boats float above where the jetty used to end
+        val lift = if (upright) 36.dp else 18.dp
         val gap = 12.dp
         val fullW = maxWidth
         val jettyRoom = 112.dp
@@ -99,7 +122,7 @@ fun GrammarBoats(
         val rows = if (upright) 2 else 1
         val boatW = minOf(
             (maxWidth - gap * (perRow - 1).toFloat()) / perRow.toFloat(),
-            (maxHeight - jettyRoom - gap * rows.toFloat()) / rows.toFloat() / BOAT_RATIO,
+            (maxHeight - inset - lift - jettyRoom - gap * rows.toFloat()) / rows.toFloat() / BOAT_RATIO,
             270.dp
         )
         Column(
@@ -119,7 +142,10 @@ fun GrammarBoats(
                 }
             }
             Jetty(
-                Modifier.width(min(fullW, 520.dp)),
+                Modifier
+                    .padding(top = (inset + lift + 20.dp - stand).coerceAtLeast(0.dp))
+                    .width(min(fullW, 520.dp)),
+                stand,
                 onChallenge
             )
         }
@@ -164,7 +190,7 @@ private fun Boat(activity: LearningActivityModel, width: Dp, modifier: Modifier,
             painter = painterResource(activity.img),
             contentDescription = null,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.offset(unit * 80f, unit * 66f).size(unit * 310f, unit * 224f)
+            modifier = Modifier.offset(unit * 97f, unit * 34f).size(unit * 276f)
         )
         // hull in front
         Box(Modifier.fillMaxSize().drawBehind {
@@ -195,22 +221,22 @@ private fun Boat(activity: LearningActivityModel, width: Dp, modifier: Modifier,
 
 /** The Grammar Challenge on a wooden jetty: star, title, the three levels on one line, and an arrow. */
 @Composable
-private fun Jetty(modifier: Modifier, onClick: () -> Unit) {
+private fun Jetty(modifier: Modifier, stand: Dp, onClick: () -> Unit) {
     Box(
         modifier
             .drawBehind {
                 val w = size.width
-                val plank = size.height - 20.dp.toPx()
+                val plank = size.height - stand.toPx()
                 val r = CornerRadius(22.dp.toPx())
                 // the two posts standing in the water
                 for (x in listOf(w * 0.13f, w * 0.87f)) {
-                    drawRoundRect(Color(0xFF6E4626), Offset(x - 9.dp.toPx(), plank * 0.6f), Size(18.dp.toPx(), size.height - plank * 0.6f), CornerRadius(6.dp.toPx()))
+                    drawRoundRect(Color(0xFF6E4626), Offset(x - 9.dp.toPx(), plank * 0.6f), Size(18.dp.toPx(), size.height - plank * 0.6f + 8.dp.toPx()), CornerRadius(6.dp.toPx()))
                 }
                 drawRoundRect(Color(0xFF8A5A30), Offset(0f, 7.dp.toPx()), Size(w, plank), r)
                 drawRoundRect(Color(0xFFC48A50), Offset.Zero, Size(w, plank), r)
             }
             .clickable(onClick = onClick)
-            .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 28.dp)
+            .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = stand + 8.dp)
     ) {
         Row(
             Modifier
