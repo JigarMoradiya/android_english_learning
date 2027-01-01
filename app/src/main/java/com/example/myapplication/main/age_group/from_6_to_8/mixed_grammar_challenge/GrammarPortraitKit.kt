@@ -35,6 +35,8 @@ import com.example.myapplication.main.age_group.from_6_to_8.common.StoryPhotoFra
 @Composable
 fun GrammarPortraitBody(
     modifier: Modifier = Modifier,
+    // extra room under the group; a page with a lot below the picture asks for less, so it does not scroll
+    bottomRoom: Dp = 64.dp,
     content: @Composable ColumnScope.(width: Dp, height: Dp) -> Unit
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -46,7 +48,7 @@ fun GrammarPortraitBody(
                 .heightIn(min = h)
                 .verticalScroll(rememberScrollState())
                 // the group is centred a little above the middle (more room below than above), not spread over the screen
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 64.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomRoom),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
         ) {

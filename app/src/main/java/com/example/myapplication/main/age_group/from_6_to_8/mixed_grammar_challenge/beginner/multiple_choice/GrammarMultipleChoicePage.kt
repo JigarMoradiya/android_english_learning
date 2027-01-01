@@ -143,9 +143,9 @@ fun GrammarMultipleChoicePage(
 
                     if (portrait) {
                         // Upright: picture, sentence, badge, the three options full width, feedback, Next
-                        GrammarPortraitBody(Modifier.weight(1f)) { w, h ->
+                        GrammarPortraitBody(Modifier.weight(1f), bottomRoom = 8.dp) { w, h ->
                             getImageResForSentence(q.imageName)?.let {
-                                GrammarPortraitPhoto(it, grammarPhotoFit(w, h, 440.dp), tilt = 1.2f)
+                                GrammarPortraitPhoto(it, grammarPhotoFit(w, h, 510.dp), tilt = 1.2f)
                             }
 
                             Text(
