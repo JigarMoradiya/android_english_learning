@@ -1,6 +1,7 @@
 package com.example.myapplication.main.age_group.from_6_to_8.mixed_grammar_challenge
 
-import com.example.myapplication.main.common.PlayWallBackdrop
+import com.example.myapplication.main.common.PlayGardenBackdrop
+import com.example.myapplication.main.common.SceneArt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,7 +26,9 @@ fun MixedGrammarChallengePage(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     Box(Modifier.fillMaxSize()) {
-        PlayWallBackdrop(top = Color(0xFFFFF3DC), bottom = Color(0xFFFFDDB8))
+        // the garden shows fully here, no cream wash over it
+        // the garden shows fully here (no cream wash), with its trees low enough to stand below the boards
+        PlayGardenBackdrop(art = SceneArt.GARDEN_LOW)
         Column(
             Modifier
                 .fillMaxSize()
@@ -37,7 +40,7 @@ fun MixedGrammarChallengePage(navController: NavController) {
             fun open(module: String, route: String): () -> Unit = {
                 scope.launch { if (accessVM.checkAccess(module)) navController.navigate(route) }
             }
-            ChallengeLevelCards(
+            ChallengeSignpost(
                 listOf(
                     ChallengeLevel("Beginner", "Start simple", 1, Color(0xFF34B869), Color(0xFF1F8A49), Color(0xFFDDF6E5), R.drawable.ic_level_seed,
                         open(ModuleID.GRAMMAR_CHALLENGE_BEGINNER, RouteNavigation.MixedGrammarBeginner.route)),

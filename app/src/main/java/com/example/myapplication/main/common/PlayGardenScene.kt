@@ -39,9 +39,9 @@ import kotlin.math.sin
 
 /** Sunny garden: sky, sun, drifting clouds, hills, swaying flowers and fluttering butterflies. */
 @Composable
-fun PlayGardenBackdrop(modifier: Modifier = Modifier) {
+fun PlayGardenBackdrop(modifier: Modifier = Modifier, art: SceneArt = SceneArt.GARDEN) {
     val time by rememberSceneTime()
-    SceneBackdrop(SceneArt.GARDEN, modifier.fillMaxSize()) { drawGardenLife(time) }
+    SceneBackdrop(art, modifier.fillMaxSize()) { drawGardenLife(time) }
 }
 
 private fun DrawScope.drawGardenLife(time: Float) {
