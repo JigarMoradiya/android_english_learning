@@ -109,7 +109,7 @@ fun AlphabetTracingPage(
             )
         }
 
-        VolumeNudge()
+        VolumeNudge(topWhenUpright = true)
     }
 }
 //@Preview(

@@ -199,16 +199,7 @@ fun ReadingLadderPage(
                 .fillMaxSize()
                 .padding(bottom = 14.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top,
-            ) {
-                BackButtonWithText(
-                    title = "Reading Ladder",
-                    expandWidth = false,
-                    onBackClick = { navController.popBackStack() },
-                )
+            val detectiveButton: @Composable (Modifier) -> Unit = { modifier ->
                 PlayDetectiveButton(
                     onTap = {
                         AudioPlayerManager.playSoundMenuClick()
@@ -219,9 +210,22 @@ fun ReadingLadderPage(
                             }
                         }
                     },
-                    modifier = Modifier.padding(top = 12.dp, end = 16.dp),
+                    modifier = modifier,
                 )
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = if (isPortraitNow()) Alignment.CenterVertically else Alignment.Top,
+            ) {
+                BackButtonWithText(
+                    title = "Reading Ladder",
+                    expandWidth = false,
+                    onBackClick = { navController.popBackStack() },
+                )
+                if (!isPortraitNow()) detectiveButton(Modifier.padding(top = 12.dp, end = 16.dp))
+            }
+            if (isPortraitNow()) detectiveButton(Modifier.align(Alignment.End).padding(top = 4.dp, end = 16.dp))
 
             Text(
                 text = styled("You meet a **NEW word**… try the rules in **this order** 👉", Color(0xFFE5518A)),

@@ -272,6 +272,7 @@ fun GrammarChallengeCard(
     widthFraction: Float = 0.62f
 ) {
     val orange = Color(0xFFFF8A3D)
+    val upright = isPortraitNow()
     Row(
         modifier = Modifier
             .fillMaxWidth(widthFraction)
@@ -280,13 +281,13 @@ fun GrammarChallengeCard(
                 AudioPlayerManager.playSoundMenuClick()
                 navController.navigate(RouteNavigation.MixedGrammarChallenge.route)
             }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = if (upright) 14.dp else 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens16)
+        horizontalArrangement = Arrangement.spacedBy(if (upright) 10.dp else Dimens16)
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .size(if (upright) 48.dp else 56.dp)
                 .background(Brush.verticalGradient(listOf(Color(0xFFFFC233), orange)), CircleShape),
             contentAlignment = Alignment.Center
         ) {
@@ -301,7 +302,7 @@ fun GrammarChallengeCard(
                 text = stringResource(R.string.grammar_challenge),
                 style = MaterialTheme.typography.titleLarge.scaled().baloo(),
                 color = Color(0xFF2A1B6B),
-                maxLines = 1
+                maxLines = 2
             )
             val levelPills: @Composable () -> Unit = {
                 stringResource(R.string.beginner_medium_advanced)
@@ -333,7 +334,7 @@ fun GrammarChallengeCard(
 
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(if (upright) 36.dp else 44.dp)
                 .background(orange, CircleShape),
             contentAlignment = Alignment.Center
         ) {

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
+import com.example.myapplication.main.common.isPortraitNow
 import com.example.myapplication.ui.theme.PlayPalette
 import kotlinx.coroutines.delay
 
@@ -59,9 +60,12 @@ private object VolumeNudgeState { var announced = false }
  * "Turn up" raises the media volume to 60% itself, which also un-mutes a muted phone.
  *
  * Drop it as the LAST child of the screen's root Box; it fills the Box but never takes touches away from the screen.
+ *
+ * [topWhenUpright]: for screens whose Previous / Next sit at the bottom, so an upright phone shows the pill at the top.
  */
 @Composable
-fun VolumeNudge() {
+fun VolumeNudge(topWhenUpright: Boolean = false) {
+    val atTop = topWhenUpright && isPortraitNow()
     val context = LocalContext.current
     val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     fun level(): Float {
@@ -90,13 +94,14 @@ fun VolumeNudge() {
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-        contentAlignment = Alignment.BottomCenter
+        // 108dp from the top clears the toolbar (and the Undo / Redo row on colouring)
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 12.dp, end = 12.dp, top = if (atTop) 108.dp else 0.dp, bottom = 12.dp),
+        contentAlignment = if (atTop) Alignment.TopCenter else Alignment.BottomCenter
     ) {
         AnimatedVisibility(
             visible = low && !dismissed,
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut() + slideOutVertically { it / 2 }
+            enter = fadeIn() + slideInVertically { if (atTop) -it / 2 else it / 2 },
+            exit = fadeOut() + slideOutVertically { if (atTop) -it / 2 else it / 2 }
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

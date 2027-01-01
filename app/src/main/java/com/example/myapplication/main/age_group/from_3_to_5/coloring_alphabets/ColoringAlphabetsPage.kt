@@ -474,6 +474,6 @@ fun ColoringAlphabetsPage(
             )
         }
 
-        VolumeNudge()
+        VolumeNudge(topWhenUpright = true)
     }
 }

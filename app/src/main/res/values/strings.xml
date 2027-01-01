@@ -37,6 +37,10 @@
     <string name="fill_blank_where_blank">Where\'s the blank letter?</string>
     <string name="fill_blank_letter_style">Letter Style</string>
     <string name="lets_go">Let\'s Go!</string>
+    <string name="pick_your_letters">Pick your letters!</string>
+    <string name="then_put_them_in_order">Then put them in order</string>
+    <string name="big_letters">BIG letters</string>
+    <string name="small_letters">small letters</string>
     <string name="fill_blank_position_before">Before Letter</string>
     <string name="fill_blank_position_between">Between Letter</string>
     <string name="fill_blank_position_after">After Letter</string>

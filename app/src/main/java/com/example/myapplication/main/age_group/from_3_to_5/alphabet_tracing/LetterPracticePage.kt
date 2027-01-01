@@ -234,6 +234,6 @@ fun LetterPracticePage(
             )
         }
 
-        VolumeNudge()
+        VolumeNudge(topWhenUpright = true)
     }
 }
